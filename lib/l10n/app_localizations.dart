@@ -1123,6 +1123,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{completed} of {total} songs completed'**
   String arupadaiSongsProgress(Object completed, Object total);
+
+  /// No description provided for @milestoneContinueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get milestoneContinueLabel;
+
+  /// No description provided for @milestoneSongs6Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Six hymns'**
+  String get milestoneSongs6Title;
+
+  /// No description provided for @milestoneSongs6Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Sashti keeps six days for Murugan, and six sacred abodes hold his shrines. You have now read six hymns.'**
+  String get milestoneSongs6Body;
+
+  /// No description provided for @milestoneSongs21Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Twenty-one hymns'**
+  String get milestoneSongs21Title;
+
+  /// No description provided for @milestoneSongs21Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Twenty-one days is the length of a traditional vratham. You have read twenty-one hymns.'**
+  String get milestoneSongs21Body;
+
+  /// No description provided for @milestoneSongs48Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Forty-eight hymns'**
+  String get milestoneSongs48Title;
+
+  /// No description provided for @milestoneSongs48Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Forty-eight — a mandalam, the oldest unit of this practice. You have read forty-eight hymns.'**
+  String get milestoneSongs48Body;
+
+  /// No description provided for @milestoneSongs108Title.
+  ///
+  /// In en, this message translates to:
+  /// **'108 hymns'**
+  String get milestoneSongs108Title;
+
+  /// No description provided for @milestoneSongs108Body.
+  ///
+  /// In en, this message translates to:
+  /// **'108 — the number. Beads on a mala, names recited in prayer. You have reached it.'**
+  String get milestoneSongs108Body;
+
+  /// No description provided for @milestoneSongs216Title.
+  ///
+  /// In en, this message translates to:
+  /// **'216 hymns'**
+  String get milestoneSongs216Title;
+
+  /// No description provided for @milestoneSongs216Body.
+  ///
+  /// In en, this message translates to:
+  /// **'216 — twice 108. The count keeps going.'**
+  String get milestoneSongs216Body;
+
+  /// No description provided for @milestoneSongs540Title.
+  ///
+  /// In en, this message translates to:
+  /// **'540 hymns'**
+  String get milestoneSongs540Title;
+
+  /// No description provided for @milestoneSongs540Body.
+  ///
+  /// In en, this message translates to:
+  /// **'540 — five times 108.'**
+  String get milestoneSongs540Body;
+
+  /// No description provided for @milestoneSongs1008Title.
+  ///
+  /// In en, this message translates to:
+  /// **'1,008 hymns'**
+  String get milestoneSongs1008Title;
+
+  /// No description provided for @milestoneSongs1008Body.
+  ///
+  /// In en, this message translates to:
+  /// **'1,008 — the great count, the length of a sahasranama. You have read that many hymns.'**
+  String get milestoneSongs1008Body;
+
+  /// No description provided for @milestoneSongs1334Title.
+  ///
+  /// In en, this message translates to:
+  /// **'1,334 hymns'**
+  String get milestoneSongs1334Title;
+
+  /// No description provided for @milestoneSongs1334Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Arunagirinathar composed over sixteen thousand hymns. 1,334 survived to us. You have now read every one.'**
+  String get milestoneSongs1334Body;
+
+  /// No description provided for @milestoneArupadaiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{abode}, completed'**
+  String milestoneArupadaiTitle(Object abode);
+
+  /// No description provided for @milestoneArupadaiBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You have read every surviving hymn of {abode}, one of the six Arupadai Veedu — the sacred abodes of Lord Murugan.'**
+  String milestoneArupadaiBody(Object abode);
 }
 
 class _AppLocalizationsDelegate

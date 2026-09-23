@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../constants/app_constants.dart';
 import '../data/database/database_helper.dart';
 import '../services/daily_selection_service.dart';
+import '../services/milestone_service.dart';
 
 /// Cached practice-progress numbers for the home screen and daily card.
 /// Loads once on construction and after every write; the home screen reads
@@ -20,6 +21,32 @@ class PracticeProvider with ChangeNotifier {
   int get totalDays => _totalDays;
   int get continuity => _continuity;
   bool get todayComplete => _todayComplete;
+
+  /// Milestones newly crossed by the most recent [recordCompletion] call
+  /// that haven't been shown yet, oldest-first. A screen that can show a
+  /// modal (e.g. `MainWrapper`, which stays mounted for the whole app
+  /// session -- see its notification-lifecycle handling for the same
+  /// pattern) watches this provider, shows [pendingMilestones].first when
+  /// non-empty, then calls [consumePendingMilestone] to move on to the
+  /// next one. Never repopulated from historical data on startup: a
+  /// milestone already in the `milestones` table (checked via
+  /// `DatabaseHelper.recordMilestoneIfNew`'s return value) never lands
+  /// here again, even across app restarts.
+  List<MilestoneEvent> get pendingMilestones =>
+      List.unmodifiable(_pendingMilestones);
+  final List<MilestoneEvent> _pendingMilestones = [];
+
+  /// Removes and returns the oldest pending milestone (or `null` if none),
+  /// notifying listeners so the next one (if any) is picked up on the next
+  /// rebuild. Call this only after the caller has actually shown (or
+  /// otherwise permanently handled) [pendingMilestones].first -- there is
+  /// no un-consume.
+  MilestoneEvent? consumePendingMilestone() {
+    if (_pendingMilestones.isEmpty) return null;
+    final event = _pendingMilestones.removeAt(0);
+    notifyListeners();
+    return event;
+  }
 
   /// Resolves once the constructor's initial [refresh] completes. Exists
   /// so callers (tests especially) can join that exact load instead of
@@ -46,8 +73,58 @@ class PracticeProvider with ChangeNotifier {
     int dwellSeconds,
     bool completed,
   ) async {
+    // Snapshot "before" state ahead of the write -- milestone detection
+    // (T6) needs a before/after pair, and both counts must be read before
+    // recordDwell changes them. Skipped entirely when this call isn't a
+    // completion: an in-progress dwell flush can't cross a milestone, and
+    // a song can only be un-completed by restoring an older backup, never
+    // by this provider, so there's nothing to detect either way.
+    final previousCompletedCount = _completedCount;
+    final previousArupadaiProgress = completed
+        ? await _db.getArupadaiProgress()
+        : null;
+
     await _db.recordDwell(songId, _today(), dwellSeconds, completed);
     await refresh();
+
+    if (!completed) return;
+    await _detectAndRecordMilestones(
+      previousCompletedCount,
+      previousArupadaiProgress!,
+    );
+  }
+
+  /// Persists every newly-crossed milestone via
+  /// `DatabaseHelper.recordMilestoneIfNew` and queues it for the UI, but
+  /// only for the ones that call actually inserted -- its `false` return
+  /// (already recorded) covers both "genuinely already seen" and "another
+  /// concurrent recordCompletion call for the same completion already
+  /// claimed it", so a milestone is queued at most once no matter how many
+  /// times detection itself re-derives the same crossing.
+  Future<void> _detectAndRecordMilestones(
+    int previousCompletedCount,
+    Map<String, int> previousArupadaiProgress,
+  ) async {
+    final corpusEvents = detectCorpusMilestones(
+      previousCompletedCount: previousCompletedCount,
+      newCompletedCount: _completedCount,
+    );
+    final newArupadaiProgress = await _db.getArupadaiProgress();
+    final abodeEvents = detectArupadaiMilestones(
+      previousProgress: previousArupadaiProgress,
+      newProgress: newArupadaiProgress,
+    );
+
+    final today = _today();
+    var queued = false;
+    for (final event in [...corpusEvents, ...abodeEvents]) {
+      final isNew = await _db.recordMilestoneIfNew(event.key, today);
+      if (isNew) {
+        _pendingMilestones.add(event);
+        queued = true;
+      }
+    }
+    if (queued) notifyListeners();
   }
 
   /// Today's hymn, pinned for the whole calendar day: picked once (lowest

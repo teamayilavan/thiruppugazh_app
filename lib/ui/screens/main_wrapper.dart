@@ -13,9 +13,11 @@ import '../../data/repositories/song_repository.dart';
 import 'song_detail_screen.dart';
 import '../../constants/app_constants.dart';
 import '../../l10n/app_localizations.dart';
+import '../../providers/practice_provider.dart';
 import '../../providers/practice_settings_provider.dart';
 import '../../services/notification_service.dart';
 import '../widgets/notification_intro_sheet.dart';
+import '../widgets/milestone_sheet.dart';
 
 class MainWrapper extends StatefulWidget {
   const MainWrapper({super.key});
@@ -27,6 +29,7 @@ class MainWrapper extends StatefulWidget {
 class _MainWrapperState extends State<MainWrapper> {
   int _selectedIndex = 0;
   bool _notificationLifecycleRequested = false;
+  bool _milestoneSheetShowing = false;
 
   static const List<Widget> _widgetOptions = <Widget>[
     HomeScreen(),
@@ -147,6 +150,26 @@ class _MainWrapperState extends State<MainWrapper> {
     }
   }
 
+  /// Shows the oldest queued milestone acknowledgment (T6), one at a time.
+  /// [PracticeProvider] stays alive (and provided) for the whole app
+  /// session regardless of which route is on top, so watching it here --
+  /// the same host that already handles the one-time notification-intro
+  /// sheet -- surfaces a milestone reached from any screen, not just the
+  /// one that happened to be visible when the completion was recorded.
+  /// `_milestoneSheetShowing` guards against a rebuild re-triggering this
+  /// while a sheet is already open; `consumePendingMilestone` after the
+  /// sheet closes both marks this one handled and (via its own
+  /// `notifyListeners`) triggers the next rebuild if another is queued.
+  Future<void> _maybeShowPendingMilestone(PracticeProvider practice) async {
+    if (_milestoneSheetShowing || practice.pendingMilestones.isEmpty) return;
+    _milestoneSheetShowing = true;
+    if (mounted) {
+      await showMilestoneSheet(context, practice.pendingMilestones.first);
+      practice.consumePendingMilestone();
+    }
+    _milestoneSheetShowing = false;
+  }
+
   void _onDestinationSelected(int index) {
     if (_selectedIndex != index) {
       FocusManager.instance.primaryFocus?.unfocus();
@@ -180,6 +203,16 @@ class _MainWrapperState extends State<MainWrapper> {
       _notificationLifecycleRequested = true;
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => _handleNotificationLifecycle(),
+      );
+    }
+
+    // Re-evaluated on every rebuild this provider notifies (not one-shot
+    // like the notification lifecycle above): a milestone can be reached
+    // at any point during the app session, arbitrarily many times.
+    final practiceProvider = context.watch<PracticeProvider>();
+    if (practiceProvider.pendingMilestones.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _maybeShowPendingMilestone(practiceProvider),
       );
     }
 

@@ -549,4 +549,72 @@ class AppLocalizationsTa extends AppLocalizations {
   String arupadaiSongsProgress(Object completed, Object total) {
     return '$total பாடல்களில் $completed நிறைவு';
   }
+
+  @override
+  String get milestoneContinueLabel => 'தொடர்வோம்';
+
+  @override
+  String get milestoneSongs6Title => 'ஆறு பாடல்கள்';
+
+  @override
+  String get milestoneSongs6Body =>
+      'சஷ்டி முருகனுக்கு ஆறு நாட்களைக் காக்கிறது, ஆறு படை வீடுகள் அவனுடைய திருத்தலங்களைக் காக்கின்றன. நீங்கள் இப்போது ஆறு பாடல்களைப் படித்துவிட்டீர்கள்.';
+
+  @override
+  String get milestoneSongs21Title => 'இருபத்தியொரு பாடல்கள்';
+
+  @override
+  String get milestoneSongs21Body =>
+      'இருபத்தியொரு நாட்கள் ஒரு பாரம்பரிய விரதத்தின் நீளம். நீங்கள் இருபத்தியொரு பாடல்களைப் படித்துவிட்டீர்கள்.';
+
+  @override
+  String get milestoneSongs48Title => 'நாற்பத்தெட்டு பாடல்கள்';
+
+  @override
+  String get milestoneSongs48Body =>
+      'நாற்பத்தெட்டு — ஒரு மண்டலம், இந்தப் பயிற்சியின் தொன்மையான அலகு. நீங்கள் நாற்பத்தெட்டு பாடல்களைப் படித்துவிட்டீர்கள்.';
+
+  @override
+  String get milestoneSongs108Title => '108 பாடல்கள்';
+
+  @override
+  String get milestoneSongs108Body =>
+      '108 — அந்த எண். ஜெப மாலையின் மணிகள், பிரார்த்தனையில் சொல்லப்படும் திருநாமங்கள். நீங்கள் அதை எட்டிவிட்டீர்கள்.';
+
+  @override
+  String get milestoneSongs216Title => '216 பாடல்கள்';
+
+  @override
+  String get milestoneSongs216Body =>
+      '216 — 108-இன் இரு மடங்கு. எண்ணிக்கை தொடர்கிறது.';
+
+  @override
+  String get milestoneSongs540Title => '540 பாடல்கள்';
+
+  @override
+  String get milestoneSongs540Body => '540 — 108-இன் ஐந்து மடங்கு.';
+
+  @override
+  String get milestoneSongs1008Title => '1,008 பாடல்கள்';
+
+  @override
+  String get milestoneSongs1008Body =>
+      '1,008 — சஹஸ்ரநாமத்தின் நீளமான பெருங்கணக்கு. நீங்கள் அத்தனை பாடல்களைப் படித்துவிட்டீர்கள்.';
+
+  @override
+  String get milestoneSongs1334Title => '1,334 பாடல்கள்';
+
+  @override
+  String get milestoneSongs1334Body =>
+      'அருணகிரிநாதர் பதினாறாயிரத்திற்கும் மேற்பட்ட பாடல்களை இயற்றினார். அவற்றுள் 1,334 மட்டுமே நமக்குக் கிடைத்துள்ளன. நீங்கள் இப்போது ஒவ்வொன்றையும் படித்துவிட்டீர்கள்.';
+
+  @override
+  String milestoneArupadaiTitle(Object abode) {
+    return '$abode நிறைவு';
+  }
+
+  @override
+  String milestoneArupadaiBody(Object abode) {
+    return 'முருகப் பெருமானின் ஆறு படை வீடுகளில் ஒன்றான $abode-இல் உள்ள அனைத்துப் பாடல்களையும் நீங்கள் படித்துவிட்டீர்கள்.';
+  }
 }

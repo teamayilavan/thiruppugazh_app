@@ -190,5 +190,25 @@
   "notificationTitle": "Today's grace",
   "arupadaiVeedu": "Arupadai Veedu",
   "arupadaiVeeduSubtitle": "The six sacred abodes of Lord Murugan",
-  "arupadaiSongsProgress": "{completed} of {total} songs completed"
+  "arupadaiSongsProgress": "{completed} of {total} songs completed",
+
+  "milestoneContinueLabel": "Continue",
+  "milestoneSongs6Title": "Six hymns",
+  "milestoneSongs6Body": "Sashti keeps six days for Murugan, and six sacred abodes hold his shrines. You have now read six hymns.",
+  "milestoneSongs21Title": "Twenty-one hymns",
+  "milestoneSongs21Body": "Twenty-one days is the length of a traditional vratham. You have read twenty-one hymns.",
+  "milestoneSongs48Title": "Forty-eight hymns",
+  "milestoneSongs48Body": "Forty-eight — a mandalam, the oldest unit of this practice. You have read forty-eight hymns.",
+  "milestoneSongs108Title": "108 hymns",
+  "milestoneSongs108Body": "108 — the number. Beads on a mala, names recited in prayer. You have reached it.",
+  "milestoneSongs216Title": "216 hymns",
+  "milestoneSongs216Body": "216 — twice 108. The count keeps going.",
+  "milestoneSongs540Title": "540 hymns",
+  "milestoneSongs540Body": "540 — five times 108.",
+  "milestoneSongs1008Title": "1,008 hymns",
+  "milestoneSongs1008Body": "1,008 — the great count, the length of a sahasranama. You have read that many hymns.",
+  "milestoneSongs1334Title": "1,334 hymns",
+  "milestoneSongs1334Body": "Arunagirinathar composed over sixteen thousand hymns. 1,334 survived to us. You have now read every one.",
+  "milestoneArupadaiTitle": "{abode}, completed",
+  "milestoneArupadaiBody": "You have read every surviving hymn of {abode}, one of the six Arupadai Veedu — the sacred abodes of Lord Murugan."
 }

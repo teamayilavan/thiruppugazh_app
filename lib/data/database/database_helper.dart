@@ -1162,4 +1162,54 @@ class DatabaseHelper {
       'achieved_on': row['achieved_on'],
     }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
+
+  // --- Milestone Detection Support (T6) ---
+  // See `milestone_service.dart` for the key format
+  // ('songs_<count>' / 'arupadai_<romanizedName>') and the pure detection
+  // logic that decides *which* key to record. These two methods are the
+  // only way that detection logic is allowed to touch the `milestones`
+  // table -- deliberately separate from upsertMilestoneRow/getAllMilestones
+  // above, which exist solely for backup/restore and use
+  // ConflictAlgorithm.replace (correct for import overwriting on conflict,
+  // wrong here: a milestone must never re-fire once recorded).
+
+  /// Whether [key] has already been recorded -- i.e. its acknowledgment
+  /// sheet has already been shown (or the row was restored from a
+  /// backup). Callers that only need "insert if new" should prefer
+  /// [recordMilestoneIfNew], which folds this check into a single atomic
+  /// write; this getter is for read-only call sites.
+  Future<bool> hasMilestone(String key) async {
+    final db = await database;
+    final rows = await db.query(
+      'milestones',
+      columns: ['key'],
+      where: 'key = ?',
+      whereArgs: [key],
+      limit: 1,
+    );
+    return rows.isNotEmpty;
+  }
+
+  /// Records [key] as achieved on [achievedOn] (a local-date `yyyy-MM-dd`
+  /// string, matching every other date column in the practice tables) the
+  /// first time only. Uses `ConflictAlgorithm.ignore` so a duplicate call
+  /// for an already-recorded key is a silent no-op -- never an exception,
+  /// and never an overwrite of the original `achieved_on` -- which is what
+  /// makes "surfaced once, ever" safe to call from more than one race-prone
+  /// call site (e.g. two dwell flushes for the same completion).
+  ///
+  /// Returns `true` iff this call is the one that actually inserted the
+  /// row, i.e. this milestone was newly reached right now and its
+  /// acknowledgment sheet should be shown; `false` means it was already
+  /// recorded and the caller must not show the sheet again. Relies on
+  /// sqflite's `insert` returning `0` (never a valid rowid) when
+  /// `ConflictAlgorithm.ignore` swallows a conflict.
+  Future<bool> recordMilestoneIfNew(String key, String achievedOn) async {
+    final db = await database;
+    final rowId = await db.insert('milestones', {
+      'key': key,
+      'achieved_on': achievedOn,
+    }, conflictAlgorithm: ConflictAlgorithm.ignore);
+    return rowId != 0;
+  }
 }

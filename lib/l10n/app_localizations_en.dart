@@ -547,4 +547,71 @@ class AppLocalizationsEn extends AppLocalizations {
   String arupadaiSongsProgress(Object completed, Object total) {
     return '$completed of $total songs completed';
   }
+
+  @override
+  String get milestoneContinueLabel => 'Continue';
+
+  @override
+  String get milestoneSongs6Title => 'Six hymns';
+
+  @override
+  String get milestoneSongs6Body =>
+      'Sashti keeps six days for Murugan, and six sacred abodes hold his shrines. You have now read six hymns.';
+
+  @override
+  String get milestoneSongs21Title => 'Twenty-one hymns';
+
+  @override
+  String get milestoneSongs21Body =>
+      'Twenty-one days is the length of a traditional vratham. You have read twenty-one hymns.';
+
+  @override
+  String get milestoneSongs48Title => 'Forty-eight hymns';
+
+  @override
+  String get milestoneSongs48Body =>
+      'Forty-eight — a mandalam, the oldest unit of this practice. You have read forty-eight hymns.';
+
+  @override
+  String get milestoneSongs108Title => '108 hymns';
+
+  @override
+  String get milestoneSongs108Body =>
+      '108 — the number. Beads on a mala, names recited in prayer. You have reached it.';
+
+  @override
+  String get milestoneSongs216Title => '216 hymns';
+
+  @override
+  String get milestoneSongs216Body => '216 — twice 108. The count keeps going.';
+
+  @override
+  String get milestoneSongs540Title => '540 hymns';
+
+  @override
+  String get milestoneSongs540Body => '540 — five times 108.';
+
+  @override
+  String get milestoneSongs1008Title => '1,008 hymns';
+
+  @override
+  String get milestoneSongs1008Body =>
+      '1,008 — the great count, the length of a sahasranama. You have read that many hymns.';
+
+  @override
+  String get milestoneSongs1334Title => '1,334 hymns';
+
+  @override
+  String get milestoneSongs1334Body =>
+      'Arunagirinathar composed over sixteen thousand hymns. 1,334 survived to us. You have now read every one.';
+
+  @override
+  String milestoneArupadaiTitle(Object abode) {
+    return '$abode, completed';
+  }
+
+  @override
+  String milestoneArupadaiBody(Object abode) {
+    return 'You have read every surviving hymn of $abode, one of the six Arupadai Veedu — the sacred abodes of Lord Murugan.';
+  }
 }
