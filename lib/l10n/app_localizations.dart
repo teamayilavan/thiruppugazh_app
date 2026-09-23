@@ -1069,6 +1069,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue'**
   String get onboardingContinue;
+
+  /// No description provided for @reminderTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder time'**
+  String get reminderTimeLabel;
+
+  /// No description provided for @notificationIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A verse, once a day'**
+  String get notificationIntroTitle;
+
+  /// No description provided for @notificationIntroBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Thiruppugazh can send one quiet notification a day with a verse to read. It\'s generated entirely on this device — nothing is sent or received.'**
+  String get notificationIntroBody;
+
+  /// No description provided for @notificationIntroNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notificationIntroNotNow;
+
+  /// No description provided for @notificationIntroTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get notificationIntroTurnOn;
 }
 
 class _AppLocalizationsDelegate

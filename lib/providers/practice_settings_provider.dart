@@ -11,15 +11,35 @@ enum Sankalpam { dailyPractice, meanings, temples, justLooking }
 /// nothing when it is false — this provider is the single source of truth
 /// for that opt-out (standing rule 7).
 class PracticeSettingsProvider with ChangeNotifier {
+  // 07:00 -- a plain, unremarkable default reminder time until the devotee
+  // picks their own in Settings.
+  static const int _defaultReminderMinutes = 7 * 60;
+
   bool _enabled = false; // default OFF — never opt a user in silently
   Sankalpam? _sankalpam; // null = onboarding not completed
   DateTime? _firstRun;
+  bool _notifyAsked = false; // T2.2's day-3 ask -- set once, never re-asked
+  // Reminder time, stored as minutes since midnight (0-1439) rather than a
+  // `TimeOfDay` -- `TimeOfDay` has no built-in prefs codec, and a plain int
+  // is the simplest stable encoding. See [reminderTime] / [setReminderTime].
+  int _reminderMinutesSinceMidnight = _defaultReminderMinutes;
 
   bool get enabled => _enabled;
 
   bool get onboardingComplete => _sankalpam != null;
 
   Sankalpam? get sankalpam => _sankalpam;
+
+  /// Whether the day-3 notification sheet (T2.2) has already been shown.
+  /// Set true regardless of the devotee's answer -- never asked twice.
+  bool get notifyAsked => _notifyAsked;
+
+  /// The devotee's chosen time for the daily verse notification.
+  /// Defaults to 07:00 until explicitly changed in Settings.
+  TimeOfDay get reminderTime => TimeOfDay(
+    hour: _reminderMinutesSinceMidnight ~/ 60,
+    minute: _reminderMinutesSinceMidnight % 60,
+  );
 
   /// Whole days since first run, gating the notification ask (T2.2).
   /// 0 when first run hasn't been recorded yet.
@@ -58,6 +78,18 @@ class PracticeSettingsProvider with ChangeNotifier {
       _firstRun = DateTime.tryParse(savedFirstRun);
     }
 
+    _notifyAsked =
+        prefs.getBool(AppConstants.practiceNotifyAskedPrefsKey) ?? false;
+
+    final savedReminderMinutes = prefs.getInt(
+      AppConstants.practiceReminderTimePrefsKey,
+    );
+    if (savedReminderMinutes != null &&
+        savedReminderMinutes >= 0 &&
+        savedReminderMinutes < 24 * 60) {
+      _reminderMinutesSinceMidnight = savedReminderMinutes;
+    }
+
     notifyListeners();
   }
 
@@ -89,6 +121,27 @@ class PracticeSettingsProvider with ChangeNotifier {
     await prefs.setString(
       AppConstants.practiceFirstRunPrefsKey,
       _firstRun!.toIso8601String(),
+    );
+    notifyListeners();
+  }
+
+  /// Records the devotee's answer to the day-3 notification sheet (T2.2).
+  /// Called with `true` whatever the answer -- grant or deny -- so the
+  /// sheet is never shown a second time.
+  Future<void> setNotifyAsked(bool value) async {
+    _notifyAsked = value;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(AppConstants.practiceNotifyAskedPrefsKey, value);
+    notifyListeners();
+  }
+
+  /// Persists the devotee's chosen daily-notification time.
+  Future<void> setReminderTime(TimeOfDay time) async {
+    _reminderMinutesSinceMidnight = time.hour * 60 + time.minute;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(
+      AppConstants.practiceReminderTimePrefsKey,
+      _reminderMinutesSinceMidnight,
     );
     notifyListeners();
   }

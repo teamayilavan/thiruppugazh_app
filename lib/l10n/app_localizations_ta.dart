@@ -519,4 +519,20 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get onboardingContinue => 'தொடர்வோம்';
+
+  @override
+  String get reminderTimeLabel => 'நினைவூட்டல் நேரம்';
+
+  @override
+  String get notificationIntroTitle => 'நாளொரு பாடல்';
+
+  @override
+  String get notificationIntroBody =>
+      'திருப்புகழ் செயலி, படிக்க ஒரு பாடல் வரியுடன் தினமும் ஒரு முறை அமைதியான அறிவிப்பு அனுப்ப முடியும். இது முழுவதுமாக உங்கள் சாதனத்திலேயே உருவாக்கப்படுகிறது — எதுவும் அனுப்பப்படுவதோ பெறப்படுவதோ இல்லை.';
+
+  @override
+  String get notificationIntroNotNow => 'இப்போது வேண்டாம்';
+
+  @override
+  String get notificationIntroTurnOn => 'இயக்கு';
 }

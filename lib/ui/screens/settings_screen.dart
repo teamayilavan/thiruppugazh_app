@@ -7,6 +7,7 @@ import '../../providers/lyrics_language_provider.dart';
 import '../../providers/practice_settings_provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/backup_service.dart';
+import '../../services/notification_service.dart';
 import 'privacy_policy_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -36,8 +37,18 @@ class SettingsScreen extends StatelessWidget {
             title: Text(l10n.dailyPractice),
             subtitle: Text(l10n.dailyPracticeSubtitle),
             value: practiceSettingsProvider.enabled,
-            onChanged: (value) => practiceSettingsProvider.setEnabled(value),
+            onChanged: (value) =>
+                _setPracticeEnabled(practiceSettingsProvider, value),
           ),
+          if (practiceSettingsProvider.enabled)
+            ListTile(
+              leading: const Icon(Icons.notifications_outlined),
+              title: Text(l10n.reminderTimeLabel),
+              subtitle: Text(
+                practiceSettingsProvider.reminderTime.format(context),
+              ),
+              onTap: () => _pickReminderTime(context, practiceSettingsProvider),
+            ),
           const Divider(),
           ListTile(
             leading: const Icon(Icons.translate_outlined),
@@ -213,6 +224,36 @@ class SettingsScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// Turning the whole practice layer off should also quiet the daily
+  /// verse notification -- there is nothing left to remind about, and
+  /// leaving it scheduled would be surprising after an explicit opt-out.
+  Future<void> _setPracticeEnabled(
+    PracticeSettingsProvider provider,
+    bool value,
+  ) async {
+    await provider.setEnabled(value);
+    if (!value) {
+      await NotificationService().cancelAll();
+    }
+  }
+
+  /// Lets the devotee change the daily verse notification's fire time.
+  /// Harmless to call even when the OS permission was never granted (or
+  /// was denied) -- scheduling always succeeds either way (standing rule:
+  /// the app works identically with or without notification permission).
+  Future<void> _pickReminderTime(
+    BuildContext context,
+    PracticeSettingsProvider provider,
+  ) async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: provider.reminderTime,
+    );
+    if (picked == null) return;
+    await provider.setReminderTime(picked);
+    await NotificationService().scheduleDaily(picked);
   }
 
   Future<void> _launchGitHubRepo(BuildContext context) async {

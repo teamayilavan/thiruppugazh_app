@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thiruppugazh/providers/practice_settings_provider.dart';
@@ -75,6 +76,57 @@ void main() {
         await Future.delayed(Duration.zero);
         expect(provider.sankalpam, isNull);
         expect(provider.onboardingComplete, isFalse);
+      },
+    );
+
+    test('notifyAsked defaults to false and reminderTime to 07:00', () async {
+      final provider = PracticeSettingsProvider();
+      await Future.delayed(Duration.zero);
+      expect(provider.notifyAsked, isFalse);
+      expect(provider.reminderTime, const TimeOfDay(hour: 7, minute: 0));
+    });
+
+    test('setNotifyAsked persists across reload', () async {
+      final provider = PracticeSettingsProvider();
+      await Future.delayed(Duration.zero);
+
+      await provider.setNotifyAsked(true);
+      expect(provider.notifyAsked, isTrue);
+
+      final reloaded = PracticeSettingsProvider();
+      await Future.delayed(Duration.zero);
+      expect(reloaded.notifyAsked, isTrue);
+    });
+
+    test('setReminderTime persists the chosen time across reload', () async {
+      final provider = PracticeSettingsProvider();
+      await Future.delayed(Duration.zero);
+
+      await provider.setReminderTime(const TimeOfDay(hour: 21, minute: 45));
+      expect(provider.reminderTime, const TimeOfDay(hour: 21, minute: 45));
+
+      final reloaded = PracticeSettingsProvider();
+      await Future.delayed(Duration.zero);
+      expect(reloaded.reminderTime, const TimeOfDay(hour: 21, minute: 45));
+    });
+
+    test('setReminderTime handles midnight correctly', () async {
+      final provider = PracticeSettingsProvider();
+      await Future.delayed(Duration.zero);
+
+      await provider.setReminderTime(const TimeOfDay(hour: 0, minute: 0));
+      expect(provider.reminderTime, const TimeOfDay(hour: 0, minute: 0));
+    });
+
+    test(
+      'an out-of-range stored reminder time falls back to the 07:00 default',
+      () async {
+        SharedPreferences.setMockInitialValues({
+          'practice_reminder_time': 5000, // invalid: > 1439 minutes
+        });
+        final provider = PracticeSettingsProvider();
+        await Future.delayed(Duration.zero);
+        expect(provider.reminderTime, const TimeOfDay(hour: 7, minute: 0));
       },
     );
   });

@@ -181,5 +181,10 @@
   "sankalpamTemples": "Temple by temple",
   "sankalpamJustLooking": "Just looking",
   "onboardingHeritageLine": "Arunagirinathar composed over 16,000 hymns. 1,334 survived. You are one of the people keeping them read.",
-  "onboardingContinue": "Continue"
+  "onboardingContinue": "Continue",
+  "reminderTimeLabel": "Reminder time",
+  "notificationIntroTitle": "A verse, once a day",
+  "notificationIntroBody": "Thiruppugazh can send one quiet notification a day with a verse to read. It's generated entirely on this device — nothing is sent or received.",
+  "notificationIntroNotNow": "Not now",
+  "notificationIntroTurnOn": "Turn on"
 }

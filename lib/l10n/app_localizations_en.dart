@@ -517,4 +517,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingContinue => 'Continue';
+
+  @override
+  String get reminderTimeLabel => 'Reminder time';
+
+  @override
+  String get notificationIntroTitle => 'A verse, once a day';
+
+  @override
+  String get notificationIntroBody =>
+      'Thiruppugazh can send one quiet notification a day with a verse to read. It\'s generated entirely on this device — nothing is sent or received.';
+
+  @override
+  String get notificationIntroNotNow => 'Not now';
+
+  @override
+  String get notificationIntroTurnOn => 'Turn on';
 }

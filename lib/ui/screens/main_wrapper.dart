@@ -14,6 +14,8 @@ import 'song_detail_screen.dart';
 import '../../constants/app_constants.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/practice_settings_provider.dart';
+import '../../services/notification_service.dart';
+import '../widgets/notification_intro_sheet.dart';
 
 class MainWrapper extends StatefulWidget {
   const MainWrapper({super.key});
@@ -24,6 +26,7 @@ class MainWrapper extends StatefulWidget {
 
 class _MainWrapperState extends State<MainWrapper> {
   int _selectedIndex = 0;
+  bool _notificationLifecycleRequested = false;
 
   static const List<Widget> _widgetOptions = <Widget>[
     HomeScreen(),
@@ -97,6 +100,44 @@ class _MainWrapperState extends State<MainWrapper> {
     }
   }
 
+  /// The day-3 notification ask (T2.2), or a schedule top-up once already
+  /// asked. Reads/writes [PracticeSettingsProvider] directly (no watch --
+  /// this runs once per session, not on every rebuild) and never touches
+  /// any other feature: declining here changes nothing else about how the
+  /// app behaves.
+  Future<void> _handleNotificationLifecycle() async {
+    if (!mounted) return;
+    final settings = Provider.of<PracticeSettingsProvider>(
+      context,
+      listen: false,
+    );
+    final service = NotificationService();
+
+    if (shouldOfferNotificationIntro(
+      practiceEnabled: settings.enabled,
+      notifyAsked: settings.notifyAsked,
+      daysSinceFirstRun: settings.daysSinceFirstRun,
+    )) {
+      if (!mounted) return;
+      final wantsNotifications = await showNotificationIntroSheet(context);
+      // Recorded regardless of the answer -- the day-3 sheet is never
+      // shown a second time.
+      await settings.setNotifyAsked(true);
+      if (wantsNotifications) {
+        await service.requestPermission();
+        await service.scheduleDaily(settings.reminderTime);
+      }
+      return;
+    }
+
+    if (settings.enabled && settings.notifyAsked) {
+      final osAllows = await service.notificationsEnabled();
+      if (osAllows) {
+        await service.scheduleDaily(settings.reminderTime);
+      }
+    }
+  }
+
   void _onDestinationSelected(int index) {
     if (_selectedIndex != index) {
       FocusManager.instance.primaryFocus?.unfocus();
@@ -119,6 +160,18 @@ class _MainWrapperState extends State<MainWrapper> {
         .onboardingComplete;
     if (!onboardingComplete) {
       return const OnboardingScreen();
+    }
+
+    // Fires at most once per MainWrapper lifetime (per app session): either
+    // the day-3 notification ask (T2.2), or -- once already asked -- a
+    // cheap top-up of the rolling notification schedule so it doesn't run
+    // dry between app opens. Deferred to a post-frame callback since it
+    // may open a bottom sheet, which can't happen mid-build.
+    if (!_notificationLifecycleRequested) {
+      _notificationLifecycleRequested = true;
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _handleNotificationLifecycle(),
+      );
     }
 
     return Scaffold(
