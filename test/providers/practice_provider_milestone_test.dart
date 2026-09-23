@@ -123,6 +123,66 @@ void main() {
     await db.close();
   });
 
+  test('two overlapping recordCompletion calls for the same completion -- the '
+      'real shape of _markCompleteIfNeeded() then dispose() both calling '
+      '_flushDwell() fire-and-forget, genuinely in flight at once -- queue '
+      'the milestone exactly once, not zero and not twice', () async {
+    final db = await DatabaseHelper().openDatabaseAtPathForTesting(
+      p.join(tempDir.path, 'concurrent.db'),
+    );
+    for (var id = 1; id <= 6; id++) {
+      await db.insert('songs', {'id': id, 'title': 'Song $id'});
+    }
+    DatabaseHelper().setDatabaseForTesting(db);
+
+    final provider = PracticeProvider(databaseHelper: DatabaseHelper());
+    await provider.ready;
+
+    for (var id = 1; id <= 5; id++) {
+      await provider.recordCompletion(id, 90, true);
+    }
+    expect(provider.pendingMilestones, isEmpty);
+
+    // Deliberately not awaited between calls: both start executing their
+    // synchronous prefix (reading `_completedCount`/`getArupadaiProgress`
+    // as "previous" state) before either has reached `refresh()`, so both
+    // capture the same stale previousCompletedCount=5. This is exactly
+    // the `_markCompleteIfNeeded()` -> `_flushDwell()` (fire-and-forget)
+    // then later `dispose()` -> `_flushDwell()` (also fire-and-forget)
+    // shape in song_detail_screen.dart, not the sequential-await shape
+    // the test above covers. If `DatabaseHelper.recordMilestoneIfNew`'s
+    // insert-or-ignore protection were ever removed, both calls' pure
+    // detection would independently re-derive the songs_6 crossing and
+    // this test would see two queued milestones instead of one.
+    final first = provider.recordCompletion(6, 30, true);
+    final second = provider.recordCompletion(6, 45, true);
+    await Future.wait([first, second]);
+
+    expect(
+      provider.pendingMilestones,
+      hasLength(1),
+      reason:
+          'exactly one of the two overlapping calls must win the '
+          'insert-or-ignore race and queue the milestone -- not zero '
+          '(both losing) and not two (both winning)',
+    );
+    expect(provider.pendingMilestones.single.key, 'songs_6');
+    expect(await DatabaseHelper().hasMilestone('songs_6'), isTrue);
+
+    final rows = await db.query(
+      'milestones',
+      where: 'key = ?',
+      whereArgs: ['songs_6'],
+    );
+    expect(
+      rows,
+      hasLength(1),
+      reason: 'the milestones table itself must never gain a duplicate row',
+    );
+
+    await db.close();
+  });
+
   test('completing an abode queues its arupadai milestone independently of '
       'the corpus count', () async {
     final abode = Arupadai.abodes.firstWhere(
