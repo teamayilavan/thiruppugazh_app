@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Required on Android 13+ (API 33+) to show local notifications, used by
+         flutter_local_notifications for the opt-in daily verse notification. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application
         android:label="Thiruppugazh"
         android:name="${applicationName}"
