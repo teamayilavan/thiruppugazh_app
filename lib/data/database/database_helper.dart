@@ -12,6 +12,7 @@ import '../models/note_model.dart';
 import '../models/reading_log_model.dart';
 import '../../utils/app_logger.dart';
 import '../../constants/app_constants.dart';
+import '../../constants/arupadai.dart';
 
 /// A singleton class to manage the SQLite database connection and queries.
 class DatabaseHelper {
@@ -1060,6 +1061,18 @@ class DatabaseHelper {
       result[place] = (row['count'] as int?) ?? 0;
     }
     return result;
+  }
+
+  /// Completed-song counts for the six Arupadai Veedu abodes (T2.3),
+  /// keyed by [ArupadaiAbode.tamilName] so the collection screen (T2.4)
+  /// can look them up directly against `Arupadai.abodes`. An abode with
+  /// no completed songs yet is still present, with a count of 0.
+  Future<Map<String, int>> getArupadaiProgress() async {
+    final completedByTemple = await getCompletedCountByTemple();
+    return {
+      for (final abode in Arupadai.abodes)
+        abode.tamilName: completedByTemple[abode.tamilName] ?? 0,
+    };
   }
 
   Future<List<int>> getCompletedSongIds() async {
