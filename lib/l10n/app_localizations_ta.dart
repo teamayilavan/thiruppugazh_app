@@ -538,4 +538,15 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get notificationTitle => 'இன்றைய அருள்';
+
+  @override
+  String get arupadaiVeedu => 'அறுபடை வீடு';
+
+  @override
+  String get arupadaiVeeduSubtitle => 'முருகப் பெருமானின் ஆறு படை வீடுகள்';
+
+  @override
+  String arupadaiSongsProgress(Object completed, Object total) {
+    return '$total பாடல்களில் $completed நிறைவு';
+  }
 }

@@ -1105,6 +1105,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Today\'s grace'**
   String get notificationTitle;
+
+  /// No description provided for @arupadaiVeedu.
+  ///
+  /// In en, this message translates to:
+  /// **'Arupadai Veedu'**
+  String get arupadaiVeedu;
+
+  /// No description provided for @arupadaiVeeduSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The six sacred abodes of Lord Murugan'**
+  String get arupadaiVeeduSubtitle;
+
+  /// No description provided for @arupadaiSongsProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} of {total} songs completed'**
+  String arupadaiSongsProgress(Object completed, Object total);
 }
 
 class _AppLocalizationsDelegate

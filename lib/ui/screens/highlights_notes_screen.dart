@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../data/repositories/song_repository.dart';
+import '../../theme/app_theme.dart';
+import 'arupadai_screen.dart';
 import 'song_detail_screen.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -9,26 +11,52 @@ class HighlightsNotesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(AppLocalizations.of(context)!.myLibrary),
-          bottom: TabBar(
-            tabs: [
-              Tab(
-                icon: const Icon(Icons.highlight),
-                text: AppLocalizations.of(context)!.highlights,
-              ),
-              Tab(
-                icon: const Icon(Icons.note),
-                text: AppLocalizations.of(context)!.notes,
-              ),
-            ],
-          ),
+        appBar: AppBar(title: Text(l10n.myLibrary)),
+        body: Column(
+          children: [
+            const _ArupadaiEntryTile(),
+            const Divider(height: 1),
+            TabBar(
+              tabs: [
+                Tab(icon: const Icon(Icons.highlight), text: l10n.highlights),
+                Tab(icon: const Icon(Icons.note), text: l10n.notes),
+              ],
+            ),
+            const Expanded(
+              child: TabBarView(children: [HighlightsList(), NotesList()]),
+            ),
+          ],
         ),
-        body: const TabBarView(children: [HighlightsList(), NotesList()]),
       ),
+    );
+  }
+}
+
+/// Entry point into the Arupadai Veedu collection screen (T2.4), placed
+/// above the Highlights/Notes `TabBar` on the Library tab rather than as
+/// a sixth bottom-navigation tab.
+class _ArupadaiEntryTile extends StatelessWidget {
+  const _ArupadaiEntryTile();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).extension<AppColorExtension>();
+    return ListTile(
+      leading: Icon(Icons.temple_hindu_outlined, color: colors?.textHigh),
+      title: Text(l10n.arupadaiVeedu),
+      subtitle: Text(l10n.arupadaiVeeduSubtitle),
+      trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const ArupadaiScreen()),
+        );
+      },
     );
   }
 }

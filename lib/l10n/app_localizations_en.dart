@@ -536,4 +536,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationTitle => 'Today\'s grace';
+
+  @override
+  String get arupadaiVeedu => 'Arupadai Veedu';
+
+  @override
+  String get arupadaiVeeduSubtitle => 'The six sacred abodes of Lord Murugan';
+
+  @override
+  String arupadaiSongsProgress(Object completed, Object total) {
+    return '$completed of $total songs completed';
+  }
 }
