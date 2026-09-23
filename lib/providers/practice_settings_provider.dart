@@ -19,6 +19,14 @@ class PracticeSettingsProvider with ChangeNotifier {
   Sankalpam? _sankalpam; // null = onboarding not completed
   DateTime? _firstRun;
   bool _notifyAsked = false; // T2.2's day-3 ask -- set once, never re-asked
+  // The devotee's actual *answer* to the day-3 sheet -- distinct from
+  // [_notifyAsked] (which only records that the sheet was shown). This is
+  // the real opt-in flag: true only after "Turn on"; false after "not now",
+  // a dismiss, or before the sheet has ever been shown. Scheduling must
+  // never rely on ambient OS permission state as a stand-in for this --
+  // pre-Android-13 devices report notifications as OS-enabled by default
+  // even when this app never asked and the devotee said no.
+  bool _notifyOptedIn = false;
   // Reminder time, stored as minutes since midnight (0-1439) rather than a
   // `TimeOfDay` -- `TimeOfDay` has no built-in prefs codec, and a plain int
   // is the simplest stable encoding. See [reminderTime] / [setReminderTime].
@@ -33,6 +41,12 @@ class PracticeSettingsProvider with ChangeNotifier {
   /// Whether the day-3 notification sheet (T2.2) has already been shown.
   /// Set true regardless of the devotee's answer -- never asked twice.
   bool get notifyAsked => _notifyAsked;
+
+  /// The devotee's actual opt-in answer -- true only after tapping "Turn
+  /// on" in the day-3 sheet. This, not OS permission state, is the source
+  /// of truth for whether the daily verse notification should be
+  /// (re)scheduled on later app opens.
+  bool get notifyOptedIn => _notifyOptedIn;
 
   /// The devotee's chosen time for the daily verse notification.
   /// Defaults to 07:00 until explicitly changed in Settings.
@@ -80,6 +94,8 @@ class PracticeSettingsProvider with ChangeNotifier {
 
     _notifyAsked =
         prefs.getBool(AppConstants.practiceNotifyAskedPrefsKey) ?? false;
+    _notifyOptedIn =
+        prefs.getBool(AppConstants.practiceNotifyOptedInPrefsKey) ?? false;
 
     final savedReminderMinutes = prefs.getInt(
       AppConstants.practiceReminderTimePrefsKey,
@@ -132,6 +148,17 @@ class PracticeSettingsProvider with ChangeNotifier {
     _notifyAsked = value;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(AppConstants.practiceNotifyAskedPrefsKey, value);
+    notifyListeners();
+  }
+
+  /// Records the devotee's actual answer to the day-3 sheet: `true` only
+  /// for "Turn on", `false` for "not now" or a dismiss. Callers must gate
+  /// notification scheduling on this -- never on OS permission state alone
+  /// (see [notifyOptedIn]'s doc comment for why).
+  Future<void> setNotifyOptedIn(bool value) async {
+    _notifyOptedIn = value;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(AppConstants.practiceNotifyOptedInPrefsKey, value);
     notifyListeners();
   }
 

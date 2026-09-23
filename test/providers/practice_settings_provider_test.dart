@@ -79,11 +79,49 @@ void main() {
       },
     );
 
-    test('notifyAsked defaults to false and reminderTime to 07:00', () async {
+    test(
+      'notifyAsked and notifyOptedIn default to false, reminderTime to 07:00',
+      () async {
+        final provider = PracticeSettingsProvider();
+        await Future.delayed(Duration.zero);
+        expect(provider.notifyAsked, isFalse);
+        expect(provider.notifyOptedIn, isFalse);
+        expect(provider.reminderTime, const TimeOfDay(hour: 7, minute: 0));
+      },
+    );
+
+    test(
+      'setNotifyOptedIn(true) persists across reload -- the "Turn on" answer',
+      () async {
+        final provider = PracticeSettingsProvider();
+        await Future.delayed(Duration.zero);
+
+        await provider.setNotifyOptedIn(true);
+        expect(provider.notifyOptedIn, isTrue);
+
+        final reloaded = PracticeSettingsProvider();
+        await Future.delayed(Duration.zero);
+        expect(reloaded.notifyOptedIn, isTrue);
+      },
+    );
+
+    test('notifyOptedIn stays false after "not now" even once notifyAsked is '
+        'true -- being asked is not the same as opting in', () async {
       final provider = PracticeSettingsProvider();
       await Future.delayed(Duration.zero);
-      expect(provider.notifyAsked, isFalse);
-      expect(provider.reminderTime, const TimeOfDay(hour: 7, minute: 0));
+
+      // Mirrors main_wrapper.dart's flow for a "not now" answer: asked
+      // is recorded, opted-in is explicitly recorded false.
+      await provider.setNotifyAsked(true);
+      await provider.setNotifyOptedIn(false);
+
+      expect(provider.notifyAsked, isTrue);
+      expect(provider.notifyOptedIn, isFalse);
+
+      final reloaded = PracticeSettingsProvider();
+      await Future.delayed(Duration.zero);
+      expect(reloaded.notifyAsked, isTrue);
+      expect(reloaded.notifyOptedIn, isFalse);
     });
 
     test('setNotifyAsked persists across reload', () async {

@@ -535,4 +535,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get notificationIntroTurnOn => 'இயக்கு';
+
+  @override
+  String get notificationTitle => 'இன்றைய அருள்';
 }

@@ -533,4 +533,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationIntroTurnOn => 'Turn on';
+
+  @override
+  String get notificationTitle => 'Today\'s grace';
 }

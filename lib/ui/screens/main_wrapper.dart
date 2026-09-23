@@ -121,8 +121,15 @@ class _MainWrapperState extends State<MainWrapper> {
       if (!mounted) return;
       final wantsNotifications = await showNotificationIntroSheet(context);
       // Recorded regardless of the answer -- the day-3 sheet is never
-      // shown a second time.
+      // shown a second time. The *answer* itself is a separate, persisted
+      // flag (notifyOptedIn) -- true only for "Turn on", false for
+      // "not now" or a dismiss -- because that answer, not ambient OS
+      // permission state, is what later app-opens must gate scheduling
+      // on. (Pre-Android-13 devices report notifications as OS-enabled by
+      // default even when this app never asked and the devotee said no,
+      // so OS state alone is not a valid stand-in for consent.)
       await settings.setNotifyAsked(true);
+      await settings.setNotifyOptedIn(wantsNotifications);
       if (wantsNotifications) {
         await service.requestPermission();
         await service.scheduleDaily(settings.reminderTime);
@@ -130,11 +137,13 @@ class _MainWrapperState extends State<MainWrapper> {
       return;
     }
 
-    if (settings.enabled && settings.notifyAsked) {
-      final osAllows = await service.notificationsEnabled();
-      if (osAllows) {
-        await service.scheduleDaily(settings.reminderTime);
-      }
+    final osAllows = await service.notificationsEnabled();
+    if (shouldTopUpNotificationSchedule(
+      practiceEnabled: settings.enabled,
+      notifyOptedIn: settings.notifyOptedIn,
+      osAllowsNotifications: osAllows,
+    )) {
+      await service.scheduleDaily(settings.reminderTime);
     }
   }
 

@@ -177,5 +177,6 @@
   "notificationIntroTitle": "நாளொரு பாடல்",
   "notificationIntroBody": "திருப்புகழ் செயலி, படிக்க ஒரு பாடல் வரியுடன் தினமும் ஒரு முறை அமைதியான அறிவிப்பு அனுப்ப முடியும். இது முழுவதுமாக உங்கள் சாதனத்திலேயே உருவாக்கப்படுகிறது — எதுவும் அனுப்பப்படுவதோ பெறப்படுவதோ இல்லை.",
   "notificationIntroNotNow": "இப்போது வேண்டாம்",
-  "notificationIntroTurnOn": "இயக்கு"
+  "notificationIntroTurnOn": "இயக்கு",
+  "notificationTitle": "இன்றைய அருள்"
 }

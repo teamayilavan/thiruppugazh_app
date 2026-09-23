@@ -186,5 +186,6 @@
   "notificationIntroTitle": "A verse, once a day",
   "notificationIntroBody": "Thiruppugazh can send one quiet notification a day with a verse to read. It's generated entirely on this device — nothing is sent or received.",
   "notificationIntroNotNow": "Not now",
-  "notificationIntroTurnOn": "Turn on"
+  "notificationIntroTurnOn": "Turn on",
+  "notificationTitle": "Today's grace"
 }

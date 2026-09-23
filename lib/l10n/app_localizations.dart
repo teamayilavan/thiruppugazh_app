@@ -1099,6 +1099,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn on'**
   String get notificationIntroTurnOn;
+
+  /// No description provided for @notificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s grace'**
+  String get notificationTitle;
 }
 
 class _AppLocalizationsDelegate

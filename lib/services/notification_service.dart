@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import '../constants/app_constants.dart';
 import '../data/database/database_helper.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/app_localizations_en.dart';
+import '../l10n/app_localizations_ta.dart';
 import '../utils/app_logger.dart';
 import 'daily_selection_service.dart';
 
@@ -20,6 +25,24 @@ bool shouldOfferNotificationIntro({
   if (!practiceEnabled) return false;
   if (notifyAsked) return false;
   return daysSinceFirstRun >= 3;
+}
+
+/// Pure decision for whether an app-open should top up the rolling
+/// notification schedule. All three conditions are required -- in
+/// particular, [osAllowsNotifications] is never sufficient on its own:
+/// pre-Android-13 devices report notifications as OS-enabled by default
+/// even when this app never asked and the devotee explicitly said no in
+/// the day-3 sheet. [notifyOptedIn] (the devotee's persisted "Turn on"
+/// answer, distinct from merely having been asked) is the actual source
+/// of truth for consent; the OS check exists only to avoid scheduling
+/// into the void after the devotee later revokes permission from system
+/// Settings.
+bool shouldTopUpNotificationSchedule({
+  required bool practiceEnabled,
+  required bool notifyOptedIn,
+  required bool osAllowsNotifications,
+}) {
+  return practiceEnabled && notifyOptedIn && osAllowsNotifications;
 }
 
 /// Schedules the single opt-in daily verse notification (T2.2).
@@ -158,6 +181,7 @@ class NotificationService {
       final sortedIds = [...allIds]..sort();
 
       final now = DateTime.now();
+      final title = await _resolveNotificationTitle();
 
       for (var offset = 0; offset < _windowDays; offset++) {
         final day = DateTime(
@@ -179,7 +203,7 @@ class NotificationService {
 
         await _plugin.zonedSchedule(
           id: _baseNotificationId + offset,
-          title: _notificationTitle,
+          title: title,
           body: body,
           // TZDateTime.from() converts using fireAt.toUtc() -- Dart's own,
           // always-correct local-to-UTC conversion -- so the *instant* is
@@ -239,9 +263,30 @@ class NotificationService {
     }
   }
 
-  // "இன்றைய அருள்" -- "today's grace", the same phrase this codebase
-  // already uses (see daily_selection_service.dart) for a date-seeded
-  // verse pick. Always Tamil, regardless of the app's UI language: the
-  // verse itself is Tamil scripture, not a UI string.
-  static const String _notificationTitle = 'இன்றைய அருள்';
+  /// The notification's title, localized to the devotee's chosen UI
+  /// language -- unlike the verse body (always Tamil scripture), the title
+  /// is UI framing and follows `LanguageProvider` the same way
+  /// `todaysHymn` does elsewhere in the app. There is no `BuildContext`
+  /// here (scheduling can happen outside a widget tree), so the language
+  /// pref is read directly from `SharedPreferences` -- the same value
+  /// `LanguageProvider` itself persists to and loads from -- and the
+  /// matching generated localization class is constructed directly rather
+  /// than resolved via `AppLocalizations.of(context)`.
+  Future<String> _resolveNotificationTitle() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final languageCode = prefs.getString(AppConstants.languagePrefsKey);
+      final AppLocalizations l10n = languageCode == 'en'
+          ? AppLocalizationsEn()
+          : AppLocalizationsTa();
+      return l10n.notificationTitle;
+    } catch (e, st) {
+      AppLogger.error(
+        'Failed to resolve notification title; falling back to Tamil',
+        error: e,
+        stackTrace: st,
+      );
+      return AppLocalizationsTa().notificationTitle;
+    }
+  }
 }
