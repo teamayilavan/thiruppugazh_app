@@ -162,12 +162,17 @@ Denormalised from `reading_log` so the home screen's daily card never scans it �
 
 ### `milestones` (v5)
 
-Reserved for Phase 2 (T2.6) — not yet written by any v5 code path.
+One row per milestone ever reached, written by `DatabaseHelper.recordMilestoneIfNew` (Phase 2) via `MilestoneService`'s pure detection functions. Insert-or-ignore on `key` — a milestone is recorded (and its acknowledgment shown) exactly once, ever; see `docs/gamification-implementation-plan.md` Phase 2.
 
 | Column | Type | Notes |
 |---|---|---|
-| `key` | TEXT PK | e.g. `songs_108`, `arupadai_pazhani` |
-| `achieved_on` | TEXT | ISO 8601 timestamp |
+| `key` | TEXT PK | Three formats in use — see below |
+| `achieved_on` | TEXT | Local-date ISO string (`yyyy-MM-dd`) |
+
+**Key formats** (built in `lib/services/milestone_service.dart`):
+- `songs_<count>` — a corpus-wide completed-song-count threshold, e.g. `songs_108` (one of `AppConstants.milestoneCounts`: 6, 21, 48, 108, 216, 540, 1008, 1334).
+- `arupadai_<romanizedName>` — completion of one of the six Arupadai Veedu abodes, e.g. `arupadai_pazhani`, built from `ArupadaiAbode.romanizedName` verbatim.
+- `mandalam_<n>` — the 1-based mandalam number, e.g. `mandalam_1` for the first 48 distinct practice days ever, `mandalam_2` for 96, and so on (`AppConstants.mandalamDays` = 48). A day count, independent of the `songs_48` corpus-count key even though both can reach 48.
 
 ---
 
@@ -250,8 +255,11 @@ Reserved for Phase 2 (T2.6) — not yet written by any v5 code path.
 - `getCurrentContinuity()` — walks `practice_days` backwards from today
 - `getPracticeDaysInRange(String from, String to)`
 - `getCompletedCountByTemple()` — completed counts grouped by `songs.place`
+- `getArupadaiProgress()` → `Future<Map<String, int>>` (`database_helper.dart:1070`) — completed-song counts per Arupadai Veedu abode, keyed by `temples.name` (i.e. `ArupadaiAbode.tamilName`); built on top of `getCompletedCountByTemple()`, defaults an unvisited abode to 0
 - `getCompletedSongIds()`
 - `getAllSongIds()` — lightweight, ids only, for the daily selection service's index mapping
 - `isDayComplete(String day)` — whether `day`'s row shows at least one completed song
+- `hasMilestone(String key)` → `Future<bool>` (`database_helper.dart:1181`) — whether `key` has already been recorded; read-only check
+- `recordMilestoneIfNew(String key, String achievedOn)` → `Future<bool>` (`database_helper.dart:1207`) — insert-or-ignore into `milestones`; returns whether this call newly inserted the row (i.e. whether the acknowledgment should be shown)
 - `getAllReadingLog()`, `getAllPracticeDays()`, `getAllMilestones()` — raw rows for `BackupService` export
 - `upsertReadingLogRow(Map)`, `upsertPracticeDayRow(Map)`, `upsertMilestoneRow(Map)` — raw-row upserts for `BackupService` import

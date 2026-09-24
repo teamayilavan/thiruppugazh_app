@@ -2,6 +2,53 @@
 
 Notable changes to this project. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.6.0+8] — Phase 2 of the gamification plan: "Vow & Abode"
+
+Everything below landed after `1.5.0+7` (Phase 1, "The Daily Loop"). Implements Phase 2 of
+[`docs/gamification-implementation-plan.md`](docs/gamification-implementation-plan.md) — see
+[`docs/gamification-strategy.md`](docs/gamification-strategy.md) for the *why*. Same opt-in
+guarantee as Phase 1: everything here sits behind `PracticeSettingsProvider.enabled` (off by
+default), and turning the practice layer off restores the exact pre-gamification experience —
+no observer, no timer, no notification, no writes.
+
+### Added
+- **Opt-in daily verse notification** — offered once, via the app's own explanatory sheet, once a
+  devotee has been active for at least 3 days (never on first run). The OS permission prompt is
+  only requested after "Turn on"; "not now" or a dismiss is recorded and never asked again. Exactly
+  one notification a day, always that day's deterministic verse — never a "come back" nudge — with
+  its content generated and scheduled entirely on-device from the bundled database. Denial is fully
+  supported: the app works identically whether or not the OS permission is ever granted.
+- **Arupadai Veedu collection screen** — reached from the Library tab, a six-panel grid, one per
+  sacred abode of Murugan, each showing a determinate progress ring of completed songs out of that
+  abode's total. Panels are distinguished by icon, label and a Tamil-numeral ordinal glyph, never by
+  color, so the grid stays legible under Material You's dynamic theming. Tapping a panel opens the
+  existing temple-songs list for that abode.
+- **Per-temple reading progress** on the Temples tab — each row now shows a `completed / total`
+  count and a thin progress bar alongside the existing temple name, fetched once per screen load
+  rather than per row. Falls back to the original plain song count when the practice layer is off.
+- **Milestones engine** — eight Tamil-numbered corpus-wide thresholds (6, 21, 48, 108, 216, 540,
+  1008, 1334 completed songs — never called "levels") and six Arupadai-abode-completion milestones,
+  each acknowledged once, ever, via a plain modal sheet with culturally-framed copy — no generic
+  "level up," no invented points or XP, only a real count of hymns actually read.
+- **Mandalam completion ceremony** — reaching the 48th distinct practice day ever (a *mandalam*,
+  the traditional length of a devotional vow) gets a genuine full-screen moment instead of the usual
+  sheet, restrained and color-neutral, naming a completed practice rather than a raw day count, with
+  an optional text-only share. Counts days shown up for, not songs finished, and is independent of
+  the corpus milestone that happens to share the number 48.
+- **Offline festival calendar** — a quiet, extra line on the daily practice card on days it applies:
+  Skanda Sashti, Thai Poosam, Vaikasi Visakam, Karthigai Deepam, the monthly Karthigai nakshatram,
+  and Tuesdays (a day of the week traditionally associated with Murugan). Sourced from a bundled,
+  offline table covering 2026–2036 — every date individually looked up against drikpanchang.com and
+  cited in `lib/services/festival_service.dart` — never computed, since Tamil festival dates are
+  lunisolar and cannot be derived from Gregorian-calendar arithmetic. Genuinely absent on every other
+  day, not a blank placeholder.
+
+### Privacy
+- Nothing new leaves the device — same offline-only posture as Phase 1. The daily verse notification
+  in particular does not change the Play Store **Data Safety** declaration (still *no data
+  collected, no data shared*): its content and schedule are generated entirely on-device from the
+  bundled database, with no network call anywhere in the notification path.
+
 ## [1.5.0+7] — Phase 1 of the gamification plan: "The Daily Loop"
 
 Everything below landed after `1.4.0+6` (the mayuragiri word-separated lyrics release). Implements
