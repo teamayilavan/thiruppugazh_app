@@ -3,7 +3,7 @@
          flutter_local_notifications for the opt-in daily verse notification. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Lets flutter_local_notifications re-arm the daily verse notification
-         schedule after a device reboot (T2.2) -- without it, scheduled
+         schedule after a device reboot (T2.2); without it, scheduled
          notifications are silently lost the moment the device restarts. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <application
