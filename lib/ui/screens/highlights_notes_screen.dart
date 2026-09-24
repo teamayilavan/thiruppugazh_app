@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../data/repositories/song_repository.dart';
+import '../../providers/practice_settings_provider.dart';
 import '../../theme/app_theme.dart';
 import 'arupadai_screen.dart';
 import 'song_detail_screen.dart';
@@ -12,6 +13,29 @@ class HighlightsNotesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final tabBar = TabBar(
+      tabs: [
+        Tab(icon: const Icon(Icons.highlight), text: l10n.highlights),
+        Tab(icon: const Icon(Icons.note), text: l10n.notes),
+      ],
+    );
+
+    // Standing rule 7: with the practice layer off, this screen is exactly
+    // its pre-practice-layer self -- no Arupadai Veedu entry, and the
+    // TabBar back in `AppBar.bottom` where it always lived. Watched (not
+    // read once) so toggling the layer in Settings takes effect
+    // immediately on this always-mounted tab.
+    final practiceEnabled = context.watch<PracticeSettingsProvider>().enabled;
+    if (!practiceEnabled) {
+      return DefaultTabController(
+        length: 2,
+        child: Scaffold(
+          appBar: AppBar(title: Text(l10n.myLibrary), bottom: tabBar),
+          body: const TabBarView(children: [HighlightsList(), NotesList()]),
+        ),
+      );
+    }
+
     return DefaultTabController(
       length: 2,
       child: Scaffold(
@@ -20,12 +44,7 @@ class HighlightsNotesScreen extends StatelessWidget {
           children: [
             const _ArupadaiEntryTile(),
             const Divider(height: 1),
-            TabBar(
-              tabs: [
-                Tab(icon: const Icon(Icons.highlight), text: l10n.highlights),
-                Tab(icon: const Icon(Icons.note), text: l10n.notes),
-              ],
-            ),
+            tabBar,
             const Expanded(
               child: TabBarView(children: [HighlightsList(), NotesList()]),
             ),
