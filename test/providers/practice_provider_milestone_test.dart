@@ -143,10 +143,12 @@ void main() {
     }
     expect(provider.pendingMilestones, isEmpty);
 
-    // Deliberately not awaited between calls: both start executing their
-    // synchronous prefix (reading `_completedCount`/`getArupadaiProgress`
-    // as "previous" state) before either has reached `refresh()`, so both
-    // capture the same stale previousCompletedCount=5. This is exactly
+    // Deliberately not awaited between calls: both issue their "previous"
+    // state reads (`getTotalPracticeDays`/`getCompletedSongCount`/
+    // `getArupadaiProgress`) before either call's `recordDwell` write is
+    // processed -- the database serializes operations in the order they
+    // were issued -- so both capture the same previousCompletedCount=5.
+    // This is exactly
     // the `_markCompleteIfNeeded()` -> `_flushDwell()` (fire-and-forget)
     // then later `dispose()` -> `_flushDwell()` (also fire-and-forget)
     // shape in song_detail_screen.dart, not the sequential-await shape

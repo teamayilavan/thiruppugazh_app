@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/language_provider.dart';
 import '../../providers/lyrics_language_provider.dart';
+import '../../providers/practice_provider.dart';
 import '../../providers/practice_settings_provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/backup_service.dart';
@@ -451,6 +452,14 @@ class SettingsScreen extends StatelessWidget {
   }
 
   void _confirmAndImport(BuildContext context, AppLocalizations l10n) {
+    // Read up front, from this screen's own context: the import runs after
+    // the confirmation dialog (whose context is gone by then) and a file
+    // picker, and the provider's cached progress must be refreshed once the
+    // restored practice history lands.
+    final practiceProvider = Provider.of<PracticeProvider>(
+      context,
+      listen: false,
+    );
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -464,7 +473,10 @@ class SettingsScreen extends StatelessWidget {
           FilledButton(
             onPressed: () {
               Navigator.pop(context); // Close dialog
-              BackupService().importData(context);
+              BackupService().importData(
+                context,
+                practiceProvider: practiceProvider,
+              );
             },
             child: Text(l10n.yes),
           ),

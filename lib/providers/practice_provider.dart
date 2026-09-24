@@ -74,13 +74,23 @@ class PracticeProvider with ChangeNotifier {
     bool completed,
   ) async {
     // Snapshot "before" state ahead of the write -- milestone detection
-    // (T6) needs a before/after pair, and both counts must be read before
-    // recordDwell changes them. Skipped entirely when this call isn't a
-    // completion: an in-progress dwell flush can't cross a milestone, and
-    // a song can only be un-completed by restoring an older backup, never
-    // by this provider, so there's nothing to detect either way.
-    final previousCompletedCount = _completedCount;
-    final previousTotalDays = _totalDays;
+    // (T6/T7) needs a before/after pair, and every count must be read
+    // before recordDwell changes it. Read fresh from the database, never
+    // from this provider's cached fields: the cache can go stale behind
+    // the DB's back (e.g. `BackupService` restoring years of history
+    // mid-session), and a stale "before" would re-announce all of that
+    // older progress as milestones achieved today.
+    //
+    // Days kept are always snapshotted, since mandalam detection runs on
+    // every call (see below). The song-count and abode snapshots are
+    // skipped when this call isn't a completion: an in-progress dwell
+    // flush can't cross a corpus or abode milestone, and a song can only
+    // be un-completed by restoring an older backup, never by this
+    // provider, so there's nothing for that path to detect either way.
+    final previousTotalDays = await _db.getTotalPracticeDays();
+    final previousCompletedCount = completed
+        ? await _db.getCompletedSongCount()
+        : null;
     final previousArupadaiProgress = completed
         ? await _db.getArupadaiProgress()
         : null;
@@ -99,7 +109,7 @@ class PracticeProvider with ChangeNotifier {
 
     if (!completed) return;
     await _detectAndRecordMilestones(
-      previousCompletedCount,
+      previousCompletedCount!,
       previousArupadaiProgress!,
     );
   }

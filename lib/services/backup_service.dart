@@ -9,10 +9,14 @@ import '../data/database/database_helper.dart';
 import '../data/models/category_model.dart';
 import '../data/models/highlight_model.dart';
 import '../data/models/note_model.dart';
+import '../providers/practice_provider.dart';
 import '../utils/app_logger.dart';
 
 class BackupService {
-  final DatabaseHelper _dbHelper = DatabaseHelper();
+  BackupService({DatabaseHelper? databaseHelper})
+    : _dbHelper = databaseHelper ?? DatabaseHelper();
+
+  final DatabaseHelper _dbHelper;
 
   /// Exports user data (Favorites, Categories, Notes, Highlights) to a JSON file
   /// and prompts the user to share/save it.
@@ -91,7 +95,15 @@ class BackupService {
 
   /// Imports data from a JSON file selected by the user.
   /// Merges Categories/Favorites, Overwrites Notes/Highlights.
-  Future<void> importData(BuildContext context) async {
+  ///
+  /// Pass the app's [practiceProvider] so its cached progress is refreshed
+  /// once the restore lands (see [restoreFromMap]). Callers should read it
+  /// from their `BuildContext` *before* calling, since [context] may no
+  /// longer be mounted by the time the file picker returns.
+  Future<void> importData(
+    BuildContext context, {
+    PracticeProvider? practiceProvider,
+  }) async {
     try {
       // 1. Pick file
       FilePickerResult? result = await FilePicker.platform.pickFiles(
@@ -120,72 +132,7 @@ class BackupService {
       }
 
       // 2. Process Data
-
-      // Favorites
-      final List<dynamic> favIds = importMap['favorites'] ?? [];
-      for (final id in favIds) {
-        if (id is int) {
-          // Check if song exists first? Database toggleFavorite updates based on ID.
-          // If ID doesn't exist, update returns 0 rows. Safe.
-          await _dbHelper.toggleFavorite(id, true);
-        }
-      }
-
-      // Categories
-      final List<dynamic> cats = importMap['categories'] ?? [];
-      for (final catMap in cats) {
-        final String name = catMap['name'];
-        final List<dynamic> songs = catMap['songs'] ?? [];
-
-        // Find or Create Category
-        Category? existingCat = await _dbHelper.getCategoryByName(name);
-        int catId;
-        if (existingCat != null && existingCat.id != null) {
-          catId = existingCat.id!;
-        } else {
-          catId = await _dbHelper.createCategory(name);
-        }
-
-        // Add songs to category
-        for (final songId in songs) {
-          if (songId is int) {
-            await _dbHelper.addSongToCategory(songId, catId);
-          }
-        }
-      }
-
-      // Notes (Overwrite)
-      final List<dynamic> notesList = importMap['notes'] ?? [];
-      for (final noteMap in notesList) {
-        final note = Note.fromMap(noteMap);
-        // saveNote handles update if exists
-        await _dbHelper.saveNote(note);
-      }
-
-      // Highlights (Overwrite/Merge)
-      final List<dynamic> highlightsList = importMap['highlights'] ?? [];
-      for (final hlMap in highlightsList) {
-        final hl = Highlight.fromMap(hlMap);
-        // Remove existing for this verse to "overwrite"
-        await _dbHelper.removeHighlight(hl.songId, hl.verseIndex);
-        await _dbHelper.addHighlight(hl);
-      }
-
-      // Practice data (T1.8, absent in a v1 backup -- ?? [] covers that)
-      final List<dynamic> readingLogList = importMap['reading_log'] ?? [];
-      for (final row in readingLogList) {
-        await _dbHelper.upsertReadingLogRow(Map<String, dynamic>.from(row));
-      }
-
-      final List<dynamic> practiceDaysList = importMap['practice_days'] ?? [];
-      for (final row in practiceDaysList) {
-        await _dbHelper.upsertPracticeDayRow(Map<String, dynamic>.from(row));
-      }
-
-      final List<dynamic> milestonesList = importMap['milestones'] ?? [];
-      for (final row in milestonesList) {
-        await _dbHelper.upsertMilestoneRow(Map<String, dynamic>.from(row));
-      }
+      await restoreFromMap(importMap, practiceProvider: practiceProvider);
 
       // Close progress dialog
       if (context.mounted) {
@@ -206,6 +153,90 @@ class BackupService {
         );
       }
     }
+  }
+
+  /// Writes an already-validated, decoded backup map into the database:
+  /// merges Categories/Favorites, overwrites Notes/Highlights, and upserts
+  /// the practice tables. Split out of [importData] (which owns the file
+  /// picker and dialogs) so the restore itself can be exercised in tests.
+  ///
+  /// The practice rows are written straight to the database, behind
+  /// [practiceProvider]'s back, so it is refreshed afterwards -- otherwise
+  /// its cached counts (completed songs, days kept, continuity) stay at
+  /// their pre-import values for the rest of the session. The restored
+  /// history deliberately produces no milestone acknowledgments: those are
+  /// a forward-looking moment, never backfilled from older progress.
+  Future<void> restoreFromMap(
+    Map<String, dynamic> importMap, {
+    PracticeProvider? practiceProvider,
+  }) async {
+    // Favorites
+    final List<dynamic> favIds = importMap['favorites'] ?? [];
+    for (final id in favIds) {
+      if (id is int) {
+        // Check if song exists first? Database toggleFavorite updates based on ID.
+        // If ID doesn't exist, update returns 0 rows. Safe.
+        await _dbHelper.toggleFavorite(id, true);
+      }
+    }
+
+    // Categories
+    final List<dynamic> cats = importMap['categories'] ?? [];
+    for (final catMap in cats) {
+      final String name = catMap['name'];
+      final List<dynamic> songs = catMap['songs'] ?? [];
+
+      // Find or Create Category
+      Category? existingCat = await _dbHelper.getCategoryByName(name);
+      int catId;
+      if (existingCat != null && existingCat.id != null) {
+        catId = existingCat.id!;
+      } else {
+        catId = await _dbHelper.createCategory(name);
+      }
+
+      // Add songs to category
+      for (final songId in songs) {
+        if (songId is int) {
+          await _dbHelper.addSongToCategory(songId, catId);
+        }
+      }
+    }
+
+    // Notes (Overwrite)
+    final List<dynamic> notesList = importMap['notes'] ?? [];
+    for (final noteMap in notesList) {
+      final note = Note.fromMap(noteMap);
+      // saveNote handles update if exists
+      await _dbHelper.saveNote(note);
+    }
+
+    // Highlights (Overwrite/Merge)
+    final List<dynamic> highlightsList = importMap['highlights'] ?? [];
+    for (final hlMap in highlightsList) {
+      final hl = Highlight.fromMap(hlMap);
+      // Remove existing for this verse to "overwrite"
+      await _dbHelper.removeHighlight(hl.songId, hl.verseIndex);
+      await _dbHelper.addHighlight(hl);
+    }
+
+    // Practice data (T1.8, absent in a v1 backup -- ?? [] covers that)
+    final List<dynamic> readingLogList = importMap['reading_log'] ?? [];
+    for (final row in readingLogList) {
+      await _dbHelper.upsertReadingLogRow(Map<String, dynamic>.from(row));
+    }
+
+    final List<dynamic> practiceDaysList = importMap['practice_days'] ?? [];
+    for (final row in practiceDaysList) {
+      await _dbHelper.upsertPracticeDayRow(Map<String, dynamic>.from(row));
+    }
+
+    final List<dynamic> milestonesList = importMap['milestones'] ?? [];
+    for (final row in milestonesList) {
+      await _dbHelper.upsertMilestoneRow(Map<String, dynamic>.from(row));
+    }
+
+    await practiceProvider?.refresh();
   }
 
   void _validateBackupMap(Map<String, dynamic> map) {
