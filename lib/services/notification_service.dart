@@ -240,10 +240,22 @@ class NotificationService {
     }
   }
 
-  /// Cancels every notification this feature may have scheduled.
+  /// Cancels every notification this feature may have scheduled. Called
+  /// on its own (not just via [scheduleDaily]) from opt-out paths -- the
+  /// day-3 "Not now" answer, turning the practice layer off -- so it
+  /// initializes the plugin itself and never throws into the caller.
   Future<void> cancelAll() async {
-    for (var offset = 0; offset < _windowDays; offset++) {
-      await _plugin.cancel(id: _baseNotificationId + offset);
+    try {
+      await _ensureInitialized();
+      for (var offset = 0; offset < _windowDays; offset++) {
+        await _plugin.cancel(id: _baseNotificationId + offset);
+      }
+    } catch (e, st) {
+      AppLogger.error(
+        'Failed to cancel daily verse notifications',
+        error: e,
+        stackTrace: st,
+      );
     }
   }
 

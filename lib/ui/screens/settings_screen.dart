@@ -11,7 +11,15 @@ import '../../services/notification_service.dart';
 import 'privacy_policy_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({super.key, this.notificationService});
+
+  /// Injected only by tests (to observe scheduling without a real
+  /// platform); production leaves this null and gets a fresh
+  /// [NotificationService] per call, as before.
+  final NotificationService? notificationService;
+
+  NotificationService get _notifications =>
+      notificationService ?? NotificationService();
 
   static final Uri _githubRepoUrl = Uri.parse(
     'https://github.com/teamayilavan/thiruppugazh_app',
@@ -235,14 +243,20 @@ class SettingsScreen extends StatelessWidget {
   ) async {
     await provider.setEnabled(value);
     if (!value) {
-      await NotificationService().cancelAll();
+      await _notifications.cancelAll();
     }
   }
 
   /// Lets the devotee change the daily verse notification's fire time.
-  /// Harmless to call even when the OS permission was never granted (or
-  /// was denied) -- scheduling always succeeds either way (standing rule:
-  /// the app works identically with or without notification permission).
+  /// The chosen time is always saved -- a devotee may set it ahead of ever
+  /// opting in -- but notifications are only (re)scheduled when they
+  /// actually said "Turn on" in the day-3 sheet
+  /// ([PracticeSettingsProvider.notifyOptedIn]). This tile is visible
+  /// whenever the practice layer is on, including before the ask and
+  /// after "Not now", so touching the picker must never stand in for
+  /// consent. Once opted in, scheduling is harmless even when the OS
+  /// permission was later denied (standing rule: the app works identically
+  /// with or without notification permission).
   Future<void> _pickReminderTime(
     BuildContext context,
     PracticeSettingsProvider provider,
@@ -253,7 +267,9 @@ class SettingsScreen extends StatelessWidget {
     );
     if (picked == null) return;
     await provider.setReminderTime(picked);
-    await NotificationService().scheduleDaily(picked);
+    if (provider.notifyOptedIn) {
+      await _notifications.scheduleDaily(picked);
+    }
   }
 
   Future<void> _launchGitHubRepo(BuildContext context) async {

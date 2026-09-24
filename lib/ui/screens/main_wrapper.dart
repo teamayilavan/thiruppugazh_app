@@ -21,6 +21,29 @@ import '../widgets/notification_intro_sheet.dart';
 import '../widgets/milestone_sheet.dart';
 import 'mandalam_complete_screen.dart';
 
+/// Applies the devotee's answer to the day-3 notification sheet (T2.2):
+/// records that the ask happened (either way -- it is never shown twice)
+/// and the answer itself, then schedules only on "Turn on". "Not now" (or
+/// a dismiss) also cancels this feature's notifications as a safeguard,
+/// so nothing scheduled before the answer can outlive a "no". Factored out
+/// of `_MainWrapperState` so the consent handling can be tested with a
+/// spy [NotificationService] instead of a real platform.
+@visibleForTesting
+Future<void> applyNotificationIntroAnswer({
+  required bool wantsNotifications,
+  required PracticeSettingsProvider settings,
+  required NotificationService service,
+}) async {
+  await settings.setNotifyAsked(true);
+  await settings.setNotifyOptedIn(wantsNotifications);
+  if (wantsNotifications) {
+    await service.requestPermission();
+    await service.scheduleDaily(settings.reminderTime);
+  } else {
+    await service.cancelAll();
+  }
+}
+
 class MainWrapper extends StatefulWidget {
   const MainWrapper({super.key});
 
@@ -133,12 +156,11 @@ class _MainWrapperState extends State<MainWrapper> {
       // on. (Pre-Android-13 devices report notifications as OS-enabled by
       // default even when this app never asked and the devotee said no,
       // so OS state alone is not a valid stand-in for consent.)
-      await settings.setNotifyAsked(true);
-      await settings.setNotifyOptedIn(wantsNotifications);
-      if (wantsNotifications) {
-        await service.requestPermission();
-        await service.scheduleDaily(settings.reminderTime);
-      }
+      await applyNotificationIntroAnswer(
+        wantsNotifications: wantsNotifications,
+        settings: settings,
+        service: service,
+      );
       return;
     }
 
