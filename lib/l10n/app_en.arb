@@ -213,5 +213,12 @@
   "milestoneArupadaiBody": "You have read every surviving hymn of {abode}, one of the six Arupadai Veedu — the sacred abodes of Lord Murugan.",
   "mandalamCompleteTitle": "Mandalam {count}, complete",
   "mandalamCompleteBody": "Forty-eight days of steady practice, however each day went — a mandalam, the traditional length of a vow. This counts the days you returned, not the hymns you read.",
-  "mandalamCompleteShareText": "I completed a mandalam of practice with Thiruppugazh — forty-eight days of steady return."
+  "mandalamCompleteShareText": "I completed a mandalam of practice with Thiruppugazh — forty-eight days of steady return.",
+
+  "festivalSkandaSashti": "Skanda Sashti",
+  "festivalThaiPoosam": "Thai Poosam",
+  "festivalVaikasiVisakam": "Vaikasi Visakam",
+  "festivalKarthigaiDeepam": "Karthigai Deepam",
+  "festivalKarthigaiNakshatram": "Karthigai Nakshatram",
+  "festivalTuesday": "Murugan's day"
 }

@@ -1255,6 +1255,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I completed a mandalam of practice with Thiruppugazh — forty-eight days of steady return.'**
   String get mandalamCompleteShareText;
+
+  /// No description provided for @festivalSkandaSashti.
+  ///
+  /// In en, this message translates to:
+  /// **'Skanda Sashti'**
+  String get festivalSkandaSashti;
+
+  /// No description provided for @festivalThaiPoosam.
+  ///
+  /// In en, this message translates to:
+  /// **'Thai Poosam'**
+  String get festivalThaiPoosam;
+
+  /// No description provided for @festivalVaikasiVisakam.
+  ///
+  /// In en, this message translates to:
+  /// **'Vaikasi Visakam'**
+  String get festivalVaikasiVisakam;
+
+  /// No description provided for @festivalKarthigaiDeepam.
+  ///
+  /// In en, this message translates to:
+  /// **'Karthigai Deepam'**
+  String get festivalKarthigaiDeepam;
+
+  /// No description provided for @festivalKarthigaiNakshatram.
+  ///
+  /// In en, this message translates to:
+  /// **'Karthigai Nakshatram'**
+  String get festivalKarthigaiNakshatram;
+
+  /// No description provided for @festivalTuesday.
+  ///
+  /// In en, this message translates to:
+  /// **'Murugan\'s day'**
+  String get festivalTuesday;
 }
 
 class _AppLocalizationsDelegate

@@ -630,4 +630,22 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get mandalamCompleteShareText =>
       'திருப்புகழ் பயிற்சியில் ஒரு மண்டலத்தை நிறைவு செய்தேன் — நாற்பத்தெட்டு நாட்கள் நிலையான திரும்புதல்.';
+
+  @override
+  String get festivalSkandaSashti => 'கந்த சஷ்டி';
+
+  @override
+  String get festivalThaiPoosam => 'தைப்பூசம்';
+
+  @override
+  String get festivalVaikasiVisakam => 'வைகாசி விசாகம்';
+
+  @override
+  String get festivalKarthigaiDeepam => 'கார்த்திகை தீபம்';
+
+  @override
+  String get festivalKarthigaiNakshatram => 'கார்த்திகை நட்சத்திரம்';
+
+  @override
+  String get festivalTuesday => 'முருகன் நாள்';
 }

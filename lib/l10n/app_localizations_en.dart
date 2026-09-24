@@ -627,4 +627,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mandalamCompleteShareText =>
       'I completed a mandalam of practice with Thiruppugazh — forty-eight days of steady return.';
+
+  @override
+  String get festivalSkandaSashti => 'Skanda Sashti';
+
+  @override
+  String get festivalThaiPoosam => 'Thai Poosam';
+
+  @override
+  String get festivalVaikasiVisakam => 'Vaikasi Visakam';
+
+  @override
+  String get festivalKarthigaiDeepam => 'Karthigai Deepam';
+
+  @override
+  String get festivalKarthigaiNakshatram => 'Karthigai Nakshatram';
+
+  @override
+  String get festivalTuesday => 'Murugan\'s day';
 }

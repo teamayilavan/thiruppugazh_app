@@ -7,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../../providers/lyrics_language_provider.dart';
 import '../../providers/practice_provider.dart';
 import '../../providers/practice_settings_provider.dart';
+import '../../services/festival_service.dart';
 import '../../theme/app_theme.dart';
 import '../screens/song_detail_screen.dart';
 
@@ -14,8 +15,11 @@ import '../screens/song_detail_screen.dart';
 /// [PracticeProvider.resolveTodaysHymnId] -- finishing it does not advance
 /// the pick to a new song; only the next local date does. Shown as a
 /// clean, tappable row with a quiet completed-today state. Deliberately
-/// minimal -- no date, no daily verse -- see [PracticeStatsSection] for
-/// the days-practiced/songs-read numbers, now a separate block below it.
+/// minimal -- no permanent date line, no daily verse -- see
+/// [PracticeStatsSection] for the days-practiced/songs-read numbers, now a
+/// separate block below it. The one exception (T8) is a small festival/
+/// Tuesday line, but only on the days [FestivalService.festivalFor] says
+/// one applies -- see [DailyPracticeCardBody].
 ///
 /// Returns [SizedBox.shrink] whenever the practice layer is off --
 /// standing rule 7, checked on every build so toggling Settings takes
@@ -83,9 +87,66 @@ class _DailyPracticeCardState extends State<DailyPracticeCard> {
     final hymn = _hymn;
     if (hymn == null) return const SizedBox.shrink();
 
+    final practice = context.watch<PracticeProvider>();
+    final festival = FestivalService.festivalFor(DateTime.now());
+
+    return DailyPracticeCardBody(
+      hymn: hymn,
+      festival: festival,
+      todayComplete: practice.todayComplete,
+    );
+  }
+}
+
+/// The loaded content of [DailyPracticeCard]: today's hymn row plus an
+/// optional quiet festival/Tuesday line (T8). Factored out (mirroring
+/// `ArupadaiPanelGrid`'s split from `ArupadaiScreen`) purely so widget
+/// tests can render it directly with an injected [hymn]/[festival]/
+/// [todayComplete] instead of needing the real on-device database that
+/// [DailyPracticeCard]'s async load depends on.
+class DailyPracticeCardBody extends StatelessWidget {
+  const DailyPracticeCardBody({
+    super.key,
+    required this.hymn,
+    required this.festival,
+    required this.todayComplete,
+  });
+
+  final Song hymn;
+
+  /// The festival/day name to show a quiet line for, or `null` to show
+  /// nothing extra -- see [FestivalService.festivalFor]. Never shown as a
+  /// permanent date line: on an ordinary day this stays `null` and no
+  /// extra widget is added to the tree at all.
+  final Festival? festival;
+
+  final bool todayComplete;
+
+  /// Maps a resolved [Festival] to its localized display label. No
+  /// per-festival color or icon -- standing rule 9 -- and no fallback
+  /// case: every [Festival] value must have a label, so a new enum value
+  /// added later without one is a compile error here, not a silent gap.
+  static String _festivalLabel(Festival festival, AppLocalizations l10n) {
+    switch (festival) {
+      case Festival.skandaSashti:
+        return l10n.festivalSkandaSashti;
+      case Festival.thaiPoosam:
+        return l10n.festivalThaiPoosam;
+      case Festival.vaikasiVisakam:
+        return l10n.festivalVaikasiVisakam;
+      case Festival.karthigaiDeepam:
+        return l10n.festivalKarthigaiDeepam;
+      case Festival.karthigaiNakshatram:
+        return l10n.festivalKarthigaiNakshatram;
+      case Festival.tuesday:
+        return l10n.festivalTuesday;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).extension<AppColorExtension>()!;
-    final practice = context.watch<PracticeProvider>();
     final lyricsLanguage = context
         .watch<LyricsLanguageProvider>()
         .lyricsLanguage;
@@ -94,6 +155,7 @@ class _DailyPracticeCardState extends State<DailyPracticeCard> {
         lyricsLanguage == LyricsLanguage.english && hymn.hasEnglishContent;
     final title = useEnglish ? (hymn.englishTitle ?? hymn.title) : hymn.title;
     final place = useEnglish ? (hymn.englishVenue ?? hymn.place) : hymn.place;
+    final currentFestival = festival;
 
     return Column(
       children: [
@@ -129,6 +191,12 @@ class _DailyPracticeCardState extends State<DailyPracticeCard> {
                               letterSpacing: 0.5,
                             ),
                       ),
+                      if (currentFestival != null)
+                        Text(
+                          _festivalLabel(currentFestival, l10n),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: colors.textMuted),
+                        ),
                       const SizedBox(height: 4),
                       Text(
                         title,
@@ -149,10 +217,10 @@ class _DailyPracticeCardState extends State<DailyPracticeCard> {
                 ),
                 const SizedBox(width: 8),
                 Icon(
-                  practice.todayComplete
+                  todayComplete
                       ? Icons.check_circle_outline
                       : Icons.chevron_right,
-                  color: practice.todayComplete
+                  color: todayComplete
                       ? Theme.of(context).colorScheme.primary
                       : colors.textMuted,
                 ),
