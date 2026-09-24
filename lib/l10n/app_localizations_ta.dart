@@ -617,4 +617,17 @@ class AppLocalizationsTa extends AppLocalizations {
   String milestoneArupadaiBody(Object abode) {
     return 'முருகப் பெருமானின் ஆறு படை வீடுகளில் ஒன்றான $abode-இல் உள்ள அனைத்துப் பாடல்களையும் நீங்கள் படித்துவிட்டீர்கள்.';
   }
+
+  @override
+  String mandalamCompleteTitle(Object count) {
+    return 'மண்டலம் $count நிறைவு';
+  }
+
+  @override
+  String get mandalamCompleteBody =>
+      'நாற்பத்தெட்டு நாட்கள் நிலையான பயிற்சி, ஒவ்வொரு நாளும் எப்படி இருந்தாலும் — மண்டலம், ஒரு நோன்பின் தொன்மையான அளவு. இது நீங்கள் திரும்பி வந்த நாட்களை எண்ணுகிறது, படித்த பாடல்களை அல்ல.';
+
+  @override
+  String get mandalamCompleteShareText =>
+      'திருப்புகழ் பயிற்சியில் ஒரு மண்டலத்தை நிறைவு செய்தேன் — நாற்பத்தெட்டு நாட்கள் நிலையான திரும்புதல்.';
 }

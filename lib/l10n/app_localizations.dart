@@ -1237,6 +1237,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You have read every surviving hymn of {abode}, one of the six Arupadai Veedu — the sacred abodes of Lord Murugan.'**
   String milestoneArupadaiBody(Object abode);
+
+  /// No description provided for @mandalamCompleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mandalam {count}, complete'**
+  String mandalamCompleteTitle(Object count);
+
+  /// No description provided for @mandalamCompleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Forty-eight days of steady practice, however each day went — a mandalam, the traditional length of a vow. This counts the days you returned, not the hymns you read.'**
+  String get mandalamCompleteBody;
+
+  /// No description provided for @mandalamCompleteShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'I completed a mandalam of practice with Thiruppugazh — forty-eight days of steady return.'**
+  String get mandalamCompleteShareText;
 }
 
 class _AppLocalizationsDelegate

@@ -281,4 +281,138 @@ void main() {
 
     await db.close();
   });
+
+  /// yyyy-MM-dd for [daysAgo] days before today -- mirrors
+  /// `PracticeProvider._today()` but for arbitrary past dates, so tests can
+  /// pre-populate `practice_days` with distinct historical days without
+  /// colliding with "today" (which `recordCompletion` itself writes).
+  String isoDaysAgo(int daysAgo) {
+    final date = DateTime.now().subtract(Duration(days: daysAgo));
+    final y = date.year.toString().padLeft(4, '0');
+    final m = date.month.toString().padLeft(2, '0');
+    final d = date.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
+  }
+
+  group('mandalam (T7, day-48) milestone', () {
+    test('a partial, uncompleted dwell that reaches the 48th distinct practice '
+        'day queues mandalam_1 -- mandalam detection must not be gated on '
+        '`completed`', () async {
+      final db = await DatabaseHelper().openDatabaseAtPathForTesting(
+        p.join(tempDir.path, 'mandalam_partial.db'),
+      );
+      await db.insert('songs', {'id': 1, 'title': 'One'});
+      // 47 prior distinct practice days, none of them today.
+      for (var i = 1; i <= 47; i++) {
+        await db.insert('practice_days', {
+          'day': isoDaysAgo(i),
+          'songs_completed': 0,
+          'verse_seen': 0,
+        });
+      }
+      DatabaseHelper().setDatabaseForTesting(db);
+
+      final provider = PracticeProvider(databaseHelper: DatabaseHelper());
+      await provider.ready;
+      expect(provider.totalDays, 47);
+
+      // A partial dwell -- never completes the song -- still creates
+      // today's practice_days row, landing the total on 48.
+      await provider.recordCompletion(1, 30, false);
+
+      expect(provider.totalDays, 48);
+      expect(provider.pendingMilestones, hasLength(1));
+      expect(provider.pendingMilestones.single.key, 'mandalam_1');
+      expect(provider.pendingMilestones.single.type, MilestoneType.mandalam);
+      expect(await DatabaseHelper().hasMilestone('mandalam_1'), isTrue);
+
+      await db.close();
+    });
+
+    test(
+      'does not queue mandalam_1 while still short of the 48th practice day',
+      () async {
+        final db = await DatabaseHelper().openDatabaseAtPathForTesting(
+          p.join(tempDir.path, 'mandalam_short.db'),
+        );
+        await db.insert('songs', {'id': 1, 'title': 'One'});
+        for (var i = 1; i <= 40; i++) {
+          await db.insert('practice_days', {
+            'day': isoDaysAgo(i),
+            'songs_completed': 0,
+            'verse_seen': 0,
+          });
+        }
+        DatabaseHelper().setDatabaseForTesting(db);
+
+        final provider = PracticeProvider(databaseHelper: DatabaseHelper());
+        await provider.ready;
+
+        await provider.recordCompletion(1, 30, false);
+
+        expect(provider.totalDays, 41);
+        expect(provider.pendingMilestones, isEmpty);
+
+        await db.close();
+      },
+    );
+
+    test(
+      'a completion that both finishes a song-count threshold and reaches '
+      'the 48th practice day queues both milestones -- neither is lost',
+      () async {
+        final db = await DatabaseHelper().openDatabaseAtPathForTesting(
+          p.join(tempDir.path, 'mandalam_and_corpus.db'),
+        );
+        for (var id = 1; id <= 6; id++) {
+          await db.insert('songs', {'id': id, 'title': 'Song $id'});
+        }
+        // 5 songs already completed, each on its own distinct past day --
+        // seeds previousCompletedCount=5 and contributes 5 of the 47 prior
+        // practice days, without going through the provider (which would
+        // always write "today", not a past day).
+        for (var id = 1; id <= 5; id++) {
+          final day = isoDaysAgo(id);
+          await db.insert('reading_log', {
+            'song_id': id,
+            'read_on': day,
+            'dwell_seconds': 90,
+            'completed': 1,
+          });
+          await db.insert('practice_days', {
+            'day': day,
+            'songs_completed': 1,
+            'verse_seen': 0,
+          });
+        }
+        // 42 more prior practice-only days (no completions) round the
+        // prior total to 47 -- one short of a mandalam.
+        for (var i = 6; i <= 47; i++) {
+          await db.insert('practice_days', {
+            'day': isoDaysAgo(i),
+            'songs_completed': 0,
+            'verse_seen': 0,
+          });
+        }
+        DatabaseHelper().setDatabaseForTesting(db);
+
+        final provider = PracticeProvider(databaseHelper: DatabaseHelper());
+        await provider.ready;
+        expect(provider.completedCount, 5);
+        expect(provider.totalDays, 47);
+
+        // The single completion of song 6, today, crosses both thresholds
+        // at once: completedCount 5 -> 6 (songs_6) and totalDays 47 -> 48
+        // (mandalam_1).
+        await provider.recordCompletion(6, 90, true);
+
+        expect(provider.completedCount, 6);
+        expect(provider.totalDays, 48);
+        final keys = provider.pendingMilestones.map((e) => e.key).toSet();
+        expect(keys, {'songs_6', 'mandalam_1'});
+
+        await db.close();
+      },
+    );
+  });
 }

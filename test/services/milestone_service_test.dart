@@ -183,5 +183,89 @@ void main() {
         milestoneKeyForAbode(abode),
       );
     });
+
+    test('milestoneKeyForMandalam matches MilestoneEvent.mandalam', () {
+      expect(milestoneKeyForMandalam(1), 'mandalam_1');
+      expect(MilestoneEvent.mandalam(1).key, milestoneKeyForMandalam(1));
+    });
+  });
+
+  group('detectMandalamMilestones', () {
+    test('crosses mandalam_1 at exactly 48 total practice days', () {
+      final events = detectMandalamMilestones(
+        previousTotalDays: 47,
+        newTotalDays: 48,
+      );
+      expect(events, hasLength(1));
+      expect(events.single.key, 'mandalam_1');
+      expect(events.single.type, MilestoneType.mandalam);
+      expect(events.single.count, 1);
+    });
+
+    test('crosses none while still below 48 total practice days', () {
+      final events = detectMandalamMilestones(
+        previousTotalDays: 46,
+        newTotalDays: 47,
+      );
+      expect(events, isEmpty);
+    });
+
+    test('crosses none when the total does not change', () {
+      final events = detectMandalamMilestones(
+        previousTotalDays: 48,
+        newTotalDays: 48,
+      );
+      expect(events, isEmpty);
+    });
+
+    test('crosses mandalam_2 at 96 total practice days without re-firing '
+        'mandalam_1', () {
+      final events = detectMandalamMilestones(
+        previousTotalDays: 95,
+        newTotalDays: 96,
+      );
+      expect(events, hasLength(1));
+      expect(events.single.key, 'mandalam_2');
+    });
+
+    test('a large jump (e.g. a restored backup) crosses several mandalams '
+        'at once, in ascending order', () {
+      final events = detectMandalamMilestones(
+        previousTotalDays: 10,
+        newTotalDays: 100,
+      );
+      expect(events.map((e) => e.key), ['mandalam_1', 'mandalam_2']);
+    });
+
+    test(
+      'idempotent: re-checking with the same before/after total never re-fires',
+      () {
+        final first = detectMandalamMilestones(
+          previousTotalDays: 47,
+          newTotalDays: 48,
+        );
+        expect(first, hasLength(1));
+
+        final second = detectMandalamMilestones(
+          previousTotalDays: 48,
+          newTotalDays: 48,
+        );
+        expect(second, isEmpty);
+      },
+    );
+
+    test('is a day count, independent of the songs_48 corpus-count key', () {
+      final mandalamEvents = detectMandalamMilestones(
+        previousTotalDays: 47,
+        newTotalDays: 48,
+      );
+      final corpusEvents = detectCorpusMilestones(
+        previousCompletedCount: 47,
+        newCompletedCount: 48,
+      );
+      expect(mandalamEvents.single.key, 'mandalam_1');
+      expect(corpusEvents.single.key, 'songs_48');
+      expect(mandalamEvents.single.key, isNot(corpusEvents.single.key));
+    });
   });
 }

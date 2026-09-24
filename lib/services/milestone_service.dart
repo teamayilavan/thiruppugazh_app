@@ -19,6 +19,15 @@
 ///     `'arupadai_pazhani'` -- built from [ArupadaiAbode.romanizedName]
 ///     verbatim (see [milestoneKeyForAbode]) so there is no separate
 ///     slugification step to keep in sync with `arupadai.dart`.
+///   - Mandalam (T7): `'mandalam_<n>'`, 1-based, e.g. `'mandalam_1'` for the
+///     first 48 distinct practice days ever, `'mandalam_2'` for 96, and so
+///     on -- see [detectMandalamMilestones]. This is a *day* count
+///     (`DatabaseHelper.getTotalPracticeDays()`), not the corpus-wide
+///     `'songs_48'` completion count above -- both legitimately use
+///     மண்டலம் framing, but they are independent thresholds over
+///     independent numbers, and their copy must read distinctly (see
+///     `mandalamCompleteTitle`/`Body` vs `milestoneSongs48Title`/`Body` in
+///     the ARB files).
 library;
 
 import '../constants/app_constants.dart';
@@ -32,6 +41,10 @@ enum MilestoneType {
 
   /// Completed every song in one of the six [Arupadai.abodes].
   arupadaiAbode,
+
+  /// Reached a multiple of [AppConstants.mandalamDays] distinct practice
+  /// days ever (T7) -- a day count, not a completed-song count.
+  mandalam,
 }
 
 /// One newly-crossed milestone: what to persist (`key`) and enough
@@ -49,11 +62,23 @@ class MilestoneEvent {
       abode = abode,
       key = 'arupadai_${abode.romanizedName}';
 
+  /// [number] is the 1-based mandalam number (1 for the first 48 practice
+  /// days, 2 for 96, ...) -- reuses [count] rather than adding a dedicated
+  /// field, since it plays the same "which threshold" role
+  /// [MilestoneType.corpusCount] events use it for.
+  MilestoneEvent.mandalam(int number)
+    : type = MilestoneType.mandalam,
+      count = number,
+      abode = null,
+      key = 'mandalam_$number';
+
   /// Stable identity, and the exact string persisted as `milestones.key`.
   final String key;
   final MilestoneType type;
 
-  /// Set only for [MilestoneType.corpusCount] events.
+  /// The corpus-count threshold for [MilestoneType.corpusCount] events, or
+  /// the 1-based mandalam number for [MilestoneType.mandalam] events. Set
+  /// only for those two types; `null` for [MilestoneType.arupadaiAbode].
   final int? count;
 
   /// Set only for [MilestoneType.arupadaiAbode] events.
@@ -78,6 +103,9 @@ String milestoneKeyForCount(int count) => 'songs_$count';
 /// The `milestones.key` for an abode-completion milestone.
 String milestoneKeyForAbode(ArupadaiAbode abode) =>
     'arupadai_${abode.romanizedName}';
+
+/// The `milestones.key` for a mandalam milestone ([number] is 1-based).
+String milestoneKeyForMandalam(int number) => 'mandalam_$number';
 
 /// Corpus-wide count milestones newly crossed going from
 /// [previousCompletedCount] to [newCompletedCount]. Naturally idempotent:
@@ -120,6 +148,32 @@ List<MilestoneEvent> detectArupadaiMilestones({
     final after = newProgress[abode.tamilName] ?? 0;
     if (before < abode.songCount && after >= abode.songCount) {
       events.add(MilestoneEvent.arupadaiAbode(abode));
+    }
+  }
+  return events;
+}
+
+/// Mandalam milestones newly crossed going from [previousTotalDays] to
+/// [newTotalDays] -- the permanent, never-reset count of distinct calendar
+/// days that have ever had at least one recorded dwell
+/// (`DatabaseHelper.getTotalPracticeDays()`), *not* a completed-song count
+/// and *not* a consecutive streak. Same before-below/after-at-or-above
+/// crossing shape as [detectCorpusMilestones], generalized to every
+/// multiple of [AppConstants.mandalamDays] (48, 96, 144, ...) so a second
+/// mandalam is detected the same way without new code, and a large jump
+/// (e.g. a restored backup) can cross several at once, returned in
+/// ascending order -- in ordinary single-day-at-a-time use this returns at
+/// most one event, exactly like [detectCorpusMilestones].
+List<MilestoneEvent> detectMandalamMilestones({
+  required int previousTotalDays,
+  required int newTotalDays,
+}) {
+  final events = <MilestoneEvent>[];
+  final highestPossible = newTotalDays ~/ AppConstants.mandalamDays;
+  for (var number = 1; number <= highestPossible; number++) {
+    final threshold = number * AppConstants.mandalamDays;
+    if (previousTotalDays < threshold && newTotalDays >= threshold) {
+      events.add(MilestoneEvent.mandalam(number));
     }
   }
   return events;

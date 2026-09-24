@@ -210,5 +210,8 @@
   "milestoneSongs1334Title": "1,334 hymns",
   "milestoneSongs1334Body": "Arunagirinathar composed over sixteen thousand hymns. 1,334 survived to us. You have now read every one.",
   "milestoneArupadaiTitle": "{abode}, completed",
-  "milestoneArupadaiBody": "You have read every surviving hymn of {abode}, one of the six Arupadai Veedu — the sacred abodes of Lord Murugan."
+  "milestoneArupadaiBody": "You have read every surviving hymn of {abode}, one of the six Arupadai Veedu — the sacred abodes of Lord Murugan.",
+  "mandalamCompleteTitle": "Mandalam {count}, complete",
+  "mandalamCompleteBody": "Forty-eight days of steady practice, however each day went — a mandalam, the traditional length of a vow. This counts the days you returned, not the hymns you read.",
+  "mandalamCompleteShareText": "I completed a mandalam of practice with Thiruppugazh — forty-eight days of steady return."
 }

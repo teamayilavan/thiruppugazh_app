@@ -614,4 +614,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String milestoneArupadaiBody(Object abode) {
     return 'You have read every surviving hymn of $abode, one of the six Arupadai Veedu — the sacred abodes of Lord Murugan.';
   }
+
+  @override
+  String mandalamCompleteTitle(Object count) {
+    return 'Mandalam $count, complete';
+  }
+
+  @override
+  String get mandalamCompleteBody =>
+      'Forty-eight days of steady practice, however each day went — a mandalam, the traditional length of a vow. This counts the days you returned, not the hymns you read.';
+
+  @override
+  String get mandalamCompleteShareText =>
+      'I completed a mandalam of practice with Thiruppugazh — forty-eight days of steady return.';
 }

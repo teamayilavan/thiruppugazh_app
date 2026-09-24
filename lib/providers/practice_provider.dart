@@ -80,12 +80,22 @@ class PracticeProvider with ChangeNotifier {
     // a song can only be un-completed by restoring an older backup, never
     // by this provider, so there's nothing to detect either way.
     final previousCompletedCount = _completedCount;
+    final previousTotalDays = _totalDays;
     final previousArupadaiProgress = completed
         ? await _db.getArupadaiProgress()
         : null;
 
     await _db.recordDwell(songId, _today(), dwellSeconds, completed);
     await refresh();
+
+    // Mandalam (T7) detection runs regardless of `completed`: a partial,
+    // uncompleted dwell still creates/updates today's `practice_days` row
+    // (see `recordDwell`'s doc comment), so the 48th distinct practice day
+    // can be reached on a call that never completes a song. Gating this on
+    // `completed` -- like the corpus/abode detection just below, which
+    // legitimately can't cross without a completion -- would silently miss
+    // that day.
+    await _detectAndRecordMandalamMilestones(previousTotalDays);
 
     if (!completed) return;
     await _detectAndRecordMilestones(
@@ -118,6 +128,30 @@ class PracticeProvider with ChangeNotifier {
     final today = _today();
     var queued = false;
     for (final event in [...corpusEvents, ...abodeEvents]) {
+      final isNew = await _db.recordMilestoneIfNew(event.key, today);
+      if (isNew) {
+        _pendingMilestones.add(event);
+        queued = true;
+      }
+    }
+    if (queued) notifyListeners();
+  }
+
+  /// Persists and queues any newly-crossed mandalam milestone (T7), the
+  /// same insert-or-ignore + queue pattern as [_detectAndRecordMilestones]
+  /// but kept as its own method since it's called unconditionally from
+  /// [recordCompletion] -- see that call site's comment for why it must
+  /// not be gated on `completed`.
+  Future<void> _detectAndRecordMandalamMilestones(int previousTotalDays) async {
+    final events = detectMandalamMilestones(
+      previousTotalDays: previousTotalDays,
+      newTotalDays: _totalDays,
+    );
+    if (events.isEmpty) return;
+
+    final today = _today();
+    var queued = false;
+    for (final event in events) {
       final isNew = await _db.recordMilestoneIfNew(event.key, today);
       if (isNew) {
         _pendingMilestones.add(event);

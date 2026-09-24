@@ -15,9 +15,11 @@ import '../../constants/app_constants.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/practice_provider.dart';
 import '../../providers/practice_settings_provider.dart';
+import '../../services/milestone_service.dart';
 import '../../services/notification_service.dart';
 import '../widgets/notification_intro_sheet.dart';
 import '../widgets/milestone_sheet.dart';
+import 'mandalam_complete_screen.dart';
 
 class MainWrapper extends StatefulWidget {
   const MainWrapper({super.key});
@@ -150,21 +152,36 @@ class _MainWrapperState extends State<MainWrapper> {
     }
   }
 
-  /// Shows the oldest queued milestone acknowledgment (T6), one at a time.
-  /// [PracticeProvider] stays alive (and provided) for the whole app
+  /// Shows the oldest queued milestone acknowledgment (T6/T7), one at a
+  /// time. [PracticeProvider] stays alive (and provided) for the whole app
   /// session regardless of which route is on top, so watching it here --
   /// the same host that already handles the one-time notification-intro
   /// sheet -- surfaces a milestone reached from any screen, not just the
   /// one that happened to be visible when the completion was recorded.
   /// `_milestoneSheetShowing` guards against a rebuild re-triggering this
-  /// while a sheet is already open; `consumePendingMilestone` after the
-  /// sheet closes both marks this one handled and (via its own
+  /// while a sheet/screen is already open; `consumePendingMilestone` after
+  /// it closes both marks this one handled and (via its own
   /// `notifyListeners`) triggers the next rebuild if another is queued.
+  ///
+  /// A mandalam milestone (T7) is "the key retention checkpoint" per the
+  /// plan, so it gets a genuine full-screen moment -- pushed via
+  /// `Navigator`, not the modal `showMilestoneSheet` every other milestone
+  /// type uses.
   Future<void> _maybeShowPendingMilestone(PracticeProvider practice) async {
     if (_milestoneSheetShowing || practice.pendingMilestones.isEmpty) return;
     _milestoneSheetShowing = true;
     if (mounted) {
-      await showMilestoneSheet(context, practice.pendingMilestones.first);
+      final milestone = practice.pendingMilestones.first;
+      if (milestone.type == MilestoneType.mandalam) {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            fullscreenDialog: true,
+            builder: (context) => MandalamCompleteScreen(milestone: milestone),
+          ),
+        );
+      } else {
+        await showMilestoneSheet(context, milestone);
+      }
       practice.consumePendingMilestone();
     }
     _milestoneSheetShowing = false;
