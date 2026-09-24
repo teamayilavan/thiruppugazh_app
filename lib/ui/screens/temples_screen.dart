@@ -2,44 +2,63 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../data/database/database_helper.dart';
 import '../../providers/lyrics_language_provider.dart';
+import '../../providers/practice_provider.dart';
 import '../../providers/practice_settings_provider.dart';
 import '../../theme/app_theme.dart';
 import 'temple_songs_screen.dart';
 import '../../l10n/app_localizations.dart';
 
+/// Everything [TemplesScreen] renders: the temple rows plus completed-song
+/// counts keyed by temple, loaded together in one batch.
+typedef TemplesData = ({
+  List<Map<String, dynamic>> temples,
+  Map<String, int> completedByTemple,
+});
+
 class TemplesScreen extends StatefulWidget {
-  const TemplesScreen({super.key});
+  const TemplesScreen({super.key, this.loadTemples});
+
+  /// Injected only by tests (to count and control loads without a real
+  /// database); production leaves this null and uses the batched
+  /// [DatabaseHelper] queries.
+  final Future<TemplesData> Function()? loadTemples;
 
   @override
   State<TemplesScreen> createState() => _TemplesScreenState();
 }
 
 class _TemplesScreenState extends State<TemplesScreen> {
-  late Future<
-    ({List<Map<String, dynamic>> temples, Map<String, int> completedByTemple})
-  >
-  _templesFuture;
+  late Future<TemplesData> _templesFuture;
   final ScrollController _scrollController = ScrollController();
 
-  @override
-  void initState() {
-    super.initState();
-    _refreshTemples();
-  }
+  /// The [PracticeProvider.completedCount] the current [_templesFuture]
+  /// was loaded for; null before the first load.
+  int? _loadedForCompletedCount;
 
-  void _refreshTemples() {
-    setState(() {
-      _templesFuture = _loadTemples();
-    });
+  /// This screen lives in `MainWrapper`'s `IndexedStack`, so it is built
+  /// once per app session and never remounted by switching tabs -- a
+  /// one-shot `initState` load would freeze every progress bar until the
+  /// next app restart. Instead this depends on [PracticeProvider] and
+  /// reloads (one batched pair of queries, as before) whenever its
+  /// completed-song count actually changes -- any completion anywhere in
+  /// the app -- ignoring the provider's other notifications.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final completedCount = Provider.of<PracticeProvider>(
+      context,
+    ).completedCount;
+    if (completedCount == _loadedForCompletedCount) return;
+    _loadedForCompletedCount = completedCount;
+    _templesFuture = _loadTemples();
   }
 
   // Batched: one getAllTemples() + one getCompletedCountByTemple() call for
   // the whole screen, not one progress query per row (standing rule for
   // this task).
-  Future<
-    ({List<Map<String, dynamic>> temples, Map<String, int> completedByTemple})
-  >
-  _loadTemples() async {
+  Future<TemplesData> _loadTemples() async {
+    final injected = widget.loadTemples;
+    if (injected != null) return injected();
     final db = DatabaseHelper();
     final results = await Future.wait([
       db.getAllTemples(),
@@ -65,45 +84,43 @@ class _TemplesScreenState extends State<TemplesScreen> {
 
     return Scaffold(
       appBar: AppBar(title: Text(AppLocalizations.of(context)!.temples)),
-      body:
-          FutureBuilder<
-            ({
-              List<Map<String, dynamic>> temples,
-              Map<String, int> completedByTemple,
-            })
-          >(
-            future: _templesFuture,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
-              }
+      body: FutureBuilder<TemplesData>(
+        future: _templesFuture,
+        builder: (context, snapshot) {
+          // Spinner only for the very first load: a reload keeps showing the
+          // previous data (FutureBuilder retains it) until the fresh counts
+          // land, so the list never flashes or loses its scroll position.
+          if (snapshot.connectionState == ConnectionState.waiting &&
+              !snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
 
-              if (snapshot.hasError) {
-                return Center(
-                  child: Text(
-                    '${AppLocalizations.of(context)!.anErrorOccurred}: ${snapshot.error}',
-                  ),
-                );
-              }
+          if (snapshot.hasError) {
+            return Center(
+              child: Text(
+                '${AppLocalizations.of(context)!.anErrorOccurred}: ${snapshot.error}',
+              ),
+            );
+          }
 
-              final temples = snapshot.data?.temples ?? [];
-              final completedByTemple =
-                  snapshot.data?.completedByTemple ?? const {};
+          final temples = snapshot.data?.temples ?? [];
+          final completedByTemple =
+              snapshot.data?.completedByTemple ?? const {};
 
-              if (temples.isEmpty) {
-                return Center(
-                  child: Text(AppLocalizations.of(context)!.noTemplesFound),
-                );
-              }
+          if (temples.isEmpty) {
+            return Center(
+              child: Text(AppLocalizations.of(context)!.noTemplesFound),
+            );
+          }
 
-              return TemplesListView(
-                temples: temples,
-                completedByTemple: completedByTemple,
-                progressEnabled: progressEnabled,
-                scrollController: _scrollController,
-              );
-            },
-          ),
+          return TemplesListView(
+            temples: temples,
+            completedByTemple: completedByTemple,
+            progressEnabled: progressEnabled,
+            scrollController: _scrollController,
+          );
+        },
+      ),
     );
   }
 }

@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:thiruppugazh/constants/app_constants.dart';
 import 'package:thiruppugazh/l10n/app_localizations.dart';
 import 'package:thiruppugazh/providers/lyrics_language_provider.dart';
+import 'package:thiruppugazh/providers/practice_provider.dart';
+import 'package:thiruppugazh/providers/practice_settings_provider.dart';
 import 'package:thiruppugazh/ui/screens/temple_songs_screen.dart';
 import 'package:thiruppugazh/ui/screens/temples_screen.dart';
 
@@ -32,6 +35,29 @@ Widget _wrapped({
       ),
     ),
   );
+}
+
+/// A [PracticeProvider] whose [completedCount] the test sets directly --
+/// [refresh] is a no-op, so no database is ever touched.
+class _FakePracticeProvider extends PracticeProvider {
+  int _count = 0;
+
+  @override
+  int get completedCount => _count;
+
+  @override
+  Future<void> refresh() async {}
+
+  /// What a real `recordCompletion` -> `refresh` does to listeners when
+  /// a new song is completed.
+  void completeOneMore() {
+    _count++;
+    notifyListeners();
+  }
+
+  /// A notify that doesn't change [completedCount] (e.g. a milestone
+  /// being consumed, or a partial dwell flush).
+  void notifyWithoutChange() => notifyListeners();
 }
 
 void main() {
@@ -138,6 +164,63 @@ void main() {
       // No progress text or bar, even though completion data exists.
       expect(find.text('4 / 10'), findsNothing);
       expect(find.byType(LinearProgressIndicator), findsNothing);
+    });
+  });
+
+  group('full TemplesScreen inside the always-mounted IndexedStack (I1)', () {
+    testWidgets('per-temple progress reloads when completedCount changes, '
+        'without remounting the screen', (tester) async {
+      SharedPreferences.setMockInitialValues({
+        AppConstants.practiceEnabledPrefsKey: true,
+      });
+      final practice = _FakePracticeProvider();
+      var completedAtTemple = 4;
+      var loads = 0;
+      Future<TemplesData> load() async {
+        loads++;
+        return (
+          temples: temples,
+          completedByTemple: {'திருப்பரங்குன்றம்': completedAtTemple},
+        );
+      }
+
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider(create: (_) => LyricsLanguageProvider()),
+            ChangeNotifierProvider(create: (_) => PracticeSettingsProvider()),
+            ChangeNotifierProvider<PracticeProvider>.value(value: practice),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: TemplesScreen(loadTemples: load),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('4 / 10'), findsOneWidget);
+      final stateBefore = tester.state(find.byType(TemplesScreen));
+      final loadsBefore = loads;
+
+      // A song from this temple is completed elsewhere in the app.
+      completedAtTemple = 5;
+      practice.completeOneMore();
+      await tester.pumpAndSettle();
+
+      expect(find.text('5 / 10'), findsOneWidget);
+      expect(find.text('4 / 10'), findsNothing);
+      expect(loads, loadsBefore + 1, reason: 'exactly one batched reload');
+      expect(
+        identical(tester.state(find.byType(TemplesScreen)), stateBefore),
+        isTrue,
+        reason: 'must update in place -- IndexedStack never remounts it',
+      );
+
+      // A notify that doesn't change completedCount must not re-query.
+      practice.notifyWithoutChange();
+      await tester.pumpAndSettle();
+      expect(loads, loadsBefore + 1);
     });
   });
 }

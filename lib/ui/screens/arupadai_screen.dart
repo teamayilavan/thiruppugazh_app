@@ -5,6 +5,7 @@ import '../../constants/arupadai.dart';
 import '../../data/database/database_helper.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/lyrics_language_provider.dart';
+import '../../providers/practice_provider.dart';
 import '../../theme/app_theme.dart';
 import 'temple_songs_screen.dart';
 
@@ -35,7 +36,12 @@ const List<String> _abodeOrdinals = ['௧', '௨', '௩', '௪', '௫', '௬'];
 /// `highlights_notes_screen.dart` -- this is never a bottom-navigation
 /// tab of its own.
 class ArupadaiScreen extends StatefulWidget {
-  const ArupadaiScreen({super.key});
+  const ArupadaiScreen({super.key, this.loadProgress});
+
+  /// Injected only by tests (to count and control loads without a real
+  /// database); production leaves this null and uses
+  /// `DatabaseHelper.getArupadaiProgress()`.
+  final Future<Map<String, int>> Function()? loadProgress;
 
   @override
   State<ArupadaiScreen> createState() => _ArupadaiScreenState();
@@ -44,10 +50,31 @@ class ArupadaiScreen extends StatefulWidget {
 class _ArupadaiScreenState extends State<ArupadaiScreen> {
   late Future<Map<String, int>> _progressFuture;
 
+  /// The [PracticeProvider.completedCount] the current [_progressFuture]
+  /// was loaded for; null before the first load.
+  int? _loadedForCompletedCount;
+
+  /// This route stays mounted underneath the abode's song list and the
+  /// song itself, so a devotee who taps a panel, finishes a song, and
+  /// comes back returns to this same State -- a one-shot `initState` load
+  /// would show a stale ring. Depends on [PracticeProvider] and reloads
+  /// whenever its completed-song count actually changes, ignoring the
+  /// provider's other notifications.
   @override
-  void initState() {
-    super.initState();
-    _progressFuture = DatabaseHelper().getArupadaiProgress();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final completedCount = Provider.of<PracticeProvider>(
+      context,
+    ).completedCount;
+    if (completedCount == _loadedForCompletedCount) return;
+    _loadedForCompletedCount = completedCount;
+    _progressFuture = _loadProgress();
+  }
+
+  Future<Map<String, int>> _loadProgress() {
+    final injected = widget.loadProgress;
+    if (injected != null) return injected();
+    return DatabaseHelper().getArupadaiProgress();
   }
 
   @override
@@ -58,7 +85,11 @@ class _ArupadaiScreenState extends State<ArupadaiScreen> {
       body: FutureBuilder<Map<String, int>>(
         future: _progressFuture,
         builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
+          // Spinner only for the very first load: a reload keeps the previous
+          // rings (FutureBuilder retains the data) until the fresh counts land,
+          // so the grid never flashes.
+          if (snapshot.connectionState == ConnectionState.waiting &&
+              !snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError) {

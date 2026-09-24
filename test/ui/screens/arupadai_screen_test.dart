@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thiruppugazh/constants/arupadai.dart';
 import 'package:thiruppugazh/l10n/app_localizations.dart';
 import 'package:thiruppugazh/providers/lyrics_language_provider.dart';
+import 'package:thiruppugazh/providers/practice_provider.dart';
 import 'package:thiruppugazh/ui/screens/arupadai_screen.dart';
 import 'package:thiruppugazh/ui/screens/temple_songs_screen.dart';
 
@@ -21,6 +22,23 @@ Widget _wrapped(Map<String, int> progress) {
       home: Scaffold(body: ArupadaiPanelGrid(progress: progress)),
     ),
   );
+}
+
+/// A [PracticeProvider] whose [completedCount] the test sets directly --
+/// [refresh] is a no-op, so no database is ever touched.
+class _FakePracticeProvider extends PracticeProvider {
+  int _count = 0;
+
+  @override
+  int get completedCount => _count;
+
+  @override
+  Future<void> refresh() async {}
+
+  void completeOneMore() {
+    _count++;
+    notifyListeners();
+  }
 }
 
 void main() {
@@ -112,5 +130,50 @@ void main() {
     );
     expect(screen.templeName, targetAbode.tamilName);
     expect(screen.templeDisplayName, targetAbode.tamilName);
+  });
+
+  testWidgets('full ArupadaiScreen: rings reload when completedCount changes '
+      'while the screen stays open, without a remount (I1)', (tester) async {
+    await useTallSurface(tester);
+    final practice = _FakePracticeProvider();
+    final firstAbode = Arupadai.abodes[0];
+    var progress = buildProgress();
+    var loads = 0;
+    Future<Map<String, int>> load() async {
+      loads++;
+      return Map.of(progress);
+    }
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => LyricsLanguageProvider()),
+          ChangeNotifierProvider<PracticeProvider>.value(value: practice),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: ArupadaiScreen(loadProgress: load),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('3 / ${firstAbode.songCount}'), findsOneWidget);
+    final stateBefore = tester.state(find.byType(ArupadaiScreen));
+    final loadsBefore = loads;
+
+    // The devotee opens this abode from its panel, finishes a song, and
+    // comes back -- this route was never popped, so it never remounts.
+    progress = {...progress, firstAbode.tamilName: 4};
+    practice.completeOneMore();
+    await tester.pumpAndSettle();
+
+    expect(find.text('4 / ${firstAbode.songCount}'), findsOneWidget);
+    expect(find.text('3 / ${firstAbode.songCount}'), findsNothing);
+    expect(loads, loadsBefore + 1);
+    expect(
+      identical(tester.state(find.byType(ArupadaiScreen)), stateBefore),
+      isTrue,
+    );
   });
 }
