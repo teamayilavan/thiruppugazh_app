@@ -119,6 +119,33 @@ void main() {
     expect(find.text('teamayilavan@gmail.com'), findsOneWidget);
   });
 
+  testWidgets('Keep screen on: switch level with its title, hint below', (
+    tester,
+  ) async {
+    await _pumpTall(tester);
+    await tester.pumpAndSettle();
+    final title = find.text('Keep the screen on while reading');
+    final hint = find.textContaining('Stops the screen from dimming');
+    final toggle = find.descendant(
+      of: find.byKey(const ValueKey('keep_screen_on_switch')),
+      matching: find.byType(Switch),
+    );
+    expect(
+      (tester.getCenter(toggle).dy - tester.getCenter(title).dy).abs(),
+      lessThan(4),
+    );
+    expect(
+      tester.getTopLeft(hint).dy,
+      greaterThan(tester.getBottomLeft(title).dy),
+    );
+    expect(tester.getTopLeft(hint).dx, tester.getTopLeft(title).dx);
+
+    expect(tester.widget<Switch>(toggle).value, isFalse);
+    await tester.tap(title);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(toggle).value, isTrue);
+  });
+
   testWidgets('shows the installed version at the bottom', (tester) async {
     PackageInfo.setMockInitialValues(
       appName: 'Thiruppugazh',

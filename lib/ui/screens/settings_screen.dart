@@ -94,12 +94,33 @@ class SettingsScreen extends StatelessWidget {
             SectionLabel(l10n.sectionReading),
             CardGroup(
               children: [
-                SwitchListTile(
-                  secondary: const Icon(Icons.stay_current_portrait_outlined),
-                  title: Text(l10n.keepScreenOnReading),
-                  subtitle: Text(l10n.keepScreenOnReadingHint),
-                  value: keepScreenOn.enabled,
-                  onChanged: keepScreenOn.setEnabled,
+                // Icon, title and switch on one line; the hint below,
+                // under the title, so the switch sits level with its
+                // title. Read out together, as one switch.
+                MergeSemantics(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SwitchListTile(
+                        key: const ValueKey('keep_screen_on_switch'),
+                        secondary: const Icon(
+                          Icons.stay_current_portrait_outlined,
+                        ),
+                        title: Text(l10n.keepScreenOnReading),
+                        value: keepScreenOn.enabled,
+                        onChanged: keepScreenOn.setEnabled,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(56, 0, 16, 14),
+                        child: Text(
+                          l10n.keepScreenOnReadingHint,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: ext.textMuted,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
