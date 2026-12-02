@@ -308,9 +308,9 @@ class _SongDetailScreenState extends State<SongDetailScreen> {
 
       // Determine style
       final isHighlighted = _highlights.any((h) => h.verseIndex == i);
-      // Using a light yellow background for highlighted text
+      // Soft yellow in light mode, dim gold in dark mode.
       final bgColor = isHighlighted
-          ? AppColors.verseHighlight.withValues(alpha: 0.3)
+          ? Theme.of(context).extension<AppColorExtension>()?.highlight
           : null;
 
       final style = Theme.of(context).textTheme.bodyLarge?.copyWith(

@@ -4,6 +4,9 @@ Notable changes to this project. Format loosely follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Changed
+- **Redesign, step 1: calmer colours (v2 "Calm").** A lighter mint background with white cards, one deeper forest green for buttons and selections (white text on green buttons in light mode), soft green dividers instead of black lines, and a selected tab that is clearly marked. Dark mode moves to a deeper forest green with matching cards. A highlighted verse is now a soft yellow in light mode and a dim gold in dark mode, so the words stay readable. Every component colour is now set by the theme (no Material defaults). No data, setting or backup change.
+
 ## [1.8.0+10] — 2026-11-19
 
 ### Added

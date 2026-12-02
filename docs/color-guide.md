@@ -2,88 +2,62 @@
 
 ## Design Language
 
-A **forest green** palette, Material 3 compliant, with full light/dark theme support. Every color has a deliberate light↔dark counterpart.
+The v2 **"Calm"** palette (1.9 redesign): one forest green, soft mint surfaces, no decoration. Material 3, with full light/dark support. Every colour has a deliberate light and dark counterpart. Yellow appears only where a verse is highlighted.
 
-Source of truth: `lib/theme/app_theme.dart` — `AppColors` class and `AppColorExtension` ThemeExtension.
+Source of truth: `lib/theme/app_theme.dart`. `AppColors` holds the values, `_buildTheme` applies one palette to every component (so light and dark set exactly the same things), and `AppColorExtension` exposes the colours Material has no slot for. Design reference: `design/Thiruppugazh-design-handoff/` (v2 Calm).
+
+The dark background is deliberately lifted from the mockup's near-black (`#0F1C14`) to a deep forest green, with the surfaces above it lifted to match (owner's decision, 2026-12-02).
 
 ---
 
 ## Core Palette
 
-### Light Theme
+| Token (light / dark) | Light | Dark | Role |
+|---|---|---|---|
+| `background` / `dbackground` | `#F0F6EC` | `#15281C` | Scaffold, app bar |
+| `container` / `dcontainer` | `#E2EDDD` | `#243B2D` | Navigation bar and rail, tiles, tonal fills |
+| `card` / `dcard` | `#FFFFFF` | `#1C3224` | Cards, grouped lists, dialogs, sheets, menus |
+| `line` / `dline` | `#D3DFCE` | `#335040` | Dividers, card and chip borders |
+| `text` / `dtext` | `#14261A` | `#E8F0E6` | Body text |
+| `textMedium` / `dtextMedium` | `#3E5143` | `#BCCABD` | Secondary text and icons (`onSurfaceVariant`), unselected nav |
+| `textMuted` / `dtextMuted` | `#586B5D` | `#97A99A` | Timestamps, counts, hints, input borders |
+| `textHigh` / `dtextHigh` | `#1E6B3B` | `#7FD08F` | Headings, text buttons, selected tab label |
+| `accent` / `daccent` | `#1E6B3B` | `#7FD08F` | Primary: filled buttons, FABs, switches, sliders, progress |
+| `onAccent` / `donAccent` | `#FFFFFF` | `#06200E` | Text and icons on the accent |
+| `accentSoft` / `daccentSoft` | `#CFE6D2` | `#24543A` | Selected nav pill, chip, segment; primary container |
+| `highlight` / `dhighlight` | `#FFE7A0` | `#6A5A14` | Highlighted verse background (opaque) |
+| `destructive` | `#F44336` | `#F44336` | Delete actions and error text |
 
-| Token | Hex | Role |
-|---|---|---|
-| `background` | `#D8EFD3` | Scaffold background |
-| `container` | `#CAE8BD` | Cards, nav bar background |
-| `card` | `#B3D8A8` | Card surfaces |
-| `accent` | `#80AF81` | Primary / interactive |
-| `textHigh` | `#196519` | Headlines, emphasis text |
-| `text` | `#0D3619` | Body text, on-primary |
-| `textMuted` | `#A9A9A9` | Timestamps, secondary labels |
-
-### Dark Theme
-
-| Token | Hex | Role |
-|---|---|---|
-| `dbackground` | `#1F4529` | Scaffold background |
-| `dcontainer` | `#255F38` | Cards, nav bar background |
-| `dcard` | `#357943` | Card surfaces |
-| `daccent` | `#609755` | Primary / interactive |
-| `dtextHigh` | `#63B467` | Headlines, emphasis text |
-| `dtext` | `#ECECEC` | Body text, on-primary |
-| `dtextMuted` | `#A9A9A9` | Timestamps, secondary labels (same in both modes) |
+`AppColorExtension` fields: `container`, `card`, `textHigh`, `textMuted`, `line`, `primarySoft`, `highlight`.
 
 ---
 
 ## Material 3 ColorScheme Mapping
 
-| Slot | Light | Dark |
-|---|---|---|
-| `primary` | `#80AF81` | `#609755` |
-| `onPrimary` | `#0D3619` | `#ECECEC` |
-| `primaryContainer` | `#80AF81` (default) | `#2F7340` (`dprimaryContainer`, darkened for 4.5:1 text contrast) |
-| `onPrimaryContainer` | `#0D3619` (default) | `#ECECEC` |
-| `surface` | `#D8EFD3` | `#1F4529` |
-| `onSurface` | `#0D3619` | `#ECECEC` |
-| `error` | `Colors.red` | `Colors.red` |
-| `onError` | `#FFFFFF` | `#FFFFFF` |
+| Slot | Maps to |
+|---|---|
+| `primary`, `secondary`, `tertiary` | `accent` (one colour; no teal fallback) |
+| `onPrimary`, `onSecondary`, `onTertiary` | `onAccent` |
+| `primaryContainer`, `secondaryContainer`, `tertiaryContainer` | `accentSoft` (text on them: `text`) |
+| `surface` / `onSurface` | `background` / `text` |
+| `onSurfaceVariant` | `textMedium` |
+| `surfaceContainerLowest`, `Low`, `High` | `card` |
+| `surfaceContainer`, `Highest` | `container` |
+| `outline` / `outlineVariant` | `textMuted` / `line` |
+| `surfaceTint` | transparent (no Material tint on raised surfaces) |
+| `error` / `onError` | `Colors.red` / white |
 
 ---
 
-## Semantic / Functional Colors
+## Components
 
-| Use Case | Color | Notes |
-|---|---|---|
-| Destructive actions (delete) | `Colors.red` | Buttons, icons, text |
-| Highlight (verse/note background) | `Colors.yellow @ 30% alpha` | Overlay on content |
-| Muted metadata | `Colors.grey` | Dates, counts |
-| Error state | `colorScheme.error` | Via theme, not hardcoded |
+Set explicitly in `_buildTheme`: app bar, cards (no elevation, 16 px radius, `line` border), dialogs, bottom sheets, popup menus, filled/elevated/text/outlined/icon buttons, FAB, chips, segmented buttons, switches, checkboxes, radios, sliders, progress indicators, tab bars (selected label `textHigh` with an `accent` indicator, unselected `textMuted`), list tiles, text fields, text selection, navigation bar and rail (`container` background, `accentSoft` pill, selected label bold `text`).
 
 ---
 
-## Navigation Bar
+## Contrast
 
-| State | Light | Dark |
-|---|---|---|
-| Background | `#CAE8BD` | `#255F38` |
-| Selected indicator | `#80AF81` | `#609755` |
-| Selected icon | `#1F4529` | `#D8EFD3` |
-| Unselected icon | `#A9A9A9` | `#A9A9A9` |
-
----
-
-## Green Depth Scale
-
-Each step moves one shade darker in light mode and one shade lighter in dark mode:
-
-```
-Light:  #D8EFD3  →  #CAE8BD  →  #B3D8A8  →  #80AF81
-         bg          container     card         accent
-
-Dark:   #1F4529  →  #255F38  →  #357943  →  #609755
-         bg          container     card         accent
-```
+`test/theme/app_theme_test.dart` checks, for both themes, that `text`, `textMedium`, `textMuted` and `textHigh` reach 4.5:1 on `background`, `card` and `container`, and that text on the accent, on `accentSoft` and on the highlight is above 4.5:1. `test/ui/accessibility_test.dart` checks the real screens.
 
 ---
 
@@ -93,5 +67,5 @@ Dark:   #1F4529  →  #255F38  →  #357943  →  #609755
 2. **Always pair light/dark values** — every color token needs a counterpart for the opposite mode.
 3. **Use `colorScheme.surface` for scaffold backgrounds**, not the raw hex.
 4. **Red is reserved for destructive/error states only** — do not use it decoratively.
-5. **`textMuted` (#A9A9A9) is theme-invariant** — it sits at a neutral midpoint that works on both light and dark backgrounds.
-6. **Follow the depth hierarchy** — `background` → `container` → `card` for layered surfaces, each step one shade darker (light) or lighter (dark).
+5. **Keep text at 4.5:1 or better** on every surface it sits on; add new pairs to the theme test.
+6. **Follow the surface roles** — `background` for the page, `card` for content groups, `container` for tonal fills and navigation, `line` for edges.
