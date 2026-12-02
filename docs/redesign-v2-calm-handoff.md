@@ -1,6 +1,6 @@
 # v2 "Calm" redesign: handoff
 
-Last updated 2026-12-02, step 5 (More) implemented. Read this first when continuing.
+Last updated 2026-12-02, step 6 (lists) implemented. Read this first when continuing.
 
 ## What this is
 
@@ -44,9 +44,10 @@ release, **1.9.0**, the last release in the current format. The design reference
 | 3 Chanting | `f49b25f` | New controls, pace menu, ring, complete screen |
 | Fix | `e5b49e0` | Song page reads the current favorite state (was trusting a possibly stale `Song`) |
 | 4 Home | `869ec5f` | Search field, Favorites / Random / Recent row, Continue card removed (resume moved into Recent) |
-| 5 More | (uncommitted) | Settings page renamed More; grouped cards, pill switches, theme cards, lyric size slider, Credits page |
+| 5 More | `95500d4` | Settings page renamed More; grouped cards, pill switches, theme cards, lyric size slider, Credits page |
+| 6 Lists | (uncommitted) | Temples, Categories, Library, Search in the card style; shared `CardGroup`, `SliverCardList`, `SectionLabel`, `SongRow` |
 
-All with `flutter analyze` clean and all tests passing (389 at the end of step 5). Each step was
+All with `flutter analyze` clean and all tests passing (401 at the end of step 6). Each step was
 checked on the emulator. The signed release APK has **not** been built yet.
 
 ## Decisions made with the owner
@@ -78,14 +79,18 @@ checked on the emulator. The signed release APK has **not** been built yet.
   The trust line "Your data stays on your phone. No ads, no tracking." sits above the version.
   The class is still `SettingsScreen`. `LyricsFontSizeProvider.setFontSize` accepts only the
   five steps.
+- **Temples:** keep the 2×3 abode grid (owner), names end in … when too long; "All temples (N)" list in one card.
+- **Categories:** Favorites always first; heading "Your categories"; with none, an empty message with Create Category
+  (and no floating button); otherwise an extended **New category** button.
+- **Library:** `PillToggle` (with `weighted`, widths by measured label, so Tamil "சிறப்பம்சங்கள்" fits);
+  highlights stay grouped by song (owner).
+- **Search:** field in the app bar, one sideways-scrolling chip row, "N results". "Showing results for…" was
+  dropped: the fuzzy match has no single understood query to show.
+- `paneSelectionColor` is now `primarySoft` (rows sit on white cards).
 - The 90% fixed text scale stays. No custom fonts are bundled (system Noto Sans Tamil).
 
 ## Still to do (not yet designed with the owner; propose, then wait)
 
-6. **Temples, Categories, Library, Search:** six abodes as a numbered list (the mockup) or keep
-   the grid (ask), labelled **New category** button, empty states with an action, a clearly
-   marked selected tab in Library, "Showing results for…" in Search (needs a small addition to
-   `song_search_index.dart` to expose the understood query).
 7. **Tablets and final pass:** navigation rail and reading pane in the new look, a TalkBack
    pass, check every Discover "Try it" destination.
 8. **Wording review:** give the owner every Tamil and English string side by side; apply their
@@ -126,6 +131,13 @@ Smaller open points:
 | `lyricSizePreviewTamil` / `lyricSizePreviewEnglish` | arukku mangaiyar malaradi varudiye | அருக்கு மங்கையர் மலரடி வருடியெ | 5 |
 | `dataStaysOnPhone` | Your data stays on your phone. No ads, no tracking. | உங்கள் தரவு உங்கள் கைப்பேசியில் மட்டுமே இருக்கும். விளம்பரங்கள் இல்லை, கண்காணிப்பு இல்லை. | 5 |
 | `exportData` / `importData` | changed: Export / Import | changed: ஏற்றுமதி / இறக்குமதி | 5 |
+| `allTemplesCount` | All temples ({count}) | அனைத்துக் கோயில்கள் ({count}) | 6 |
+| `songCount` | 1 song / {count} songs | 1 பாடல் / {count} பாடல்கள் | 6 |
+| `newCategory` | New category | புதிய வகை | 6 |
+| `noCustomCategoriesHint` | Create one to group songs your way, such as songs to learn this month. | (Tamil in `app_ta.arb`) | 6 |
+| `searchResultCount` | 1 result / {count} results | 1 முடிவு / {count} முடிவுகள் | 6 |
+| `customCategories` | changed: Your categories | changed: உங்கள் வகைகள் | 6 |
+| `noCustomCategories` | changed: You haven't created any categories yet | changed | 6 |
 
 ## Screenshots and emulator (local only)
 
@@ -134,7 +146,7 @@ Smaller open points:
   `after/` has the redesign shots per step; `compare/step*/` has side-by-side pairs.
 - `design/comparison/tools/` has the capture scripts: `ui.sh` (helpers: `labels`, `tapt`,
   `tap`, `shot`, `swipeup`), `capture.sh` (all screens), `song_shots.sh`, `chant_shots.sh`,
-  `home_shots.sh`, `more_shots.sh` (one screen each), `sheet.py` (contact sheet), `pairs.py` (before/after
+  `home_shots.sh`, `more_shots.sh`, `step6_shots.sh` (one screen or step each), `sheet.py` (contact sheet), `pairs.py` (before/after
   pairs). Run from Git Bash, for example
   `PHASE=after bash design/comparison/tools/home_shots.sh ta light step5`. They switch
   language and theme by editing the app's shared preferences through `run-as` (debug builds

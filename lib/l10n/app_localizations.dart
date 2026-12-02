@@ -894,13 +894,13 @@ abstract class AppLocalizations {
   /// No description provided for @customCategories.
   ///
   /// In en, this message translates to:
-  /// **'Custom Categories'**
+  /// **'Your categories'**
   String get customCategories;
 
   /// No description provided for @noCustomCategories.
   ///
   /// In en, this message translates to:
-  /// **'No custom categories created'**
+  /// **'You haven\'t created any categories yet'**
   String get noCustomCategories;
 
   /// No description provided for @searchFilterTitle.
@@ -1034,12 +1034,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The six sacred abodes of Lord Murugan'**
   String get arupadaiVeeduSubtitle;
-
-  /// No description provided for @songCountLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} songs'**
-  String songCountLabel(Object count);
 
   /// No description provided for @noSongsFoundForTemple.
   ///
@@ -1754,6 +1748,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your data stays on your phone. No ads, no tracking.'**
   String get dataStaysOnPhone;
+
+  /// Heading above the full temple list.
+  ///
+  /// In en, this message translates to:
+  /// **'All temples ({count})'**
+  String allTemplesCount(int count);
+
+  /// Number of songs at a temple or in a category.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 song} other{{count} songs}}'**
+  String songCount(int count);
+
+  /// Button on Categories that creates a category.
+  ///
+  /// In en, this message translates to:
+  /// **'New category'**
+  String get newCategory;
+
+  /// Under "no categories yet" on Categories, above the Create Category button.
+  ///
+  /// In en, this message translates to:
+  /// **'Create one to group songs your way, such as songs to learn this month.'**
+  String get noCustomCategoriesHint;
+
+  /// Heading above the search results.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 result} other{{count} results}}'**
+  String searchResultCount(int count);
 }
 
 class _AppLocalizationsDelegate

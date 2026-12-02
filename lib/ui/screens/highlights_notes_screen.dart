@@ -1,48 +1,119 @@
 import 'package:flutter/material.dart';
 import '../widgets/adaptive_layout.dart';
 import 'package:provider/provider.dart';
+import '../widgets/card_group.dart';
 import '../widgets/empty_hint.dart';
 import '../widgets/library_filter.dart';
 import '../../data/repositories/song_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/link_actions.dart';
+import '../widgets/pill_toggle.dart';
 
-class HighlightsNotesScreen extends StatelessWidget {
+class HighlightsNotesScreen extends StatefulWidget {
   const HighlightsNotesScreen({super.key});
 
   @override
+  State<HighlightsNotesScreen> createState() => _HighlightsNotesScreenState();
+}
+
+/// Highlights, Notes and Links, switched with the v2 pill switch (the
+/// selected one is clearly raised). Swiping between them still works.
+class _HighlightsNotesScreenState extends State<HighlightsNotesScreen>
+    with SingleTickerProviderStateMixin {
+  late final TabController _tabs;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabs = TabController(length: 3, vsync: this);
+    _tabs.addListener(_onTabChanged);
+  }
+
+  void _onTabChanged() {
+    // Follow a swipe as soon as it settles on a new page.
+    if (!_tabs.indexIsChanging && mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _tabs.removeListener(_onTabChanged);
+    _tabs.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 3,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(AppLocalizations.of(context)!.myLibrary),
-          bottom: TabBar(
-            tabs: [
-              Tab(
-                icon: const Icon(Icons.highlight),
-                text: AppLocalizations.of(context)!.highlights,
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.myLibrary),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(64),
+          child: ContentWidth(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: PillToggle<int>(
+                expand: true,
+                weighted: true,
+                options: [
+                  PillOption(0, l10n.highlights),
+                  PillOption(1, l10n.notes),
+                  PillOption(2, l10n.links),
+                ],
+                selected: _tabs.index,
+                onChanged: (i) => setState(() => _tabs.animateTo(i)),
               ),
-              Tab(
-                icon: const Icon(Icons.note),
-                text: AppLocalizations.of(context)!.notes,
-              ),
-              Tab(
-                icon: const Icon(Icons.link),
-                text: AppLocalizations.of(context)!.links,
-              ),
-            ],
+            ),
           ),
         ),
-        body: const ContentWidth(
-          child: TabBarView(
-            children: [HighlightsList(), NotesList(), LinksList()],
-          ),
+      ),
+      body: ContentWidth(
+        child: TabBarView(
+          controller: _tabs,
+          children: const [HighlightsList(), NotesList(), LinksList()],
         ),
       ),
     );
   }
+}
+
+/// A Library list: the rows in one card, scrolling under the filter box.
+Widget _libraryCardList({
+  required int itemCount,
+  required NullableIndexedWidgetBuilder itemBuilder,
+}) {
+  return CustomScrollView(
+    slivers: [
+      SliverCardList(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        itemCount: itemCount,
+        itemBuilder: itemBuilder,
+      ),
+    ],
+  );
+}
+
+/// The song title of a Library row.
+Widget _rowTitle(String text) =>
+    Text(text, style: const TextStyle(fontWeight: FontWeight.w600));
+
+/// The muted second line of a Library row.
+Widget _rowSubtitle(BuildContext context, String text, {bool muted = true}) {
+  final theme = Theme.of(context);
+  return Padding(
+    padding: const EdgeInsets.only(top: 4.0),
+    child: Text(
+      text,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: muted
+            ? theme.extension<AppColorExtension>()!.textMuted
+            : theme.colorScheme.onSurface,
+      ),
+    ),
+  );
 }
 
 class HighlightsList extends StatefulWidget {
@@ -118,9 +189,8 @@ class _HighlightsListState extends State<HighlightsList> {
         }
         final songIds = grouped.keys.toList();
 
-        final list = ListView.separated(
+        final list = _libraryCardList(
           itemCount: songIds.length,
-          separatorBuilder: (_, _) => const Divider(),
           itemBuilder: (context, index) {
             final songId = songIds[index];
             final songRows = grouped[songId]!;
@@ -128,17 +198,12 @@ class _HighlightsListState extends State<HighlightsList> {
             final count = songRows.length;
 
             return ListTile(
+              shape: cardRowShape(index, songIds.length),
               tileColor: paneSelectionColor(context, songId),
-              title: Text(
-                songTitle,
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              subtitle: Padding(
-                padding: const EdgeInsets.only(top: 4.0),
-                child: Text(
-                  '$count ${count == 1 ? l10n.highlight : l10n.highlights}',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
+              title: _rowTitle(songTitle),
+              subtitle: _rowSubtitle(
+                context,
+                '$count ${count == 1 ? l10n.highlight : l10n.highlights}',
               ),
               onTap: () async {
                 final repo = Provider.of<SongRepository>(
@@ -150,7 +215,7 @@ class _HighlightsListState extends State<HighlightsList> {
                   openSong(context, song);
                 }
               },
-              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+              trailing: const Icon(Icons.chevron_right),
             );
           },
         );
@@ -231,9 +296,8 @@ class _NotesListState extends State<NotesList> {
           );
         }
 
-        final list = ListView.separated(
+        final list = _libraryCardList(
           itemCount: rows.length,
-          separatorBuilder: (_, _) => const Divider(),
           itemBuilder: (context, index) {
             final row = rows[index];
             final songId = row['song_id'] as int;
@@ -241,19 +305,10 @@ class _NotesListState extends State<NotesList> {
             final content = row['content'] as String;
 
             return ListTile(
+              shape: cardRowShape(index, rows.length),
               tileColor: paneSelectionColor(context, songId),
-              title: Text(
-                songTitle,
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              subtitle: Padding(
-                padding: const EdgeInsets.only(top: 4.0),
-                child: Text(
-                  content,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
+              title: _rowTitle(songTitle),
+              subtitle: _rowSubtitle(context, content, muted: false),
               onTap: () async {
                 final repo = Provider.of<SongRepository>(
                   context,
@@ -282,7 +337,9 @@ class _NotesListState extends State<NotesList> {
                           onPressed: () => Navigator.of(context).pop(true),
                           child: Text(
                             l10n.delete,
-                            style: const TextStyle(color: AppColors.destructive),
+                            style: const TextStyle(
+                              color: AppColors.destructive,
+                            ),
                           ),
                         ),
                       ],
@@ -379,9 +436,8 @@ class _LinksListState extends State<LinksList> {
           );
         }
 
-        final list = ListView.separated(
+        final list = _libraryCardList(
           itemCount: rows.length,
-          separatorBuilder: (_, _) => const Divider(),
           itemBuilder: (context, index) {
             final row = rows[index];
             final songId = row['song_id'] as int;
@@ -395,19 +451,10 @@ class _LinksListState extends State<LinksList> {
                 : url;
 
             return ListTile(
+              shape: cardRowShape(index, rows.length),
               tileColor: paneSelectionColor(context, songId),
-              title: Text(
-                songTitle,
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              subtitle: Padding(
-                padding: const EdgeInsets.only(top: 4.0),
-                child: Text(
-                  shown,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
+              title: _rowTitle(songTitle),
+              subtitle: _rowSubtitle(context, shown),
               onTap: () async {
                 final repo = Provider.of<SongRepository>(
                   context,

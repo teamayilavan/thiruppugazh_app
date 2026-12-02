@@ -3,7 +3,9 @@ import '../widgets/adaptive_layout.dart';
 import 'package:provider/provider.dart';
 import '../../data/repositories/song_repository.dart';
 import '../../providers/lyrics_language_provider.dart';
+import '../../theme/app_theme.dart';
 import '../widgets/arupadai_grid.dart';
+import '../widgets/card_group.dart';
 import '../widgets/error_display_widget.dart';
 import 'temple_songs_screen.dart';
 import '../../l10n/app_localizations.dart';
@@ -45,8 +47,11 @@ class _TemplesScreenState extends State<TemplesScreen> {
     final lyricsLang = Provider.of<LyricsLanguageProvider>(
       context,
     ).lyricsLanguage;
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final ext = theme.extension<AppColorExtension>()!;
     return Scaffold(
-      appBar: AppBar(title: Text(AppLocalizations.of(context)!.temples)),
+      appBar: AppBar(title: Text(l10n.temples)),
       body: ContentWidth(
         child: FutureBuilder<List<Map<String, dynamic>>>(
           future: _templesFuture,
@@ -80,48 +85,56 @@ class _TemplesScreenState extends State<TemplesScreen> {
                 controller: _scrollController,
                 slivers: [
                   SliverToBoxAdapter(child: ArupadaiGrid(temples: temples)),
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16.0, 24.0, 16.0, 0),
-                    sliver: SliverList.separated(
-                      itemCount: temples.length,
-                      separatorBuilder: (context, index) =>
-                          const SizedBox(height: 8),
-                      itemBuilder: (context, index) {
-                        final temple = temples[index];
-                        final name = temple['name'] as String;
-                        final englishName = temple['english_name'] as String?;
-                        final count = temple['song_count'] as int;
-
-                        final displayName =
-                            (lyricsLang == LyricsLanguage.english &&
-                                englishName != null)
-                            ? englishName
-                            : name;
-
-                        return ListTile(
-                          leading: Text(
-                            '${index + 1}',
-                            style: Theme.of(context).textTheme.bodyMedium,
-                          ),
-                          title: Text(displayName),
-                          trailing: Text(
-                            '$count',
-                            style: Theme.of(context).textTheme.bodyMedium,
-                          ),
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => TempleSongsScreen(
-                                  templeName: name,
-                                  templeDisplayName: displayName,
-                                ),
-                              ),
-                            );
-                          },
-                        );
-                      },
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: SectionLabel(l10n.allTemplesCount(temples.length)),
                     ),
+                  ),
+                  SliverCardList(
+                    itemCount: temples.length,
+                    itemBuilder: (context, index) {
+                      final temple = temples[index];
+                      final name = temple['name'] as String;
+                      final englishName = temple['english_name'] as String?;
+                      final count = temple['song_count'] as int;
+
+                      final displayName =
+                          (lyricsLang == LyricsLanguage.english &&
+                              englishName != null)
+                          ? englishName
+                          : name;
+
+                      return ListTile(
+                        shape: cardRowShape(index, temples.length),
+                        title: Text(
+                          displayName,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        subtitle: Text(
+                          l10n.songCount(count),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: ext.textMuted,
+                          ),
+                        ),
+                        trailing: Icon(
+                          Icons.chevron_right,
+                          color: ext.textMuted,
+                        ),
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => TempleSongsScreen(
+                                templeName: name,
+                                templeDisplayName: displayName,
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    },
                   ),
                 ],
               ),

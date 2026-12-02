@@ -436,10 +436,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rename => 'Rename';
 
   @override
-  String get customCategories => 'Custom Categories';
+  String get customCategories => 'Your categories';
 
   @override
-  String get noCustomCategories => 'No custom categories created';
+  String get noCustomCategories => 'You haven\'t created any categories yet';
 
   @override
   String get searchFilterTitle => 'Title';
@@ -508,11 +508,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get arupadaiVeeduSubtitle => 'The six sacred abodes of Lord Murugan';
-
-  @override
-  String songCountLabel(Object count) {
-    return '$count songs';
-  }
 
   @override
   String get noSongsFoundForTemple => 'No songs found for this temple';
@@ -916,4 +911,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dataStaysOnPhone =>
       'Your data stays on your phone. No ads, no tracking.';
+
+  @override
+  String allTemplesCount(int count) {
+    return 'All temples ($count)';
+  }
+
+  @override
+  String songCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs',
+      one: '1 song',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get newCategory => 'New category';
+
+  @override
+  String get noCustomCategoriesHint =>
+      'Create one to group songs your way, such as songs to learn this month.';
+
+  @override
+  String searchResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+    );
+    return '$_temp0';
+  }
 }

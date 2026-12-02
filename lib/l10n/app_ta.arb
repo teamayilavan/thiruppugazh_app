@@ -128,8 +128,8 @@
   "deleteCategoryTitle": "வகையை நீக்கு",
   "deleteCategoryConfirmation": "\"{categoryName}\" வகையை நிச்சயமாக நீக்க விரும்புகிறீர்களா? இச்செயலை ரத்து செய்ய முடியாது.",
   "rename": "மறுபெயரிடு",
-  "customCategories": "தனிப்பயன் வகைகள்",
-  "noCustomCategories": "தனிப்பயன் வகைகள் எதுவும் உருவாக்கப்படவில்லை",
+  "customCategories": "உங்கள் வகைகள்",
+  "noCustomCategories": "நீங்கள் இன்னும் எந்த வகையையும் உருவாக்கவில்லை",
   "searchFilterTitle": "தலைப்பு",
   "searchFilterLyrics": "பாடல் வரிகள்",
   "searchFilterTemple": "திருத்தலம்",
@@ -152,7 +152,6 @@
   "noTemplesFound": "கோயில்கள் எதுவும் காணப்படவில்லை",
   "arupadaiVeedu": "அறுபடை வீடு",
   "arupadaiVeeduSubtitle": "முருகப் பெருமானின் ஆறு படை வீடுகள்",
-  "songCountLabel": "{count} பாடல்கள்",
   "noSongsFoundForTemple": "இந்த கோயிலுக்கான பாடல்கள் எதுவும் இல்லை",
   "thiruppugazhHeroImage": "திருப்புகழ் முகப்பு படம்",
   "tapToViewSongDetails": "பாடல் விவரங்களைக் காண தட்டவும்",
@@ -295,5 +294,10 @@
   "lyricTextSize": "பாடல் எழுத்து அளவு",
   "lyricSizePreviewTamil": "அருக்கு மங்கையர் மலரடி வருடியெ",
   "lyricSizePreviewEnglish": "arukku mangaiyar malaradi varudiye",
-  "dataStaysOnPhone": "உங்கள் தரவு உங்கள் கைப்பேசியில் மட்டுமே இருக்கும். விளம்பரங்கள் இல்லை, கண்காணிப்பு இல்லை."
+  "dataStaysOnPhone": "உங்கள் தரவு உங்கள் கைப்பேசியில் மட்டுமே இருக்கும். விளம்பரங்கள் இல்லை, கண்காணிப்பு இல்லை.",
+  "allTemplesCount": "அனைத்துக் கோயில்கள் ({count})",
+  "songCount": "{count, plural, =1{1 பாடல்} other{{count} பாடல்கள்}}",
+  "newCategory": "புதிய வகை",
+  "noCustomCategoriesHint": "பாடல்களை உங்கள் விருப்பப்படி தொகுக்க ஒரு வகையை உருவாக்குங்கள்; எடுத்துக்காட்டாக, இந்த மாதம் கற்க வேண்டிய பாடல்கள்.",
+  "searchResultCount": "{count, plural, =1{1 முடிவு} other{{count} முடிவுகள்}}"
 }

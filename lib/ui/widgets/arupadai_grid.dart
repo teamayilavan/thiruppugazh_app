@@ -93,12 +93,18 @@ class _ArupadaiTile extends StatelessWidget {
         ? englishName
         : abode.tamilName;
     final songCount = temple?['song_count'] as int?;
-    final colors = Theme.of(context).extension<AppColorExtension>()!;
-    final onCard = Theme.of(context).colorScheme.onSurface;
+    final theme = Theme.of(context);
+    final colors = theme.extension<AppColorExtension>()!;
+    final onCard = theme.colorScheme.onSurface;
 
-    return Card(
+    // A white card with a soft outline, as the other v2 lists.
+    return Material(
       color: colors.card,
-      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colors.line!),
+      ),
       child: InkWell(
         onTap: temple == null
             ? null
@@ -118,7 +124,7 @@ class _ArupadaiTile extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(abode.icon, color: onCard, size: 24),
+              Icon(abode.icon, color: theme.colorScheme.primary, size: 26),
               const SizedBox(height: 6),
               Text(
                 displayName,
@@ -133,10 +139,12 @@ class _ArupadaiTile extends StatelessWidget {
               if (songCount != null) ...[
                 const SizedBox(height: 2),
                 Text(
-                  l10n.songCountLabel(songCount),
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: onCard),
+                  l10n.songCount(songCount),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.textMuted,
+                  ),
                 ),
               ],
             ],

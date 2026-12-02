@@ -23,6 +23,7 @@ class PillToggle<T> extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     this.expand = false,
+    this.weighted = false,
   });
 
   final List<PillOption<T>> options;
@@ -30,7 +31,12 @@ class PillToggle<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
   final bool expand;
 
+  /// With [expand], share the width in proportion to the labels' lengths
+  /// instead of equally, so one long label (Tamil "Highlights") still fits.
+  final bool weighted;
+
   static const double _trackPadding = 3;
+
   static const double _height = 48;
 
   @override
@@ -38,6 +44,24 @@ class PillToggle<T> extends StatelessWidget {
     final theme = Theme.of(context);
     final ext = theme.extension<AppColorExtension>()!;
     final scheme = theme.colorScheme;
+
+    final labelStyle = theme.textTheme.labelLarge?.copyWith(
+      fontSize: 15,
+      fontWeight: FontWeight.w600,
+    );
+
+    // The label's measured width (plus padding), as a flex weight.
+    int flexFor(PillOption<T> o) {
+      final painter = TextPainter(
+        text: TextSpan(text: o.label, style: labelStyle),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      final width = painter.width;
+      painter.dispose();
+      return (width + 2 * (6 + _trackPadding)).ceil();
+    }
 
     Widget option(PillOption<T> o) {
       final isSelected = o.value == selected;
@@ -58,7 +82,9 @@ class PillToggle<T> extends StatelessWidget {
                 minHeight: _height - 2 * _trackPadding,
                 minWidth: 64,
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              // Full-width options share the space, so they keep less side
+              // padding (three Tamil labels on a phone).
+              padding: EdgeInsets.symmetric(horizontal: expand ? 6 : 16),
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: isSelected ? ext.card : Colors.transparent,
@@ -77,9 +103,7 @@ class PillToggle<T> extends StatelessWidget {
                 o.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelLarge?.copyWith(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
+                style: labelStyle?.copyWith(
                   color: isSelected
                       ? scheme.onSurface
                       : scheme.onSurfaceVariant,
@@ -89,7 +113,8 @@ class PillToggle<T> extends StatelessWidget {
           ),
         ),
       );
-      return expand ? Expanded(child: pill) : pill;
+      if (!expand) return pill;
+      return Expanded(flex: weighted ? flexFor(o) : 1, child: pill);
     }
 
     return Container(

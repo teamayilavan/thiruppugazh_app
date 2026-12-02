@@ -172,8 +172,8 @@
   "deleteCategoryTitle": "Delete Category",
   "deleteCategoryConfirmation": "Are you sure you want to delete \"{categoryName}\"? This action cannot be undone.",
   "rename": "Rename",
-  "customCategories": "Custom Categories",
-  "noCustomCategories": "No custom categories created",
+  "customCategories": "Your categories",
+  "noCustomCategories": "You haven't created any categories yet",
   "searchFilterTitle": "Title",
   "searchFilterLyrics": "Lyrics",
   "searchFilterTemple": "Temple",
@@ -196,7 +196,6 @@
   "noTemplesFound": "No temples found",
   "arupadaiVeedu": "Arupadai Veedu",
   "arupadaiVeeduSubtitle": "The six sacred abodes of Lord Murugan",
-  "songCountLabel": "{count} songs",
   "noSongsFoundForTemple": "No songs found for this temple",
   "thiruppugazhHeroImage": "Thiruppugazh hero image",
   "tapToViewSongDetails": "Tap to view song details",
@@ -396,5 +395,40 @@
   "dataStaysOnPhone": "Your data stays on your phone. No ads, no tracking.",
   "@dataStaysOnPhone": {
     "description": "Quiet line near the bottom of the More page."
+  },
+  "allTemplesCount": "All temples ({count})",
+  "@allTemplesCount": {
+    "description": "Heading above the full temple list.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "songCount": "{count, plural, =1{1 song} other{{count} songs}}",
+  "@songCount": {
+    "description": "Number of songs at a temple or in a category.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "newCategory": "New category",
+  "@newCategory": {
+    "description": "Button on Categories that creates a category."
+  },
+  "noCustomCategoriesHint": "Create one to group songs your way, such as songs to learn this month.",
+  "@noCustomCategoriesHint": {
+    "description": "Under \"no categories yet\" on Categories, above the Create Category button."
+  },
+  "searchResultCount": "{count, plural, =1{1 result} other{{count} results}}",
+  "@searchResultCount": {
+    "description": "Heading above the search results.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

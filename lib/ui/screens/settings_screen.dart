@@ -15,6 +15,7 @@ import '../../l10n/app_localizations.dart';
 import '../../services/backup_service.dart';
 import '../../providers/lyrics_font_size_provider.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/card_group.dart';
 import '../widgets/link_actions.dart';
 import '../widgets/pill_toggle.dart';
 import 'credits_screen.dart';
@@ -45,8 +46,8 @@ class SettingsScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
           children: [
-            _SectionLabel(l10n.language),
-            _Group(
+            SectionLabel(l10n.language),
+            CardGroup(
               children: [
                 _LabelledSetting(
                   label: l10n.appLanguage,
@@ -75,8 +76,8 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ],
             ),
-            _SectionLabel(l10n.sectionAppearance),
-            _Group(
+            SectionLabel(l10n.sectionAppearance),
+            CardGroup(
               children: [
                 _LabelledSetting(
                   label: l10n.theme,
@@ -88,8 +89,8 @@ class SettingsScreen extends StatelessWidget {
                 const _LyricSizeSetting(),
               ],
             ),
-            _SectionLabel(l10n.sectionReading),
-            _Group(
+            SectionLabel(l10n.sectionReading),
+            CardGroup(
               children: [
                 SwitchListTile(
                   secondary: const Icon(Icons.stay_current_portrait_outlined),
@@ -100,8 +101,8 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ],
             ),
-            _SectionLabel(l10n.sectionReminder),
-            _Group(
+            SectionLabel(l10n.sectionReminder),
+            CardGroup(
               children: [
                 SwitchListTile(
                   secondary: const Icon(Icons.notifications_outlined),
@@ -139,10 +140,10 @@ class SettingsScreen extends StatelessWidget {
                   ),
               ],
             ),
-            _SectionLabel(l10n.sectionYourData),
-            _Group(children: [_buildDataManagementSection(context, l10n)]),
-            _SectionLabel(l10n.sectionAbout),
-            _Group(
+            SectionLabel(l10n.sectionYourData),
+            CardGroup(children: [_buildDataManagementSection(context, l10n)]),
+            SectionLabel(l10n.sectionAbout),
+            CardGroup(
               children: [
                 ListTile(
                   leading: const Icon(Icons.explore_outlined),
@@ -364,61 +365,6 @@ class _VersionLineState extends State<_VersionLine> {
           l10n.appVersion(info.version, info.buildNumber),
           style: Theme.of(context).textTheme.bodySmall,
         ),
-      ),
-    );
-  }
-}
-
-/// A small heading above a group of settings.
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final ext = theme.extension<AppColorExtension>()!;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
-      child: Semantics(
-        header: true,
-        child: Text(
-          text,
-          style: theme.textTheme.titleSmall?.copyWith(
-            color: ext.textMuted,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A card holding one group of settings, with soft lines between rows.
-class _Group extends StatelessWidget {
-  const _Group({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<AppColorExtension>()!;
-    return Material(
-      color: ext.card,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: ext.line!),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) Divider(height: 1, thickness: 1, color: ext.line),
-            children[i],
-          ],
-        ],
       ),
     );
   }

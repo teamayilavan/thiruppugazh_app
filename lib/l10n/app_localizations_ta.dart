@@ -440,11 +440,11 @@ class AppLocalizationsTa extends AppLocalizations {
   String get rename => 'மறுபெயரிடு';
 
   @override
-  String get customCategories => 'தனிப்பயன் வகைகள்';
+  String get customCategories => 'உங்கள் வகைகள்';
 
   @override
   String get noCustomCategories =>
-      'தனிப்பயன் வகைகள் எதுவும் உருவாக்கப்படவில்லை';
+      'நீங்கள் இன்னும் எந்த வகையையும் உருவாக்கவில்லை';
 
   @override
   String get searchFilterTitle => 'தலைப்பு';
@@ -514,11 +514,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get arupadaiVeeduSubtitle => 'முருகப் பெருமானின் ஆறு படை வீடுகள்';
-
-  @override
-  String songCountLabel(Object count) {
-    return '$count பாடல்கள்';
-  }
 
   @override
   String get noSongsFoundForTemple => 'இந்த கோயிலுக்கான பாடல்கள் எதுவும் இல்லை';
@@ -922,4 +917,38 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get dataStaysOnPhone =>
       'உங்கள் தரவு உங்கள் கைப்பேசியில் மட்டுமே இருக்கும். விளம்பரங்கள் இல்லை, கண்காணிப்பு இல்லை.';
+
+  @override
+  String allTemplesCount(int count) {
+    return 'அனைத்துக் கோயில்கள் ($count)';
+  }
+
+  @override
+  String songCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count பாடல்கள்',
+      one: '1 பாடல்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get newCategory => 'புதிய வகை';
+
+  @override
+  String get noCustomCategoriesHint =>
+      'பாடல்களை உங்கள் விருப்பப்படி தொகுக்க ஒரு வகையை உருவாக்குங்கள்; எடுத்துக்காட்டாக, இந்த மாதம் கற்க வேண்டிய பாடல்கள்.';
+
+  @override
+  String searchResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count முடிவுகள்',
+      one: '1 முடிவு',
+    );
+    return '$_temp0';
+  }
 }
