@@ -19,6 +19,7 @@ Future<void> _pump(
   Size size, {
   String language = 'en',
   bool recordOpened = true,
+  SongRepository? repo,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -31,7 +32,9 @@ Future<void> _pump(
   await tester.pumpWidget(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider<SongRepository>.value(value: FakeSongRepo()),
+        ChangeNotifierProvider<SongRepository>.value(
+          value: repo ?? FakeSongRepo(),
+        ),
         ChangeNotifierProvider(create: (_) => LyricsFontSizeProvider()),
         ChangeNotifierProvider(create: (_) => LyricsLanguageProvider()),
         ChangeNotifierProvider(create: (_) => KeepScreenOnProvider()),
@@ -111,16 +114,112 @@ void main() {
     }
   });
 
-  group('floating buttons', () {
-    testWidgets('have tooltips for mouse and stylus users', (tester) async {
-      await _pump(tester, const Size(1000, 1200));
+  group('song page bars', () {
+    testWidgets('app bar has only chanting mode; no floating buttons', (
+      tester,
+    ) async {
+      await _pump(tester, const Size(400, 800));
       final l10n = AppLocalizations.of(tester.element(find.byType(Scaffold)))!;
-      final tooltips = tester
-          .widgetList<FloatingActionButton>(find.byType(FloatingActionButton))
-          .map((b) => b.tooltip)
-          .toList();
-      expect(tooltips, contains(l10n.addToFavorites));
-      expect(tooltips, contains(l10n.addToCategories));
+      expect(find.byType(FloatingActionButton), findsNothing);
+      final appBar = find.byType(AppBar);
+      expect(
+        find.descendant(
+          of: appBar,
+          matching: find.byTooltip(l10n.chantingMode),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: appBar, matching: find.byType(IconButton)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('share text and share link are in the button group', (
+      tester,
+    ) async {
+      await _pump(tester, const Size(400, 800));
+      final l10n = AppLocalizations.of(tester.element(find.byType(Scaffold)))!;
+      for (final label in [l10n.addLink, l10n.shareText, l10n.shareLink]) {
+        await tester.scrollUntilVisible(
+          find.text(label),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text(label), findsOneWidget);
+      }
+    });
+
+    testWidgets('bottom bar holds favorite, add to category and note', (
+      tester,
+    ) async {
+      await _pump(tester, const Size(400, 800));
+      final l10n = AppLocalizations.of(tester.element(find.byType(Scaffold)))!;
+      for (final key in const [
+        'song_favorite_button',
+        'song_category_button',
+        'song_note_button',
+      ]) {
+        final button = find.byKey(ValueKey(key));
+        expect(button, findsOneWidget);
+        // At least 48 px tall, for an easy tap.
+        expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+      }
+      expect(find.byTooltip(l10n.addToFavorites), findsOneWidget);
+      expect(find.text(l10n.songNote), findsOneWidget);
+    });
+
+    testWidgets('the note button opens the note editor', (tester) async {
+      await _pump(tester, const Size(400, 800));
+      final l10n = AppLocalizations.of(tester.element(find.byType(Scaffold)))!;
+      await tester.tap(find.byKey(const ValueKey('song_note_button')));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.text(l10n.enterThoughts), findsOneWidget);
+    });
+
+    testWidgets('tapping favorite saves it and shows it as favorite', (
+      tester,
+    ) async {
+      final repo = _FavoriteRepo();
+      await _pump(tester, const Size(400, 800), repo: repo);
+      final l10n = AppLocalizations.of(tester.element(find.byType(Scaffold)))!;
+      await tester.tap(find.byKey(const ValueKey('song_favorite_button')));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+      expect(repo.favoriteCalls, [(3, true)]);
+      expect(find.byTooltip(l10n.removeFromFavorites), findsOneWidget);
+      expect(find.byIcon(Icons.favorite), findsOneWidget);
+    });
+
+    testWidgets('the lyrics switch at the top changes the lyrics language', (
+      tester,
+    ) async {
+      await _pump(tester, const Size(400, 800));
+      final provider = Provider.of<LyricsLanguageProvider>(
+        tester.element(find.byType(SongDetailScreen)),
+        listen: false,
+      );
+      expect(provider.lyricsLanguage, LyricsLanguage.tamil);
+      await tester.tap(find.text('English'));
+      await tester.pump();
+      expect(provider.lyricsLanguage, LyricsLanguage.english);
+    });
+
+    testWidgets('the title moves into the app bar once scrolled', (
+      tester,
+    ) async {
+      await _pump(tester, const Size(400, 800));
+      final inAppBar = find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text('Charlie Song'),
+      );
+      expect(inAppBar, findsNothing);
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+      await tester.pump();
+      expect(inAppBar, findsOneWidget);
     });
   });
 
@@ -145,4 +244,14 @@ void main() {
       expect(reading.lastSongId, isNull);
     });
   });
+}
+
+/// Records favorite changes instead of touching a database.
+class _FavoriteRepo extends FakeSongRepo {
+  final List<(int, bool)> favoriteCalls = [];
+
+  @override
+  Future<void> toggleFavorite(int songId, bool isFavorite) async {
+    favoriteCalls.add((songId, isFavorite));
+  }
 }

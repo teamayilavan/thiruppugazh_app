@@ -1494,7 +1494,7 @@ abstract class AppLocalizations {
   /// No description provided for @discoverChantingBody.
   ///
   /// In en, this message translates to:
-  /// **'On any song, tap the meditating figure beside “Lyrics” to read one verse at a time, in large text, with the tune as a cue.'**
+  /// **'On any song, tap the play button at the top to read one verse at a time, in large text, with the tune as a cue.'**
   String get discoverChantingBody;
 
   /// No description provided for @discoverContinueTitle.
@@ -1626,7 +1626,7 @@ abstract class AppLocalizations {
   /// No description provided for @discoverLanguageBody.
   ///
   /// In en, this message translates to:
-  /// **'Choose Tamil or English lyrics in Settings. On a song, the text-size buttons make lyrics larger or smaller.'**
+  /// **'Choose Tamil or English lyrics in Settings or at the top of a song. There, the text-size buttons make lyrics larger or smaller.'**
   String get discoverLanguageBody;
 
   /// No description provided for @discoverBackupTitle.

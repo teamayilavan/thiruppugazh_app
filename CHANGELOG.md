@@ -6,6 +6,7 @@ Notable changes to this project. Format loosely follows [Keep a Changelog](https
 
 ### Changed
 - **Redesign, step 1: calmer colours (v2 "Calm").** A lighter mint background with white cards, one deeper forest green for buttons and selections (white text on green buttons in light mode), soft green dividers instead of black lines, and a selected tab that is clearly marked. Dark mode moves to a deeper forest green with matching cards. A highlighted verse is now a soft yellow in light mode and a dim gold in dark mode, so the words stay readable. Every component colour is now set by the theme (no Material defaults). No data, setting or backup change.
+- **Redesign, step 2: the song page.** A real app bar with Back and **Chanting mode** (the play button); the song title appears in the bar once you scroll past it. At the top of the page, a Tamil/English lyrics switch in the new pill style and the text-size buttons. The two floating buttons are gone: a bar at the bottom holds **Favorites**, **Add to Categories** and **Song Note** (a pencil, filled when the song has a note), so nothing covers the lyrics. The page is still one scroll; at the end are Add Link, Share Text, Share Link, Search on YouTube, Search in Google, Kaumaram and Mayuragiri. The Discover texts for chanting and lyrics language now point to the new places (English and Tamil). No data, setting or backup change.
 
 ## [1.8.0+10] — 2026-11-19
 

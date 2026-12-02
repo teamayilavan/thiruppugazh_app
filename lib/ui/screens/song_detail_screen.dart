@@ -12,6 +12,7 @@ import '../widgets/adaptive_layout.dart';
 import '../widgets/add_to_category_dialog.dart';
 import '../widgets/add_link_sheet.dart';
 import '../widgets/link_actions.dart';
+import '../widgets/pill_toggle.dart';
 import '../widgets/song_sections.dart';
 import '../widgets/song_web_links.dart';
 
@@ -62,6 +63,9 @@ class _SongDetailScreenState extends State<SongDetailScreen> {
   List<SongLink> _links = [];
   final List<VerseRange> _verseRanges = [];
   LyricsLanguage _lyricsLanguage = LyricsLanguage.tamil;
+
+  /// The app bar shows the song title once the page title has scrolled away.
+  bool _showAppBarTitle = false;
 
   bool get _useEnglish =>
       _lyricsLanguage == LyricsLanguage.english &&
@@ -449,6 +453,172 @@ ${_displayLyricsList.join('\n')}''';
     );
   }
 
+  void _openChanting() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => ChantingScreen(song: widget.song),
+      ),
+    );
+  }
+
+  void _showCategorySheet() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (context) => AddToCategoryDialog(
+        song: widget.song,
+        currentCategoryIds: _categoryIds,
+        onCategoryIdsChanged: (updatedIds) {
+          setState(() {
+            // Favorites live in songs.is_favorite, not in song_categories,
+            // so the dialog's result says nothing about it; keep the flag
+            // as it was.
+            _categoryIds = updatedIds;
+          });
+        },
+      ),
+    );
+  }
+
+  /// Shows the title in the app bar once the page has scrolled past it.
+  bool _onScroll(ScrollUpdateNotification n) {
+    if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
+    final show = n.metrics.pixels > 72;
+    if (show != _showAppBarTitle) setState(() => _showAppBarTitle = show);
+    return false;
+  }
+
+  PreferredSizeWidget _buildAppBar(AppLocalizations l10n) {
+    return AppBar(
+      title: _showAppBarTitle
+          ? Text(_displayTitle, maxLines: 1, overflow: TextOverflow.ellipsis)
+          : null,
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.play_circle_outline),
+          tooltip: l10n.chantingMode,
+          onPressed: _openChanting,
+        ),
+        const SizedBox(width: 4),
+      ],
+    );
+  }
+
+  /// Lyrics script and text size, at the top of the page.
+  Widget _buildReadingTools(AppLocalizations l10n) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 8, 0),
+      child: Row(
+        children: [
+          PillToggle<LyricsLanguage>(
+            options: [
+              for (final language in LyricsLanguage.values)
+                PillOption(language, language.displayName),
+            ],
+            selected: _lyricsLanguage,
+            onChanged: (language) => context
+                .read<LyricsLanguageProvider>()
+                .setLyricsLanguage(language),
+          ),
+          const Spacer(),
+          Consumer<LyricsFontSizeProvider>(
+            builder: (context, fontSizeProvider, _) => Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.text_decrease),
+                  tooltip: l10n.decreaseLyricsFontSize,
+                  onPressed: fontSizeProvider.canDecrease
+                      ? fontSizeProvider.decrease
+                      : null,
+                ),
+                IconButton(
+                  icon: const Icon(Icons.text_increase),
+                  tooltip: l10n.increaseLyricsFontSize,
+                  onPressed: fontSizeProvider.canIncrease
+                      ? fontSizeProvider.increase
+                      : null,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Favorites, Add to Categories and Song Note, in a bar that never covers
+  /// the lyrics. Icon above a short label, so three fit in Tamil too.
+  Widget _buildBottomBar(AppLocalizations l10n) {
+    final ext = Theme.of(context).extension<AppColorExtension>()!;
+    final isFavorite = _isFavorite || _categoryIds.contains(1);
+    final favoriteLabel = isFavorite
+        ? l10n.removeFromFavorites
+        : l10n.addToFavorites;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: ext.card,
+        border: Border(top: BorderSide(color: ext.line!)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+          child: Row(
+            children: [
+              Expanded(
+                child: _BarButton(
+                  key: const ValueKey('song_favorite_button'),
+                  icon: _isFavoriteLoading
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Icon(
+                          isFavorite ? Icons.favorite : Icons.favorite_border,
+                        ),
+                  label: l10n.favorites,
+                  selected: isFavorite,
+                  semanticsLabel: favoriteLabel,
+                  semanticsHint: _isFavoriteLoading
+                      ? l10n.loading
+                      : l10n.tapToToggleFavorite,
+                  onPressed: _isFavoriteLoading ? null : _toggleFavorite,
+                ),
+              ),
+              Expanded(
+                child: _BarButton(
+                  key: const ValueKey('song_category_button'),
+                  icon: const Icon(Icons.playlist_add),
+                  label: l10n.addToCategories,
+                  semanticsLabel: l10n.addToCategories,
+                  semanticsHint: l10n.tapToAddCategories,
+                  onPressed: _showCategorySheet,
+                ),
+              ),
+              Expanded(
+                child: _BarButton(
+                  key: const ValueKey('song_note_button'),
+                  // A pencil: filled when the song has a note.
+                  icon: Icon(_note != null ? Icons.edit : Icons.edit_outlined),
+                  label: l10n.songNote,
+                  selected: _note != null,
+                  semanticsLabel: l10n.songNote,
+                  onPressed: _showNoteDialog,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   /// One row of two equal-height action tiles. Every tile in the detail
   /// screen's button block goes through here so they line up and balance.
   Widget _actionRow(ButtonStyle style, _ActionSpec left, _ActionSpec right) {
@@ -508,7 +678,8 @@ ${_displayLyricsList.join('\n')}''';
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SizedBox(height: 32),
+            _buildReadingTools(l10n),
+            const SizedBox(height: 16),
             Text(
               _displayTitle,
               style: Theme.of(
@@ -543,49 +714,7 @@ ${_displayLyricsList.join('\n')}''';
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.lyrics,
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.play_circle_outline),
-                    tooltip: l10n.chantingMode,
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              ChantingScreen(song: widget.song),
-                        ),
-                      );
-                    },
-                  ),
-                  Consumer<LyricsFontSizeProvider>(
-                    builder: (context, fontSizeProvider, _) => Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.text_decrease),
-                          tooltip: l10n.decreaseLyricsFontSize,
-                          onPressed: fontSizeProvider.canDecrease
-                              ? fontSizeProvider.decrease
-                              : null,
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.text_increase),
-                          tooltip: l10n.increaseLyricsFontSize,
-                          onPressed: fontSizeProvider.canIncrease
-                              ? fontSizeProvider.increase
-                              : null,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+              Text(l10n.lyrics, style: Theme.of(context).textTheme.bodyLarge),
               const SizedBox(height: 8),
               const Divider(height: 16),
               const SizedBox(height: 16),
@@ -673,17 +802,15 @@ ${_displayLyricsList.join('\n')}''';
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _actionRow(
-                buttonStyle,
-                _ActionSpec(
-                  icon: _note != null ? Icons.note : Icons.note_add_outlined,
-                  label: l10n.songNote,
-                  onPressed: _showNoteDialog,
-                ),
-                _ActionSpec(
-                  icon: Icons.add_link,
-                  label: l10n.addLink,
-                  onPressed: _addLink,
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: _actionTile(
+                  buttonStyle,
+                  _ActionSpec(
+                    icon: Icons.add_link,
+                    label: l10n.addLink,
+                    onPressed: _addLink,
+                  ),
                 ),
               ),
               _actionRow(
@@ -702,19 +829,6 @@ ${_displayLyricsList.join('\n')}''';
               _actionRow(
                 buttonStyle,
                 _ActionSpec(
-                  icon: Icons.language,
-                  label: l10n.openKaumaramPage,
-                  onPressed: () => openOnKaumaram(context, widget.song),
-                ),
-                _ActionSpec(
-                  icon: Icons.language,
-                  label: l10n.openMayuragiriPage,
-                  onPressed: () => openOnMayuragiri(context, widget.song),
-                ),
-              ),
-              _actionRow(
-                buttonStyle,
-                _ActionSpec(
                   icon: Icons.smart_display,
                   label: l10n.searchOnYouTube,
                   onPressed: () => searchOnYouTube(context, widget.song),
@@ -725,8 +839,20 @@ ${_displayLyricsList.join('\n')}''';
                   onPressed: () => searchOnGoogle(context, widget.song),
                 ),
               ),
-              // Clear the floating buttons so the last row stays tappable.
-              const SizedBox(height: 150),
+              _actionRow(
+                buttonStyle,
+                _ActionSpec(
+                  icon: Icons.language,
+                  label: l10n.openKaumaramPage,
+                  onPressed: () => openOnKaumaram(context, widget.song),
+                ),
+                _ActionSpec(
+                  icon: Icons.language,
+                  label: l10n.openMayuragiriPage,
+                  onPressed: () => openOnMayuragiri(context, widget.song),
+                ),
+              ),
+              const SizedBox(height: 8),
             ],
           ),
         ),
@@ -734,113 +860,127 @@ ${_displayLyricsList.join('\n')}''';
     ];
 
     return Scaffold(
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          // With room, lyrics and meanings sit side by side and scroll
-          // separately, which suits studying a verse against its meaning.
-          if (Breakpoints.isLargeScreen(context) &&
-              constraints.maxWidth >= _twoColumnWidth) {
-            return Row(
-              children: [
-                Expanded(child: CustomScrollView(slivers: leftSlivers)),
-                VerticalDivider(
-                  width: 1,
-                  color: Theme.of(context).colorScheme.outlineVariant,
-                ),
-                Expanded(
-                  child: CustomScrollView(
-                    slivers: [
-                      // Keeps the text clear of the floating buttons.
-                      SliverPadding(
-                        padding: const EdgeInsets.only(right: 80),
-                        sliver: SliverMainAxisGroup(slivers: rightSlivers),
-                      ),
-                    ],
+      appBar: _buildAppBar(l10n),
+      body: NotificationListener<ScrollUpdateNotification>(
+        onNotification: _onScroll,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // With room, lyrics and meanings sit side by side and scroll
+            // separately, which suits studying a verse against its meaning.
+            if (Breakpoints.isLargeScreen(context) &&
+                constraints.maxWidth >= _twoColumnWidth) {
+              return Row(
+                children: [
+                  Expanded(child: CustomScrollView(slivers: leftSlivers)),
+                  VerticalDivider(
+                    width: 1,
+                    color: Theme.of(context).colorScheme.outlineVariant,
+                  ),
+                  Expanded(child: CustomScrollView(slivers: rightSlivers)),
+                ],
+              );
+            }
+            // Otherwise one column; past a comfortable line length the extra
+            // width becomes margin, so lyrics stay readable.
+            return CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: gutterFor(constraints.maxWidth),
+                  ),
+                  sliver: SliverMainAxisGroup(
+                    slivers: [...leftSlivers, ...rightSlivers],
                   ),
                 ),
               ],
             );
-          }
-          // Otherwise one column; past a comfortable line length the extra
-          // width becomes margin, so lyrics stay readable.
-          return CustomScrollView(
-            slivers: [
-              SliverPadding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: gutterFor(constraints.maxWidth),
-                ),
-                sliver: SliverMainAxisGroup(
-                  slivers: [...leftSlivers, ...rightSlivers],
-                ),
-              ),
-            ],
-          );
-        },
+          },
+        ),
       ),
-      floatingActionButton: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Semantics(
-            button: true,
-            label: _isFavorite ? l10n.removeFromFavorites : l10n.addToFavorites,
-            hint: _isFavoriteLoading ? l10n.loading : l10n.tapToToggleFavorite,
-            child: FloatingActionButton(
-              heroTag: 'fab_favorite',
-              onPressed: _isFavoriteLoading ? null : _toggleFavorite,
-              tooltip: _isFavorite
-                  ? l10n.removeFromFavorites
-                  : l10n.addToFavorites,
-              child: _isFavoriteLoading
-                  ? const SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+      bottomNavigationBar: _buildBottomBar(l10n),
+    );
+  }
+}
+
+/// One button of the song page's bottom bar: an icon above a short label.
+/// Selected (a favorite, a saved note) shows a soft green pill behind the
+/// icon, like the selected tab in the navigation bar.
+class _BarButton extends StatelessWidget {
+  const _BarButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.semanticsLabel,
+    required this.onPressed,
+    this.semanticsHint,
+    this.selected = false,
+  });
+
+  final Widget icon;
+  final String label;
+  final String semanticsLabel;
+  final String? semanticsHint;
+  final VoidCallback? onPressed;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final ext = theme.extension<AppColorExtension>()!;
+    return Semantics(
+      button: true,
+      toggled: selected,
+      label: semanticsLabel,
+      hint: semanticsHint,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: semanticsLabel,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onPressed,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 150),
+                    width: 56,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      color: selected ? ext.primarySoft : Colors.transparent,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    alignment: Alignment.center,
+                    child: IconTheme.merge(
+                      data: IconThemeData(
+                        size: 24,
+                        color: selected
+                            ? theme.colorScheme.primary
+                            : theme.colorScheme.onSurface,
                       ),
-                    )
-                  : Icon(
-                      (_isFavorite || _categoryIds.contains(1))
-                          ? Icons.favorite
-                          : Icons.favorite_border,
-                    ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Semantics(
-            button: true,
-            label: l10n.addToCategories,
-            hint: l10n.tapToAddCategories,
-            child: FloatingActionButton(
-              heroTag: 'fab_add_category',
-              tooltip: l10n.addToCategories,
-              onPressed: () {
-                showModalBottomSheet(
-                  context: context,
-                  isScrollControlled: true,
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(16),
+                      child: icon,
                     ),
                   ),
-                  builder: (context) => AddToCategoryDialog(
-                    song: widget.song,
-                    currentCategoryIds: _categoryIds,
-                    onCategoryIdsChanged: (updatedIds) {
-                      setState(() {
-                        // Favorites live in songs.is_favorite, not in
-                        // song_categories, so the dialog's result says
-                        // nothing about it; keep the flag as it was.
-                        _categoryIds = updatedIds;
-                      });
-                    },
+                  const SizedBox(height: 4),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      color: theme.colorScheme.onSurface,
+                    ),
                   ),
-                );
-              },
-              child: const Icon(Icons.playlist_add),
+                ],
+              ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }

@@ -765,7 +765,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discoverChantingBody =>
-      'On any song, tap the meditating figure beside “Lyrics” to read one verse at a time, in large text, with the tune as a cue.';
+      'On any song, tap the play button at the top to read one verse at a time, in large text, with the tune as a cue.';
 
   @override
   String get discoverContinueTitle => 'Continue where you left off';
@@ -842,7 +842,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discoverLanguageBody =>
-      'Choose Tamil or English lyrics in Settings. On a song, the text-size buttons make lyrics larger or smaller.';
+      'Choose Tamil or English lyrics in Settings or at the top of a song. There, the text-size buttons make lyrics larger or smaller.';
 
   @override
   String get discoverBackupTitle => 'Backup and restore';
