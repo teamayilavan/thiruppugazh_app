@@ -33,8 +33,21 @@ List<String> selectMayuragiriLyrics(Song song, bool useEnglish) {
       : song.mayuragiriLyricsSeparatedList;
 }
 
+/// Previous / next song for the tablet reading pane, shown in the song
+/// page's own app bar. A null callback disables that button.
+class ReaderNavigation {
+  const ReaderNavigation({this.previous, this.next});
+
+  final VoidCallback? previous;
+  final VoidCallback? next;
+}
+
 class SongDetailScreen extends StatefulWidget {
   final Song song;
+
+  /// Set in the tablet reading pane: the app bar then carries labelled
+  /// Previous song / Next song buttons around the title.
+  final ReaderNavigation? readerNavigation;
 
   /// Whether opening this page counts as "last read" for the Home Continue
   /// card. The reading pane passes false for the song it restores at start-up,
@@ -45,6 +58,7 @@ class SongDetailScreen extends StatefulWidget {
     super.key,
     required this.song,
     this.recordOpened = true,
+    this.readerNavigation,
   });
 
   @override
@@ -505,6 +519,8 @@ ${_displayLyricsList.join('\n')}''';
   }
 
   PreferredSizeWidget _buildAppBar(AppLocalizations l10n) {
+    final nav = widget.readerNavigation;
+    if (nav != null) return _buildPaneAppBar(l10n, nav);
     return AppBar(
       title: _showAppBarTitle
           ? Text(_displayTitle, maxLines: 1, overflow: TextOverflow.ellipsis)
@@ -514,6 +530,55 @@ ${_displayLyricsList.join('\n')}''';
           icon: const Icon(Icons.play_circle_outline),
           tooltip: l10n.chantingMode,
           onPressed: _openChanting,
+        ),
+        const SizedBox(width: 4),
+      ],
+    );
+  }
+
+  /// The reading pane's single bar: Previous song, the title (once scrolled),
+  /// Chanting mode and Next song.
+  PreferredSizeWidget _buildPaneAppBar(
+    AppLocalizations l10n,
+    ReaderNavigation nav,
+  ) {
+    return AppBar(
+      automaticallyImplyLeading: false,
+      titleSpacing: 4,
+      title: Row(
+        children: [
+          TextButton.icon(
+            onPressed: nav.previous,
+            icon: const Icon(Icons.chevron_left),
+            label: Text(l10n.previousSong),
+          ),
+          const SizedBox(width: 8),
+          // The title joins the bar once the page's heading scrolls away,
+          // as on the phone.
+          Expanded(
+            child: _showAppBarTitle
+                ? Text(
+                    _displayTitle,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  )
+                : const SizedBox.shrink(),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.play_circle_outline),
+          tooltip: l10n.chantingMode,
+          onPressed: _openChanting,
+        ),
+        TextButton.icon(
+          onPressed: nav.next,
+          icon: const Icon(Icons.chevron_right),
+          iconAlignment: IconAlignment.end,
+          label: Text(l10n.nextSong),
         ),
         const SizedBox(width: 4),
       ],

@@ -178,6 +178,10 @@ class _FeatureCard extends StatelessWidget {
   final DiscoverFeature feature;
   final AppLocalizations l10n;
 
+  void _open(BuildContext context, WidgetBuilder destination) {
+    Navigator.of(context).push(MaterialPageRoute(builder: destination));
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<AppColorExtension>()!;
@@ -219,18 +223,21 @@ class _FeatureCard extends StatelessWidget {
                   if (destination != null)
                     Align(
                       alignment: AlignmentDirectional.centerStart,
+                      // The label names the feature ("Try it: Favorites").
+                      // Excluding the button's own semantics also drops its
+                      // tap action, so the same action is given here, or
+                      // TalkBack could read the button but not press it.
                       child: Semantics(
                         label: '${l10n.discoverTryIt}: $title',
                         excludeSemantics: true,
                         button: true,
+                        onTap: () => _open(context, destination),
                         child: TextButton(
                           style: TextButton.styleFrom(
                             minimumSize: const Size(48, 48),
                             padding: const EdgeInsets.symmetric(horizontal: 12),
                           ),
-                          onPressed: () => Navigator.of(
-                            context,
-                          ).push(MaterialPageRoute(builder: destination)),
+                          onPressed: () => _open(context, destination),
                           child: Text(l10n.discoverTryIt),
                         ),
                       ),

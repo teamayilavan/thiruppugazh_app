@@ -1,6 +1,6 @@
 # v2 "Calm" redesign: handoff
 
-Last updated 2026-12-02, step 6 (lists) implemented. Read this first when continuing.
+Last updated 2026-12-02, step 7 (tablet pane and checks) implemented. Read this first when continuing.
 
 ## What this is
 
@@ -45,9 +45,10 @@ release, **1.9.0**, the last release in the current format. The design reference
 | Fix | `e5b49e0` | Song page reads the current favorite state (was trusting a possibly stale `Song`) |
 | 4 Home | `869ec5f` | Search field, Favorites / Random / Recent row, Continue card removed (resume moved into Recent) |
 | 5 More | `95500d4` | Settings page renamed More; grouped cards, pill switches, theme cards, lyric size slider, Credits page |
-| 6 Lists | (uncommitted) | Temples, Categories, Library, Search in the card style; shared `CardGroup`, `SliverCardList`, `SectionLabel`, `SongRow` |
+| 6 Lists | `a26dd59` | Temples, Categories, Library, Search in the card style; shared `CardGroup`, `SliverCardList`, `SectionLabel`, `SongRow` |
+| 7 Tablet | (uncommitted) | Reading pane: one bar (Previous song, title once scrolled, Chanting, Next song) via `SongDetailScreen.readerNavigation`; checks below |
 
-All with `flutter analyze` clean and all tests passing (401 at the end of step 6). Each step was
+All with `flutter analyze` clean and all tests passing (404 at the end of step 7). Each step was
 checked on the emulator. The signed release APK has **not** been built yet.
 
 ## Decisions made with the owner
@@ -87,12 +88,12 @@ checked on the emulator. The signed release APK has **not** been built yet.
 - **Search:** field in the app bar, one sideways-scrolling chip row, "N results". "Showing results for…" was
   dropped: the fuzzy match has no single understood query to show.
 - `paneSelectionColor` is now `primarySoft` (rows sit on white cards).
+- **Tablet:** rail and list pane unchanged. The reading pane's song page carries the pane bar itself
+  (`ReaderNavigation`), so there is one bar, not two; Chanting stays an icon as on the phone.
 - The 90% fixed text scale stays. No custom fonts are bundled (system Noto Sans Tamil).
 
 ## Still to do (not yet designed with the owner; propose, then wait)
 
-7. **Tablets and final pass:** navigation rail and reading pane in the new look, a TalkBack
-   pass, check every Discover "Try it" destination.
 8. **Wording review:** give the owner every Tamil and English string side by side; apply their
    corrections.
 9. **Release:** bump to `1.9.0+11`, move `[Unreleased]` in `CHANGELOG.md` under it, build and
@@ -138,6 +139,21 @@ Smaller open points:
 | `searchResultCount` | 1 result / {count} results | 1 முடிவு / {count} முடிவுகள் | 6 |
 | `customCategories` | changed: Your categories | changed: உங்கள் வகைகள் | 6 |
 | `noCustomCategories` | changed: You haven't created any categories yet | changed | 6 |
+
+## Step 7 checks (2026-12-02)
+
+- **TalkBack-style pass** (`tools/a11y_pass.sh en|ta`, `tools/a11y_check.py`): every redesigned phone screen
+  (Home, Recent, Search, song page, chanting, Temples, temple songs, Categories, Library x3, More, Credits) in
+  English and Tamil. No tappable element without a spoken name; none under 48 dp except the song page's
+  selectable lyric and meaning text, which UI Automator lists as clickable (long-press to select) but is not a button.
+- **Discover "Try it"** (`tools/discover_tryit.sh`, plus a direct tap for the last card): all eight open the right
+  screen: Favorites list, Categories, Library, Search, and More for Daily reminder, Keep the screen on, Language
+  and Backup. Those four open More at the top; the setting may be further down (a possible later improvement:
+  scroll to it).
+- **Found and fixed (owner's go-ahead):** TalkBack could read "Try it" but not press it; the card's `Semantics`
+  with `excludeSemantics` dropped the button's tap. It now passes `onTap` too (test in `discover_screen_test.dart`).
+- **Tablet** shots: `tools/tablet_shots.sh` sets the emulator to 2560x1600 at density 280 (a 914 dp split view) and
+  restores it. The emulator stays portrait; that is still wide enough for the split.
 
 ## Screenshots and emulator (local only)
 
