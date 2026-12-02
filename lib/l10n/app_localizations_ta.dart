@@ -664,6 +664,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get chantStartAgain => 'மீண்டும் தொடங்கு';
 
   @override
+  String get chantDone => 'முடிந்தது';
+
+  @override
   String get chantShowTune => 'சந்தம் காட்டு';
 
   @override

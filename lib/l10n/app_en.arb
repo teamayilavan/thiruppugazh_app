@@ -258,6 +258,10 @@
   "chantProgress": "{current} of {total}",
   "chantFinished": "Song complete",
   "chantStartAgain": "Start again",
+  "chantDone": "Done",
+  "@chantDone": {
+    "description": "Button on the chanting screen after the song is complete; goes back to the song."
+  },
   "chantShowTune": "Show tune",
   "continueWhereLeftOff": "Continue where you left off",
   "continueChantingAt": "Chanting: {current} of {total}",

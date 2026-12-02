@@ -1305,6 +1305,12 @@ abstract class AppLocalizations {
   /// **'Start again'**
   String get chantStartAgain;
 
+  /// Button on the chanting screen after the song is complete; goes back to the song.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get chantDone;
+
   /// No description provided for @chantShowTune.
   ///
   /// In en, this message translates to:

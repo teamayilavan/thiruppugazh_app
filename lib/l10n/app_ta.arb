@@ -203,6 +203,7 @@
   "chantProgress": "{total} இல் {current}",
   "chantFinished": "பாடல் நிறைவு",
   "chantStartAgain": "மீண்டும் தொடங்கு",
+  "chantDone": "முடிந்தது",
   "chantShowTune": "சந்தம் காட்டு",
   "continueWhereLeftOff": "விட்ட இடத்திலிருந்து தொடரவும்",
   "continueChantingAt": "பாராயணம்: {total} இல் {current}",

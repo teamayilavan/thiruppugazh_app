@@ -657,6 +657,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chantStartAgain => 'Start again';
 
   @override
+  String get chantDone => 'Done';
+
+  @override
   String get chantShowTune => 'Show tune';
 
   @override
