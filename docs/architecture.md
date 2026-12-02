@@ -7,11 +7,12 @@ The application follows a standard Flutter navigation pattern using a `BottomNav
 ### Main Wrapper (`MainWrapper`)
 The root widget for the authenticated/main flow. It manages the bottom navigation state and switches between the following tabs:
 
-1.  **Home (`HomeScreen`)**
-    -   Displays the list of all songs.
-    -   Key Features: Search bar, Filter options, Pull-to-refresh.
-    -   **Today's Song card**: a deterministic, date-seeded pick shown below the title — the same song for every install for the whole calendar day, changing at the next local date.
-    -   **Random song**: a small FAB (shuffle icon) stacked above the search FAB opens a uniformly random song, queried DB-wide (`SELECT * FROM songs ORDER BY RANDOM() LIMIT 1` — `DatabaseHelper.getRandomSong()`), not just from whatever page happens to be loaded.
+1.  **Home (`HomeScreen`)** (v2 Calm redesign, 1.9)
+    -   Top to bottom: the hero image (a `SliverAppBar`; once it scrolls away a slim bar with the title and a search button stays pinned), the title, `DiscoverCard`, a search field that opens `SearchScreen`, one row of three equal buttons (**Favorites**, **Random song**, **Recent**), `TodaysSongCard`, then "All songs (N)" (`SongListProvider.totalCount`) and the paginated song list in one grouped card. Pull-to-refresh. No floating buttons.
+    -   **Today's Song card**: a deterministic, date-seeded pick — the same song for every install for the whole calendar day, changing at the next local date.
+    -   **Random song** opens a uniformly random song chosen DB-wide (`DatabaseHelper.getRandomSong()`), not just from whatever page happens to be loaded.
+    -   **Recent** opens a bottom sheet of `ReadingStateProvider.recentSongIds` (up to 10, newest first). A song with a saved chanting position (`chantIndexFor`) shows "Chanting: 3 of 8" and a play button that opens `ChantingScreen` at that verse. This replaced the Continue card (removed in 1.9).
+    -   **Favorite hearts**: the list shows a small heart on favorite songs. Home keeps a set of favorite ids from `SongRepository.getFavoriteSongs()` and reloads it whenever the repository notifies, because the paginated `Song` objects are not refreshed when a favorite changes.
     -   **Navigation**: Tapping a song navigates to `SongDetailScreen`.
 
 2.  **Temples (`TemplesScreen`)**
@@ -38,22 +39,25 @@ The root widget for the authenticated/main flow. It manages the bottom navigatio
 ### Detail Screens
 
 #### `SongDetailScreen`
-The core view for reading a song.
--   **Features**: 
-    -   View Lyrics, Meaning, and Words (Tamil, or English where available — follows the app-wide Lyrics Language setting).
-    -   Add/Remove Favorites.
-    -   Create Highlights (text selection).
-    -   Add/Edit Notes.
-    -   Share content.
+The core view for reading a song (v2 Calm layout, 1.9). One scroll, nothing floating over the lyrics.
+-   **App bar**: Back and **Chanting mode** (play icon). The song title appears in the bar once the page title scrolls away.
+-   **Top of the page**: the lyrics script switch (`PillToggle`, `lib/ui/widgets/pill_toggle.dart`, changes the app-wide Lyrics Language setting) and the A− / A+ text-size buttons.
+-   **Scroll**: title, temple and tune, lyrics (text selection creates Highlights), word-separated lyrics, meanings, saved links, then tiles: Add Link, Share Text / Share Link, Search on YouTube / Google, Kaumaram / Mayuragiri pages.
+-   **Bottom bar**: **Favorites**, **Add to Categories**, **Song Note** (pencil; filled when the song has a note), each an icon above a label. Favorites and the note show a soft-green pill when on.
+-   The favorite state is read from the repository when the page opens (`getSongById`), not trusted from the `Song` passed in, which can be an older copy.
+-   On a wide tablet, lyrics and meanings sit side by side in two scroll views.
+
+#### `ChantingScreen`
+One verse at a time (`splitIntoVerses`) in large text, screen kept awake. Progress bar with "3 of 8" at the top, the tune in a labelled tonal box (toggle in the app bar), text size in the app bar. Manual / Auto (`PillToggle`). Manual: wide **Previous verse** / **Next verse** buttons; Next on the last verse completes the song. Auto: one pace button with a menu (`paceOptions`), a large Pause/Play with a ring showing the verse's time left, small previous/next. Complete: Start again / Done. Swipe still moves between verses. Saves position, pace, auto and tune preferences.
 
 #### `AddToCategoryDialog`
-Shown from `SongDetailScreen`'s "add to categories" FAB, as a **modal bottom sheet** (drag handle, scrollable list, Cancel/Save pinned in a fixed footer) — replaced a centered `AlertDialog` that got cramped once the keyboard opened for the new-category field.
--   Checkbox list of existing categories (Favorites excluded — that's a separate FAB).
+Shown from the **Add to Categories** button in `SongDetailScreen`'s bottom bar, as a **modal bottom sheet** (drag handle, scrollable list, Cancel/Save pinned in a fixed footer) — replaced a centered `AlertDialog` that got cramped once the keyboard opened for the new-category field.
+-   Checkbox list of existing categories (Favorites excluded — that's its own button in the bottom bar).
 -   **Create inline**: a text field + "+" button lets you type a new category name without leaving the sheet. It's staged locally, shown as a `CheckboxListTile` matching the existing-category rows (checked by default; unchecking removes it from the pending list) until the sheet's Save button is tapped — Cancel discards it. On Save, staged names are created (`SongRepository.createCategory`) and the song is linked to them in the same pass. Added to remove the friction of having no categories to pick from on first use.
 
 #### `DiscoverScreen`
 -   A quiet page of short feature cards (`discoverFeatures()` lists them). Each card has an icon, a title, one line, and a **Try it** button that pushes an existing screen on the current navigator, so on tablets the navigation rail stays. Cards with no screen of their own (widget, share into the app, chanting) show a how-to line instead; the tablet reading-pane card is listed only on large screens.
--   Reached from the **Discover features** row in Settings and from `DiscoverCard`, a dismissible card on Home between the Continue and Today's song cards. Opening Discover from the card, or closing it, hides the card for good.
+-   Reached from the **Discover features** row in Settings and from `DiscoverCard`, a dismissible card on Home just under the title. Opening Discover from the card, or closing it, hides the card for good.
 -   Never changes user data. The only state is `DiscoverProvider`'s one device-side flag, preference key `discover_card_dismissed` (not in the database, not in backups).
 
 #### `PrivacyPolicyScreen`

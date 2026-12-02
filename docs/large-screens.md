@@ -15,7 +15,7 @@ Everything is decided in `lib/ui/widgets/adaptive_layout.dart` (`Breakpoints`).
 | Two columns on the song page | large screen and the song page is >= 760 dp wide | Lyrics left, word meanings right, scrolling separately. |
 | Content width | any | Lists, settings, library and lyrics cap at 720 dp and centre (`ContentWidth`, `gutterFor`). |
 | Short window | height < 500 dp | Home hero image is 40% of the height instead of a fixed 350. |
-| Reader start | reading pane showing | Opens on the song read last time (`ReadingStateProvider.lastSongId`), shown but not recorded, so Continue and a saved chanting position are untouched. |
+| Reader start | reading pane showing | Opens on the song read last time (`ReadingStateProvider.lastSongId`), shown but not recorded, so the Recent list and a saved chanting position are untouched. |
 | Previous / next | reading pane showing | A bar above the song and the Left / Right arrow keys step by song number (`getAdjacentSong`), whichever list the song came from. Arrow keys are ignored while an editable text field has focus. |
 | Rotation | split layout appears or disappears | A full-screen song page (route named `songRouteName`) moves into the pane when the split appears; a song the user opened in the pane becomes a full page when it goes away. A song that was only restored is not pushed. |
 | Temple grid | its own column >= 600 dp | Three across, else two. Sized from the column, not the window, because it also sits in the 400 dp list pane. |

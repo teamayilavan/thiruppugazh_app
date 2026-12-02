@@ -20,11 +20,11 @@ A modern Thiruppugazh app offering lot of simple and purposeful features.
 -   **Word-by-word Meanings**: Meanings alongside the word-separated lyrics (*Padham*), so you can read each line the way it is meant to be understood.
 -   **Temples**: Browse songs by temple, with the six *Arupadai Veedu* abodes right at the top.
 -   **Today's Song & Random Song**: A song picked for the day, and a shuffle button for when you want a surprise.
--   **Favorites & Custom Categories**: Keep the songs you love at hand, organize the rest into your own lists, and reach your favorites from the heart button on the home screen.
+-   **Favorites & Custom Categories**: Keep the songs you love at hand (they carry a small heart in the song list), organize the rest into your own lists, and reach your favorites from the home screen.
 -   **Highlights, Notes & Links**: Highlight verses, add personal notes, and attach web links (a recital, a discourse, a post) to any song. Paste a link, or share it straight from YouTube, Instagram or a browser to the app — it shows a quick confirmation and returns you to where you were.
 -   **Smart Search**: Results are ranked: song number first, then title, then opening words, followed by matches in the rest of the lyrics, temples and tunes. It forgives spelling: type `muthaitharu` or `thirupugazh` in plain English letters, mix up ன/ந or ல/ள/ழ in Tamil, or type the words in any order.
 -   **Chanting Mode**: One verse at a time in large text, with the tune pattern as a cue and the screen kept awake. Move through by hand, or let it advance on its own at a pace you choose (5 seconds to 1 minute).
--   **Continue Where You Left Off**: The home screen remembers your last song, and the verse you were chanting.
+-   **Recent**: The home screen lists the songs you opened most recently, and lets you carry on chanting from the verse where you stopped.
 -   **Discover Features**: An opt-in page of short feature cards, each with a Try it button, reached from Settings or a small card on the home screen that you can close for good. No tour, no tracking.
 -   **Adjustable Text**: Increase or decrease the lyrics size to suit you.
 -   **Share**: Share a song's text or a link that opens it in the app.
