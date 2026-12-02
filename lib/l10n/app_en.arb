@@ -151,6 +151,18 @@
   "@lastAutoBackupNever": {},
   "exportSuccess": "Export successful",
   "exportFailed": "Export failed",
+  "exportSaveToFile": "Save to a file",
+  "@exportSaveToFile": {
+    "description": "Export choice: Android's Save to screen (Downloads, phone storage, Drive)"
+  },
+  "exportSendCopy": "Send with another app",
+  "@exportSendCopy": {
+    "description": "Export choice: the Android share sheet (WhatsApp, email...)"
+  },
+  "exportSaved": "Backup saved",
+  "@exportSaved": {
+    "description": "Shown only after the backup file was actually written"
+  },
   "exportFailedGeneric": "Export failed. Please try again.",
   "@exportFailedGeneric": {},
   "importFailedGeneric": "Import failed. Please try again.",

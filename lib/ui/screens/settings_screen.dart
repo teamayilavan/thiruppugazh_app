@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/export_sheet.dart';
 import '../widgets/adaptive_layout.dart';
 import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -292,7 +293,7 @@ class SettingsScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () => BackupService().exportData(context),
+                  onPressed: () => showExportSheet(context),
                   icon: const Icon(Icons.upload),
                   label: Text(l10n.exportData),
                 ),

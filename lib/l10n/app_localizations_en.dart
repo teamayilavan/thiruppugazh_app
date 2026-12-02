@@ -371,6 +371,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportFailed => 'Export failed';
 
   @override
+  String get exportSaveToFile => 'Save to a file';
+
+  @override
+  String get exportSendCopy => 'Send with another app';
+
+  @override
+  String get exportSaved => 'Backup saved';
+
+  @override
   String get exportFailedGeneric => 'Export failed. Please try again.';
 
   @override

@@ -765,6 +765,24 @@ abstract class AppLocalizations {
   /// **'Export failed'**
   String get exportFailed;
 
+  /// Export choice: Android's Save to screen (Downloads, phone storage, Drive)
+  ///
+  /// In en, this message translates to:
+  /// **'Save to a file'**
+  String get exportSaveToFile;
+
+  /// Export choice: the Android share sheet (WhatsApp, email...)
+  ///
+  /// In en, this message translates to:
+  /// **'Send with another app'**
+  String get exportSendCopy;
+
+  /// Shown only after the backup file was actually written
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved'**
+  String get exportSaved;
+
   /// No description provided for @exportFailedGeneric.
   ///
   /// In en, this message translates to:

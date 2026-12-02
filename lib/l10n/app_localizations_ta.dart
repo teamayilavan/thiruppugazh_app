@@ -373,6 +373,15 @@ class AppLocalizationsTa extends AppLocalizations {
   String get exportFailed => 'ஏற்றுமதி தோல்வியடைந்தது';
 
   @override
+  String get exportSaveToFile => 'கோப்பாகச் சேமி';
+
+  @override
+  String get exportSendCopy => 'வேறு செயலி மூலம் அனுப்பு';
+
+  @override
+  String get exportSaved => 'காப்புப்பிரதி சேமிக்கப்பட்டது';
+
+  @override
   String get exportFailedGeneric =>
       'ஏற்றுமதி தோல்வியடைந்தது. மீண்டும் முயலவும்.';
 
