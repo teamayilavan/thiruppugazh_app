@@ -548,6 +548,18 @@ abstract class AppLocalizations {
   /// **'Team Ayilavan'**
   String get ayilavanAni;
 
+  /// No description provided for @murugaDevotees.
+  ///
+  /// In en, this message translates to:
+  /// **'Muruga devotees worldwide'**
+  String get murugaDevotees;
+
+  /// Credits page: the last credit, thanking Muruga devotees around the world
+  ///
+  /// In en, this message translates to:
+  /// **'For their devotion, prayers and support'**
+  String get murugaDevoteesCredit;
+
   /// No description provided for @contact.
   ///
   /// In en, this message translates to:
@@ -764,6 +776,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Export failed'**
   String get exportFailed;
+
+  /// No description provided for @emailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get emailLabel;
+
+  /// No description provided for @websiteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get websiteLabel;
+
+  /// No description provided for @followUs.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow us'**
+  String get followUs;
+
+  /// No description provided for @copyEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy email'**
+  String get copyEmail;
+
+  /// No description provided for @emailCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Email copied'**
+  String get emailCopied;
+
+  /// Contact page: tapping the email found no mail app
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open an email app'**
+  String get couldNotOpenEmail;
 
   /// Export choice: Android's Save to screen (Downloads, phone storage, Drive)
   ///
@@ -1770,7 +1818,7 @@ abstract class AppLocalizations {
   /// Quiet line near the bottom of the More page.
   ///
   /// In en, this message translates to:
-  /// **'Your data stays on your phone. No ads, no tracking.'**
+  /// **'Your data stays on your device.'**
   String get dataStaysOnPhone;
 
   /// Heading above the full temple list.

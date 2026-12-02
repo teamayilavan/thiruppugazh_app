@@ -89,6 +89,11 @@
   "mayuragiriCredit": "Thiru. Subramaniyan, Devakottai",
   "appDevelopment": "App Development",
   "ayilavanAni": "Team Ayilavan",
+  "murugaDevotees": "Muruga devotees worldwide",
+  "murugaDevoteesCredit": "For their devotion, prayers and support",
+  "@murugaDevoteesCredit": {
+    "description": "Credits page: the last credit, thanking Muruga devotees around the world"
+  },
   "contact": "Contact",
   "contactEmail": "teamayilavan@gmail.com",
   
@@ -151,6 +156,15 @@
   "@lastAutoBackupNever": {},
   "exportSuccess": "Export successful",
   "exportFailed": "Export failed",
+  "emailLabel": "Email",
+  "websiteLabel": "Website",
+  "followUs": "Follow us",
+  "copyEmail": "Copy email",
+  "emailCopied": "Email copied",
+  "couldNotOpenEmail": "Couldn't open an email app",
+  "@couldNotOpenEmail": {
+    "description": "Contact page: tapping the email found no mail app"
+  },
   "exportSaveToFile": "Save to a file",
   "@exportSaveToFile": {
     "description": "Export choice: Android's Save to screen (Downloads, phone storage, Drive)"
@@ -408,7 +422,7 @@
   "@lyricSizePreviewEnglish": {
     "description": "The same lyric line in English letters, shown when lyrics are in English. Same in both languages."
   },
-  "dataStaysOnPhone": "Your data stays on your phone. No ads, no tracking.",
+  "dataStaysOnPhone": "Your data stays on your device.",
   "@dataStaysOnPhone": {
     "description": "Quiet line near the bottom of the More page."
   },

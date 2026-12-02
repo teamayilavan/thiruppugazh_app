@@ -248,6 +248,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ayilavanAni => 'Team Ayilavan';
 
   @override
+  String get murugaDevotees => 'Muruga devotees worldwide';
+
+  @override
+  String get murugaDevoteesCredit => 'For their devotion, prayers and support';
+
+  @override
   String get contact => 'Contact';
 
   @override
@@ -369,6 +375,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportFailed => 'Export failed';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get websiteLabel => 'Website';
+
+  @override
+  String get followUs => 'Follow us';
+
+  @override
+  String get copyEmail => 'Copy email';
+
+  @override
+  String get emailCopied => 'Email copied';
+
+  @override
+  String get couldNotOpenEmail => 'Couldn\'t open an email app';
 
   @override
   String get exportSaveToFile => 'Save to a file';
@@ -921,8 +945,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lyricSizePreviewEnglish => 'arukku mangaiyar malaradi varudiye';
 
   @override
-  String get dataStaysOnPhone =>
-      'Your data stays on your phone. No ads, no tracking.';
+  String get dataStaysOnPhone => 'Your data stays on your device.';
 
   @override
   String allTemplesCount(int count) {

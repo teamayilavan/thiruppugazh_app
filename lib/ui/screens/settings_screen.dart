@@ -19,6 +19,7 @@ import '../../theme/app_theme.dart';
 import '../widgets/card_group.dart';
 import '../widgets/link_actions.dart';
 import '../widgets/pill_toggle.dart';
+import 'contact_screen.dart';
 import 'credits_screen.dart';
 import 'discover_screen.dart';
 import 'privacy_policy_screen.dart';
@@ -155,6 +156,22 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
                 ListTile(
+                  leading: const Icon(Icons.favorite_outline),
+                  title: Text(l10n.creditsTitle),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const CreditsScreen()),
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.mail_outline),
+                  title: Text(l10n.contact),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const ContactScreen()),
+                  ),
+                ),
+                ListTile(
                   leading: const Icon(Icons.shield_outlined),
                   title: Text(l10n.privacyPolicy),
                   trailing: const Icon(Icons.chevron_right),
@@ -176,25 +193,19 @@ class SettingsScreen extends StatelessWidget {
                   trailing: const Icon(Icons.open_in_new),
                   onTap: () => _launchGitHubRepo(context),
                 ),
-                ListTile(
-                  leading: const Icon(Icons.favorite_outline),
-                  title: Text(l10n.creditsTitle),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const CreditsScreen()),
-                  ),
-                ),
               ],
             ),
             const SizedBox(height: 24),
+            // Centred, like the version line under it.
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(Icons.lock_outline, size: 20, color: ext.textMuted),
-                const SizedBox(width: 10),
-                Expanded(
+                const SizedBox(width: 8),
+                Flexible(
                   child: Text(
                     l10n.dataStaysOnPhone,
+                    textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: ext.textMuted,
                     ),

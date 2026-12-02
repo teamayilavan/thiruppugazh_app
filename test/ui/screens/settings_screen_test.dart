@@ -13,6 +13,7 @@ import 'package:thiruppugazh/providers/lyrics_language_provider.dart';
 import 'package:thiruppugazh/providers/reminder_settings_provider.dart';
 import 'package:thiruppugazh/providers/theme_provider.dart';
 import 'package:thiruppugazh/theme/app_theme.dart';
+import 'package:thiruppugazh/ui/screens/contact_screen.dart';
 import 'package:thiruppugazh/ui/screens/credits_screen.dart';
 import 'package:thiruppugazh/ui/screens/discover_screen.dart';
 import 'package:thiruppugazh/ui/screens/settings_screen.dart';
@@ -74,6 +75,48 @@ void main() {
       find.widgetWithText(OutlinedButton, 'Visit Mayuragiri.com'),
       findsNothing,
     );
+  });
+
+  testWidgets(
+    'About lists Discover, Credits, Contact, Privacy, updates, code',
+    (tester) async {
+      await _pumpTall(tester);
+      await tester.pumpAndSettle();
+      final titles = [
+        'Discover features',
+        'Credits',
+        'Contact',
+        'Privacy Policy',
+        'Check for updates',
+        'View Source Code on GitHub',
+      ];
+      final tops = [
+        for (final t in titles)
+          tester.getTopLeft(find.widgetWithText(ListTile, t)).dy,
+      ];
+      for (var i = 1; i < tops.length; i++) {
+        expect(tops[i], greaterThan(tops[i - 1]), reason: titles[i]);
+      }
+      expect(find.text('Your data stays on your device.'), findsOneWidget);
+      expect(find.textContaining('No ads'), findsNothing);
+    },
+  );
+
+  testWidgets('Contact opens its page; Credits no longer holds the email', (
+    tester,
+  ) async {
+    await _pumpTall(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ListTile, 'Credits'));
+    await tester.pumpAndSettle();
+    expect(find.text('teamayilavan@gmail.com'), findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(ListTile, 'Contact'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ContactScreen), findsOneWidget);
+    expect(find.text('teamayilavan@gmail.com'), findsOneWidget);
   });
 
   testWidgets('shows the installed version at the bottom', (tester) async {

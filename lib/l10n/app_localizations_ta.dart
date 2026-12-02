@@ -248,6 +248,13 @@ class AppLocalizationsTa extends AppLocalizations {
   String get ayilavanAni => 'அயிலவன் அணி';
 
   @override
+  String get murugaDevotees => 'உலகெங்கும் உள்ள முருக பக்தர்கள்';
+
+  @override
+  String get murugaDevoteesCredit =>
+      'அவர்களின் பக்திக்கும் பிரார்த்தனைக்கும் ஆதரவுக்கும்';
+
+  @override
   String get contact => 'தொடர்பிற்கு';
 
   @override
@@ -371,6 +378,24 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get exportFailed => 'ஏற்றுமதி தோல்வியடைந்தது';
+
+  @override
+  String get emailLabel => 'மின்னஞ்சல்';
+
+  @override
+  String get websiteLabel => 'இணையதளம்';
+
+  @override
+  String get followUs => 'எங்களைப் பின்தொடருங்கள்';
+
+  @override
+  String get copyEmail => 'மின்னஞ்சலை நகலெடு';
+
+  @override
+  String get emailCopied => 'மின்னஞ்சல் நகலெடுக்கப்பட்டது';
+
+  @override
+  String get couldNotOpenEmail => 'மின்னஞ்சல் செயலியைத் திறக்க முடியவில்லை';
 
   @override
   String get exportSaveToFile => 'கோப்பாகச் சேமி';
@@ -928,7 +953,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get dataStaysOnPhone =>
-      'உங்கள் தரவு உங்கள் கைப்பேசியில் மட்டுமே இருக்கும். விளம்பரங்கள் இல்லை, கண்காணிப்பு இல்லை.';
+      'உங்கள் தரவு உங்கள் சாதனத்தில் மட்டுமே இருக்கும்.';
 
   @override
   String allTemplesCount(int count) {
