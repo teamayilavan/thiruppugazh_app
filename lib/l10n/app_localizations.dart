@@ -152,6 +152,12 @@ abstract class AppLocalizations {
   /// **'Are you sure you want to close Thiruppugazh?'**
   String get exitAppMessage;
 
+  /// Button in the Exit app? dialog that closes the app
+  ///
+  /// In en, this message translates to:
+  /// **'Exit'**
+  String get exitApp;
+
   /// No description provided for @no.
   ///
   /// In en, this message translates to:

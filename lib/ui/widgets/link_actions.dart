@@ -2,32 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/app_localizations.dart';
-import '../../theme/app_theme.dart';
 import '../../utils/link_utils.dart';
+import 'confirm_dialog.dart';
 
 /// Asks the user to confirm leaving the app for [url], naming the site it
 /// goes to -- the same prompt the app shows before any other external link.
 Future<bool> confirmOpenLink(BuildContext context, String url) async {
-  final l10n = AppLocalizations.of(context)!;
   final host = Uri.tryParse(url)?.host ?? url;
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: Text(l10n.openExternalLink),
-      content: Text(l10n.openExternalLinkConfirmation(host)),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(false),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(dialogContext).pop(true),
-          child: Text(l10n.open),
-        ),
-      ],
-    ),
+  return confirmOpenSite(context, host);
+}
+
+/// Asks the user to confirm leaving the app for the site named [siteName]
+/// (a host such as youtube.com, or a site's own name).
+Future<bool> confirmOpenSite(BuildContext context, String siteName) {
+  final l10n = AppLocalizations.of(context)!;
+  return showConfirmDialog(
+    context,
+    title: l10n.openExternalLink,
+    message: l10n.openExternalLinkConfirmation(siteName),
+    confirmLabel: l10n.open,
   );
-  return confirmed == true;
 }
 
 /// Opens a user-saved link in the browser or the app that handles it, after
@@ -61,25 +55,11 @@ Future<void> openSavedLink(BuildContext context, String url) async {
 /// Asks the user to confirm removing a link. Resolves to true if confirmed.
 Future<bool> confirmDeleteLink(BuildContext context) async {
   final l10n = AppLocalizations.of(context)!;
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(l10n.deleteLink),
-      content: Text(l10n.deleteLinkConfirmation),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(l10n.cancel),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          child: Text(
-            l10n.delete,
-            style: const TextStyle(color: AppColors.destructive),
-          ),
-        ),
-      ],
-    ),
+  return showConfirmDialog(
+    context,
+    title: l10n.deleteLink,
+    message: l10n.deleteLinkConfirmation,
+    confirmLabel: l10n.delete,
+    destructive: true,
   );
-  return confirmed == true;
 }

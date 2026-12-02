@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -12,6 +11,7 @@ import '../widgets/adaptive_layout.dart';
 import '../widgets/add_to_category_dialog.dart';
 import '../widgets/add_link_sheet.dart';
 import '../widgets/link_actions.dart';
+import '../widgets/note_sheet.dart';
 import '../widgets/pill_toggle.dart';
 import '../widgets/song_sections.dart';
 import '../widgets/song_web_links.dart';
@@ -188,7 +188,11 @@ class _SongDetailScreenState extends State<SongDetailScreen> {
   }
 
   Future<void> _addLink() async {
-    final added = await showAddLinkSheet(context, songId: widget.song.id);
+    final added = await showAddLinkSheet(
+      context,
+      songId: widget.song.id,
+      songLabel: '$_displayTitle · $_displayPlace',
+    );
     if (added) await _reloadLinks();
   }
 
@@ -373,70 +377,30 @@ class _SongDetailScreenState extends State<SongDetailScreen> {
     return spans;
   }
 
-  void _showNoteDialog() {
-    final TextEditingController noteController = TextEditingController(
-      text: _note?.content ?? '',
+  Future<void> _showNoteDialog() async {
+    final content = await showNoteSheet(
+      context,
+      initialText: _note?.content ?? '',
+      songLabel: '$_displayTitle · $_displayPlace',
     );
+    if (content == null || !mounted) return;
 
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.songNote),
-        content: SizedBox(
-          height: MediaQuery.of(context).size.height * 0.7,
-          width: double.maxFinite,
-          child: TextField(
-            controller: noteController,
-            inputFormatters: [
-              LengthLimitingTextInputFormatter(AppConstants.noteMaxLength),
-            ],
-            maxLines: null,
-            expands: true,
-            textAlignVertical: TextAlignVertical.top,
-            decoration: InputDecoration(
-              hintText: AppLocalizations.of(context)!.enterThoughts,
-              border: const OutlineInputBorder(),
-            ),
-          ),
+    final repo = Provider.of<SongRepository>(context, listen: false);
+    // Saving an empty note deletes it.
+    if (content.isEmpty) {
+      if (_note != null) await repo.deleteNote(widget.song.id);
+    } else {
+      await repo.saveNote(
+        Note(
+          songId: widget.song.id,
+          content: content,
+          createdAt: _note?.createdAt ?? DateTime.now(),
+          updatedAt: DateTime.now(),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context)!.cancel),
-          ),
-          FilledButton(
-            onPressed: () async {
-              final content = noteController.text.trim();
-              final repo = Provider.of<SongRepository>(context, listen: false);
-
-              if (content.isEmpty) {
-                if (_note != null) {
-                  await repo.deleteNote(widget.song.id);
-                }
-              } else {
-                final note = Note(
-                  songId: widget.song.id,
-                  content: content,
-                  createdAt: _note?.createdAt ?? DateTime.now(),
-                  updatedAt: DateTime.now(),
-                );
-                await repo.saveNote(note);
-              }
-
-              // Reload note
-              final updatedNote = await repo.getNoteForSong(widget.song.id);
-              if (context.mounted) {
-                setState(() {
-                  _note = updatedNote;
-                });
-                Navigator.pop(context);
-              }
-            },
-            child: Text(AppLocalizations.of(context)!.save),
-          ),
-        ],
-      ),
-    );
+      );
+    }
+    final updatedNote = await repo.getNoteForSong(widget.song.id);
+    if (mounted) setState(() => _note = updatedNote);
   }
 
   void _shareSongText() {

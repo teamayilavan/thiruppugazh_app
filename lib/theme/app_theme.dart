@@ -107,6 +107,10 @@ class AppColors {
 
   /// Delete actions and error text (same red as the themes' error colour).
   static const Color destructive = Color(0xFFF44336);
+
+  /// Fill of a delete button in a confirmation dialog, light and dark:
+  /// deep enough that its white label stays readable (about 5.6:1).
+  static const Color destructiveFill = Color(0xFFC62828);
 }
 
 /// Builds one theme from a palette, so light and dark set exactly the same

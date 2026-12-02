@@ -5,6 +5,7 @@ import 'dart:async';
 import 'categories_screen.dart';
 import 'home_screen.dart';
 import 'search_screen.dart';
+import '../widgets/confirm_dialog.dart';
 import '../widgets/adaptive_layout.dart';
 import 'temples_screen.dart';
 import 'settings_screen.dart';
@@ -406,27 +407,14 @@ class _MainWrapperState extends State<MainWrapper> {
     (_tabNavigator ?? Navigator.of(context)).push(route);
   }
 
-  void _confirmExit(AppLocalizations l10n) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.exitAppTitle),
-        content: Text(l10n.exitAppMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(l10n.no),
-          ),
-          TextButton(
-            onPressed: () => SystemNavigator.pop(),
-            child: Text(
-              l10n.yes,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-          ),
-        ],
-      ),
+  Future<void> _confirmExit(AppLocalizations l10n) async {
+    final exit = await showConfirmDialog(
+      context,
+      title: l10n.exitAppTitle,
+      message: l10n.exitAppMessage,
+      confirmLabel: l10n.exitApp,
     );
+    if (exit) await SystemNavigator.pop();
   }
 
   @override

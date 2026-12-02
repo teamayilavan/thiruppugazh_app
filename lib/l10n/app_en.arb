@@ -11,6 +11,10 @@
   
   "exitAppTitle": "Exit App?",
   "exitAppMessage": "Are you sure you want to close Thiruppugazh?",
+  "exitApp": "Exit",
+  "@exitApp": {
+    "description": "Button in the Exit app? dialog that closes the app"
+  },
   "no": "No",
   "yes": "Yes",
   

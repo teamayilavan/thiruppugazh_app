@@ -36,6 +36,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get exitAppMessage => 'திருப்புகழ் செயலியை மூட விரும்புகிறீர்களா?';
 
   @override
+  String get exitApp => 'வெளியேறு';
+
+  @override
   String get no => 'இல்லை';
 
   @override

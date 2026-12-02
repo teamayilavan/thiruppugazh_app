@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/confirm_dialog.dart';
 import '../widgets/adaptive_layout.dart';
 import 'package:provider/provider.dart';
 import '../../data/models/category_model.dart';
@@ -191,9 +192,10 @@ class CategoriesScreen extends StatelessWidget {
                 key: formKey,
                 child: TextFormField(
                   controller: controller,
-                  autofocus: false,
+                  autofocus: true,
                   decoration: InputDecoration(
                     labelText: l10n.categoryName,
+                    errorMaxLines: 2,
                     border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
@@ -336,6 +338,7 @@ class CategoriesScreen extends StatelessWidget {
                   autofocus: true,
                   decoration: InputDecoration(
                     labelText: l10n.categoryName,
+                    errorMaxLines: 2,
                     border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
@@ -451,39 +454,20 @@ class CategoriesScreen extends StatelessWidget {
     );
   }
 
-  void _showDeleteConfirmationDialog(BuildContext context, Category category) {
+  Future<void> _showDeleteConfirmationDialog(
+    BuildContext context,
+    Category category,
+  ) async {
     final l10n = AppLocalizations.of(context)!;
-    showDialog(
-      context: context,
-      builder: (BuildContext dialogContext) {
-        return AlertDialog(
-          title: Text(l10n.deleteCategoryTitle),
-          content: Text(l10n.deleteCategoryConfirmation(category.name)),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: () async {
-                final repo = Provider.of<SongRepository>(
-                  context,
-                  listen: false,
-                );
-                await repo.deleteCategory(category.id!);
-                if (dialogContext.mounted) {
-                  Navigator.of(dialogContext).pop();
-                }
-              },
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.destructive,
-              ),
-              child: Text(l10n.delete),
-            ),
-          ],
-        );
-      },
+    final repo = Provider.of<SongRepository>(context, listen: false);
+    final confirmed = await showConfirmDialog(
+      context,
+      title: l10n.deleteCategoryTitle,
+      message: l10n.deleteCategoryConfirmation(category.name),
+      confirmLabel: l10n.delete,
+      destructive: true,
     );
+    if (confirmed) await repo.deleteCategory(category.id!);
   }
 }
 

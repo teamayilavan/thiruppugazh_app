@@ -36,6 +36,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exitAppMessage => 'Are you sure you want to close Thiruppugazh?';
 
   @override
+  String get exitApp => 'Exit';
+
+  @override
   String get no => 'No';
 
   @override

@@ -175,8 +175,27 @@ void main() {
       final l10n = AppLocalizations.of(tester.element(find.byType(Scaffold)))!;
       await tester.tap(find.byKey(const ValueKey('song_note_button')));
       await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.text(l10n.songNote),
+        ),
+        findsOneWidget,
+      );
       expect(find.text(l10n.enterThoughts), findsOneWidget);
+
+      // A stray tap above the sheet keeps it, and what was typed.
+      await tester.enterText(find.byType(TextField), 'a thought');
+      await tester.tapAt(const Offset(200, 40));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(find.text('a thought'), findsOneWidget);
+
+      // The close button leaves without saving.
+      await tester.tap(find.byKey(const ValueKey('note_sheet_close')));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
     });
 
     testWidgets('tapping favorite saves it and shows it as favorite', (

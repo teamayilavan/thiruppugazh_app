@@ -15,6 +15,7 @@ import '../l10n/app_localizations.dart';
 import '../constants/app_constants.dart';
 import '../utils/app_logger.dart';
 import '../utils/link_utils.dart';
+import '../ui/widgets/confirm_dialog.dart';
 
 /// The only backup format version this app understands. A backup written
 /// by a future app version with a higher `version` would otherwise be
@@ -362,31 +363,18 @@ class BackupService {
     final dateStr = preview.exportedAt != null
         ? DateFormat.yMMMd().format(preview.exportedAt!)
         : l10n.importUnknownDate;
-    return showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.importConfirmationTitle),
-        content: Text(
-          l10n.importConfirmationDetailedMessage(
-            preview.favorites,
-            preview.categories,
-            preview.notes,
-            preview.highlights,
-            preview.links,
-            dateStr,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.yes),
-          ),
-        ],
+    return showConfirmDialog(
+      context,
+      title: l10n.importConfirmationTitle,
+      message: l10n.importConfirmationDetailedMessage(
+        preview.favorites,
+        preview.categories,
+        preview.notes,
+        preview.highlights,
+        preview.links,
+        dateStr,
       ),
+      confirmLabel: l10n.importData,
     );
   }
 
@@ -469,7 +457,9 @@ class BackupService {
       for (final noteMap in notesList) {
         // Drop the backup's id; saveNote merges by song_id, and a fresh
         // insert gets a locally assigned id.
-        final Note? note = _tryParse(() => Note.fromMap(withoutRowId(noteMap as Map)));
+        final Note? note = _tryParse(
+          () => Note.fromMap(withoutRowId(noteMap as Map)),
+        );
         if (note != null && validSongIds.contains(note.songId)) {
           await _dbHelper.saveNote(note, executor: txn);
           notesImported++;
@@ -482,7 +472,9 @@ class BackupService {
       int highlightsSkipped = 0;
       final List<dynamic> highlightsList = map['highlights'] ?? [];
       for (final hlMap in highlightsList) {
-        final Highlight? hl = _tryParse(() => Highlight.fromMap(withoutRowId(hlMap as Map)));
+        final Highlight? hl = _tryParse(
+          () => Highlight.fromMap(withoutRowId(hlMap as Map)),
+        );
         if (hl != null && validSongIds.contains(hl.songId)) {
           await _dbHelper.removeHighlight(
             hl.songId,
@@ -533,7 +525,9 @@ class BackupService {
     var imported = 0;
     var skipped = 0;
     for (final linkMap in linksList) {
-      final SongLink? link = _tryParse(() => SongLink.fromMap(withoutRowId(linkMap as Map)));
+      final SongLink? link = _tryParse(
+        () => SongLink.fromMap(withoutRowId(linkMap as Map)),
+      );
       if (link == null ||
           !validSongIds.contains(link.songId) ||
           !LinkUtils.isValidUrl(link.url)) {
@@ -566,9 +560,7 @@ void validateBackupMap(Map<String, dynamic> map) {
   validateBackupVersion(map);
 
   if (!map.containsKey('favorites') || !map.containsKey('categories')) {
-    throw const FormatException(
-      'Missing required keys: favorites, categories',
-    );
+    throw const FormatException('Missing required keys: favorites, categories');
   }
 
   final favorites = map['favorites'];

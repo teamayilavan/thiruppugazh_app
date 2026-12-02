@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/confirm_dialog.dart';
 import '../widgets/adaptive_layout.dart';
 import 'package:provider/provider.dart';
 import '../widgets/card_group.dart';
@@ -323,29 +324,14 @@ class _NotesListState extends State<NotesList> {
                 tooltip: l10n.deleteNote,
                 icon: const Icon(Icons.delete_outline),
                 onPressed: () async {
-                  final confirm = await showDialog<bool>(
-                    context: context,
-                    builder: (context) => AlertDialog(
-                      title: Text(l10n.deleteNote),
-                      content: Text(l10n.deleteNoteConfirmation),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.of(context).pop(false),
-                          child: Text(l10n.cancel),
-                        ),
-                        TextButton(
-                          onPressed: () => Navigator.of(context).pop(true),
-                          child: Text(
-                            l10n.delete,
-                            style: const TextStyle(
-                              color: AppColors.destructive,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                  final confirm = await showConfirmDialog(
+                    context,
+                    title: l10n.deleteNote,
+                    message: l10n.deleteNoteConfirmation,
+                    confirmLabel: l10n.delete,
+                    destructive: true,
                   );
-                  if (confirm == true && context.mounted) {
+                  if (confirm && context.mounted) {
                     final repo = Provider.of<SongRepository>(
                       context,
                       listen: false,
