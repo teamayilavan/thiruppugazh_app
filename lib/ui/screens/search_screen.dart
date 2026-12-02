@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../widgets/favorite_ids.dart';
 import '../widgets/adaptive_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -273,37 +274,41 @@ class _SearchScreenState extends State<SearchScreen> {
                                 ),
                               ),
                             ),
-                            SliverCardList(
-                              itemCount: _results.length,
-                              itemBuilder: (context, index) {
-                                final song = _results[index];
-                                final useEnglish =
-                                    lyricsLang == LyricsLanguage.english &&
-                                    song.hasEnglishContent;
-                                final displayPlace = useEnglish
-                                    ? (song.englishVenue ?? song.place)
-                                    : song.place;
-                                return SongRow(
-                                  song: song,
-                                  index: index,
-                                  count: _results.length,
-                                  subtitle: _subtitle(
-                                    context,
-                                    displayPlace,
-                                    findMatchingLine(
-                                      song,
-                                      _searchController.text,
-                                      preferEnglish:
-                                          lyricsLang == LyricsLanguage.english,
+                            FavoriteIds(
+                              builder: (context, favorites) => SliverCardList(
+                                itemCount: _results.length,
+                                itemBuilder: (context, index) {
+                                  final song = _results[index];
+                                  final useEnglish =
+                                      lyricsLang == LyricsLanguage.english &&
+                                      song.hasEnglishContent;
+                                  final displayPlace = useEnglish
+                                      ? (song.englishVenue ?? song.place)
+                                      : song.place;
+                                  return SongRow(
+                                    song: song,
+                                    index: index,
+                                    count: _results.length,
+                                    isFavorite: favorites.contains(song.id),
+                                    subtitle: _subtitle(
+                                      context,
+                                      displayPlace,
+                                      findMatchingLine(
+                                        song,
+                                        _searchController.text,
+                                        preferEnglish:
+                                            lyricsLang ==
+                                            LyricsLanguage.english,
+                                      ),
                                     ),
-                                  ),
-                                  onTap: () {
-                                    _searchFocusNode.unfocus();
-                                    _rememberSearch();
-                                    openSong(context, song);
-                                  },
-                                );
-                              },
+                                    onTap: () {
+                                      _searchFocusNode.unfocus();
+                                      _rememberSearch();
+                                      openSong(context, song);
+                                    },
+                                  );
+                                },
+                              ),
                             ),
                           ],
                         ),

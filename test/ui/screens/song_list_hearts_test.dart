@@ -1,0 +1,119 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:thiruppugazh/data/models/category_model.dart';
+import 'package:thiruppugazh/data/models/song_model.dart';
+import 'package:thiruppugazh/data/repositories/song_repository.dart';
+import 'package:thiruppugazh/l10n/app_localizations.dart';
+import 'package:thiruppugazh/providers/lyrics_language_provider.dart';
+import 'package:thiruppugazh/theme/app_theme.dart';
+import 'package:thiruppugazh/ui/screens/credits_screen.dart';
+import 'package:thiruppugazh/ui/screens/song_list_screen.dart';
+import 'package:thiruppugazh/ui/screens/temple_songs_screen.dart';
+
+import '../../support/fake_song_repo.dart';
+
+/// Songs 1 and 2 at one temple; song 2 is a favorite until [unfavorite].
+class _Repo extends FakeSongRepo {
+  final favorites = <int>{2};
+
+  List<Song> get _songs => [
+    testSong(1, 'Alpha Song'),
+    testSong(2, 'Bravo Song'),
+  ];
+
+  @override
+  Future<List<Song>> getSongsByTemple(String templeName) async => _songs;
+
+  @override
+  Future<List<Song>> getSongsByCategoryId(int categoryId) async =>
+      categoryId == 1
+      ? _songs.where((s) => favorites.contains(s.id)).toList()
+      : _songs;
+
+  @override
+  Future<List<Song>> getFavoriteSongs() async =>
+      _songs.where((s) => favorites.contains(s.id)).toList();
+
+  void unfavorite(int id) {
+    favorites.remove(id);
+    notifyListeners();
+  }
+}
+
+Future<_Repo> _pump(WidgetTester tester, Widget home) async {
+  SharedPreferences.setMockInitialValues({});
+  final repo = _Repo();
+  await tester.pumpWidget(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider<SongRepository>.value(value: repo),
+        ChangeNotifierProvider(create: (_) => LyricsLanguageProvider()),
+      ],
+      child: MaterialApp(
+        theme: lightTheme,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: home,
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return repo;
+}
+
+Finder _heartIn(String title) => find.descendant(
+  of: find.widgetWithText(ListTile, title),
+  matching: find.byIcon(Icons.favorite),
+);
+
+void main() {
+  testWidgets("a temple's songs show the heart on favorites, kept current", (
+    tester,
+  ) async {
+    final repo = await _pump(
+      tester,
+      const TempleSongsScreen(templeName: 'பழநி'),
+    );
+    expect(_heartIn('Bravo Song'), findsOneWidget);
+    expect(_heartIn('Alpha Song'), findsNothing);
+
+    repo.unfavorite(2);
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.favorite), findsNothing);
+  });
+
+  testWidgets('your own category shows hearts; Favorites itself does not', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      SongListScreen(category: Category(id: 7, name: 'Morning')),
+    );
+    expect(_heartIn('Bravo Song'), findsOneWidget);
+
+    await _pump(
+      tester,
+      SongListScreen(category: Category(id: 1, name: 'Favorites')),
+    );
+    expect(find.text('Bravo Song'), findsOneWidget);
+    expect(find.byIcon(Icons.favorite), findsNothing);
+  });
+
+  testWidgets('Credits ends with Muruga devotees worldwide, with dividers', (
+    tester,
+  ) async {
+    await _pump(tester, const CreditsScreen());
+    await tester.scrollUntilVisible(
+      find.text('Muruga devotees worldwide'),
+      300,
+    );
+    expect(find.text('Muruga devotees worldwide'), findsOneWidget);
+    expect(
+      find.text('For their devotion, prayers and support'),
+      findsOneWidget,
+    );
+    expect(find.byType(Divider), findsWidgets);
+  });
+}

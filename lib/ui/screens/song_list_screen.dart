@@ -1,5 +1,6 @@
 // lib/ui/screens/song_list_screen.dart
 
+import '../widgets/favorite_ids.dart';
 import '../widgets/adaptive_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -82,21 +83,28 @@ class _SongListScreenState extends State<SongListScreen> {
               }
 
               final songs = snapshot.data!;
+              // Every song in Favorites is one, so no hearts there.
+              final isFavoritesList = widget.category.id == 1;
               return Scrollbar(
-                child: CustomScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  slivers: [
-                    SliverCardList(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                      itemCount: songs.length,
-                      itemBuilder: (context, index) => SongRow(
-                        song: songs[index],
-                        index: index,
-                        count: songs.length,
-                        onTap: () => openSong(context, songs[index]),
+                child: FavoriteIds(
+                  builder: (context, favorites) => CustomScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      SliverCardList(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                        itemCount: songs.length,
+                        itemBuilder: (context, index) => SongRow(
+                          song: songs[index],
+                          index: index,
+                          count: songs.length,
+                          isFavorite:
+                              !isFavoritesList &&
+                              favorites.contains(songs[index].id),
+                          onTap: () => openSong(context, songs[index]),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               );
             },

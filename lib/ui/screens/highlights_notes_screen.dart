@@ -176,7 +176,8 @@ class _HighlightsListState extends State<HighlightsList> {
         ]);
         if (allRows.isEmpty) {
           return EmptyHint(
-            icon: Icons.highlight,
+            // A marker: highlighting is marking lines.
+            icon: Icons.border_color_outlined,
             title: l10n.noHighlightsFound,
             hint: l10n.highlightsHint,
           );
@@ -291,7 +292,7 @@ class _NotesListState extends State<NotesList> {
         ]);
         if (allRows.isEmpty) {
           return EmptyHint(
-            icon: Icons.note,
+            icon: Icons.edit_outlined,
             title: l10n.noNotesFound,
             hint: l10n.notesHint,
           );

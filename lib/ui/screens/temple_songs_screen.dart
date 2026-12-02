@@ -6,6 +6,7 @@ import '../../data/models/song_model.dart';
 import '../../l10n/app_localizations.dart';
 import '../widgets/card_group.dart';
 import '../widgets/error_display_widget.dart';
+import '../widgets/favorite_ids.dart';
 import '../widgets/song_row.dart';
 
 class TempleSongsScreen extends StatefulWidget {
@@ -69,19 +70,22 @@ class _TempleSongsScreenState extends State<TempleSongsScreen> {
               );
             }
 
-            return CustomScrollView(
-              slivers: [
-                SliverCardList(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                  itemCount: songs.length,
-                  itemBuilder: (context, index) => SongRow(
-                    song: songs[index],
-                    index: index,
-                    count: songs.length,
-                    onTap: () => openSong(context, songs[index]),
+            return FavoriteIds(
+              builder: (context, favorites) => CustomScrollView(
+                slivers: [
+                  SliverCardList(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                    itemCount: songs.length,
+                    itemBuilder: (context, index) => SongRow(
+                      song: songs[index],
+                      index: index,
+                      count: songs.length,
+                      isFavorite: favorites.contains(songs[index].id),
+                      onTap: () => openSong(context, songs[index]),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             );
           },
         ),

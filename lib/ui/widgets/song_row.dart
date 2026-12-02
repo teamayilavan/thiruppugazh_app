@@ -19,6 +19,7 @@ class SongRow extends StatelessWidget {
     required this.count,
     required this.onTap,
     this.subtitle,
+    this.isFavorite = false,
   });
 
   final Song song;
@@ -32,6 +33,10 @@ class SongRow extends StatelessWidget {
 
   /// Replaces the plain temple line (Search adds the matching lyric line).
   final Widget? subtitle;
+
+  /// Shows the small heart, as on Home (not used in the Favorites list,
+  /// where every song is one).
+  final bool isFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +66,14 @@ class SongRow extends StatelessWidget {
             place.isNotEmpty ? place : l10n.tuneNotAvailable,
             style: theme.textTheme.bodySmall?.copyWith(color: ext.textMuted),
           ),
+      trailing: isFavorite
+          ? Icon(
+              Icons.favorite,
+              size: 18,
+              color: theme.colorScheme.primary,
+              semanticLabel: l10n.favorites,
+            )
+          : null,
       tileColor: paneSelectionColor(context, song.id),
       onTap: onTap,
     );
