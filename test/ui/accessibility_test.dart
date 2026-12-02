@@ -118,8 +118,7 @@ void main() {
       tester,
     ) async {
       await pumpShell(tester, _tallPhone, themeMode: mode);
-      final strings = l10n(tester);
-      await tester.tap(find.byTooltip(strings.globalSearch));
+      await tester.tap(find.byKey(const ValueKey('home_search_field')));
       await settleShell(tester);
       await check(tester, 'search, empty, $mode');
 

@@ -775,7 +775,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discoverContinueBody =>
-      'The Songs tab remembers the last song you opened, and the verse you were chanting.';
+      'Recent, on the Songs tab, lists the songs you opened. If you stopped chanting part way, tap the play button there to carry on from that verse.';
 
   @override
   String get discoverFavoritesTitle => 'Favorites';
@@ -870,4 +870,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discoverCardDismiss => 'Close';
+
+  @override
+  String get homeRecent => 'Recent';
+
+  @override
+  String allSongsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'All songs ($countString)';
+  }
+
+  @override
+  String get recentEmpty => 'Songs you open will appear here.';
 }

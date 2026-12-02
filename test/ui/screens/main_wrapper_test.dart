@@ -6,6 +6,7 @@ import 'package:thiruppugazh/l10n/app_localizations.dart';
 import 'package:thiruppugazh/providers/reading_state_provider.dart';
 import 'package:thiruppugazh/services/daily_song_service.dart';
 import 'package:thiruppugazh/services/reminder_notification_service.dart';
+import 'package:thiruppugazh/ui/screens/home_screen.dart';
 import 'package:thiruppugazh/ui/screens/discover_screen.dart';
 import 'package:thiruppugazh/ui/screens/main_wrapper.dart';
 import 'package:thiruppugazh/ui/screens/song_list_screen.dart';
@@ -32,6 +33,18 @@ bool _enabled(WidgetTester tester, Finder button) =>
     tester.widget<IconButton>(button).onPressed != null;
 
 Future<void> _openFromList(WidgetTester tester, String title) async {
+  // The list sits below the search field and buttons; bring the row into
+  // view first.
+  await tester.scrollUntilVisible(
+    find.text(title),
+    200,
+    scrollable: find
+        .descendant(
+          of: find.byType(HomeScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first,
+  );
   await tester.tap(find.text(title).first);
   await settleShell(tester);
 }

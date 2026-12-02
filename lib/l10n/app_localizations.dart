@@ -1512,7 +1512,7 @@ abstract class AppLocalizations {
   /// No description provided for @discoverContinueBody.
   ///
   /// In en, this message translates to:
-  /// **'The Songs tab remembers the last song you opened, and the verse you were chanting.'**
+  /// **'Recent, on the Songs tab, lists the songs you opened. If you stopped chanting part way, tap the play button there to carry on from that verse.'**
   String get discoverContinueBody;
 
   /// No description provided for @discoverFavoritesTitle.
@@ -1676,6 +1676,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get discoverCardDismiss;
+
+  /// Home button that lists the songs opened most recently.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get homeRecent;
+
+  /// Heading above the full song list on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'All songs ({count})'**
+  String allSongsCount(int count);
+
+  /// Shown in the Recent sheet before any song has been opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Songs you open will appear here.'**
+  String get recentEmpty;
 }
 
 class _AppLocalizationsDelegate

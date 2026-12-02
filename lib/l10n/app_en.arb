@@ -311,7 +311,7 @@
   "discoverChantingTitle": "Chanting mode",
   "discoverChantingBody": "On any song, tap the play button at the top to read one verse at a time, in large text, with the tune as a cue.",
   "discoverContinueTitle": "Continue where you left off",
-  "discoverContinueBody": "The Songs tab remembers the last song you opened, and the verse you were chanting.",
+  "discoverContinueBody": "Recent, on the Songs tab, lists the songs you opened. If you stopped chanting part way, tap the play button there to carry on from that verse.",
   "discoverFavoritesTitle": "Favorites",
   "discoverFavoritesBody": "Tap the heart on a song to keep it in your Favorites.",
   "discoverCategoriesTitle": "Your own categories",
@@ -338,5 +338,23 @@
   "discoverTabletBody": "Keep the song list on the left and the open song on the right. Use the previous and next buttons, or the Left and Right arrow keys, to move between songs.",
   "discoverCardTitle": "New here? See what the app can do",
   "discoverCardBody": "A short look at the features, whenever you like.",
-  "discoverCardDismiss": "Close"
+  "discoverCardDismiss": "Close",
+  "homeRecent": "Recent",
+  "@homeRecent": {
+    "description": "Home button that lists the songs opened most recently."
+  },
+  "allSongsCount": "All songs ({count})",
+  "@allSongsCount": {
+    "description": "Heading above the full song list on Home.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "recentEmpty": "Songs you open will appear here.",
+  "@recentEmpty": {
+    "description": "Shown in the Recent sheet before any song has been opened."
+  }
 }

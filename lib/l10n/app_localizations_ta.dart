@@ -782,7 +782,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get discoverContinueBody =>
-      'பாடல்கள் பக்கம், நீங்கள் கடைசியாகத் திறந்த பாடலையும், பாராயணம் செய்த பத்தியையும் நினைவில் வைத்திருக்கும்.';
+      'பாடல்கள் பக்கத்தில் உள்ள \"சமீபத்தியவை\" நீங்கள் திறந்த பாடல்களைக் காட்டும். பாராயணத்தை இடையில் நிறுத்தியிருந்தால், அங்குள்ள ▶ பொத்தானைத் தொட்டு அதே பத்தியிலிருந்து தொடரலாம்.';
 
   @override
   String get discoverFavoritesTitle => 'பிடித்தவை';
@@ -876,4 +876,19 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get discoverCardDismiss => 'மூடு';
+
+  @override
+  String get homeRecent => 'சமீபத்தியவை';
+
+  @override
+  String allSongsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'அனைத்துப் பாடல்கள் ($countString)';
+  }
+
+  @override
+  String get recentEmpty => 'நீங்கள் திறக்கும் பாடல்கள் இங்கே தோன்றும்.';
 }
