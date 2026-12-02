@@ -1,35 +1,38 @@
 # Wording review (release 1.9.0)
 
+Updated 2 December 2026, after the dialogs, Export, Contact and Credits changes: every string in the app today, so the review can be done in one pass. 
+
 Every piece of text the app shows, in English and Tamil, for the step 8 review of the v2 Calm redesign. Generated from `lib/l10n/app_en.arb` and `app_ta.arb` (compared with `main`), plus the text that lives outside them. Nothing here has been changed in the app yet.
 
 **How to review:** read each table; where something should change, write it in the **Decision** column (for example `ok`, `use suggestion`, or your own wording in either language). Rows you leave empty stay as they are.
 
-- 251 strings in use, grouped by screen. **Status:** New = added by the redesign, Changed = reworded by the redesign (old text shown), empty = unchanged since 1.8.
-- 57 suggestions from Claude, mostly: the page is now "More" not "Settings", one word per idea (reminder, highlights), and sentence case like the redesigned screens.
-- 28 strings no longer shown anywhere (end of the file), plus the privacy policy, the home-screen widget and the notification text, which are not in the ARB files.
+- 259 strings in use, grouped by screen. **Status:** New = added by the redesign, Changed = reworded by the redesign (old text shown), empty = unchanged since 1.8.
+- 58 suggestions from Claude, mostly: the page is now "More" not "Settings", one word per idea (reminder, highlights), and sentence case like the redesigned screens.
+- 32 strings no longer shown anywhere (end of the file), plus the privacy policy, the home-screen widget and the notification text, which are not in the ARB files.
 
 ## Contents
 
-- [App shell](#app-shell) (13)
+- [App shell](#app-shell) (12)
 - [Home](#home) (19)
 - [Song page](#song-page) (40)
-- [Links](#links) (5)
+- [Links](#links) (4)
 - [Chanting](#chanting) (17)
 - [Temples](#temples) (6)
 - [Categories](#categories) (25)
 - [Library](#library) (13)
 - [Search](#search) (9)
 - [Share into app](#share-into-app) (3)
-- [More](#more) (33)
+- [More](#more) (34)
+- [Contact](#contact) (8)
 - [Credits](#credits) (13)
 - [Discover](#discover) (34)
-- [Backup](#backup) (12)
+- [Backup](#backup) (13)
 - [Reminder](#reminder) (2)
 - [Errors](#errors) (2)
 - [Used on several screens](#used-on-several-screens) (5)
 - [Text outside the ARB files](#text-outside-the-arb-files)
 - [Privacy policy](#privacy-policy)
-- [Not used any more](#not-used-any-more) (28)
+- [Not used any more](#not-used-any-more) (32)
 
 ## App shell
 
@@ -42,8 +45,7 @@ Every piece of text the app shows, in English and Tamil, for the step 8 review o
 | `more` | More | மேலும் |  |  | |
 | `exitAppTitle` | Exit App? | செயலியை வெளியேற? |  | Sentence case: "Exit app?" | |
 | `exitAppMessage` | Are you sure you want to close Thiruppugazh? | திருப்புகழ் செயலியை மூட விரும்புகிறீர்களா? |  |  | |
-| `no` | No | இல்லை |  |  | |
-| `yes` | Yes | ஆம் |  |  | |
+| `exitApp` | Exit | வெளியேறு | New | New (Exit app? dialog button) | |
 | `linkAddedToSong` | Link added to {song} | {song} பாடலில் இணைப்பு சேர்க்கப்பட்டது |  |  | |
 | `sharedLinkNotFound` | No web link found in what you shared. | நீங்கள் பகிர்ந்ததில் இணைய இணைப்பு எதுவும் இல்லை. |  |  | |
 | `linkAlreadyAdded` | This song already has that link. | இந்தப் பாடலில் அந்த இணைப்பு ஏற்கனவே உள்ளது. |  |  | |
@@ -125,7 +127,6 @@ Every piece of text the app shows, in English and Tamil, for the step 8 review o
 | `openExternalLink` | Open External Link | வெளிப்புற இணைப்பைத் திற |  | Sentence case: "Open link?" | |
 | `openExternalLinkConfirmation` | You are about to visit {domain}. Continue? | நீங்கள் {domain} க்குச் செல்லப்போகிறீர்கள். தொடரவா? |  |  | |
 | `open` | Open | திற |  |  | |
-| `linkCouldNotOpen` | Couldn't open this link | இந்த இணைப்பைத் திறக்க முடியவில்லை |  |  | |
 | `deleteLinkConfirmation` | Are you sure you want to remove this link? | இந்த இணைப்பை நிச்சயமாக நீக்க விரும்புகிறீர்களா? |  |  | |
 
 ## Chanting
@@ -247,9 +248,10 @@ Every piece of text the app shows, in English and Tamil, for the step 8 review o
 | `tamil` | Tamil | தமிழ் |  |  | |
 | `english` | English | English |  |  | |
 | `exportData` | Export | ஏற்றுமதி | Changed<br><sub>EN was: Export Data \| TA was: தரவை ஏற்றுமதி செய்</sub> |  | |
-| `importData` | Import | இறக்குமதி | Changed<br><sub>EN was: Import Data \| TA was: தரவை இறக்குமதி செய்</sub> |  | |
 | `lastAutoBackupLabel` | Last automatic backup: {time} | கடைசி தானியங்கி காப்புப்பிரதி: {time} |  |  | |
 | `lastAutoBackupNever` | Last automatic backup: not yet | கடைசி தானியங்கி காப்புப்பிரதி: இன்னும் இல்லை |  |  | |
+| `exportSaveToFile` | Save to a file | கோப்பாகச் சேமி | New |  | |
+| `exportSendCopy` | Send with another app | வேறு செயலி மூலம் அனுப்பு | New |  | |
 | `privacyPolicy` | Privacy Policy | தனியுரிமைக் கொள்கை |  |  | |
 | `checkForUpdates` | Check for updates | புதுப்பிப்புகளைச் சரிபார்க்க |  |  | |
 | `couldNotOpenPlayStore` | Couldn't open Google Play | Google Play-ஐத் திறக்க முடியவில்லை |  |  | |
@@ -267,7 +269,20 @@ Every piece of text the app shows, in English and Tamil, for the step 8 review o
 | `lyricTextSize` | Lyric text size | பாடல் எழுத்து அளவு | New |  | |
 | `lyricSizePreviewTamil` | அருக்கு மங்கையர் மலரடி வருடியெ | அருக்கு மங்கையர் மலரடி வருடியெ | New |  | |
 | `lyricSizePreviewEnglish` | arukku mangaiyar malaradi varudiye | arukku mangaiyar malaradi varudiye | New |  | |
-| `dataStaysOnPhone` | Your data stays on your phone. No ads, no tracking. | உங்கள் தரவு உங்கள் கைப்பேசியில் மட்டுமே இருக்கும். விளம்பரங்கள் இல்லை, கண்காணிப்பு இல்லை. | New |  | |
+| `dataStaysOnPhone` | Your data stays on your device. | உங்கள் தரவு உங்கள் சாதனத்தில் மட்டுமே இருக்கும். | New |  | |
+
+## Contact
+
+| Key | English | Tamil | Status | Suggestion | Decision |
+|---|---|---|---|---|---|
+| `contact` | Contact | தொடர்பிற்கு |  | Tamil தொடர்பிற்கு reads "for contact"; as a page title தொடர்பு may read better | |
+| `emailLabel` | Email | மின்னஞ்சல் | New |  | |
+| `websiteLabel` | Website | இணையதளம் | New |  | |
+| `followUs` | Follow us | எங்களைப் பின்தொடருங்கள் | New |  | |
+| `copyEmail` | Copy email | மின்னஞ்சலை நகலெடு | New |  | |
+| `emailCopied` | Email copied | மின்னஞ்சல் நகலெடுக்கப்பட்டது | New |  | |
+| `couldNotOpenEmail` | Couldn't open an email app | மின்னஞ்சல் செயலியைத் திறக்க முடியவில்லை | New |  | |
+| `linkCouldNotOpen` | Couldn't open this link | இந்த இணைப்பைத் திறக்க முடியவில்லை |  |  | |
 
 ## Credits
 
@@ -284,8 +299,8 @@ Every piece of text the app shows, in English and Tamil, for the step 8 review o
 | `mayuragiriCredit` | Thiru. Subramaniyan, Devakottai | திரு. சுப்பிரமணியன், தேவகோட்டை |  |  | |
 | `appDevelopment` | App Development | செயலி உருவாக்கம் |  | Sentence case: "App development" | |
 | `ayilavanAni` | Team Ayilavan | அயிலவன் அணி |  |  | |
-| `contact` | Contact | தொடர்பிற்கு |  |  | |
-| `contactEmail` | teamayilavan@gmail.com | teamayilavan@gmail.com |  |  | |
+| `murugaDevotees` | Muruga devotees worldwide | உலகெங்கும் உள்ள முருக பக்தர்கள் | New |  | |
+| `murugaDevoteesCredit` | For their devotion, prayers and support | அவர்களின் பக்திக்கும் பிரார்த்தனைக்கும் ஆதரவுக்கும் | New |  | |
 
 ## Discover
 
@@ -330,13 +345,14 @@ Every piece of text the app shows, in English and Tamil, for the step 8 review o
 
 | Key | English | Tamil | Status | Suggestion | Decision |
 |---|---|---|---|---|---|
+| `importData` | Import | இறக்குமதி | Changed<br><sub>EN was: Import Data \| TA was: தரவை இறக்குமதி செய்</sub> |  | |
 | `importConfirmationTitle` | Import Backup | காப்புப்பிரதியை இறக்குமதி செய் |  | Sentence case: "Import backup" | |
 | `importConfirmationDetailedMessage` | This backup has {favorites} favorites, {categories} categories, {notes} notes, {highlights} highlights and {links} links, from {date}.<br><br>Categories, Favorites and Links will be merged. Notes and Highlights will be overwritten for existing songs.<br><br>Continue? | இந்தக் காப்புப்பிரதியில் {favorites} பிடித்தவை, {categories} வகைகள், {notes} குறிப்புகள், {highlights} சிறப்பிடங்கள், {links} இணைப்புகள் உள்ளன ({date}).<br><br>வகைகள், பிடித்தவை, இணைப்புகள் ஏற்கெனவே உள்ளவற்றுடன் இணைக்கப்படும். ஏற்கெனவே உள்ள பாடல்களின் குறிப்புகளும் சிறப்பிடங்களும் மாற்றப்படும்.<br><br>தொடரவா? |  |  | |
 | `importResultSuccess` | Import completed successfully | இறக்குமதி வெற்றிகரமாக முடிந்தது |  | Shorter: "Import complete" | |
 | `importResultWithSkips` | Import completed. {skipped} item(s) skipped (song no longer available). | இறக்குமதி முடிந்தது. {skipped} உருப்படி(கள்) தவிர்க்கப்பட்டன (பாடல் இனி இல்லை). |  | Use a plural instead of "item(s)" | |
 | `importFileInvalid` | This file isn't a valid Thiruppugazh backup. | இது செல்லுபடியாகும் திருப்புகழ் காப்புப்பிரதிக் கோப்பு அல்ல. |  |  | |
 | `importFileReadError` | Couldn't read that file. | அந்தக் கோப்பைப் படிக்க முடியவில்லை. |  |  | |
-| `exportSuccess` | Export successful | ஏற்றுமதி வெற்றிகரமாக முடிந்தது |  | Shorter: "Export complete" | |
+| `exportSaved` | Backup saved | காப்புப்பிரதி சேமிக்கப்பட்டது | New |  | |
 | `exportFailedGeneric` | Export failed. Please try again. | ஏற்றுமதி தோல்வியடைந்தது. மீண்டும் முயலவும். |  |  | |
 | `importFailedGeneric` | Import failed. Please try again. | இறக்குமதி தோல்வியடைந்தது. மீண்டும் முயலவும். |  |  | |
 | `backupShareSubject` | Thiruppugazh Backup | திருப்புகழ் காப்புப்பிரதி |  | Sentence case: "Thiruppugazh backup" | |
@@ -378,16 +394,19 @@ Every piece of text the app shows, in English and Tamil, for the step 8 review o
 | App name (launcher, `AndroidManifest.xml`) | Thiruppugazh | (same) |  | |
 | Notification channel name (phone's notification settings) | Daily reminder | (English only) | Shown in the phone's settings in English even for Tamil users; could follow the app language | |
 | Notification channel description | A daily reminder to open Thiruppugazh, generated entirely on this device. | (English only) | Same as above | |
+| Contact page: social page names (`contact_screen.dart`) | Threads, Instagram, Facebook, YouTube, X | (same, brand names) |  | |
+| Contact page: Facebook name shown | அயிலவன் | அயிலவன் | Shown in Tamil in both languages, as on the page itself | |
+| Contact page: handles | @teamayilavan, ayilavan.org, teamayilavan@gmail.com | (same) |  | |
 | Privacy policy page title (`privacy_policy_screen.dart`) | Privacy Policy | (English only) | Use the existing `privacyPolicy` string so it shows தனியுரிமைக் கொள்கை in Tamil | |
 | Lyrics-language pill on More | Tamil pill shows தமிழ் in both languages |  | Intentional (the script names itself) | |
 | Text-size slider ends | A (small) and A (large) |  |  | |
 
 ## Privacy policy
 
-Hard-coded in `lib/ui/screens/privacy_policy_screen.dart` (Tamil first, then English, on one page). Last updated 24 October 2026.
+Hard-coded in `lib/ui/screens/privacy_policy_screen.dart` (Tamil first, then English, on one page). Last updated 2 December 2026.
 
 **Suggestions:**
-- Section 3 (b) quotes the old button names "Export Data" / "தரவை ஏற்றுமதி செய்"; the buttons are now "Export" / "ஏற்றுமதி" on the More page. Update the wording and the "Last updated" date.
+- Sections 3 (b) and 5 were updated on 2 December 2026 for Save to a file and the Contact page; please read them in both languages.
 - It says சிறப்பிடங்கள் for highlights; the app says சிறப்பம்சங்கள் (see Library).
 
 | Part | English | Tamil | Decision |
@@ -395,9 +414,9 @@ Hard-coded in `lib/ui/screens/privacy_policy_screen.dart` (Tamil first, then Eng
 | Intro | Thiruppugazh is built as an Open Source app. This service is provided by Team Ayilavan at no cost and is intended for use as is. | திருப்புகழ் செயலி ஒரு ஓப்பன் சோர்ஸ் (Open Source) பயன்பாடாக உருவாக்கப்பட்டுள்ளது. இந்தச் சேவையை டீம் அயிலவன் (Team Ayilavan) இலவசமாக வழங்குகிறது மற்றும் இது "உள்ளபடியே" (as is) பயன்படுத்துவதற்காக அமைக்கப்பட்டுள்ளது. | |
 | 1. Information Collection and Use | We do not collect, store, or share any personal information. The app has no accounts, no ads, no analytics, no crash-reporting service and no third-party software that collects information. The release version of the app has no Internet permission, so it cannot send data to us or to anyone else on its own. | **1. தகவல் சேகரிப்பு மற்றும் பயன்பாடு**<br>நாங்கள் எந்தவொரு தனிப்பட்ட தகவலையும் சேகரிக்கவோ, சேமிக்கவோ அல்லது பகிரவோ மாட்டோம். கணக்குகள், விளம்பரங்கள், பகுப்பாய்வு (analytics), பிழை அறிக்கை சேவைகள் அல்லது தகவல் சேகரிக்கும் மூன்றாம் தரப்பு மென்பொருள் எதுவும் இந்தச் செயலியில் இல்லை. செயலியின் வெளியீட்டுப் பதிப்புக்கு இணைய அனுமதியே இல்லை; எனவே இது தானாகவே எங்களுக்கோ வேறு யாருக்கோ தரவை அனுப்ப முடியாது. | |
 | 2. Data Kept on Your Device | Only what you create is stored: your favorite songs, the names of categories you make, notes, highlights, saved links (the web address and an optional title), and settings (language, theme, text size, daily reminder, recently opened songs, and the time of the last automatic backup). This stays in the app's private storage on your device and we cannot see it. It is removed when you uninstall the app or clear its data, and you can delete each item inside the app. | **2. உங்கள் சாதனத்தில் சேமிக்கப்படும் தரவு**<br>நீங்கள் உருவாக்குபவை மட்டுமே சேமிக்கப்படும்: பிடித்த பாடல்கள், நீங்கள் உருவாக்கிய வகைகளின் பெயர்கள், குறிப்புகள், சிறப்பிடங்கள் (highlights), சேமித்த இணைப்புகள் (இணைய முகவரியும் விருப்பமான தலைப்பும்), மற்றும் அமைப்புகள் (மொழி, கருப்பொருள், எழுத்தின் அளவு, தினசரி அறிவிப்பு, சமீபத்தில் திறந்த பாடல்கள், கடைசி தானியங்கி காப்புப்பிரதி நேரம்). இவை செயலியின் தனிப்பட்ட சேமிப்பிடத்தில் உங்கள் சாதனத்திலேயே இருக்கும்; எங்களால் பார்க்க முடியாது. செயலியை நீக்கினாலோ (uninstall), செயலியின் தரவை அழித்தாலோ இவை நீங்கும்; செயலியிலேயே ஒவ்வொன்றையும் நீக்கவும் முடியும். | |
-| 3. Backups | a) Android Auto Backup: if Google backup is turned on for your device, Android may save a small file containing your favorites, categories, notes, highlights, links and settings to your Google account. Google handles it under its own terms; Team Ayilavan cannot see or access it. It lets your data come back on a new device or after reinstalling. You can turn it off or delete it in Android settings (Google > Backup). The song texts themselves are not part of the backup.<br><br>b) Export / Import: when you choose "Export Data", the app creates a file with the same data and opens Android's share sheet. Where that file goes depends on the app you choose. A temporary copy stays in the app's cache and is removed automatically later. "Import" reads only the file you pick. Backups can contain your personal notes, so keep them safe. | **3. காப்புப்பிரதிகள்**<br>அ) ஆண்ட்ராய்டு தானியங்கி காப்புப்பிரதி (Auto Backup): உங்கள் சாதனத்தில் Google காப்புப்பிரதி இயக்கப்பட்டிருந்தால், பிடித்தவை, வகைகள், குறிப்புகள், சிறப்பிடங்கள், இணைப்புகள் மற்றும் அமைப்புகள் அடங்கிய சிறிய கோப்பை ஆண்ட்ராய்டு உங்கள் Google கணக்கில் சேமிக்கலாம். இது Google-ஆல் அதன் விதிமுறைகளின்படி கையாளப்படுகிறது; டீம் அயிலவனால் இதைப் பார்க்கவோ அணுகவோ முடியாது. புதிய சாதனத்தில் அல்லது மீண்டும் நிறுவும்போது தரவை மீட்க இது உதவும். ஆண்ட்ராய்டு அமைப்புகளில் (Google > காப்புப்பிரதி) இதை நிறுத்தலாம் அல்லது நீக்கலாம். பாடல் உரைகள் காப்புப்பிரதியில் சேர்க்கப்படுவதில்லை.<br><br>ஆ) ஏற்றுமதி / இறக்குமதி: "தரவை ஏற்றுமதி செய்" என்பதைத் தேர்ந்தெடுத்தால், இதே தரவு அடங்கிய கோப்பு உருவாக்கப்பட்டு ஆண்ட்ராய்டின் பகிர்வுத் திரை திறக்கும். அந்தக் கோப்பு எங்கே செல்லும் என்பது நீங்கள் தேர்ந்தெடுக்கும் செயலியைப் பொறுத்தது. ஒரு தற்காலிகப் பிரதி செயலியின் தற்காலிக சேமிப்பில் இருக்கும்; அது பின்னர் தானாக அகற்றப்படும். "இறக்குமதி" நீங்கள் தேர்ந்தெடுக்கும் கோப்பை மட்டுமே படிக்கும். காப்புப்பிரதிகளில் உங்கள் தனிப்பட்ட குறிப்புகள் இருக்கக்கூடும் என்பதால் அவற்றைப் பாதுகாப்பாக வைத்திருங்கள். | |
+| 3. Backups | a) Android Auto Backup: if Google backup is turned on for your device, Android may save a small file containing your favorites, categories, notes, highlights, links and settings to your Google account. Google handles it under its own terms; Team Ayilavan cannot see or access it. It lets your data come back on a new device or after reinstalling. You can turn it off or delete it in Android settings (Google > Backup). The song texts themselves are not part of the backup.<br><br>b) Export / Import: "Export" offers two choices. "Save to a file" opens Android's own "Save to" screen, and the file with the same data is written only where you choose (for example Downloads or Google Drive); no storage permission is needed. "Send with another app" opens Android's share sheet, and where the file goes depends on the app you choose; a temporary copy stays in the app's cache and is removed automatically later. "Import" reads only the file you pick. Backups can contain your personal notes, so keep them safe. | **3. காப்புப்பிரதிகள்**<br>அ) ஆண்ட்ராய்டு தானியங்கி காப்புப்பிரதி (Auto Backup): உங்கள் சாதனத்தில் Google காப்புப்பிரதி இயக்கப்பட்டிருந்தால், பிடித்தவை, வகைகள், குறிப்புகள், சிறப்பிடங்கள், இணைப்புகள் மற்றும் அமைப்புகள் அடங்கிய சிறிய கோப்பை ஆண்ட்ராய்டு உங்கள் Google கணக்கில் சேமிக்கலாம். இது Google-ஆல் அதன் விதிமுறைகளின்படி கையாளப்படுகிறது; டீம் அயிலவனால் இதைப் பார்க்கவோ அணுகவோ முடியாது. புதிய சாதனத்தில் அல்லது மீண்டும் நிறுவும்போது தரவை மீட்க இது உதவும். ஆண்ட்ராய்டு அமைப்புகளில் (Google > காப்புப்பிரதி) இதை நிறுத்தலாம் அல்லது நீக்கலாம். பாடல் உரைகள் காப்புப்பிரதியில் சேர்க்கப்படுவதில்லை.<br><br>ஆ) ஏற்றுமதி / இறக்குமதி: "ஏற்றுமதி" இரண்டு வழிகளைத் தரும். "கோப்பாகச் சேமி" ஆண்ட்ராய்டின் "சேமிக்கும் இடம்" திரையைத் திறக்கும்; இதே தரவு அடங்கிய கோப்பு நீங்கள் தேர்ந்தெடுக்கும் இடத்தில் மட்டுமே (எடுத்துக்காட்டாக Downloads அல்லது Google Drive) எழுதப்படும்; சேமிப்பக அனுமதி தேவையில்லை. "வேறு செயலி மூலம் அனுப்பு" ஆண்ட்ராய்டின் பகிர்வுத் திரையைத் திறக்கும்; அந்தக் கோப்பு எங்கே செல்லும் என்பது நீங்கள் தேர்ந்தெடுக்கும் செயலியைப் பொறுத்தது; ஒரு தற்காலிகப் பிரதி செயலியின் தற்காலிக சேமிப்பில் இருக்கும்; அது பின்னர் தானாக அகற்றப்படும். "இறக்குமதி" நீங்கள் தேர்ந்தெடுக்கும் கோப்பை மட்டுமே படிக்கும். காப்புப்பிரதிகளில் உங்கள் தனிப்பட்ட குறிப்புகள் இருக்கக்கூடும் என்பதால் அவற்றைப் பாதுகாப்பாக வைத்திருங்கள். | |
 | 4. Permissions | The notification permission is requested only when you turn on the daily reminder, and the reminder runs entirely on your device. A normal "run at startup" permission (RECEIVE_BOOT_COMPLETED) lets the reminder be set again after the device restarts, and a normal vibrate permission is used by notifications. The app does not request access to your camera, location, contacts, microphone, storage or the Internet. | **4. அனுமதிகள்**<br>தினசரி அறிவிப்பை நீங்கள் இயக்கும்போது மட்டுமே அறிவிப்பு அனுமதி கேட்கப்படும்; அந்த அறிவிப்பு முழுமையாக உங்கள் சாதனத்திலேயே இயங்குகிறது. சாதனம் மறுதொடக்கம் செய்யப்பட்ட பின் அறிவிப்பை மீண்டும் அமைக்க "தொடக்கத்தில் இயக்கு" (RECEIVE_BOOT_COMPLETED) என்ற சாதாரண அனுமதியும், அறிவிப்புக்கான அதிர்வு (vibrate) அனுமதியும் பயன்படுத்தப்படுகின்றன. கேமரா, இருப்பிடம், தொடர்புகள், மைக்ரோஃபோன், சேமிப்பகம் அல்லது இணையம் ஆகியவற்றுக்கான அனுமதிகளை இந்தச் செயலி கோருவதில்லை. | |
-| 5. Sharing and Links | Sharing into the app: when you share a link or text from another app to Thiruppugazh, the app reads only that text so you can attach the link to a song. It is saved only if you choose a song.<br><br>Sharing out: the Android share sheet opens only when you tap to share a song's text or link.<br><br>Opening websites: the buttons for YouTube, Google, Kaumaram.com, Mayuragiri.com and GitHub, and the links you saved, open in your browser or the matching app only after you confirm. Those sites are run by others and have their own privacy policies. They may learn that you visited them (and, for the search buttons, the song title used as the search term). We do not control them. | **5. பகிர்தலும் இணைப்புகளும்**<br>செயலிக்குப் பகிர்தல்: வேறொரு செயலியிலிருந்து ஒரு இணைப்பை அல்லது உரையை "திருப்புகழ்" செயலிக்குப் பகிரும்போது, அந்த இணைப்பைப் பாடலுடன் சேர்க்க உதவ, அந்த உரையை மட்டும் செயலி படிக்கும். நீங்கள் பாடலைத் தேர்ந்தெடுத்தால் மட்டுமே அது சேமிக்கப்படும்.<br><br>செயலியிலிருந்து பகிர்தல்: பாடல் உரை அல்லது இணைப்பை நீங்கள் தொட்டுப் பகிரும்போது மட்டுமே ஆண்ட்ராய்டின் பகிர்வுத் திரை திறக்கும்.<br><br>இணையதளங்களைத் திறத்தல்: YouTube, Google, Kaumaram.com, Mayuragiri.com, GitHub ஆகியவற்றுக்கான பொத்தான்களும் நீங்கள் சேமித்த இணைப்புகளும், நீங்கள் உறுதிசெய்த பின்னரே உங்கள் உலாவியில் அல்லது தொடர்புடைய செயலியில் திறக்கும். அந்த இணையதளங்கள் வேறு அமைப்புகளால் நடத்தப்படுபவை; அவற்றுக்குத் தனி தனியுரிமைக் கொள்கைகள் உண்டு. நீங்கள் அவற்றைப் பார்வையிட்டதை (தேடல் பொத்தான்களில் பாடலின் தலைப்பைத் தேடல் சொல்லாக) அவை அறியக்கூடும். இவற்றை நாங்கள் கட்டுப்படுத்துவதில்லை. | |
+| 5. Sharing and Links | Sharing into the app: when you share a link or text from another app to Thiruppugazh, the app reads only that text so you can attach the link to a song. It is saved only if you choose a song.<br><br>Sharing out: the Android share sheet opens only when you tap to share a song's text or link.<br><br>Opening websites: the buttons for YouTube, Google, Kaumaram.com, Mayuragiri.com and GitHub, Team Ayilavan's pages on the Contact page (ayilavan.org, Threads, Instagram, Facebook, YouTube and X), and the links you saved, open in your browser or the matching app only after you confirm. Tapping the email address on the Contact page opens your email app. Those sites are run by others and have their own privacy policies. They may learn that you visited them (and, for the search buttons, the song title used as the search term). We do not control them. | **5. பகிர்தலும் இணைப்புகளும்**<br>செயலிக்குப் பகிர்தல்: வேறொரு செயலியிலிருந்து ஒரு இணைப்பை அல்லது உரையை "திருப்புகழ்" செயலிக்குப் பகிரும்போது, அந்த இணைப்பைப் பாடலுடன் சேர்க்க உதவ, அந்த உரையை மட்டும் செயலி படிக்கும். நீங்கள் பாடலைத் தேர்ந்தெடுத்தால் மட்டுமே அது சேமிக்கப்படும்.<br><br>செயலியிலிருந்து பகிர்தல்: பாடல் உரை அல்லது இணைப்பை நீங்கள் தொட்டுப் பகிரும்போது மட்டுமே ஆண்ட்ராய்டின் பகிர்வுத் திரை திறக்கும்.<br><br>இணையதளங்களைத் திறத்தல்: YouTube, Google, Kaumaram.com, Mayuragiri.com, GitHub ஆகியவற்றுக்கான பொத்தான்களும், தொடர்பு பக்கத்தில் உள்ள டீம் அயிலவனின் பக்கங்களும் (ayilavan.org, Threads, Instagram, Facebook, YouTube, X), நீங்கள் சேமித்த இணைப்புகளும், நீங்கள் உறுதிசெய்த பின்னரே உங்கள் உலாவியில் அல்லது தொடர்புடைய செயலியில் திறக்கும். தொடர்பு பக்கத்தில் உள்ள மின்னஞ்சல் முகவரியைத் தொட்டால் உங்கள் மின்னஞ்சல் செயலி திறக்கும். அந்த இணையதளங்கள் வேறு அமைப்புகளால் நடத்தப்படுபவை; அவற்றுக்குத் தனி தனியுரிமைக் கொள்கைகள் உண்டு. நீங்கள் அவற்றைப் பார்வையிட்டதை (தேடல் பொத்தான்களில் பாடலின் தலைப்பைத் தேடல் சொல்லாக) அவை அறியக்கூடும். இவற்றை நாங்கள் கட்டுப்படுத்துவதில்லை. | |
 | 6. Cookies and Tracking | This app does not use "cookies," "web beacons," or any other tracking technologies. No analytics or performance metrics are collected. | **6. குக்கீகள் மற்றும் ட்ராக்கிங்**<br>இந்தச் செயலி "குக்கீகள்", "வெப் பீக்கன்கள்" அல்லது வேறு எந்த ட்ராக்கிங் தொழில்நுட்பங்களையும் பயன்படுத்துவதில்லை. எந்தவிதமான பகுப்பாய்வு (analytics) அல்லது செயல்திறன் அளவீடுகளும் சேகரிக்கப்படுவதில்லை. | |
 | 7. Changes to This Privacy Policy | We may update this Privacy Policy from time to time. You are advised to review this page periodically for any changes. | **7. தனியுரிமைக் கொள்கையில் மாற்றங்கள்**<br>நாங்கள் அவ்வப்போது இந்த தனியுரிமைக் கொள்கையை புதுப்பிக்கலாம். எனவே, மாற்றங்களை அறிய அவ்வப்போது இந்தப் பக்கத்தை மதிப்பாய்வு செய்யுமாறு அறிவுறுத்தப்படுகிறீர்கள். | |
 | Contact | If you have any questions or suggestions about this Privacy Policy, do not hesitate to contact us at teamayilavan@gmail.com | எங்கள் தனியுரிமைக் கொள்கை குறித்து ஏதேனும் கேள்விகள் அல்லது பரிந்துரைகள் இருந்தால், teamayilavan@gmail.com என்ற முகவரியில் எங்களைத் தொடர்பு கொள்ள தயங்க வேண்டாம். | |
@@ -410,15 +429,19 @@ These are in the ARB files but no screen shows them (checked by searching `lib/`
 |---|---|---|---|
 | `search` | Search | தேடு | |
 | `settings` | Settings | அமைப்புகள் | |
+| `no` | No | இல்லை | |
+| `yes` | Yes | ஆம் | |
 | `shareSong` | Share this Song | இந்த பாடலை பகிர் | |
 | `share` | Share | பகிர் | |
 | `current` | Current | தற்போதுள்ளது | |
 | `chooseTheme` | Choose Theme | கருப்பொருளைத் தேர்வுசெய் | |
 | `systemDefault` | System Default | கணினி இயல்புநிலை | |
+| `contactEmail` | teamayilavan@gmail.com | teamayilavan@gmail.com | |
 | `kaumaramDomain` | Kaumaram | கௌமாரம் | |
 | `youTubeDomain` | YouTube | YouTube | |
 | `dataManagement` | Data Management | தரவு மேலாண்மை | |
 | `importConfirmationMessage` | This will import data from a backup file.<br><br>• Categories and Favorites will be merged.<br>• Notes and Highlights will be overwritten for existing songs.<br><br>Do you want to continue? | இது காப்புப்பிரதிக் கோப்பிலிருந்து தரவை இறக்குமதி செய்யும்.<br><br>• வகைகளும் பிடித்தவையும் இணைக்கப்படும்.<br>• ஏற்கெனவே உள்ள பாடல்களின் குறிப்புகளும் சிறப்பிடங்களும் மாற்றப்படும்.<br><br>தொடரவா? | |
+| `exportSuccess` | Export successful | ஏற்றுமதி வெற்றிகரமாக முடிந்தது | |
 | `exportFailed` | Export failed | ஏற்றுமதி தோல்வியடைந்தது | |
 | `importSuccess` | Import completed successfully | இறக்குமதி வெற்றிகரமாக முடிந்தது | |
 | `importFailed` | Import failed | இறக்குமதி தோல்வியடைந்தது | |
