@@ -1,6 +1,6 @@
 # v2 "Calm" redesign: handoff
 
-Last updated 2026-12-02, end of the first session. Read this first when continuing.
+Last updated 2026-12-02, step 5 (More) implemented. Read this first when continuing.
 
 ## What this is
 
@@ -44,8 +44,9 @@ release, **1.9.0**, the last release in the current format. The design reference
 | 3 Chanting | `f49b25f` | New controls, pace menu, ring, complete screen |
 | Fix | `e5b49e0` | Song page reads the current favorite state (was trusting a possibly stale `Song`) |
 | 4 Home | `869ec5f` | Search field, Favorites / Random / Recent row, Continue card removed (resume moved into Recent) |
+| 5 More | (uncommitted) | Settings page renamed More; grouped cards, pill switches, theme cards, lyric size slider, Credits page |
 
-All with `flutter analyze` clean and all tests passing (383 at the end of step 4). Each step was
+All with `flutter analyze` clean and all tests passing (389 at the end of step 5). Each step was
 checked on the emulator. The signed release APK has **not** been built yet.
 
 ## Decisions made with the owner
@@ -68,15 +69,19 @@ checked on the emulator. The signed release APK has **not** been built yet.
   chanting moved into the Recent sheet ("Chanting: 3 of 8" plus a play button).
 - **Shared widget:** `PillToggle` (`lib/ui/widgets/pill_toggle.dart`) is the v2 choice switch;
   use it for Settings choices too (it has an `expand` mode for full-width use).
+- **More (Settings):** the page title is **More** (as the tab). Sections: Language (App
+  language, Lyrics language as full-width `PillToggle`s), Appearance (theme cards Light / Dark /
+  System with a small preview; Lyric text size slider over the 5 existing steps, with a live
+  preview line from song 7 in the lyrics language), Reading, Reminder (time in a pill), Your data
+  (Export / Import side by side, short labels), About (Discover, Privacy Policy, Check for
+  updates, Source code, **Credits**). Credits moved to their own page (`credits_screen.dart`).
+  The trust line "Your data stays on your phone. No ads, no tracking." sits above the version.
+  The class is still `SettingsScreen`. `LyricsFontSizeProvider.setFontSize` accepts only the
+  five steps.
 - The 90% fixed text scale stays. No custom fonts are bundled (system Noto Sans Tamil).
 
 ## Still to do (not yet designed with the owner; propose, then wait)
 
-5. **More (Settings):** language and theme chosen on the page instead of dialogs (`PillToggle`
-   with `expand`, theme cards Light / Dark / System), lyric size with a live preview line,
-   Import / Export side by side, "Your data stays on your phone" line. Keep every existing
-   preference key; the lyric size steps must stay 14/17/20/23/26 (saved values are validated
-   against them).
 6. **Temples, Categories, Library, Search:** six abodes as a numbered list (the mockup) or keep
    the grid (ask), labelled **New category** button, empty states with an action, a clearly
    marked selected tab in Library, "Showing results for…" in Search (needs a small addition to
@@ -93,6 +98,9 @@ Smaller open points:
 - In the new theme, `FilledButton.tonal` draws in full forest green (the filled button theme
   applies to it). Used for the "on" state it reads well; the owner may want tonal buttons soft
   green instead (one line in `_buildTheme`).
+- Several Discover texts still say "Settings" (for example `discoverKeepAwakeBody`,
+  `discoverBackupBody`, `discoverLanguageBody`) while the page is now titled More. Settle in the
+  wording review.
 - The Discover card title `discoverContinueTitle` still says "Continue where you left off";
   consider "Recent" during the wording review.
 
@@ -108,6 +116,16 @@ Smaller open points:
 | `recentEmpty` | Songs you open will appear here. | நீங்கள் திறக்கும் பாடல்கள் இங்கே தோன்றும். | 4 |
 | `discoverContinueBody` | changed: points to Recent | changed | 4 |
 | `discoverContinueTitle` | unchanged, may need "Recent" | unchanged | 4 |
+| `sectionAppearance` | Appearance | தோற்றம் | 5 |
+| `sectionReading` | Reading | வாசிப்பு | 5 |
+| `sectionReminder` | Reminder | நினைவூட்டல் | 5 |
+| `sectionYourData` | Your data | உங்கள் தரவு | 5 |
+| `sectionAbout` | About | பற்றி | 5 |
+| `themeSystem` | System | கணினி | 5 |
+| `lyricTextSize` | Lyric text size | பாடல் எழுத்து அளவு | 5 |
+| `lyricSizePreviewTamil` / `lyricSizePreviewEnglish` | arukku mangaiyar malaradi varudiye | அருக்கு மங்கையர் மலரடி வருடியெ | 5 |
+| `dataStaysOnPhone` | Your data stays on your phone. No ads, no tracking. | உங்கள் தரவு உங்கள் கைப்பேசியில் மட்டுமே இருக்கும். விளம்பரங்கள் இல்லை, கண்காணிப்பு இல்லை. | 5 |
+| `exportData` / `importData` | changed: Export / Import | changed: ஏற்றுமதி / இறக்குமதி | 5 |
 
 ## Screenshots and emulator (local only)
 
@@ -116,7 +134,7 @@ Smaller open points:
   `after/` has the redesign shots per step; `compare/step*/` has side-by-side pairs.
 - `design/comparison/tools/` has the capture scripts: `ui.sh` (helpers: `labels`, `tapt`,
   `tap`, `shot`, `swipeup`), `capture.sh` (all screens), `song_shots.sh`, `chant_shots.sh`,
-  `home_shots.sh` (one screen each), `sheet.py` (contact sheet), `pairs.py` (before/after
+  `home_shots.sh`, `more_shots.sh` (one screen each), `sheet.py` (contact sheet), `pairs.py` (before/after
   pairs). Run from Git Bash, for example
   `PHASE=after bash design/comparison/tools/home_shots.sh ta light step5`. They switch
   language and theme by editing the app's shared preferences through `run-as` (debug builds

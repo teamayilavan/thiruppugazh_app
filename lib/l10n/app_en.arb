@@ -110,8 +110,8 @@
   "tamil": "Tamil",
   "english": "English",
   "dataManagement": "Data Management",
-  "exportData": "Export Data",
-  "importData": "Import Data",
+  "exportData": "Export",
+  "importData": "Import",
   "importConfirmationTitle": "Import Backup",
   "importConfirmationMessage": "This will import data from a backup file.\n\n• Categories and Favorites will be merged.\n• Notes and Highlights will be overwritten for existing songs.\n\nDo you want to continue?",
   "importConfirmationDetailedMessage": "This backup has {favorites} favorites, {categories} categories, {notes} notes, {highlights} highlights and {links} links, from {date}.\n\nCategories, Favorites and Links will be merged. Notes and Highlights will be overwritten for existing songs.\n\nContinue?",
@@ -356,5 +356,45 @@
   "recentEmpty": "Songs you open will appear here.",
   "@recentEmpty": {
     "description": "Shown in the Recent sheet before any song has been opened."
+  },
+  "sectionAppearance": "Appearance",
+  "@sectionAppearance": {
+    "description": "Heading on the More page above theme and lyric text size."
+  },
+  "sectionReading": "Reading",
+  "@sectionReading": {
+    "description": "Heading on the More page above the keep-screen-on switch."
+  },
+  "sectionReminder": "Reminder",
+  "@sectionReminder": {
+    "description": "Heading on the More page above the daily reminder."
+  },
+  "sectionYourData": "Your data",
+  "@sectionYourData": {
+    "description": "Heading on the More page above Export / Import and the last backup."
+  },
+  "sectionAbout": "About",
+  "@sectionAbout": {
+    "description": "Heading on the More page above Discover, privacy policy, updates, source code and credits."
+  },
+  "themeSystem": "System",
+  "@themeSystem": {
+    "description": "Short label on the theme card that follows the phone setting."
+  },
+  "lyricTextSize": "Lyric text size",
+  "@lyricTextSize": {
+    "description": "Label of the lyric text size slider on the More page."
+  },
+  "lyricSizePreviewTamil": "அருக்கு மங்கையர் மலரடி வருடியெ",
+  "@lyricSizePreviewTamil": {
+    "description": "A real lyric line (song 7, first line) shown under the size slider when lyrics are in Tamil. Same in both languages."
+  },
+  "lyricSizePreviewEnglish": "arukku mangaiyar malaradi varudiye",
+  "@lyricSizePreviewEnglish": {
+    "description": "The same lyric line in English letters, shown when lyrics are in English. Same in both languages."
+  },
+  "dataStaysOnPhone": "Your data stays on your phone. No ads, no tracking.",
+  "@dataStaysOnPhone": {
+    "description": "Quiet line near the bottom of the More page."
   }
 }

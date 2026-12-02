@@ -8,10 +8,12 @@ import 'package:thiruppugazh/l10n/app_localizations.dart';
 import 'package:thiruppugazh/providers/auto_backup_status_provider.dart';
 import 'package:thiruppugazh/providers/keep_screen_on_provider.dart';
 import 'package:thiruppugazh/providers/language_provider.dart';
+import 'package:thiruppugazh/providers/lyrics_font_size_provider.dart';
 import 'package:thiruppugazh/providers/lyrics_language_provider.dart';
 import 'package:thiruppugazh/providers/reminder_settings_provider.dart';
 import 'package:thiruppugazh/providers/theme_provider.dart';
 import 'package:thiruppugazh/theme/app_theme.dart';
+import 'package:thiruppugazh/ui/screens/credits_screen.dart';
 import 'package:thiruppugazh/ui/screens/discover_screen.dart';
 import 'package:thiruppugazh/ui/screens/settings_screen.dart';
 
@@ -21,6 +23,7 @@ Widget _wrapped() {
       ChangeNotifierProvider(create: (_) => ThemeProvider()),
       ChangeNotifierProvider(create: (_) => LanguageProvider()),
       ChangeNotifierProvider(create: (_) => LyricsLanguageProvider()),
+      ChangeNotifierProvider(create: (_) => LyricsFontSizeProvider()),
       ChangeNotifierProvider(create: (_) => ReminderSettingsProvider()),
       ChangeNotifierProvider(create: (_) => AutoBackupStatusProvider()),
       ChangeNotifierProvider(create: (_) => KeepScreenOnProvider()),
@@ -34,17 +37,31 @@ Widget _wrapped() {
   );
 }
 
+/// A tall phone, so the whole page is built and on screen at once.
+Future<void> _pumpTall(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(400, 3000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(_wrapped());
+}
+
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('shows the Mayuragiri credit block but no link button', (
+  testWidgets('Credits opens its own page with the Mayuragiri credit', (
     tester,
   ) async {
-    await tester.pumpWidget(_wrapped());
+    await _pumpTall(tester);
     await tester.pumpAndSettle();
-    // The credit sits at the bottom of a long list.
+    // The credits now live on their own page, not inline.
+    expect(find.text('Mayuragiri.com Team'), findsNothing);
+    final row = find.widgetWithText(ListTile, 'Credits');
+    await tester.scrollUntilVisible(row, 300);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(find.byType(CreditsScreen), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Mayuragiri.com Team'), 300);
 
     expect(find.text('Mayuragiri.com Team'), findsOneWidget);
@@ -67,7 +84,7 @@ void main() {
       buildNumber: '9',
       buildSignature: '',
     );
-    await tester.pumpWidget(_wrapped());
+    await _pumpTall(tester);
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Version 1.7.0 (9)'), 300);
 
@@ -77,10 +94,10 @@ void main() {
   testWidgets('Check for updates asks first, naming Google Play', (
     tester,
   ) async {
-    await tester.pumpWidget(_wrapped());
+    await _pumpTall(tester);
     await tester.pumpAndSettle();
 
-    final button = find.widgetWithText(OutlinedButton, 'Check for updates');
+    final button = find.widgetWithText(ListTile, 'Check for updates');
     await tester.scrollUntilVisible(button, 300);
     await tester.tap(button);
     await tester.pumpAndSettle();
@@ -104,7 +121,7 @@ void main() {
   testWidgets('keeping the screen on while reading is an opt-in switch', (
     tester,
   ) async {
-    await tester.pumpWidget(_wrapped());
+    await _pumpTall(tester);
     await tester.pumpAndSettle();
 
     final tile = find.widgetWithText(
@@ -129,11 +146,118 @@ void main() {
     tester,
   ) async {
     // This test has no DiscoverProvider: the row must not depend on one.
-    await tester.pumpWidget(_wrapped());
+    await _pumpTall(tester);
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Discover features'));
     await tester.pumpAndSettle();
     expect(find.byType(DiscoverScreen), findsOneWidget);
+  });
+
+  testWidgets('the page is called More', (tester) async {
+    await _pumpTall(tester);
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(AppBar, 'More'), findsOneWidget);
+  });
+
+  testWidgets('languages are chosen on the page, without a dialog', (
+    tester,
+  ) async {
+    await _pumpTall(tester);
+    await tester.pumpAndSettle();
+    final element = tester.element(find.byType(SettingsScreen));
+    final language = Provider.of<LanguageProvider>(element, listen: false);
+    final lyrics = Provider.of<LyricsLanguageProvider>(element, listen: false);
+    expect(language.currentLanguage, AppLanguage.tamil);
+    expect(lyrics.lyricsLanguage, LyricsLanguage.tamil);
+
+    // The first "English" is App language, the second Lyrics language.
+    await tester.tap(find.text('English').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(language.currentLanguage, AppLanguage.english);
+    expect(lyrics.lyricsLanguage, LyricsLanguage.tamil);
+
+    await tester.tap(find.text('English').last);
+    await tester.pumpAndSettle();
+    expect(lyrics.lyricsLanguage, LyricsLanguage.english);
+  });
+
+  testWidgets('theme cards set the theme', (tester) async {
+    await _pumpTall(tester);
+    await tester.pumpAndSettle();
+    final theme = Provider.of<ThemeProvider>(
+      tester.element(find.byType(SettingsScreen)),
+      listen: false,
+    );
+    expect(theme.themeMode, ThemeMode.system);
+
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(theme.themeMode, ThemeMode.dark);
+
+    await tester.tap(find.text('System'));
+    await tester.pumpAndSettle();
+    expect(theme.themeMode, ThemeMode.system);
+  });
+
+  testWidgets('the size slider changes the lyric size and its preview', (
+    tester,
+  ) async {
+    await _pumpTall(tester);
+    await tester.pumpAndSettle();
+    final size = Provider.of<LyricsFontSizeProvider>(
+      tester.element(find.byType(SettingsScreen)),
+      listen: false,
+    );
+    expect(size.fontSize, 17.0);
+
+    final slider = find.byType(Slider);
+    await tester.scrollUntilVisible(slider, 200);
+    // Drag to the far right: the largest step.
+    await tester.drag(slider, const Offset(600, 0));
+    await tester.pumpAndSettle();
+    expect(size.fontSize, 26.0);
+
+    final preview = tester.widget<Text>(
+      find.text('அருக்கு மங்கையர் மலரடி வருடியெ'),
+    );
+    expect(preview.style?.fontSize, 26.0);
+
+    // The value is saved under the existing key.
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getDouble(AppConstants.lyricsFontSizePrefsKey), 26.0);
+  });
+
+  testWidgets('Tamil on a 360 dp phone lays out without overflow', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => ThemeProvider()),
+          ChangeNotifierProvider(create: (_) => LanguageProvider()),
+          ChangeNotifierProvider(create: (_) => LyricsLanguageProvider()),
+          ChangeNotifierProvider(create: (_) => LyricsFontSizeProvider()),
+          ChangeNotifierProvider(create: (_) => ReminderSettingsProvider()),
+          ChangeNotifierProvider(create: (_) => AutoBackupStatusProvider()),
+          ChangeNotifierProvider(create: (_) => KeepScreenOnProvider()),
+        ],
+        child: MaterialApp(
+          theme: lightTheme,
+          locale: const Locale('ta'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const SettingsScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('தோற்றம்'), findsOneWidget);
   });
 }

@@ -677,13 +677,13 @@ abstract class AppLocalizations {
   /// No description provided for @exportData.
   ///
   /// In en, this message translates to:
-  /// **'Export Data'**
+  /// **'Export'**
   String get exportData;
 
   /// No description provided for @importData.
   ///
   /// In en, this message translates to:
-  /// **'Import Data'**
+  /// **'Import'**
   String get importData;
 
   /// No description provided for @importConfirmationTitle.
@@ -1694,6 +1694,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Songs you open will appear here.'**
   String get recentEmpty;
+
+  /// Heading on the More page above theme and lyric text size.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get sectionAppearance;
+
+  /// Heading on the More page above the keep-screen-on switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading'**
+  String get sectionReading;
+
+  /// Heading on the More page above the daily reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get sectionReminder;
+
+  /// Heading on the More page above Export / Import and the last backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data'**
+  String get sectionYourData;
+
+  /// Heading on the More page above Discover, privacy policy, updates, source code and credits.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get sectionAbout;
+
+  /// Short label on the theme card that follows the phone setting.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// Label of the lyric text size slider on the More page.
+  ///
+  /// In en, this message translates to:
+  /// **'Lyric text size'**
+  String get lyricTextSize;
+
+  /// A real lyric line (song 7, first line) shown under the size slider when lyrics are in Tamil. Same in both languages.
+  ///
+  /// In en, this message translates to:
+  /// **'அருக்கு மங்கையர் மலரடி வருடியெ'**
+  String get lyricSizePreviewTamil;
+
+  /// The same lyric line in English letters, shown when lyrics are in English. Same in both languages.
+  ///
+  /// In en, this message translates to:
+  /// **'arukku mangaiyar malaradi varudiye'**
+  String get lyricSizePreviewEnglish;
+
+  /// Quiet line near the bottom of the More page.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data stays on your phone. No ads, no tracking.'**
+  String get dataStaysOnPhone;
 }
 
 class _AppLocalizationsDelegate

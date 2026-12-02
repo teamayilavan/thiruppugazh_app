@@ -315,10 +315,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String get dataManagement => 'தரவு மேலாண்மை';
 
   @override
-  String get exportData => 'தரவை ஏற்றுமதி செய்';
+  String get exportData => 'ஏற்றுமதி';
 
   @override
-  String get importData => 'தரவை இறக்குமதி செய்';
+  String get importData => 'இறக்குமதி';
 
   @override
   String get importConfirmationTitle => 'காப்புப்பிரதியை இறக்குமதி செய்';
@@ -891,4 +891,35 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get recentEmpty => 'நீங்கள் திறக்கும் பாடல்கள் இங்கே தோன்றும்.';
+
+  @override
+  String get sectionAppearance => 'தோற்றம்';
+
+  @override
+  String get sectionReading => 'வாசிப்பு';
+
+  @override
+  String get sectionReminder => 'நினைவூட்டல்';
+
+  @override
+  String get sectionYourData => 'உங்கள் தரவு';
+
+  @override
+  String get sectionAbout => 'பற்றி';
+
+  @override
+  String get themeSystem => 'கணினி';
+
+  @override
+  String get lyricTextSize => 'பாடல் எழுத்து அளவு';
+
+  @override
+  String get lyricSizePreviewTamil => 'அருக்கு மங்கையர் மலரடி வருடியெ';
+
+  @override
+  String get lyricSizePreviewEnglish => 'arukku mangaiyar malaradi varudiye';
+
+  @override
+  String get dataStaysOnPhone =>
+      'உங்கள் தரவு உங்கள் கைப்பேசியில் மட்டுமே இருக்கும். விளம்பரங்கள் இல்லை, கண்காணிப்பு இல்லை.';
 }

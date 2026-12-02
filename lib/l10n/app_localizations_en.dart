@@ -314,10 +314,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dataManagement => 'Data Management';
 
   @override
-  String get exportData => 'Export Data';
+  String get exportData => 'Export';
 
   @override
-  String get importData => 'Import Data';
+  String get importData => 'Import';
 
   @override
   String get importConfirmationTitle => 'Import Backup';
@@ -885,4 +885,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recentEmpty => 'Songs you open will appear here.';
+
+  @override
+  String get sectionAppearance => 'Appearance';
+
+  @override
+  String get sectionReading => 'Reading';
+
+  @override
+  String get sectionReminder => 'Reminder';
+
+  @override
+  String get sectionYourData => 'Your data';
+
+  @override
+  String get sectionAbout => 'About';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get lyricTextSize => 'Lyric text size';
+
+  @override
+  String get lyricSizePreviewTamil => 'அருக்கு மங்கையர் மலரடி வருடியெ';
+
+  @override
+  String get lyricSizePreviewEnglish => 'arukku mangaiyar malaradi varudiye';
+
+  @override
+  String get dataStaysOnPhone =>
+      'Your data stays on your phone. No ads, no tracking.';
 }
