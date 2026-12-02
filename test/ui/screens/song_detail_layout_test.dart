@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:thiruppugazh/data/models/song_model.dart';
 import 'package:thiruppugazh/data/repositories/song_repository.dart';
 import 'package:thiruppugazh/l10n/app_localizations.dart';
 import 'package:thiruppugazh/providers/keep_screen_on_provider.dart';
@@ -223,6 +224,16 @@ void main() {
     });
   });
 
+  testWidgets('shows the current favorite state, not a stale copy', (
+    tester,
+  ) async {
+    // The page is handed a copy that says "not favorite", while the
+    // database says it is (it was favorited after the copy was loaded).
+    await _pump(tester, const Size(400, 800), repo: _NowFavoriteRepo());
+    final l10n = AppLocalizations.of(tester.element(find.byType(Scaffold)))!;
+    expect(find.byTooltip(l10n.removeFromFavorites), findsOneWidget);
+  });
+
   group('recording the song as read', () {
     testWidgets('opening a song records it for the Continue card', (
       tester,
@@ -253,5 +264,29 @@ class _FavoriteRepo extends FakeSongRepo {
   @override
   Future<void> toggleFavorite(int songId, bool isFavorite) async {
     favoriteCalls.add((songId, isFavorite));
+  }
+}
+
+/// Song 3 has since been marked favorite in the database.
+class _NowFavoriteRepo extends FakeSongRepo {
+  @override
+  Future<Song?> getSongById(int id) async {
+    final s = await super.getSongById(id);
+    if (s == null || id != 3) return s;
+    return Song(
+      id: s.id,
+      kaumaramId: s.kaumaramId,
+      title: s.title,
+      place: s.place,
+      tune: s.tune,
+      lyrics: s.lyrics,
+      lyricsList: s.lyricsList,
+      tuneList: s.tuneList,
+      words: s.words,
+      meanings: s.meanings,
+      pathavurai: s.pathavurai,
+      patham: s.patham,
+      isFavorite: true,
+    );
   }
 }

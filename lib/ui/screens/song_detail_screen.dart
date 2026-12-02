@@ -142,11 +142,24 @@ class _SongDetailScreenState extends State<SongDetailScreen> {
     final highlights = await repo.getHighlightsForSong(widget.song.id);
     final note = await repo.getNoteForSong(widget.song.id);
     final links = await repo.getLinksForSong(widget.song.id);
+    // The song we were handed may be an older copy (from a list or card
+    // loaded before a favorite changed), so ask for the current state.
+    bool isFavorite = widget.song.isFavorite;
+    try {
+      isFavorite =
+          (await repo.getSongById(widget.song.id))?.isFavorite ?? isFavorite;
+    } catch (e, st) {
+      AppLogger.error(
+        'Reading the favorite state failed',
+        error: e,
+        stackTrace: st,
+      );
+    }
 
     if (mounted) {
       setState(() {
         _categoryIds = categoryIds;
-        _isFavorite = widget.song.isFavorite;
+        _isFavorite = isFavorite;
         _highlights = highlights;
         _note = note;
         _links = links;

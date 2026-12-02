@@ -9,6 +9,9 @@ Notable changes to this project. Format loosely follows [Keep a Changelog](https
 - **Redesign, step 2: the song page.** A real app bar with Back and **Chanting mode** (the play button); the song title appears in the bar once you scroll past it. At the top of the page, a Tamil/English lyrics switch in the new pill style and the text-size buttons. The two floating buttons are gone: a bar at the bottom holds **Favorites**, **Add to Categories** and **Song Note** (a pencil, filled when the song has a note), so nothing covers the lyrics. The page is still one scroll; at the end are Add Link, Share Text, Share Link, Search on YouTube, Search in Google, Kaumaram and Mayuragiri. The Discover texts for chanting and lyrics language now point to the new places (English and Tamil). No data, setting or backup change.
 - **Redesign, step 3: chanting mode.** The verse count ("3 of 8") sits beside the progress bar at the top, and the tune is in its own labelled box above the verse. Manual and Auto use the new pill switch. In Manual, **Previous verse** and **Next verse** are two wide labelled buttons; Next on the last verse completes the song. In Auto, one button shows the pace and opens the list (5 s to 1 min, as before), and a large Pause/Play button has a ring that fills over the verse's time. When the song is complete: a quiet check mark, the song name, **Start again** and **Done** (new string `chantDone`, English and Tamil). Swiping, the screen staying on, and your saved place, pace and tune setting are unchanged. No data, setting or backup change.
 
+### Fixed
+- **The favorite button on a song page shows the right state.** A song opened from a list or card that was loaded before you changed its favorite could show "Add to favorites" while it was already a favorite (the saved data was fine). The page now reads the current state when it opens.
+
 ## [1.8.0+10] — 2026-11-19
 
 ### Added
