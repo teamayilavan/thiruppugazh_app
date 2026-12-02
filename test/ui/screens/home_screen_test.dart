@@ -142,7 +142,7 @@ void main() {
     expect(find.text(l10n.allSongsCount(testSongs.length)), findsOneWidget);
   });
 
-  testWidgets("order: Discover, search, the buttons, then Today's song", (
+  testWidgets("order: Discover, search, Today's song, then the buttons", (
     tester,
   ) async {
     await pumpShell(tester, tabletPortrait, showDiscoverCard: true);
@@ -155,7 +155,8 @@ void main() {
     expect(top(discover), lessThan(top(search)));
     expect(top(search), lessThan(top(buttons)));
     if (today.evaluate().isNotEmpty) {
-      expect(top(buttons), lessThan(top(today)));
+      expect(top(search), lessThan(top(today)));
+      expect(top(today), lessThan(top(buttons)));
     }
     expect(find.text(_l10n(tester).continueWhereLeftOff), findsNothing);
   });

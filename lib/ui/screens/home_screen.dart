@@ -508,8 +508,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                     SliverToBoxAdapter(child: _buildSearchField(l10n)),
-                    SliverToBoxAdapter(child: _buildActions(l10n)),
                     const SliverToBoxAdapter(child: TodaysSongCard()),
+                    SliverToBoxAdapter(child: _buildActions(l10n)),
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),

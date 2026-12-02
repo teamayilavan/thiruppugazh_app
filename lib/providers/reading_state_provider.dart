@@ -16,7 +16,7 @@ enum ResumeMode { read, chant }
 /// another device's Auto Backup is harmless: song ids are stable across
 /// installs.
 class ReadingStateProvider with ChangeNotifier {
-  static const int maxRecent = 10;
+  static const int maxRecent = 6;
 
   List<int> _recent = [];
   ResumeMode _mode = ResumeMode.read;

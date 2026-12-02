@@ -62,7 +62,7 @@ class _TodaysSongCardState extends State<TodaysSongCard> {
   Widget build(BuildContext context) {
     if (_loading) {
       return const Padding(
-        padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
+        padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
         child: Center(child: CircularProgressIndicator()),
       );
     }
@@ -90,7 +90,7 @@ class _TodaysSongCardState extends State<TodaysSongCard> {
     final onCard = Theme.of(context).colorScheme.onSurface;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: Semantics(
         button: true,
         label: '${l10n.todaysSong}. $title. $place',

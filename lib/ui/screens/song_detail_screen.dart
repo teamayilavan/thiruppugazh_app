@@ -492,11 +492,10 @@ ${_displayLyricsList.join('\n')}''';
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
+      showDragHandle: true,
       builder: (context) => AddToCategoryDialog(
         song: widget.song,
+        songLabel: '$_displayTitle · $_displayPlace',
         currentCategoryIds: _categoryIds,
         onCategoryIdsChanged: (updatedIds) {
           setState(() {
