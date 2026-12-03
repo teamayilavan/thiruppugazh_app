@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../widgets/adaptive_layout.dart';
 import '../../theme/app_theme.dart';
 
@@ -16,7 +17,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Privacy Policy')),
+      appBar: AppBar(title: Text(AppLocalizations.of(context)!.privacyPolicy)),
       body: ContentWidth(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16.0),

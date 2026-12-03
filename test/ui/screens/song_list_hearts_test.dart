@@ -9,6 +9,7 @@ import 'package:thiruppugazh/l10n/app_localizations.dart';
 import 'package:thiruppugazh/providers/lyrics_language_provider.dart';
 import 'package:thiruppugazh/theme/app_theme.dart';
 import 'package:thiruppugazh/ui/screens/credits_screen.dart';
+import 'package:thiruppugazh/ui/screens/privacy_policy_screen.dart';
 import 'package:thiruppugazh/ui/screens/song_list_screen.dart';
 import 'package:thiruppugazh/ui/screens/temple_songs_screen.dart';
 
@@ -42,7 +43,11 @@ class _Repo extends FakeSongRepo {
   }
 }
 
-Future<_Repo> _pump(WidgetTester tester, Widget home) async {
+Future<_Repo> _pump(
+  WidgetTester tester,
+  Widget home, {
+  Locale locale = const Locale('en'),
+}) async {
   SharedPreferences.setMockInitialValues({});
   final repo = _Repo();
   await tester.pumpWidget(
@@ -55,6 +60,7 @@ Future<_Repo> _pump(WidgetTester tester, Widget home) async {
         theme: lightTheme,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        locale: locale,
         home: home,
       ),
     ),
@@ -115,5 +121,32 @@ void main() {
       findsOneWidget,
     );
     expect(find.byType(Divider), findsWidgets);
+  });
+
+  testWidgets('Favorites and Privacy Policy titles follow the app language', (
+    tester,
+  ) async {
+    const ta = Locale('ta');
+    await _pump(
+      tester,
+      SongListScreen(category: Category(id: 1, name: 'Favorites')),
+      locale: ta,
+    );
+    final appBarTitle = find.descendant(
+      of: find.byType(AppBar),
+      matching: find.byType(Text),
+    );
+    expect(tester.widget<Text>(appBarTitle).data, 'பிடித்தவை');
+
+    await _pump(tester, const PrivacyPolicyScreen(), locale: ta);
+    expect(tester.widget<Text>(appBarTitle).data, 'தனியுரிமைக் கொள்கை');
+
+    // A category the user named keeps its own name.
+    await _pump(
+      tester,
+      SongListScreen(category: Category(id: 7, name: 'Morning')),
+      locale: ta,
+    );
+    expect(tester.widget<Text>(appBarTitle).data, 'Morning');
   });
 }

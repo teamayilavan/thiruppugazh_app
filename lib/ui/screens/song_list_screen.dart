@@ -36,8 +36,13 @@ class _SongListScreenState extends State<SongListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Favorites (id 1) is stored as 'Favorites'; show it in the app's
+    // language, as the Categories page does. Other names are the user's own.
+    final title = widget.category.id == 1
+        ? AppLocalizations.of(context)!.favorites
+        : widget.category.name;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.category.name)),
+      appBar: AppBar(title: Text(title)),
       body: ContentWidth(
         child: RefreshIndicator(
           onRefresh: () async {
@@ -72,9 +77,7 @@ class _SongListScreenState extends State<SongListScreen> {
                     ListView(), // Enable pull to refresh on empty
                     Center(
                       child: Text(
-                        AppLocalizations.of(
-                          context,
-                        )!.noSongsInCategory(widget.category.name),
+                        AppLocalizations.of(context)!.noSongsInCategory(title),
                         style: Theme.of(context).textTheme.bodyLarge,
                       ),
                     ),
