@@ -3,11 +3,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:thiruppugazh/theme/app_theme.dart';
 import 'package:thiruppugazh/ui/widgets/pill_toggle.dart';
 
-Future<void> _pump(WidgetTester tester, {required bool weighted}) async {
+Future<void> _pump(
+  WidgetTester tester, {
+  required bool weighted,
+  ThemeData? theme,
+}) async {
   int selected = 0;
   await tester.pumpWidget(
     MaterialApp(
-      theme: lightTheme,
+      theme: theme ?? lightTheme,
       home: Scaffold(
         body: SizedBox(
           width: 360,
@@ -44,9 +48,7 @@ void main() {
     );
   });
 
-  testWidgets('weighted options give a longer label more room', (
-    tester,
-  ) async {
+  testWidgets('weighted options give a longer label more room', (tester) async {
     await _pump(tester, weighted: true);
     expect(
       _widthOf(tester, 'A much longer label'),
@@ -63,4 +65,28 @@ void main() {
       isSemantics(isSelected: true, isButton: true),
     );
   });
+
+  for (final (name, theme) in [('light', lightTheme), ('dark', darkTheme)]) {
+    testWidgets('the selected pill is in the accent colour ($name)', (
+      tester,
+    ) async {
+      await _pump(tester, weighted: false, theme: theme);
+      final scheme = theme.colorScheme;
+      final pill = tester.widget<AnimatedContainer>(
+        find.ancestor(
+          of: find.text('A much longer label'),
+          matching: find.byType(AnimatedContainer),
+        ),
+      );
+      expect((pill.decoration! as BoxDecoration).color, scheme.primary);
+      expect(
+        tester.widget<Text>(find.text('A much longer label')).style?.color,
+        scheme.onPrimary,
+      );
+      expect(
+        tester.widget<Text>(find.text('B')).style?.color,
+        scheme.onSurfaceVariant,
+      );
+    });
+  }
 }

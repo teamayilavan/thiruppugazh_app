@@ -2,11 +2,11 @@
 
 ## Design Language
 
-The v2 **"Calm"** palette (1.9 redesign): one forest green, soft mint surfaces, no decoration. Material 3, with full light/dark support. Every colour has a deliberate light and dark counterpart. Yellow appears only where a verse is highlighted.
+The app's **original green palette** (1.8 and earlier) on the v2 "Calm" layout (1.9 redesign): pale mint greens in light mode, deep forest greens in dark mode. Material 3, with full light/dark support. Every colour has a deliberate light and dark counterpart. Yellow appears only where a verse is highlighted.
 
-Source of truth: `lib/theme/app_theme.dart`. `AppColors` holds the values, `_buildTheme` applies one palette to every component (so light and dark set exactly the same things), and `AppColorExtension` exposes the colours Material has no slot for. Design reference: `design/Thiruppugazh-design-handoff/` (v2 Calm).
+Source of truth: `lib/theme/app_theme.dart`. `AppColors` holds the values, `_buildTheme` applies one palette to every component (so light and dark set exactly the same things), and `AppColorExtension` exposes the colours Material has no slot for. Layout reference: `design/Thiruppugazh-design-handoff/` (v2 Calm); its colours are not used.
 
-The dark background is deliberately lifted from the mockup's near-black (`#0F1C14`) to a deep forest green, with the surfaces above it lifted to match (owner's decision, 2026-12-02).
+The owner chose to keep the original colours with the new layout (2026-12-03). A few original values are adjusted so that every text colour reaches 4.5:1 on the surfaces it sits on; the table marks them.
 
 ---
 
@@ -14,19 +14,27 @@ The dark background is deliberately lifted from the mockup's near-black (`#0F1C1
 
 | Token (light / dark) | Light | Dark | Role |
 |---|---|---|---|
-| `background` / `dbackground` | `#F0F6EC` | `#15281C` | Scaffold, app bar |
-| `container` / `dcontainer` | `#E2EDDD` | `#243B2D` | Navigation bar and rail, tiles, tonal fills |
-| `card` / `dcard` | `#FFFFFF` | `#1C3224` | Cards, grouped lists, dialogs, sheets, menus |
-| `line` / `dline` | `#D3DFCE` | `#335040` | Dividers, card and chip borders |
-| `text` / `dtext` | `#14261A` | `#E8F0E6` | Body text |
-| `textMedium` / `dtextMedium` | `#3E5143` | `#BCCABD` | Secondary text and icons (`onSurfaceVariant`), unselected nav |
-| `textMuted` / `dtextMuted` | `#586B5D` | `#97A99A` | Timestamps, counts, hints, input borders |
-| `textHigh` / `dtextHigh` | `#1E6B3B` | `#7FD08F` | Headings, text buttons, selected tab label |
-| `accent` / `daccent` | `#1E6B3B` | `#7FD08F` | Primary: filled buttons, FABs, switches, sliders, progress |
-| `onAccent` / `donAccent` | `#FFFFFF` | `#06200E` | Text and icons on the accent |
-| `accentSoft` / `daccentSoft` | `#CFE6D2` | `#24543A` | Selected nav pill, chip, segment; primary container |
-| `highlight` / `dhighlight` | `#FFE7A0` | `#6A5A14` | Highlighted verse background (opaque) |
+| `background` / `dbackground` | `#D8EFD3` | `#1F4529` | Scaffold, app bar |
+| `container` / `dcontainer` | `#CAE8BD` | `#214D2D` (*) | Navigation bar and rail, tiles, tonal fills |
+| `card` / `dcard` | `#B3D8A8` | `#255F38` (*) | Cards, grouped lists, dialogs, sheets, menus |
+| `line` / `dline` | `#9DC892` | `#357943` | Dividers, card and chip borders |
+| `text` / `dtext` | `#0D3619` | `#ECECEC` | Body text |
+| `textMedium` / `dtextMedium` | `#3A5442` (*) | `#D4D4D4` (*) | Secondary text and icons (`onSurfaceVariant`), unselected nav |
+| `textMuted` / `dtextMuted` | `#3F5C48` (*) | `#C8C8C8` (*) | Timestamps, counts, hints, input borders |
+| `textHigh` / `dtextHigh` | `#196519` | `#A3DDA3` (*) | Headings, text buttons, selected tab label |
+| `accent` / `daccent` | `#196519` (*) | `#A3DDA3` (*) | Primary: icons, links, filled buttons, FABs, switches, sliders, progress, the selected pill in a `PillToggle` |
+| `onAccent` / `donAccent` | `#D8EFD3` | `#1F4529` | Text and icons on the accent |
+| `accentSoft` / `daccentSoft` | `#80AF81` | `#2F7340` | Selected nav pill, chip, segment; primary container (song page buttons) |
+| `highlight` / `dhighlight` | `#E4EEA5` | `#506A2D` | Highlighted verse background (opaque) |
 | `destructive` | `#F44336` | `#F44336` | Delete actions and error text |
+
+(*) Adjusted from the original for contrast:
+
+- Light `textMuted` was `#476450` (4.2:1 on the card green); `textMedium` is new, a little deeper again.
+- Light `accent` was `#80AF81`, about 2:1 as icon or link colour on the background; it is now the heading green, and `#80AF81` stays as `accentSoft` (selected fills, song page buttons).
+- Dark `card` was `#357943`: no muted or green text could reach 4.5:1 on it, so cards use the original container green `#255F38` and `#357943` became the border colour. Tonal fills (`dcontainer`) moved to `#214D2D`, between the background and the cards, so pill tracks and tiles still show inside a card.
+- Dark `textMuted` was `#A9A9A9` and `textHigh` / `accent` were `#63B467` (both near 3:1 on the cards); both are lifted.
+- `highlight` is the original yellow `#FFEB3B` laid over the background (30% light, 22% dark) and made opaque, so the lyrics keep 4.5:1 or better.
 
 `AppColorExtension` fields: `container`, `card`, `textHigh`, `textMuted`, `line`, `primarySoft`, `highlight`.
 

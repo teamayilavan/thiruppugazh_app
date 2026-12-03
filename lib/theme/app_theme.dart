@@ -73,37 +73,52 @@ class AppColorExtension extends ThemeExtension<AppColorExtension> {
   }
 }
 
-/// The v2 "Calm" palette: one forest green, soft mint surfaces, no
-/// decoration. See docs/color-guide.md.
+/// The app's original green palette (1.8 and earlier), applied to the v2
+/// layout. Every text colour reaches at least 4.5:1 on the surfaces it sits
+/// on; values tuned for that are noted. See docs/color-guide.md.
 class AppColors {
   // Light theme
-  static const Color background = Color(0xFFF0F6EC);
-  static const Color container = Color(0xFFE2EDDD);
-  static const Color card = Color(0xFFFFFFFF);
-  static const Color line = Color(0xFFD3DFCE);
-  static const Color text = Color(0xFF14261A);
-  static const Color textMedium = Color(0xFF3E5143);
-  static const Color textMuted = Color(0xFF586B5D);
-  static const Color textHigh = Color(0xFF1E6B3B);
-  static const Color accent = Color(0xFF1E6B3B);
-  static const Color onAccent = Color(0xFFFFFFFF);
-  static const Color accentSoft = Color(0xFFCFE6D2);
-  static const Color highlight = Color(0xFFFFE7A0);
+  static const Color background = Color(0xFFD8EFD3);
+  static const Color container = Color(0xFFCAE8BD);
+  static const Color card = Color(0xFFB3D8A8);
+  static const Color line = Color(0xFF9DC892);
+  static const Color text = Color(0xFF0D3619);
+  // Muted and medium text: the original #476450 deepened so it reads on the
+  // card green (#476450 was 4.2:1 there).
+  static const Color textMedium = Color(0xFF3A5442);
+  static const Color textMuted = Color(0xFF3F5C48);
+  static const Color textHigh = Color(0xFF196519);
+  // Icons, links, switches and sliders use the deep heading green: the
+  // original accent #80AF81 was about 2:1 on the background.
+  static const Color accent = Color(0xFF196519);
+  static const Color onAccent = Color(0xFFD8EFD3);
+  // The original accent: selected tab, chip and segment fill, and the song
+  // page's buttons (with [text] on it, 5.4:1, as in the original app).
+  static const Color accentSoft = Color(0xFF80AF81);
+  // The original yellow at 30% over the background, made opaque.
+  static const Color highlight = Color(0xFFE4EEA5);
 
-  // Dark theme. The background is lifted from the mockup's near-black
-  // (#0F1C14) to a deep forest green, and the surfaces above it with it.
-  static const Color dbackground = Color(0xFF15281C);
-  static const Color dcontainer = Color(0xFF243B2D);
-  static const Color dcard = Color(0xFF1C3224);
-  static const Color dline = Color(0xFF335040);
-  static const Color dtext = Color(0xFFE8F0E6);
-  static const Color dtextMedium = Color(0xFFBCCABD);
-  static const Color dtextMuted = Color(0xFF97A99A);
-  static const Color dtextHigh = Color(0xFF7FD08F);
-  static const Color daccent = Color(0xFF7FD08F);
-  static const Color donAccent = Color(0xFF06200E);
-  static const Color daccentSoft = Color(0xFF24543A);
-  static const Color dhighlight = Color(0xFF6A5A14);
+  // Dark theme. Cards use the original container green: on the original
+  // card green #357943 no muted or green text could reach 4.5:1. Tonal
+  // fills (navigation bar, tiles, pill tracks) sit between the background
+  // and the cards, so they still show inside a card.
+  static const Color dbackground = Color(0xFF1F4529);
+  static const Color dcontainer = Color(0xFF214D2D);
+  static const Color dcard = Color(0xFF255F38);
+  static const Color dline = Color(0xFF357943);
+  static const Color dtext = Color(0xFFECECEC);
+  // Lifted from the original grey #A9A9A9 (3.2:1 on the cards).
+  static const Color dtextMedium = Color(0xFFD4D4D4);
+  static const Color dtextMuted = Color(0xFFC8C8C8);
+  // Lifted from the original #63B467 (3:1 on the cards).
+  static const Color dtextHigh = Color(0xFFA3DDA3);
+  static const Color daccent = Color(0xFFA3DDA3);
+  static const Color donAccent = Color(0xFF1F4529);
+  // The original dark button green: selected fills and the song page's
+  // buttons (with [dtext] on it, 4.9:1).
+  static const Color daccentSoft = Color(0xFF2F7340);
+  // The original yellow at 22% over the background, made opaque.
+  static const Color dhighlight = Color(0xFF506A2D);
 
   /// Delete actions and error text (same red as the themes' error colour).
   static const Color destructive = Color(0xFFF44336);

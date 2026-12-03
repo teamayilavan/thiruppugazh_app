@@ -11,7 +11,8 @@ class PillOption<T> {
 }
 
 /// The v2 "Calm" choice switch: a soft tonal track with the selected option
-/// raised on a card-coloured pill. Each option is a 48 px tall tap target and
+/// on a pill in the accent colour (deep green in light mode, light green in
+/// dark mode), so the choice stands out at a glance. Each option is a 48 px tall tap target and
 /// is announced as a selectable item in a group.
 ///
 /// With [expand], the options share the full width equally (Settings);
@@ -87,7 +88,7 @@ class PillToggle<T> extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: expand ? 6 : 16),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: isSelected ? ext.card : Colors.transparent,
+                color: isSelected ? scheme.primary : Colors.transparent,
                 borderRadius: BorderRadius.circular(999),
                 boxShadow: isSelected
                     ? const [
@@ -105,7 +106,7 @@ class PillToggle<T> extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: labelStyle?.copyWith(
                   color: isSelected
-                      ? scheme.onSurface
+                      ? scheme.onPrimary
                       : scheme.onSurfaceVariant,
                 ),
               ),
