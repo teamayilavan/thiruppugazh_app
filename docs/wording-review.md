@@ -397,7 +397,7 @@ Every piece of text the app shows, in English and Tamil, for the step 8 review o
 | Contact page: social page names (`contact_screen.dart`) | Threads, Instagram, Facebook, YouTube, X | (same, brand names) |  | |
 | Contact page: Facebook name shown | அயிலவன் | அயிலவன் | Shown in Tamil in both languages, as on the page itself | |
 | Contact page: handles | @teamayilavan, ayilavan.org, teamayilavan@gmail.com | (same) |  | |
-| Privacy policy page title (`privacy_policy_screen.dart`) | Privacy Policy | (English only) | Use the existing `privacyPolicy` string so it shows தனியுரிமைக் கொள்கை in Tamil | |
+| Privacy policy page title (`privacy_policy_screen.dart`) | Privacy Policy | தனியுரிமைக் கொள்கை | Done (`6ad64c1`): uses the existing `privacyPolicy` string | |
 | Lyrics-language pill on More | Tamil pill shows தமிழ் in both languages |  | Intentional (the script names itself) | |
 | Text-size slider ends | A (small) and A (large) |  |  | |
 

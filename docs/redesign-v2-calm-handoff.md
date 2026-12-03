@@ -1,14 +1,18 @@
 # v2 "Calm" redesign: handoff
 
-Last updated 2026-12-02, end of session 2. Development of every screen is done and committed;
-what is left is the owner's wording review (step 8) and the release (step 9). Read this first
-when continuing.
+Last updated 2026-12-03, end of session 3. Development of every screen is done and committed;
+what is left is the owner's phone check of the session 3 colours, the wording review (step 8)
+and the release (step 9). Read this first when continuing.
 
 ## Where things stand (start here)
 
 - Branch **`redesign`**, pushed to `origin/redesign` at the end of this session. Working tree
-  clean. `flutter analyze` clean, **425 tests pass**.
-- **Next action: the owner's wording review.** The owner fills the **Decision** column in
+  clean. `flutter analyze` clean, **430 tests pass**.
+- **Session 3 (2026-12-03):** the owner chose to keep the v2 layout but go back to the app's
+  original green colours (see "Decisions": Theme), made pill switches stand out, and layered
+  sheets, dialogs and menus. A signed **release APK** was built from `78b071e` (still
+  `1.8.0+10`, a test build, not for the store) for the owner to try on a phone.
+- **Next action: the owner's feedback from the phone**, then the wording review. The owner fills the **Decision** column in
   `docs/wording-review.csv` (or `docs/wording-review.md`, same content) and hands it back.
   Then: show the exact edits, wait for a yes, apply them all in one go to both ARB files (and the
   hard-coded privacy policy), `flutter gen-l10n`, analyze, test, check the changed screens in
@@ -68,16 +72,28 @@ release, **1.9.0**, the last release in the current format. The design reference
 | More | `3e3085b` | Contact page; About reordered; centred trust line; Credits dividers and a devotees credit |
 | Lists | `c655335` | Favorite heart in temple, category and search lists; marker and pencil empty-state icons |
 | More | `ef44b70` | Keep screen on row: switch level with its title, hint below |
+| Colours | `8203698` | Original green palette on the v2 layout (contrast-tuned); selected pill filled with the accent |
+| Test | `09fc1a5` | Home heart test scoped to list rows (it failed on days Today's song showed the same title) |
+| Titles | `6ad64c1` | Favorites list and Privacy Policy titles follow the app language |
+| Layers | `78b071e` | Sheets, dialogs and menus in the page colour, apart from cards; outlined menu; filled text boxes; Recent rows in a card |
 
 Every step: analyze clean, tests passing, checked on the emulator (details per step in
-`CHANGELOG.md` `[Unreleased]`). The signed release APK has **not** been built yet.
+`CHANGELOG.md` `[Unreleased]`). A signed release APK was built once (session 3, for the
+owner's phone) but not smoke-tested on the emulator: the emulator holds the debug build,
+whose key differs, and replacing it would wipe its test data.
 
 ## Decisions made with the owner
 
-- **Theme:** the v2 palette, except dark mode uses a lifted deep forest green `#15281C`
-  (not the mockup's near-black `#0F1C14`); cards `#1C3224`, tonal `#243B2D`, lines `#335040`.
-  Light-mode primary buttons are forest green with white text. See `docs/color-guide.md`.
+- **Theme (changed 2026-12-03):** the v2 layout with the app's **original colours** (1.8 and
+  earlier): light `#D8EFD3` page, `#B3D8A8` cards, `#196519` accent; dark `#1F4529` page,
+  `#255F38` cards, `#A3DDA3` accent. A few shades are tuned so all text reaches 4.5:1; the
+  table and reasons are in `docs/color-guide.md`. (The v2 palette from step 1 is replaced.)
   Delete buttons in dialogs use `AppColors.destructiveFill` `#C62828` (white label readable).
+- **Pill switches:** the selected option is filled with the accent (deep green with light text
+  in light mode, light green with dark text in dark mode), for every `PillToggle`.
+- **Layers:** sheets, dialogs and popup menus use the page colour; the lists inside them and
+  behind them stay card green. Menus are outlined with a shadow; dialog and sheet titles are
+  semibold; text boxes (all of them, set in the theme) are filled card green.
 - **Song page:** one scroll (no tabs). App bar: Back and **Chanting mode** only, with the play
   icon. Top of the page: the v2 pill lyrics switch and A− / A+. Bottom bar: **Favorites**,
   **Add to Categories**, **Song Note**, icon above label. Tiles at the end: Add Link (full
@@ -129,7 +145,8 @@ Every step: analyze clean, tests passing, checked on the emulator (details per s
    "Settings" → "More" in four Discover texts; `discoverContinueTitle` → "Recent songs"; Tamil
    for "System" (கணினி); three Tamil words for highlights (pick one, also in the privacy
    policy); "Daily notification" vs "Daily reminder"; sentence case for old Title Case labels;
-   plainer error messages; English-only notification channel name and privacy page title;
+   plainer error messages; English-only notification channel name (the privacy page title
+   is done, `6ad64c1`);
    Contact title in Tamil (தொடர்பிற்கு → தொடர்பு?); 32 unused strings to remove.
 9. **Release:** bump to `1.9.0+11`, move `[Unreleased]` in `CHANGELOG.md` under it, build and
    smoke-test the signed release APK (shrinking and lint only run there), upgrade test from
@@ -144,8 +161,10 @@ Smaller open points:
   share path of Export. Do a Tamil light/dark pass of these before release.
 - Discover "Try it" for Daily reminder, Keep the screen on, Language and Backup opens More at the
   top; scrolling to the setting would be nicer (not asked for).
-- `FilledButton.tonal` draws in full forest green; the owner may want it soft green (one line in
+- `FilledButton.tonal` draws in full accent green; the owner may want it soft green (one line in
   `_buildTheme`).
+- **Not checked on screen in session 3:** the rename dialog and Recent sheet in light mode, the
+  Add link and Export sheets in either mode (same theme surfaces as the ones checked).
 - The privacy policy's sections 3 (b) and 5 and its date (2 December 2026) changed this
   session; the owner should read them in both languages.
 
@@ -182,6 +201,16 @@ Smaller open points:
   paths. After installing a new APK, wait about 10 s before tapping a tab, or the tap is lost.
 
 ## Lessons from this session
+
+Session 3:
+- Today's song depends on the date, so a test that finds a song title anywhere on Home can
+  match twice on some days. Scope finders to the list rows (`find.widgetWithText(ListTile, …)`).
+- A release APK will not install over the emulator's debug build (different keys). Smoke-testing
+  it there means uninstalling first, which wipes the emulator's test data: ask first.
+- Screenshots right after a tap can show the previous screen; wait 2 to 3 s, and confirm the
+  screen with `labels` before tapping by position.
+
+Session 2:
 
 - Run `dart format` only on the files you changed.
 - Widget tests that pump a screen need `theme: lightTheme`; the new widgets read

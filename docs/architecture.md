@@ -55,6 +55,7 @@ Shown from the **Add to Categories** button in `SongDetailScreen`'s bottom bar, 
 -   Nothing is stored until the full-width **Save**; swiping the sheet away or Back cancels. Categories load once (`initState`), so keyboard frames do not re-query.
 
 #### Dialogs and sheets (1.9)
+-   **Layers** (set in `_buildTheme`): sheets, dialogs and popup menus use the page colour (`background`), the lists inside them (`CardGroup`, the Recent panel) and the lists behind them use `card`. Menus have a `line` outline, 16 px corners and a shadow; dialog titles are semibold; text boxes are filled `card`. See `docs/color-guide.md`.
 -   `showConfirmDialog` (`lib/ui/widgets/confirm_dialog.dart`) is the one confirmation dialog: Cancel on the left, the action on the right as a filled button named for what it does; `destructive` fills it `AppColors.destructiveFill` (#C62828, white label about 5.6:1). Used by Exit app, Delete category, Delete note, Delete link, Open link (`confirmOpenSite` in `link_actions.dart`, shared by every external link) and Import backup.
 -   `showNoteSheet` (`lib/ui/widgets/note_sheet.dart`): the song note editor, a sheet that names the song and closes only with its close button or Back (`isDismissible` and `enableDrag` off), so a note being written is not lost by a stray tap. It returns the text; `SongDetailScreen` saves it (empty deletes the note).
 -   `showAddLinkSheet` names the song under its heading and has a full-width Add link button.

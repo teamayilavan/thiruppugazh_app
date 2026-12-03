@@ -276,7 +276,7 @@ Outside ARB files,Notification channel description,"A daily reminder to open Thi
 Outside ARB files,Contact page: social page names (`contact_screen.dart`),"Threads, Instagram, Facebook, YouTube, X","(same, brand names)",,,,
 Outside ARB files,Contact page: Facebook name shown,அயிலவன்,அயிலவன்,,,"Shown in Tamil in both languages, as on the page itself",
 Outside ARB files,Contact page: handles,"@teamayilavan, ayilavan.org, teamayilavan@gmail.com",(same),,,,
-Outside ARB files,Privacy policy page title (`privacy_policy_screen.dart`),Privacy Policy,(English only),,,Use the existing `privacyPolicy` string so it shows தனியுரிமைக் கொள்கை in Tamil,
+Outside ARB files,Privacy policy page title (`privacy_policy_screen.dart`),Privacy Policy,தனியுரிமைக் கொள்கை,,,Done (`6ad64c1`): uses the existing `privacyPolicy` string,
 Outside ARB files,Lyrics-language pill on More,Tamil pill shows தமிழ் in both languages,,,,Intentional (the script names itself),
 Outside ARB files,Text-size slider ends,A (small) and A (large),,,,,
 Privacy policy,Intro,Thiruppugazh is built as an Open Source app. This service is provided by Team Ayilavan at no cost and is intended for use as is.,"திருப்புகழ் செயலி ஒரு ஓப்பன் சோர்ஸ் (Open Source) பயன்பாடாக உருவாக்கப்பட்டுள்ளது. இந்தச் சேவையை டீம் அயிலவன் (Team Ayilavan) இலவசமாக வழங்குகிறது மற்றும் இது ""உள்ளபடியே"" (as is) பயன்படுத்துவதற்காக அமைக்கப்பட்டுள்ளது.",,,,
