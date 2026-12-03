@@ -57,7 +57,12 @@ class ExportChoiceSheet extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
               child: Semantics(
                 header: true,
-                child: Text(l10n.exportData, style: theme.textTheme.titleLarge),
+                child: Text(
+                  l10n.exportData,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ),
             CardGroup(

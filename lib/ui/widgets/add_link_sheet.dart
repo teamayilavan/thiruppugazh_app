@@ -126,7 +126,12 @@ class _AddLinkSheetState extends State<_AddLinkSheet> {
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Semantics(
               header: true,
-              child: Text(l10n.addLink, style: theme.textTheme.titleLarge),
+              child: Text(
+                l10n.addLink,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           ),
           if (widget.songLabel != null)

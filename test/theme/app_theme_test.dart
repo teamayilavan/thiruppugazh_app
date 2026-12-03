@@ -30,6 +30,25 @@ void main() {
         expect(theme.sliderTheme.activeTrackColor, scheme.primary);
       });
 
+      test('sheets, dialogs and menus sit a layer apart from cards', () {
+        // The page colour, so the card-green groups inside a sheet and the
+        // card-green list behind a menu stand out from it.
+        expect(theme.bottomSheetTheme.backgroundColor, scheme.surface);
+        expect(theme.bottomSheetTheme.modalBackgroundColor, scheme.surface);
+        expect(theme.dialogTheme.backgroundColor, scheme.surface);
+        expect(theme.popupMenuTheme.color, scheme.surface);
+        expect(scheme.surface, isNot(ext.card));
+        // The menu is outlined and lifted off the list.
+        final menuShape = theme.popupMenuTheme.shape as RoundedRectangleBorder;
+        expect(menuShape.side.color, ext.line);
+        expect(theme.popupMenuTheme.elevation, greaterThan(0));
+        // Dialog titles are heavier than body text.
+        expect(theme.dialogTheme.titleTextStyle?.fontWeight, FontWeight.w600);
+        // Text boxes are filled card green, so they read as the place to type.
+        expect(theme.inputDecorationTheme.filled, isTrue);
+        expect(theme.inputDecorationTheme.fillColor, ext.card);
+      });
+
       test('text reaches 4.5:1 on every surface it sits on', () {
         final surfaces = {
           'background': scheme.surface,

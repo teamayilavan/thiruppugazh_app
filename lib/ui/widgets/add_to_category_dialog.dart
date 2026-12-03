@@ -255,7 +255,9 @@ class _AddToCategoryDialogState extends State<AddToCategoryDialog> {
                       header: true,
                       child: Text(
                         l10n.addToCategories,
-                        style: theme.textTheme.titleLarge,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),

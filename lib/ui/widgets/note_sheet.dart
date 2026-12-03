@@ -77,7 +77,9 @@ class _NoteSheetState extends State<_NoteSheet> {
                             header: true,
                             child: Text(
                               l10n.songNote,
-                              style: theme.textTheme.titleLarge,
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                           if (widget.songLabel != null)

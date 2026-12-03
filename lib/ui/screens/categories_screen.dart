@@ -136,7 +136,11 @@ class CategoriesScreen extends StatelessWidget {
                     value: 'rename',
                     child: Row(
                       children: [
-                        const Icon(Icons.edit, size: 20),
+                        Icon(
+                          Icons.edit,
+                          size: 20,
+                          color: theme.colorScheme.primary,
+                        ),
                         const SizedBox(width: 8),
                         Text(l10n.rename),
                       ],

@@ -14,9 +14,9 @@ The owner chose to keep the original colours with the new layout (2026-12-03). A
 
 | Token (light / dark) | Light | Dark | Role |
 |---|---|---|---|
-| `background` / `dbackground` | `#D8EFD3` | `#1F4529` | Scaffold, app bar |
+| `background` / `dbackground` | `#D8EFD3` | `#1F4529` | Scaffold, app bar, sheets, dialogs, menus |
 | `container` / `dcontainer` | `#CAE8BD` | `#214D2D` (*) | Navigation bar and rail, tiles, tonal fills |
-| `card` / `dcard` | `#B3D8A8` | `#255F38` (*) | Cards, grouped lists, dialogs, sheets, menus |
+| `card` / `dcard` | `#B3D8A8` | `#255F38` (*) | Cards, grouped lists (also inside sheets), filled text boxes |
 | `line` / `dline` | `#9DC892` | `#357943` | Dividers, card and chip borders |
 | `text` / `dtext` | `#0D3619` | `#ECECEC` | Body text |
 | `textMedium` / `dtextMedium` | `#3A5442` (*) | `#D4D4D4` (*) | Secondary text and icons (`onSurfaceVariant`), unselected nav |
@@ -58,6 +58,8 @@ The owner chose to keep the original colours with the new layout (2026-12-03). A
 ---
 
 ## Components
+
+**Layers.** Sheets, dialogs and popup menus use `background`, one layer apart from the `card` groups inside them and the `card` lists behind them. Menus also get a `line` outline, 16 px corners and a shadow; dialog titles are semibold, as are sheet titles. Text boxes are filled `card` with an `accent` outline while typing.
 
 Set explicitly in `_buildTheme`: app bar, cards (no elevation, 16 px radius, `line` border), dialogs, bottom sheets, popup menus, filled/elevated/text/outlined/icon buttons, FAB, chips, segmented buttons, switches, checkboxes, radios, sliders, progress indicators, tab bars (selected label `textHigh` with an `accent` indicator, unselected `textMuted`), list tiles, text fields, text selection, navigation bar and rail (`container` background, `accentSoft` pill, selected label bold `text`).
 

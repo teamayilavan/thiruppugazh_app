@@ -126,6 +126,7 @@ class _HomeScreenState extends State<HomeScreen> {
       showDragHandle: true,
       builder: (sheetContext) {
         final theme = Theme.of(sheetContext);
+        final ext = theme.extension<AppColorExtension>()!;
         return SafeArea(
           child: ConstrainedBox(
             constraints: BoxConstraints(
@@ -139,7 +140,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
                   child: Text(
                     l10n.recentlyRead,
-                    style: theme.textTheme.titleLarge,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 if (songs.isEmpty)
@@ -154,32 +157,48 @@ class _HomeScreenState extends State<HomeScreen> {
                   )
                 else
                   Flexible(
-                    child: ListView(
-                      shrinkWrap: true,
-                      children: [
-                        for (final song in songs)
-                          _recentTile(
-                            l10n: l10n,
-                            song: song,
-                            lyricsLang: lyricsLang,
-                            savedIndex: reading.chantIndexFor(song.id),
-                            onOpen: () {
-                              Navigator.of(sheetContext).pop();
-                              openSong(pageContext, song);
-                            },
-                            onResume: (index) {
-                              Navigator.of(sheetContext).pop();
-                              Navigator.of(pageContext).push(
-                                MaterialPageRoute(
-                                  builder: (_) => ChantingScreen(
-                                    song: song,
-                                    initialIndex: index,
+                    // The rows sit in a card-green panel on the sheet, as in
+                    // the other sheets, so the list reads apart from it.
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                      child: Material(
+                        color: ext.card,
+                        clipBehavior: Clip.antiAlias,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          side: BorderSide(color: ext.line!),
+                        ),
+                        child: ListView.separated(
+                          shrinkWrap: true,
+                          itemCount: songs.length,
+                          separatorBuilder: (_, _) =>
+                              Divider(height: 1, thickness: 1, color: ext.line),
+                          itemBuilder: (_, i) {
+                            final song = songs[i];
+                            return _recentTile(
+                              l10n: l10n,
+                              song: song,
+                              lyricsLang: lyricsLang,
+                              savedIndex: reading.chantIndexFor(song.id),
+                              onOpen: () {
+                                Navigator.of(sheetContext).pop();
+                                openSong(pageContext, song);
+                              },
+                              onResume: (index) {
+                                Navigator.of(sheetContext).pop();
+                                Navigator.of(pageContext).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => ChantingScreen(
+                                      song: song,
+                                      initialIndex: index,
+                                    ),
                                   ),
-                                ),
-                              );
-                            },
-                          ),
-                      ],
+                                );
+                              },
+                            );
+                          },
+                        ),
+                      ),
                     ),
                   ),
               ],

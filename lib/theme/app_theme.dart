@@ -206,18 +206,33 @@ ThemeData _buildTheme({
         side: BorderSide(color: line),
       ),
     ),
+    // Sheets, dialogs and menus use the page colour, one layer apart from
+    // the card-green groups inside them and the card-green lists behind
+    // them, so each level reads at a glance.
     dialogTheme: DialogThemeData(
-      backgroundColor: card,
+      backgroundColor: background,
       surfaceTintColor: Colors.transparent,
+      titleTextStyle: TextStyle(
+        color: text,
+        fontSize: 22,
+        fontWeight: FontWeight.w600,
+      ),
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: card,
+      backgroundColor: background,
       surfaceTintColor: Colors.transparent,
-      modalBackgroundColor: card,
+      modalBackgroundColor: background,
+      dragHandleColor: textMuted,
     ),
     popupMenuTheme: PopupMenuThemeData(
-      color: card,
+      color: background,
       surfaceTintColor: Colors.transparent,
+      elevation: 6,
+      shadowColor: Colors.black,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: line),
+      ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
@@ -293,6 +308,8 @@ ThemeData _buildTheme({
     ),
     listTileTheme: ListTileThemeData(iconColor: textMedium),
     inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: card,
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: textMuted),
