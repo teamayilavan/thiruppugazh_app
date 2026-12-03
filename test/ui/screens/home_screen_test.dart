@@ -104,8 +104,10 @@ void main() {
     await pumpShell(tester, tabletPortrait, repo: _FavoritesRepo());
     await settleShell(tester);
     final list = find.byType(HomeScreen);
+    // Scoped to the list rows: Today's song card can show the same title,
+    // depending on the date.
     await tester.scrollUntilVisible(
-      find.text('Echo Song'),
+      find.widgetWithText(ListTile, 'Echo Song'),
       200,
       scrollable: find
           .descendant(of: list, matching: find.byType(Scrollable))
@@ -116,10 +118,7 @@ void main() {
       matching: find.byIcon(Icons.favorite),
     );
     expect(hearts, findsOneWidget);
-    final charlieRow = find.ancestor(
-      of: find.text('Charlie Song'),
-      matching: find.byType(ListTile),
-    );
+    final charlieRow = find.widgetWithText(ListTile, 'Charlie Song');
     expect(
       find.descendant(of: charlieRow, matching: find.byIcon(Icons.favorite)),
       findsOneWidget,
