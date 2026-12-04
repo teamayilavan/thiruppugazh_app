@@ -38,6 +38,15 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('home_search_field')));
     await settleShell(tester);
     expect(find.byType(SearchScreen), findsOneWidget);
+    // Tapping a search box means "I want to type": the cursor is in the
+    // field without a second tap.
+    final field = tester.widget<TextField>(
+      find.descendant(
+        of: find.byType(SearchScreen),
+        matching: find.byType(TextField),
+      ),
+    );
+    expect(field.focusNode!.hasFocus, isTrue);
   });
 
   for (final language in const ['en', 'ta']) {

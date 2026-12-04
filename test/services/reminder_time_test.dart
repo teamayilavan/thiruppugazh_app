@@ -1,13 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thiruppugazh/services/reminder_notification_service.dart';
-import 'package:timezone/data/latest_10y.dart' as tzdata;
+import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 void main() {
   setUpAll(tzdata.initializeTimeZones);
 
   const eight = TimeOfDay(hour: 8, minute: 0);
+
+  test('resolves the old India alias that many phones report', () {
+    // Asia/Calcutta used to be missing, so the reminder fell back to UTC
+    // and rang five and a half hours late.
+    for (final id in ['Asia/Calcutta', 'Asia/Kolkata']) {
+      final loc = ReminderNotificationService.resolveLocation(id);
+      final noon = tz.TZDateTime(loc, 2026, 12, 4, 12);
+      expect(
+        noon.timeZoneOffset,
+        const Duration(hours: 5, minutes: 30),
+        reason: id,
+      );
+    }
+  });
 
   test('later today when the time has not passed yet', () {
     final kolkata = tz.getLocation('Asia/Kolkata');

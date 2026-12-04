@@ -402,7 +402,7 @@ class _MainWrapperState extends State<MainWrapper> {
 
   void _openSearch() {
     final route = MaterialPageRoute<void>(
-      builder: (context) => const SearchScreen(),
+      builder: (context) => const SearchScreen(autofocus: true),
     );
     (_tabNavigator ?? Navigator.of(context)).push(route);
   }

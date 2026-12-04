@@ -5,10 +5,12 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:sqflite/sqflite.dart' show DatabaseExecutor;
 import '../data/database/database_helper.dart';
 import '../data/models/category_model.dart';
+import '../data/repositories/song_repository.dart';
 import '../data/models/highlight_model.dart';
 import '../data/models/link_model.dart';
 import '../data/models/note_model.dart';
@@ -353,6 +355,15 @@ class BackupService {
   /// confirm -- applies it inside a transaction and reports what happened.
   Future<void> importData(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
+    // The import writes to the database directly; telling the repository
+    // afterwards makes open lists (Categories, Library, hearts) reload.
+    SongRepository? repository;
+    try {
+      repository = Provider.of<SongRepository>(context, listen: false);
+    } on ProviderNotFoundException {
+      repository = null;
+    }
+
     final preview = await pickAndPreviewBackup(context);
     if (preview == null) return;
 
@@ -369,7 +380,7 @@ class BackupService {
     }
 
     try {
-      final result = await applyImport(preview.rawMap);
+      final result = await applyImport(preview.rawMap, repository: repository);
       if (context.mounted) {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
@@ -422,7 +433,12 @@ class BackupService {
   /// (and counted) rather than left to trip the songs foreign-key
   /// constraint and abort the whole import. No [BuildContext] -- this is
   /// also called by the silent auto-restore path at startup.
-  Future<ImportResult> applyImport(Map<String, dynamic> map) async {
+  /// Applies a backup. On success, [repository] (when given) is told, so
+  /// open lists reload.
+  Future<ImportResult> applyImport(
+    Map<String, dynamic> map, {
+    SongRepository? repository,
+  }) async {
     // Every row written fires the mutation hook; pause it for the import
     // and fire it once afterwards so the auto-backup is rewritten once.
     final hook = DatabaseHelper.onMutation;
@@ -435,7 +451,10 @@ class BackupService {
     } finally {
       DatabaseHelper.onMutation = hook;
       // A failed import rolled back: nothing changed, nothing to back up.
-      if (succeeded) hook?.call();
+      if (succeeded) {
+        hook?.call();
+        repository?.refresh();
+      }
     }
   }
 

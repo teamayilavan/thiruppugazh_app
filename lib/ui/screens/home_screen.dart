@@ -82,9 +82,11 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _openSearch() {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (context) => const SearchScreen()));
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => const SearchScreen(autofocus: true),
+      ),
+    );
   }
 
   void _openFavorites() {

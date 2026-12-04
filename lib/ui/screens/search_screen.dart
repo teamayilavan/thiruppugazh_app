@@ -16,7 +16,11 @@ import '../widgets/song_row.dart';
 import '../../../constants/app_constants.dart';
 
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key});
+  const SearchScreen({super.key, this.autofocus = false});
+
+  /// Put the cursor in the search box (and open the keyboard) at once: for
+  /// openers that mean "I want to type", such as Home's search box.
+  final bool autofocus;
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -176,7 +180,7 @@ class _SearchScreenState extends State<SearchScreen> {
       controller: _searchController,
       focusNode: _searchFocusNode,
       onChanged: _onSearchChanged,
-      autofocus: false,
+      autofocus: widget.autofocus,
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
         hintText: l10n.searchByTitleOrLyrics,
