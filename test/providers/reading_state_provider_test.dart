@@ -5,7 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thiruppugazh/constants/app_constants.dart';
 import 'package:thiruppugazh/providers/reading_state_provider.dart';
 
-Future<ReadingStateProvider> _make([Map<String, Object> initial = const {}]) async {
+Future<ReadingStateProvider> _make([
+  Map<String, Object> initial = const {},
+]) async {
   SharedPreferences.setMockInitialValues(initial);
   final provider = ReadingStateProvider();
   await provider.ready;
@@ -23,14 +25,17 @@ void main() {
     expect(p.lastChantIndex, isNull);
   });
 
-  test('recordOpened keeps the most recent first, without duplicates', () async {
-    final p = await _make();
-    await p.recordOpened(1);
-    await p.recordOpened(2);
-    await p.recordOpened(1);
-    expect(p.recentSongIds, [1, 2]);
-    expect(p.lastSongId, 1);
-  });
+  test(
+    'recordOpened keeps the most recent first, without duplicates',
+    () async {
+      final p = await _make();
+      await p.recordOpened(1);
+      await p.recordOpened(2);
+      await p.recordOpened(1);
+      expect(p.recentSongIds, [1, 2]);
+      expect(p.lastSongId, 1);
+    },
+  );
 
   test('the recent list is capped', () async {
     final p = await _make();
@@ -40,6 +45,24 @@ void main() {
     expect(p.recentSongIds, hasLength(ReadingStateProvider.maxRecent));
     expect(p.lastSongId, ReadingStateProvider.maxRecent + 5);
   });
+
+  test(
+    'a longer list saved by an older version loads as the newest six',
+    () async {
+      final p = await _make({
+        AppConstants.readingStatePrefsKey: jsonEncode({
+          'recent': [10, 9, 8, 7, 6, 5, 4, 3, 2, 1],
+          'mode': 'chant',
+          'chant': {'10': 2, '2': 4},
+        }),
+      });
+      expect(ReadingStateProvider.maxRecent, 6);
+      expect(p.recentSongIds, [10, 9, 8, 7, 6, 5]);
+      expect(p.chantIndexFor(10), 2);
+      // Song 2 fell off the list, so its chanting position goes with it.
+      expect(p.chantIndexFor(2), isNull);
+    },
+  );
 
   test('chanting position is remembered and switches the mode', () async {
     final p = await _make();
@@ -65,14 +88,17 @@ void main() {
     expect(p.lastMode, ResumeMode.read);
   });
 
-  test('positions are dropped for songs that fall out of the recent list', () async {
-    final p = await _make();
-    await p.recordChantPosition(1, 2);
-    for (var i = 2; i <= ReadingStateProvider.maxRecent + 1; i++) {
-      await p.recordOpened(i);
-    }
-    expect(p.chantIndexFor(1), isNull);
-  });
+  test(
+    'positions are dropped for songs that fall out of the recent list',
+    () async {
+      final p = await _make();
+      await p.recordChantPosition(1, 2);
+      for (var i = 2; i <= ReadingStateProvider.maxRecent + 1; i++) {
+        await p.recordOpened(i);
+      }
+      expect(p.chantIndexFor(1), isNull);
+    },
+  );
 
   test('state survives a restart', () async {
     final first = await _make();

@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/models/song_model.dart';
 import '../../l10n/app_localizations.dart';
+import 'link_actions.dart';
 
 /// The "look this song up" buttons on the song page. Every one goes through
 /// [_launchWhitelisted]: https only, a fixed list of hosts, and a
@@ -79,29 +80,8 @@ Future<void> _launchWhitelisted(
     return;
   }
 
-  final confirmed = await _confirmOpen(context, siteName);
+  final confirmed = await confirmOpenSite(context, siteName);
   if (confirmed == true && !await launchUrl(url)) {
     messenger.showSnackBar(SnackBar(content: Text(failure)));
   }
-}
-
-Future<bool?> _confirmOpen(BuildContext context, String siteName) {
-  final l10n = AppLocalizations.of(context)!;
-  return showDialog<bool>(
-    context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: Text(l10n.openExternalLink),
-      content: Text(l10n.openExternalLinkConfirmation(siteName)),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(false),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(dialogContext).pop(true),
-          child: Text(l10n.open),
-        ),
-      ],
-    ),
-  );
 }

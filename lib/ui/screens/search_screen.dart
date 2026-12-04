@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../widgets/favorite_ids.dart';
 import '../widgets/adaptive_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -8,11 +9,18 @@ import '../../data/repositories/song_repository.dart';
 import '../../providers/lyrics_language_provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/recent_searches.dart';
+import '../../theme/app_theme.dart';
 import '../../utils/search_snippet.dart';
+import '../widgets/card_group.dart';
+import '../widgets/song_row.dart';
 import '../../../constants/app_constants.dart';
 
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key});
+  const SearchScreen({super.key, this.autofocus = false});
+
+  /// Put the cursor in the search box (and open the keyboard) at once: for
+  /// openers that mean "I want to type", such as Home's search box.
+  final bool autofocus;
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -103,30 +111,27 @@ class _SearchScreenState extends State<SearchScreen> {
 
   Widget _recentSearches(AppLocalizations l10n) {
     return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 8, 0),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.recentSearches,
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
-              ),
-              TextButton(
-                onPressed: _clearRecent,
-                child: Text(l10n.clearRecentSearches),
-              ),
-            ],
-          ),
+        Row(
+          children: [
+            Expanded(child: SectionLabel(l10n.recentSearches)),
+            TextButton(
+              onPressed: _clearRecent,
+              child: Text(l10n.clearRecentSearches),
+            ),
+          ],
         ),
-        for (final query in _recent)
-          ListTile(
-            leading: const Icon(Icons.history),
-            title: Text(query),
-            onTap: () => _useRecent(query),
-          ),
+        CardGroup(
+          children: [
+            for (final query in _recent)
+              ListTile(
+                leading: const Icon(Icons.history),
+                title: Text(query),
+                onTap: () => _useRecent(query),
+              ),
+          ],
+        ),
       ],
     );
   }
@@ -134,7 +139,9 @@ class _SearchScreenState extends State<SearchScreen> {
   /// The place, plus the lyric line that matched (with the matched words in
   /// bold) when the song was found by its lyrics.
   Widget _subtitle(BuildContext context, String place, SearchSnippet? snippet) {
-    final small = Theme.of(context).textTheme.bodySmall;
+    final theme = Theme.of(context);
+    final ext = theme.extension<AppColorExtension>()!;
+    final small = theme.textTheme.bodySmall?.copyWith(color: ext.textMuted);
     if (snippet == null) return Text(place, style: small);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -143,7 +150,7 @@ class _SearchScreenState extends State<SearchScreen> {
         const SizedBox(height: 2),
         Text.rich(
           TextSpan(
-            style: small,
+            style: theme.textTheme.bodySmall,
             children: [
               TextSpan(text: snippet.before),
               if (snippet.match.isNotEmpty)
@@ -161,6 +168,44 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
+  /// The search box, in the app bar: the same rounded field as on Home.
+  Widget _searchField(AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    final ext = theme.extension<AppColorExtension>()!;
+    OutlineInputBorder border(Color color, double width) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(999),
+      borderSide: BorderSide(color: color, width: width),
+    );
+    return TextField(
+      controller: _searchController,
+      focusNode: _searchFocusNode,
+      onChanged: _onSearchChanged,
+      autofocus: widget.autofocus,
+      textInputAction: TextInputAction.search,
+      decoration: InputDecoration(
+        hintText: l10n.searchByTitleOrLyrics,
+        hintStyle: TextStyle(color: ext.textMuted),
+        prefixIcon: Icon(Icons.search, color: theme.colorScheme.primary),
+        filled: true,
+        fillColor: ext.card,
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(vertical: 14),
+        enabledBorder: border(ext.line!, 1.5),
+        focusedBorder: border(theme.colorScheme.primary, 2),
+        suffixIcon: _searchController.text.isNotEmpty
+            ? IconButton(
+                tooltip: l10n.clearSearch,
+                icon: const Icon(Icons.close),
+                onPressed: () {
+                  _searchController.clear();
+                  _performSearch('');
+                },
+              )
+            : null,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -175,37 +220,19 @@ class _SearchScreenState extends State<SearchScreen> {
         _searchFocusNode.unfocus();
       },
       child: Scaffold(
-        appBar: AppBar(title: Text(l10n.globalSearch)),
+        appBar: AppBar(
+          titleSpacing: 0,
+          title: Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Semantics(
+              label: l10n.globalSearch,
+              child: _searchField(l10n),
+            ),
+          ),
+        ),
         body: ContentWidth(
           child: Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.all(12.0),
-                child: TextField(
-                  controller: _searchController,
-                  focusNode: _searchFocusNode,
-                  onChanged: _onSearchChanged,
-                  autofocus: false,
-                  decoration: InputDecoration(
-                    hintText: l10n.searchByTitleOrLyrics,
-                    prefixIcon: const Icon(Icons.search),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12.0),
-                    ),
-                    suffixIcon: _searchController.text.isNotEmpty
-                        ? IconButton(
-                            tooltip: l10n.clearSearch,
-                            icon: const Icon(Icons.clear),
-                            onPressed: () {
-                              _searchController.clear();
-                              _performSearch('');
-                            },
-                          )
-                        : null,
-                  ),
-                ),
-              ),
-
               SearchFilterOptions(
                 filter: _filter,
                 onFilterChanged: (newFilter) {
@@ -232,44 +259,62 @@ class _SearchScreenState extends State<SearchScreen> {
                     : Scrollbar(
                         controller: _scrollController,
                         thumbVisibility: true,
-                        child: ListView.builder(
+                        child: CustomScrollView(
                           controller: _scrollController,
-                          itemCount: _results.length,
-                          itemBuilder: (context, index) {
-                            final song = _results[index];
-                            final useEnglish =
-                                lyricsLang == LyricsLanguage.english &&
-                                song.hasEnglishContent;
-                            final displayTitle = useEnglish
-                                ? (song.englishTitle ?? song.title)
-                                : song.title;
-                            final displayPlace = useEnglish
-                                ? (song.englishVenue ?? song.place)
-                                : song.place;
-                            return ListTile(
-                              leading: Text(
-                                (index + 1).toString(),
-                                style: Theme.of(context).textTheme.bodyLarge,
-                              ),
-                              title: Text(displayTitle),
-                              subtitle: _subtitle(
-                                context,
-                                displayPlace,
-                                findMatchingLine(
-                                  song,
-                                  _searchController.text,
-                                  preferEnglish:
-                                      lyricsLang == LyricsLanguage.english,
+                          slivers: [
+                            SliverToBoxAdapter(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                ),
+                                child: SectionLabel(
+                                  l10n.searchResultCount(_results.length),
+                                  padding: const EdgeInsets.fromLTRB(
+                                    4,
+                                    4,
+                                    4,
+                                    8,
+                                  ),
                                 ),
                               ),
-                              tileColor: paneSelectionColor(context, song.id),
-                              onTap: () {
-                                _searchFocusNode.unfocus();
-                                _rememberSearch();
-                                openSong(context, song);
-                              },
-                            );
-                          },
+                            ),
+                            FavoriteIds(
+                              builder: (context, favorites) => SliverCardList(
+                                itemCount: _results.length,
+                                itemBuilder: (context, index) {
+                                  final song = _results[index];
+                                  final useEnglish =
+                                      lyricsLang == LyricsLanguage.english &&
+                                      song.hasEnglishContent;
+                                  final displayPlace = useEnglish
+                                      ? (song.englishVenue ?? song.place)
+                                      : song.place;
+                                  return SongRow(
+                                    song: song,
+                                    index: index,
+                                    count: _results.length,
+                                    isFavorite: favorites.contains(song.id),
+                                    subtitle: _subtitle(
+                                      context,
+                                      displayPlace,
+                                      findMatchingLine(
+                                        song,
+                                        _searchController.text,
+                                        preferEnglish:
+                                            lyricsLang ==
+                                            LyricsLanguage.english,
+                                      ),
+                                    ),
+                                    onTap: () {
+                                      _searchFocusNode.unfocus();
+                                      _rememberSearch();
+                                      openSong(context, song);
+                                    },
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
                         ),
                       ),
               ),
@@ -294,11 +339,12 @@ class SearchFilterOptions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+    // One row that scrolls sideways, so the results start higher up.
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: Wrap(
         spacing: 8.0,
-        runSpacing: 8.0,
         children: [
           FilterChip(
             label: Text(l10n.searchFilterTitle),

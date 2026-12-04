@@ -4,7 +4,9 @@ import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
-import 'package:timezone/data/latest_10y.dart' as tzdata;
+// The full database, with the old aliases: many Android phones report India
+// as Asia/Calcutta, which the 10-year subset leaves out.
+import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../utils/app_logger.dart';
@@ -79,9 +81,8 @@ class ReminderNotificationService {
   /// be resolved.
   Future<tz.Location> _localLocation() async {
     try {
-      tzdata.initializeTimeZones();
       final info = await FlutterTimezone.getLocalTimezone();
-      return tz.getLocation(info.identifier);
+      return resolveLocation(info.identifier);
     } catch (e, st) {
       AppLogger.error(
         'Could not resolve the device time zone; using UTC',
@@ -90,6 +91,14 @@ class ReminderNotificationService {
       );
       return tz.UTC;
     }
+  }
+
+  /// The time-zone database entry for a device zone [identifier], including
+  /// old aliases such as Asia/Calcutta. Throws if the zone is unknown.
+  @visibleForTesting
+  static tz.Location resolveLocation(String identifier) {
+    tzdata.initializeTimeZones();
+    return tz.getLocation(identifier);
   }
 
   /// The next moment [time] occurs on the wall clock of [location], after

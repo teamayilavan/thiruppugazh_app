@@ -6,25 +6,32 @@ import '../../constants/app_constants.dart';
 import '../../data/models/link_model.dart';
 import '../../data/repositories/song_repository.dart';
 import '../../l10n/app_localizations.dart';
+import '../../theme/app_theme.dart';
 import '../../utils/app_logger.dart';
 import '../../utils/link_utils.dart';
 
 /// Shows a bottom sheet to attach a web link to [songId]. Resolves to true
-/// if a link was saved.
-Future<bool> showAddLinkSheet(BuildContext context, {required int songId}) async {
+/// if a link was saved. [songLabel] ("title · temple") names the song under
+/// the heading.
+Future<bool> showAddLinkSheet(
+  BuildContext context, {
+  required int songId,
+  String? songLabel,
+}) async {
   final saved = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (context) => _AddLinkSheet(songId: songId),
+    builder: (context) => _AddLinkSheet(songId: songId, songLabel: songLabel),
   );
   return saved == true;
 }
 
 class _AddLinkSheet extends StatefulWidget {
-  const _AddLinkSheet({required this.songId});
+  const _AddLinkSheet({required this.songId, this.songLabel});
 
   final int songId;
+  final String? songLabel;
 
   @override
   State<_AddLinkSheet> createState() => _AddLinkSheetState();
@@ -102,18 +109,41 @@ class _AddLinkSheetState extends State<_AddLinkSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final muted = theme.extension<AppColorExtension>()!.textMuted;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         16,
         0,
         16,
-        16 + MediaQuery.of(context).viewInsets.bottom,
+        16 + MediaQuery.viewInsetsOf(context).bottom,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.addLink, style: Theme.of(context).textTheme.titleMedium),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Semantics(
+              header: true,
+              child: Text(
+                l10n.addLink,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+          if (widget.songLabel != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+              child: Text(
+                widget.songLabel!,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+              ),
+            ),
           const SizedBox(height: 16),
           TextField(
             controller: _urlController,
@@ -141,9 +171,7 @@ class _AddLinkSheetState extends State<_AddLinkSheet> {
           TextField(
             controller: _labelController,
             inputFormatters: [
-              LengthLimitingTextInputFormatter(
-                AppConstants.linkLabelMaxLength,
-              ),
+              LengthLimitingTextInputFormatter(AppConstants.linkLabelMaxLength),
             ],
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
@@ -153,6 +181,9 @@ class _AddLinkSheetState extends State<_AddLinkSheet> {
           ),
           const SizedBox(height: 16),
           FilledButton(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+            ),
             onPressed: _saving ? null : _save,
             child: Text(l10n.addLink),
           ),

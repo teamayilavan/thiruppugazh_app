@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import '../widgets/confirm_dialog.dart';
 import '../widgets/adaptive_layout.dart';
 import 'package:provider/provider.dart';
 import '../../data/models/category_model.dart';
 import '../../data/repositories/song_repository.dart';
 import 'song_list_screen.dart';
+import '../widgets/card_group.dart';
 import '../widgets/error_display_widget.dart';
 import '../../l10n/app_localizations.dart';
 import '../../constants/app_constants.dart';
@@ -11,146 +13,115 @@ import '../../utils/app_logger.dart';
 import '../../utils/category_name.dart';
 import '../../theme/app_theme.dart';
 
-// ✨ It's now a simpler StatelessWidget
 class CategoriesScreen extends StatelessWidget {
   const CategoriesScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.categories)),
-      // ✅ Wrap the body with a Consumer to listen for changes
-      body: ContentWidth(
-        child: Consumer<SongRepository>(
-          builder: (context, repository, child) {
-            // The Consumer rebuilds this whenever notifyListeners() is called,
-            // giving the FutureBuilder a new future and causing it to reload.
-            return FutureBuilder<List<Category>>(
-              future: repository
-                  .getAllCategories(), // ✨ Get future from the repository
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
-                } else if (snapshot.hasError) {
-                  return ErrorDisplayWidget(
-                    errorMessage: l10n.failedToLoadCategories,
-                    onRetry: null,
-                  );
-                } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                  return Center(child: Text(l10n.noCategoriesFound));
-                }
-
-                final categories = snapshot.data!;
-                // Split categories into favorites and custom
-                final favorites = categories.where((c) => c.id == 1).toList();
-                final customCategories = categories
-                    .where((c) => c.id != 1)
-                    .toList();
-
-                return Scrollbar(
-                  child: ListView(
-                    padding: const EdgeInsets.only(bottom: 80), // Space for FAB
-                    children: [
-                      // Favorites Section
-                      if (favorites.isNotEmpty)
-                        ...favorites.map(
-                          (category) => _buildCategoryTile(context, category),
-                        ),
-
-                      if (favorites.isNotEmpty) const Divider(),
-
-                      // Custom Categories Header
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                        child: Text(
-                          l10n.customCategories,
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(
-                                color:
-                                    Theme.of(context)
-                                        .extension<AppColorExtension>()
-                                        ?.textHigh ??
-                                    Theme.of(context).colorScheme.onSurface,
-                                fontWeight: FontWeight.bold,
-                              ),
-                        ),
+    // The Consumer rebuilds this whenever the repository notifies, giving the
+    // FutureBuilder a new future so the list reloads.
+    return Consumer<SongRepository>(
+      builder: (context, repository, child) {
+        return FutureBuilder<List<Category>>(
+          future: repository.getAllCategories(),
+          builder: (context, snapshot) {
+            Widget body;
+            var showNewButton = false;
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              body = const Center(child: CircularProgressIndicator());
+            } else if (snapshot.hasError) {
+              body = ErrorDisplayWidget(
+                errorMessage: l10n.failedToLoadCategories,
+                onRetry: null,
+              );
+            } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+              body = Center(child: Text(l10n.noCategoriesFound));
+            } else {
+              final categories = snapshot.data!;
+              // Favorites (id 1) is always there; the rest are the user's own.
+              final favorites = categories.where((c) => c.id == 1).toList();
+              final custom = categories.where((c) => c.id != 1).toList();
+              // With no categories of their own, the empty message carries
+              // the create button instead.
+              showNewButton = custom.isNotEmpty;
+              body = Scrollbar(
+                child: ListView(
+                  // Room at the bottom for the New category button.
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                  children: [
+                    if (favorites.isNotEmpty)
+                      CardGroup(
+                        children: [
+                          for (final c in favorites)
+                            _buildCategoryTile(context, c),
+                        ],
                       ),
+                    SectionLabel(l10n.customCategories),
+                    if (custom.isEmpty)
+                      const _NoCategoriesYet()
+                    else
+                      CardGroup(
+                        children: [
+                          for (final c in custom)
+                            _buildCategoryTile(context, c),
+                        ],
+                      ),
+                  ],
+                ),
+              );
+            }
 
-                      // Custom Categories List or Empty State
-                      if (customCategories.isEmpty)
-                        Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(32.0),
-                            child: Text(
-                              l10n.noCustomCategories,
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.bodyMedium
-                                  ?.copyWith(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurfaceVariant,
-                                  ),
-                            ),
-                          ),
-                        )
-                      else
-                        ...customCategories.map(
-                          (category) => _buildCategoryTile(context, category),
-                        ),
-                    ],
-                  ),
-                );
-              },
+            return Scaffold(
+              appBar: AppBar(title: Text(l10n.categories)),
+              body: ContentWidth(child: body),
+              floatingActionButton: showNewButton
+                  ? FloatingActionButton.extended(
+                      heroTag: 'add_category_fab',
+                      onPressed: () => _showCreateCategoryDialog(context),
+                      icon: const Icon(Icons.add),
+                      label: Text(l10n.newCategory),
+                    )
+                  : null,
             );
           },
-        ),
-      ),
-      floatingActionButton: Semantics(
-        button: true,
-        label: AppLocalizations.of(context)!.createNewCategory,
-        child: FloatingActionButton(
-          heroTag: 'add_category_fab',
-          onPressed: () {
-            // This dialog now triggers a repository method, which will
-            // automatically update UI thanks to the Consumer.
-            _showCreateCategoryDialog(context);
-          },
-          tooltip: AppLocalizations.of(context)!.createCategory,
-          child: const Icon(Icons.add),
-        ),
-      ),
+        );
+      },
     );
   }
 
   Widget _buildCategoryTile(BuildContext context, Category category) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final ext = theme.extension<AppColorExtension>()!;
+    final isFavorites = category.id == 1;
     return Semantics(
       button: true,
-      label: category.name,
-      hint: l10n.songCountLabel(category.songCount),
+      label: isFavorites ? l10n.favorites : category.name,
+      hint: l10n.songCount(category.songCount),
       child: ListTile(
         leading: Icon(
-          category.id == 1 ? Icons.favorite : Icons.folder_open_outlined,
+          isFavorites ? Icons.favorite : Icons.folder_open_outlined,
+          color: isFavorites ? theme.colorScheme.primary : null,
         ),
-        title: Text(category.id == 1 ? l10n.favorites : category.name),
+        title: Text(isFavorites ? l10n.favorites : category.name),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               category.songCount.toString(),
-              style: TextStyle(
-                color:
-                    Theme.of(
-                      context,
-                    ).extension<AppColorExtension>()?.textHigh ??
-                    Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.bold,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: ext.textMuted,
+                fontWeight: FontWeight.w600,
               ),
             ),
-            if (category.id != 1) ...[
-              // ID 1 is Favorites
-              const SizedBox(width: 8),
+            if (isFavorites)
+              Padding(
+                padding: const EdgeInsets.only(left: 4),
+                child: Icon(Icons.chevron_right, color: ext.textMuted),
+              )
+            else ...[
+              const SizedBox(width: 4),
               PopupMenuButton<String>(
                 icon: const Icon(Icons.more_vert),
                 onSelected: (value) {
@@ -165,7 +136,11 @@ class CategoriesScreen extends StatelessWidget {
                     value: 'rename',
                     child: Row(
                       children: [
-                        const Icon(Icons.edit, size: 20),
+                        Icon(
+                          Icons.edit,
+                          size: 20,
+                          color: theme.colorScheme.primary,
+                        ),
                         const SizedBox(width: 8),
                         Text(l10n.rename),
                       ],
@@ -175,7 +150,11 @@ class CategoriesScreen extends StatelessWidget {
                     value: 'delete',
                     child: Row(
                       children: [
-                        const Icon(Icons.delete, size: 20, color: AppColors.destructive),
+                        const Icon(
+                          Icons.delete,
+                          size: 20,
+                          color: AppColors.destructive,
+                        ),
                         const SizedBox(width: 8),
                         Text(
                           l10n.delete,
@@ -200,8 +179,7 @@ class CategoriesScreen extends StatelessWidget {
     );
   }
 
-  // This helper function can now be part of the StatelessWidget
-  void _showCreateCategoryDialog(BuildContext context) {
+  static void _showCreateCategoryDialog(BuildContext context) {
     final TextEditingController controller = TextEditingController();
     final formKey = GlobalKey<FormState>();
     final l10n = AppLocalizations.of(context)!;
@@ -218,9 +196,10 @@ class CategoriesScreen extends StatelessWidget {
                 key: formKey,
                 child: TextFormField(
                   controller: controller,
-                  autofocus: false,
+                  autofocus: true,
                   decoration: InputDecoration(
                     labelText: l10n.categoryName,
+                    errorMaxLines: 2,
                     border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
@@ -318,9 +297,7 @@ class CategoriesScreen extends StatelessWidget {
                                   dialogContext,
                                 ).showSnackBar(
                                   SnackBar(
-                                    content: Text(
-                                      l10n.errorCreatingCategory,
-                                    ),
+                                    content: Text(l10n.errorCreatingCategory),
                                   ),
                                 );
                               }
@@ -365,6 +342,7 @@ class CategoriesScreen extends StatelessWidget {
                   autofocus: true,
                   decoration: InputDecoration(
                     labelText: l10n.categoryName,
+                    errorMaxLines: 2,
                     border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
@@ -457,9 +435,7 @@ class CategoriesScreen extends StatelessWidget {
                                   dialogContext,
                                 ).showSnackBar(
                                   SnackBar(
-                                    content: Text(
-                                      l10n.errorUpdatingCategory,
-                                    ),
+                                    content: Text(l10n.errorUpdatingCategory),
                                   ),
                                 );
                               }
@@ -482,36 +458,71 @@ class CategoriesScreen extends StatelessWidget {
     );
   }
 
-  void _showDeleteConfirmationDialog(BuildContext context, Category category) {
+  Future<void> _showDeleteConfirmationDialog(
+    BuildContext context,
+    Category category,
+  ) async {
     final l10n = AppLocalizations.of(context)!;
-    showDialog(
-      context: context,
-      builder: (BuildContext dialogContext) {
-        return AlertDialog(
-          title: Text(l10n.deleteCategoryTitle),
-          content: Text(l10n.deleteCategoryConfirmation(category.name)),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: () async {
-                final repo = Provider.of<SongRepository>(
-                  context,
-                  listen: false,
-                );
-                await repo.deleteCategory(category.id!);
-                if (dialogContext.mounted) {
-                  Navigator.of(dialogContext).pop();
-                }
-              },
-              style: FilledButton.styleFrom(backgroundColor: AppColors.destructive),
-              child: Text(l10n.delete),
-            ),
-          ],
-        );
-      },
+    final repo = Provider.of<SongRepository>(context, listen: false);
+    final confirmed = await showConfirmDialog(
+      context,
+      title: l10n.deleteCategoryTitle,
+      message: l10n.deleteCategoryConfirmation(category.name),
+      confirmLabel: l10n.delete,
+      destructive: true,
+    );
+    if (confirmed) await repo.deleteCategory(category.id!);
+  }
+}
+
+/// Shown under "Your categories" before the user has made one: what a
+/// category is for, and a button to create the first.
+class _NoCategoriesYet extends StatelessWidget {
+  const _NoCategoriesYet();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final ext = theme.extension<AppColorExtension>()!;
+    return CardGroup(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+          child: Column(
+            children: [
+              Icon(
+                Icons.create_new_folder_outlined,
+                size: 40,
+                color: theme.colorScheme.primary,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                l10n.noCustomCategories,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                l10n.noCustomCategoriesHint,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: ext.textMuted,
+                ),
+              ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: () =>
+                    CategoriesScreen._showCreateCategoryDialog(context),
+                icon: const Icon(Icons.add),
+                label: Text(l10n.createCategory),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

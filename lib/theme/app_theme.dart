@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-// 1. Define your custom color properties as a ThemeExtension
+/// App-specific colours that Material's [ColorScheme] has no slot for.
+/// Read with `Theme.of(context).extension<AppColorExtension>()`.
 @immutable
 class AppColorExtension extends ThemeExtension<AppColorExtension> {
   const AppColorExtension({
@@ -8,12 +9,31 @@ class AppColorExtension extends ThemeExtension<AppColorExtension> {
     required this.card,
     required this.textHigh,
     required this.textMuted,
+    required this.line,
+    required this.primarySoft,
+    required this.highlight,
   });
 
+  /// Tonal fill: navigation bar, tiles, the background of segmented choices.
   final Color? container;
+
+  /// Cards and grouped lists (white in light mode).
   final Color? card;
+
+  /// Headings and emphasised text.
   final Color? textHigh;
+
+  /// Secondary text: timestamps, counts, hints.
   final Color? textMuted;
+
+  /// Soft dividers and card borders.
+  final Color? line;
+
+  /// Selected tab, chip and segment fill.
+  final Color? primarySoft;
+
+  /// Background behind a highlighted verse.
+  final Color? highlight;
 
   @override
   AppColorExtension copyWith({
@@ -21,12 +41,18 @@ class AppColorExtension extends ThemeExtension<AppColorExtension> {
     Color? card,
     Color? textHigh,
     Color? textMuted,
+    Color? line,
+    Color? primarySoft,
+    Color? highlight,
   }) {
     return AppColorExtension(
       container: container ?? this.container,
       card: card ?? this.card,
       textHigh: textHigh ?? this.textHigh,
       textMuted: textMuted ?? this.textMuted,
+      line: line ?? this.line,
+      primarySoft: primarySoft ?? this.primarySoft,
+      highlight: highlight ?? this.highlight,
     );
   }
 
@@ -40,189 +66,342 @@ class AppColorExtension extends ThemeExtension<AppColorExtension> {
       card: Color.lerp(card, other.card, t),
       textHigh: Color.lerp(textHigh, other.textHigh, t),
       textMuted: Color.lerp(textMuted, other.textMuted, t),
+      line: Color.lerp(line, other.line, t),
+      primarySoft: Color.lerp(primarySoft, other.primarySoft, t),
+      highlight: Color.lerp(highlight, other.highlight, t),
     );
   }
 }
 
-// 2. Define your color palettes
+/// The app's original green palette (1.8 and earlier), applied to the v2
+/// layout. Every text colour reaches at least 4.5:1 on the surfaces it sits
+/// on; values tuned for that are noted. See docs/color-guide.md.
 class AppColors {
-  // Light Theme Colors
+  // Light theme
   static const Color background = Color(0xFFD8EFD3);
   static const Color container = Color(0xFFCAE8BD);
   static const Color card = Color(0xFFB3D8A8);
-  static const Color textHigh = Color(0xFF196519);
+  static const Color line = Color(0xFF9DC892);
   static const Color text = Color(0xFF0D3619);
-  // Darker than the dark theme's muted grey: A9A9A9 on the pale green was
-  // only ~1.7:1; this reaches about 4.9:1.
-  static const Color textMuted = Color(0xFF476450);
-  static const Color accent = Color(0xFF80AF81);
+  // Muted and medium text: the original #476450 deepened so it reads on the
+  // card green (#476450 was 4.2:1 there).
+  static const Color textMedium = Color(0xFF3A5442);
+  static const Color textMuted = Color(0xFF3F5C48);
+  static const Color textHigh = Color(0xFF196519);
+  // Icons, links, switches and sliders use the deep heading green: the
+  // original accent #80AF81 was about 2:1 on the background.
+  static const Color accent = Color(0xFF196519);
+  static const Color onAccent = Color(0xFFD8EFD3);
+  // The original accent: selected tab, chip and segment fill, and the song
+  // page's buttons (with [text] on it, 5.4:1, as in the original app).
+  static const Color accentSoft = Color(0xFF80AF81);
+  // The original yellow at 30% over the background, made opaque.
+  static const Color highlight = Color(0xFFE4EEA5);
 
-  // Dark Theme Colors
+  // Dark theme. Cards use the original container green: on the original
+  // card green #357943 no muted or green text could reach 4.5:1. Tonal
+  // fills (navigation bar, tiles, pill tracks) sit between the background
+  // and the cards, so they still show inside a card.
   static const Color dbackground = Color(0xFF1F4529);
-  static const Color dcontainer = Color(0xFF255F38);
-  static const Color dcard = Color(0xFF357943);
-  static const Color dtextHigh = Color(0xFF63B467);
+  static const Color dcontainer = Color(0xFF214D2D);
+  static const Color dcard = Color(0xFF255F38);
+  static const Color dline = Color(0xFF357943);
   static const Color dtext = Color(0xFFECECEC);
-  static const Color dtextMuted = Color(0xFFA9A9A9);
-  static const Color daccent = Color(0xFF609755);
+  // Lifted from the original grey #A9A9A9 (3.2:1 on the cards).
+  static const Color dtextMedium = Color(0xFFD4D4D4);
+  static const Color dtextMuted = Color(0xFFC8C8C8);
+  // Lifted from the original #63B467 (3:1 on the cards).
+  static const Color dtextHigh = Color(0xFFA3DDA3);
+  static const Color daccent = Color(0xFFA3DDA3);
+  static const Color donAccent = Color(0xFF1F4529);
+  // The original dark button green: selected fills and the song page's
+  // buttons (with [dtext] on it, 4.9:1).
+  static const Color daccentSoft = Color(0xFF2F7340);
+  // The original yellow at 22% over the background, made opaque.
+  static const Color dhighlight = Color(0xFF506A2D);
 
   /// Delete actions and error text (same red as the themes' error colour).
   static const Color destructive = Color(0xFFF44336);
 
-  /// Background behind a highlighted verse (translucent over the lyrics).
-  static const Color verseHighlight = Color(0xFFFFEB3B);
-
-  /// Filled buttons on the song page. Darker than [daccent] so the light button
-  /// text reaches 4.5:1 contrast (it was 2.9:1 on [daccent]).
-  static const Color dprimaryContainer = Color(0xFF2F7340);
+  /// Fill of a delete button in a confirmation dialog, light and dark:
+  /// deep enough that its white label stays readable (about 5.6:1).
+  static const Color destructiveFill = Color(0xFFC62828);
 }
 
-// 3. Create your ThemeData objects
-final lightTheme = ThemeData(
-  useMaterial3: true,
-  brightness: Brightness.light,
-  colorScheme: const ColorScheme.light(
-    // Map your colors to the ColorScheme properties
-    brightness: Brightness.light,
-    primary: AppColors.accent,
-    onPrimary: AppColors.text,
-    // Without these, Material falls back to its default teal for anything
-    // that uses the secondary colours (segmented buttons, chips, tonal
-    // buttons, selection highlights).
-    secondary: AppColors.accent,
-    onSecondary: AppColors.text,
-    secondaryContainer: AppColors.accent,
-    onSecondaryContainer: AppColors.text,
-    surface: AppColors.background, // Often same as background
-    onSurface: AppColors.text,
+/// Builds one theme from a palette, so light and dark set exactly the same
+/// components. Every colour a component uses is set here: Material's
+/// defaults (teal secondaries, black dividers) never show.
+ThemeData _buildTheme({
+  required Brightness brightness,
+  required Color background,
+  required Color container,
+  required Color card,
+  required Color line,
+  required Color text,
+  required Color textMedium,
+  required Color textMuted,
+  required Color textHigh,
+  required Color accent,
+  required Color onAccent,
+  required Color accentSoft,
+  required Color highlight,
+}) {
+  final scheme = ColorScheme(
+    brightness: brightness,
+    primary: accent,
+    onPrimary: onAccent,
+    primaryContainer: accentSoft,
+    onPrimaryContainer: text,
+    secondary: accent,
+    onSecondary: onAccent,
+    secondaryContainer: accentSoft,
+    onSecondaryContainer: text,
+    tertiary: accent,
+    onTertiary: onAccent,
+    tertiaryContainer: accentSoft,
+    onTertiaryContainer: text,
     error: Colors.red,
     onError: Colors.white,
-  ),
-  scaffoldBackgroundColor: AppColors.background,
-  // Button text defaults to the (mid-green) primary colour, which is faint
-  // on the pale background; use the darker text colours instead.
-  textButtonTheme: TextButtonThemeData(
-    style: TextButton.styleFrom(foregroundColor: AppColors.textHigh),
-  ),
-  outlinedButtonTheme: OutlinedButtonThemeData(
-    style: OutlinedButton.styleFrom(foregroundColor: AppColors.text),
-  ),
-  extensions: const <ThemeExtension<dynamic>>[
-    AppColorExtension(
-      container: AppColors.container,
-      card: AppColors.card,
-      textHigh: AppColors.textHigh,
-      textMuted: AppColors.textMuted,
+    surface: background,
+    onSurface: text,
+    onSurfaceVariant: textMedium,
+    surfaceTint: Colors.transparent,
+    surfaceContainerLowest: card,
+    surfaceContainerLow: card,
+    surfaceContainer: container,
+    surfaceContainerHigh: card,
+    surfaceContainerHighest: container,
+    outline: textMuted,
+    outlineVariant: line,
+    inverseSurface: text,
+    onInverseSurface: background,
+    inversePrimary: accentSoft,
+  );
+
+  WidgetStateProperty<Color?> selected(Color on, Color off) =>
+      WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? on : off,
+      );
+
+  return ThemeData(
+    useMaterial3: true,
+    brightness: brightness,
+    colorScheme: scheme,
+    scaffoldBackgroundColor: background,
+    dividerColor: line,
+    dividerTheme: DividerThemeData(color: line, thickness: 1),
+    appBarTheme: AppBarTheme(
+      backgroundColor: background,
+      foregroundColor: text,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
     ),
-  ],
-  // ADD THIS SECTION
-  navigationBarTheme: NavigationBarThemeData(
-    backgroundColor: AppColors.container,
-    indicatorColor: AppColors.accent,
-    iconTheme: WidgetStateProperty.resolveWith((states) {
-      // If the icon is in the "selected" state, apply this color.
-      if (states.contains(WidgetState.selected)) {
-        return const IconThemeData(color: AppColors.dbackground);
-      } else {
-        // Otherwise, apply this color for the "unselected" state.
-        return const IconThemeData(color: AppColors.textMuted);
-      }
-    }),
-    labelTextStyle: WidgetStateProperty.all(
-      const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+    cardTheme: CardThemeData(
+      color: card,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: line),
+      ),
     ),
-  ),
-  // Side rail used instead of the bottom bar on tablets; same look.
-  navigationRailTheme: const NavigationRailThemeData(
-    backgroundColor: AppColors.container,
-    indicatorColor: AppColors.accent,
-    selectedIconTheme: IconThemeData(color: AppColors.dbackground),
-    unselectedIconTheme: IconThemeData(color: AppColors.textMuted),
-    selectedLabelTextStyle: TextStyle(
-      fontSize: 12,
-      fontWeight: FontWeight.w600,
-      color: AppColors.text,
+    // Sheets, dialogs and menus use the page colour, one layer apart from
+    // the card-green groups inside them and the card-green lists behind
+    // them, so each level reads at a glance.
+    dialogTheme: DialogThemeData(
+      backgroundColor: background,
+      surfaceTintColor: Colors.transparent,
+      titleTextStyle: TextStyle(
+        color: text,
+        fontSize: 22,
+        fontWeight: FontWeight.w600,
+      ),
     ),
-    unselectedLabelTextStyle: TextStyle(
-      fontSize: 12,
-      fontWeight: FontWeight.w500,
-      color: AppColors.textMuted,
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: background,
+      surfaceTintColor: Colors.transparent,
+      modalBackgroundColor: background,
+      dragHandleColor: textMuted,
     ),
-  ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: background,
+      surfaceTintColor: Colors.transparent,
+      elevation: 6,
+      shadowColor: Colors.black,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: line),
+      ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: accent,
+        foregroundColor: onAccent,
+      ),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: card,
+        foregroundColor: textHigh,
+        surfaceTintColor: Colors.transparent,
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(foregroundColor: textHigh),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: text,
+        side: BorderSide(color: line, width: 1.5),
+      ),
+    ),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: accent,
+      foregroundColor: onAccent,
+    ),
+    iconButtonTheme: IconButtonThemeData(
+      style: IconButton.styleFrom(foregroundColor: text),
+    ),
+    chipTheme: ChipThemeData(
+      backgroundColor: card,
+      selectedColor: accentSoft,
+      checkmarkColor: text,
+      labelStyle: TextStyle(color: text),
+      side: BorderSide(color: line, width: 1.5),
+      surfaceTintColor: Colors.transparent,
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        backgroundColor: selected(accentSoft, Colors.transparent),
+        foregroundColor: selected(text, textMedium),
+        side: WidgetStatePropertyAll(BorderSide(color: line, width: 1.5)),
+      ),
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: selected(onAccent, textMuted),
+      trackColor: selected(accent, container),
+      trackOutlineColor: selected(accent, textMuted),
+    ),
+    checkboxTheme: CheckboxThemeData(
+      fillColor: selected(accent, Colors.transparent),
+      checkColor: WidgetStatePropertyAll(onAccent),
+      side: BorderSide(color: textMuted, width: 2),
+    ),
+    radioTheme: RadioThemeData(fillColor: selected(accent, textMuted)),
+    sliderTheme: SliderThemeData(
+      activeTrackColor: accent,
+      inactiveTrackColor: accentSoft,
+      thumbColor: accent,
+      overlayColor: accent.withValues(alpha: 0.12),
+    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      color: accent,
+      linearTrackColor: accentSoft,
+      circularTrackColor: accentSoft,
+    ),
+    tabBarTheme: TabBarThemeData(
+      labelColor: textHigh,
+      unselectedLabelColor: textMuted,
+      indicatorColor: accent,
+      dividerColor: line,
+    ),
+    listTileTheme: ListTileThemeData(iconColor: textMedium),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: card,
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: textMuted),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: accent, width: 2),
+      ),
+    ),
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: accent,
+      selectionColor: accentSoft,
+      selectionHandleColor: accent,
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: container,
+      surfaceTintColor: Colors.transparent,
+      indicatorColor: accentSoft,
+      iconTheme: WidgetStateProperty.resolveWith(
+        (states) => IconThemeData(
+          color: states.contains(WidgetState.selected) ? text : textMedium,
+        ),
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: text)
+            : TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: textMedium,
+              ),
+      ),
+    ),
+    // Side rail used instead of the bottom bar on tablets; same look.
+    navigationRailTheme: NavigationRailThemeData(
+      backgroundColor: container,
+      indicatorColor: accentSoft,
+      selectedIconTheme: IconThemeData(color: text),
+      unselectedIconTheme: IconThemeData(color: textMedium),
+      selectedLabelTextStyle: TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w700,
+        color: text,
+      ),
+      unselectedLabelTextStyle: TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+        color: textMedium,
+      ),
+    ),
+    extensions: <ThemeExtension<dynamic>>[
+      AppColorExtension(
+        container: container,
+        card: card,
+        textHigh: textHigh,
+        textMuted: textMuted,
+        line: line,
+        primarySoft: accentSoft,
+        highlight: highlight,
+      ),
+    ],
+  );
+}
+
+final lightTheme = _buildTheme(
+  brightness: Brightness.light,
+  background: AppColors.background,
+  container: AppColors.container,
+  card: AppColors.card,
+  line: AppColors.line,
+  text: AppColors.text,
+  textMedium: AppColors.textMedium,
+  textMuted: AppColors.textMuted,
+  textHigh: AppColors.textHigh,
+  accent: AppColors.accent,
+  onAccent: AppColors.onAccent,
+  accentSoft: AppColors.accentSoft,
+  highlight: AppColors.highlight,
 );
 
-final darkTheme = ThemeData(
-  useMaterial3: true,
+final darkTheme = _buildTheme(
   brightness: Brightness.dark,
-  colorScheme: const ColorScheme.dark(
-    // Map your dark colors
-    brightness: Brightness.dark,
-    primary: AppColors.daccent,
-    onPrimary: AppColors.dtext,
-    primaryContainer: AppColors.dprimaryContainer,
-    onPrimaryContainer: AppColors.dtext,
-    secondary: AppColors.daccent,
-    onSecondary: AppColors.dtext,
-    secondaryContainer: AppColors.dprimaryContainer,
-    onSecondaryContainer: AppColors.dtext,
-    surface: AppColors.dbackground,
-    onSurface: AppColors.dtext,
-    error: Colors.red,
-    onError: Colors.white,
-  ),
-  scaffoldBackgroundColor: AppColors.dbackground,
-  textButtonTheme: TextButtonThemeData(
-    style: TextButton.styleFrom(foregroundColor: AppColors.dtext),
-  ),
-  outlinedButtonTheme: OutlinedButtonThemeData(
-    style: OutlinedButton.styleFrom(foregroundColor: AppColors.dtext),
-  ),
-  filledButtonTheme: FilledButtonThemeData(
-    style: FilledButton.styleFrom(
-      backgroundColor: AppColors.dprimaryContainer,
-      foregroundColor: AppColors.dtext,
-    ),
-  ),
-  extensions: const <ThemeExtension<dynamic>>[
-    AppColorExtension(
-      container: AppColors.dcontainer,
-      card: AppColors.dcard,
-      textHigh: AppColors.dtextHigh,
-      textMuted: AppColors.dtextMuted,
-    ),
-  ],
-  navigationBarTheme: NavigationBarThemeData(
-    backgroundColor: AppColors.dcontainer,
-    indicatorColor: AppColors.daccent,
-
-    // This is where you control the ICON color.
-    iconTheme: WidgetStateProperty.resolveWith((states) {
-      // If the icon is in the "selected" state, apply this color.
-      if (states.contains(WidgetState.selected)) {
-        return const IconThemeData(color: AppColors.background);
-      } else {
-        // Otherwise, apply this color for the "unselected" state.
-        return const IconThemeData(color: AppColors.dtextMuted);
-      }
-    }),
-    labelTextStyle: WidgetStateProperty.all(
-      const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
-    ),
-  ),
-  navigationRailTheme: const NavigationRailThemeData(
-    backgroundColor: AppColors.dcontainer,
-    indicatorColor: AppColors.daccent,
-    selectedIconTheme: IconThemeData(color: AppColors.background),
-    unselectedIconTheme: IconThemeData(color: AppColors.dtextMuted),
-    selectedLabelTextStyle: TextStyle(
-      fontSize: 12,
-      fontWeight: FontWeight.w600,
-      color: AppColors.dtext,
-    ),
-    unselectedLabelTextStyle: TextStyle(
-      fontSize: 12,
-      fontWeight: FontWeight.w500,
-      color: AppColors.dtextMuted,
-    ),
-  ),
+  background: AppColors.dbackground,
+  container: AppColors.dcontainer,
+  card: AppColors.dcard,
+  line: AppColors.dline,
+  text: AppColors.dtext,
+  textMedium: AppColors.dtextMedium,
+  textMuted: AppColors.dtextMuted,
+  textHigh: AppColors.dtextHigh,
+  accent: AppColors.daccent,
+  onAccent: AppColors.donAccent,
+  accentSoft: AppColors.daccentSoft,
+  highlight: AppColors.dhighlight,
 );

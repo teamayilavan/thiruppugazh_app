@@ -96,7 +96,9 @@ class SongPaneScope extends InheritedWidget {
 Color? paneSelectionColor(BuildContext context, int songId) {
   final scope = SongPaneScope.maybeOf(context);
   if (scope?.selectedSongId != songId) return null;
-  return Theme.of(context).extension<AppColorExtension>()!.card;
+  // Rows now sit on white cards, so the open song is marked in soft green
+  // (as on Home).
+  return Theme.of(context).extension<AppColorExtension>()!.primarySoft;
 }
 
 /// Name of the full-screen song page's route. The shell looks for it when a

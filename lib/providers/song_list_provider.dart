@@ -12,11 +12,15 @@ class SongListProvider extends ChangeNotifier {
   bool _hasMore = true;
   int _currentPage = AppConstants.defaultPage;
   bool _isInitialized = false;
+  int _totalCount = 0;
 
   List<Song> get songs => _songs;
   bool get isLoading => _isLoading;
   bool get hasMore => _hasMore;
   bool get isInitialized => _isInitialized;
+
+  /// How many songs there are in all (shown as "All songs (1,340)").
+  int get totalCount => _totalCount;
 
   SongListProvider(this._repository);
 
@@ -42,6 +46,7 @@ class SongListProvider extends ChangeNotifier {
       );
 
       _songs = newSongs;
+      _totalCount = totalCount;
       _hasMore = _songs.length < totalCount;
       _isInitialized = true;
     } catch (e, stackTrace) {

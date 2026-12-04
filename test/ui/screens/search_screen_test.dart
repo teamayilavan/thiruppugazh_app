@@ -113,6 +113,14 @@ void main() {
     );
   });
 
+  testWidgets('the results are counted above the list', (tester) async {
+    await _open(tester);
+    await _type(tester, 'song');
+    expect(find.text('2 results'), findsOneWidget);
+    await _type(tester, 'alpha');
+    expect(find.text('1 result'), findsOneWidget);
+  });
+
   testWidgets('a song found by its title shows no extra line', (tester) async {
     await _open(tester);
     await _type(tester, 'alpha');

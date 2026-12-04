@@ -39,6 +39,13 @@ class LyricsFontSizeProvider with ChangeNotifier {
     await _setFontSize(steps[index - 1]);
   }
 
+  /// Sets one of the [steps] directly (the More page's slider). Any other
+  /// value is ignored, so the saved size is always a valid step.
+  Future<void> setFontSize(double size) async {
+    if (!steps.contains(size) || size == _fontSize) return;
+    await _setFontSize(size);
+  }
+
   Future<void> _setFontSize(double size) async {
     _fontSize = size;
     final prefs = await SharedPreferences.getInstance();

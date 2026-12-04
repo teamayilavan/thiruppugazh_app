@@ -94,4 +94,18 @@ void main() {
       expect(provider.canIncrease, true);
     });
   });
+
+  test('setFontSize sets a valid step and ignores anything else', () async {
+    final provider = LyricsFontSizeProvider();
+    await Future.delayed(Duration.zero);
+
+    await provider.setFontSize(23.0);
+    expect(provider.fontSize, 23.0);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getDouble('lyrics_font_size'), 23.0);
+
+    await provider.setFontSize(21.5);
+    expect(provider.fontSize, 23.0);
+    expect(prefs.getDouble('lyrics_font_size'), 23.0);
+  });
 }

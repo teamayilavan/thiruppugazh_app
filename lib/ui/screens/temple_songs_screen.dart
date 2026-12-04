@@ -4,8 +4,10 @@ import 'package:provider/provider.dart';
 import '../../data/repositories/song_repository.dart';
 import '../../data/models/song_model.dart';
 import '../../l10n/app_localizations.dart';
-import '../../providers/lyrics_language_provider.dart';
+import '../widgets/card_group.dart';
 import '../widgets/error_display_widget.dart';
+import '../widgets/favorite_ids.dart';
+import '../widgets/song_row.dart';
 
 class TempleSongsScreen extends StatefulWidget {
   final String templeName; // Tamil name — used for DB query
@@ -39,9 +41,6 @@ class _TempleSongsScreenState extends State<TempleSongsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final lyricsLang = Provider.of<LyricsLanguageProvider>(
-      context,
-    ).lyricsLanguage;
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.templeDisplayName ?? widget.templeName),
@@ -71,33 +70,22 @@ class _TempleSongsScreenState extends State<TempleSongsScreen> {
               );
             }
 
-            return ListView.separated(
-              itemCount: songs.length,
-              separatorBuilder: (context, index) => const Divider(height: 1),
-              itemBuilder: (context, index) {
-                final song = songs[index];
-                final useEnglish =
-                    lyricsLang == LyricsLanguage.english &&
-                    song.hasEnglishContent;
-                final displayTitle = useEnglish
-                    ? (song.englishTitle ?? song.title)
-                    : song.title;
-                final displayPlace = useEnglish
-                    ? (song.englishVenue ?? song.place)
-                    : song.place;
-                return ListTile(
-                  leading: Text('${index + 1}'),
-                  title: Text(displayTitle),
-                  subtitle: displayPlace.isNotEmpty
-                      ? Text(
-                          displayPlace,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        )
-                      : null,
-                  tileColor: paneSelectionColor(context, song.id),
-                  onTap: () => openSong(context, song),
-                );
-              },
+            return FavoriteIds(
+              builder: (context, favorites) => CustomScrollView(
+                slivers: [
+                  SliverCardList(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                    itemCount: songs.length,
+                    itemBuilder: (context, index) => SongRow(
+                      song: songs[index],
+                      index: index,
+                      count: songs.length,
+                      isFavorite: favorites.contains(songs[index].id),
+                      onTap: () => openSong(context, songs[index]),
+                    ),
+                  ),
+                ],
+              ),
             );
           },
         ),

@@ -5,6 +5,7 @@ import 'dart:async';
 import 'categories_screen.dart';
 import 'home_screen.dart';
 import 'search_screen.dart';
+import '../widgets/confirm_dialog.dart';
 import '../widgets/adaptive_layout.dart';
 import 'temples_screen.dart';
 import 'settings_screen.dart';
@@ -18,6 +19,7 @@ import 'pick_song_screen.dart';
 import '../../services/daily_song_service.dart';
 import '../../services/reminder_notification_service.dart';
 import '../../services/share_intent_service.dart';
+import '../../theme/app_theme.dart';
 import '../../utils/link_utils.dart';
 import '../../providers/lyrics_language_provider.dart';
 import '../../constants/app_constants.dart';
@@ -274,7 +276,11 @@ class _MainWrapperState extends State<MainWrapper> {
         _handleDeepLink(initialLink);
       }
     } catch (e, st) {
-      AppLogger.error('Reading the initial link failed', error: e, stackTrace: st);
+      AppLogger.error(
+        'Reading the initial link failed',
+        error: e,
+        stackTrace: st,
+      );
     }
 
     // Listen for deep links while app is running
@@ -314,7 +320,11 @@ class _MainWrapperState extends State<MainWrapper> {
         try {
           song = await repo.getSongById(songId);
         } catch (e, st) {
-          AppLogger.error('Opening a song link failed', error: e, stackTrace: st);
+          AppLogger.error(
+            'Opening a song link failed',
+            error: e,
+            stackTrace: st,
+          );
           return;
         }
 
@@ -392,32 +402,19 @@ class _MainWrapperState extends State<MainWrapper> {
 
   void _openSearch() {
     final route = MaterialPageRoute<void>(
-      builder: (context) => const SearchScreen(),
+      builder: (context) => const SearchScreen(autofocus: true),
     );
     (_tabNavigator ?? Navigator.of(context)).push(route);
   }
 
-  void _confirmExit(AppLocalizations l10n) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.exitAppTitle),
-        content: Text(l10n.exitAppMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(l10n.no),
-          ),
-          TextButton(
-            onPressed: () => SystemNavigator.pop(),
-            child: Text(
-              l10n.yes,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-          ),
-        ],
-      ),
+  Future<void> _confirmExit(AppLocalizations l10n) async {
+    final exit = await showConfirmDialog(
+      context,
+      title: l10n.exitAppTitle,
+      message: l10n.exitAppMessage,
+      confirmLabel: l10n.exitApp,
     );
+    if (exit) await SystemNavigator.pop();
   }
 
   @override
@@ -520,6 +517,8 @@ class _MainWrapperState extends State<MainWrapper> {
                     );
                   }
                   final selected = _selected;
+                  final prev = _prevSong;
+                  final next = _nextSong;
                   return Row(
                     children: [
                       SizedBox(
@@ -541,21 +540,18 @@ class _MainWrapperState extends State<MainWrapper> {
                         Expanded(
                           child: selected == null
                               ? _EmptyReader(message: l10n.selectSongToRead)
-                              : Column(
-                                  children: [
-                                    _ReaderBar(
-                                      previous: _prevSong,
-                                      next: _nextSong,
-                                      onSelect: _select,
-                                    ),
-                                    Expanded(
-                                      child: SongDetailScreen(
-                                        key: ValueKey(selected.id),
-                                        song: selected,
-                                        recordOpened: _readerOpen,
-                                      ),
-                                    ),
-                                  ],
+                              : SongDetailScreen(
+                                  key: ValueKey(selected.id),
+                                  song: selected,
+                                  recordOpened: _readerOpen,
+                                  readerNavigation: ReaderNavigation(
+                                    previous: prev == null
+                                        ? null
+                                        : () => _select(prev),
+                                    next: next == null
+                                        ? null
+                                        : () => _select(next),
+                                  ),
                                 ),
                         ),
                     ],
@@ -606,49 +602,6 @@ class _TabNavigator extends StatelessWidget {
   }
 }
 
-/// Previous / next song, above the reading pane. Songs follow each other in
-/// song-number order, whichever list the song was opened from.
-class _ReaderBar extends StatelessWidget {
-  const _ReaderBar({
-    required this.previous,
-    required this.next,
-    required this.onSelect,
-  });
-
-  final Song? previous;
-  final Song? next;
-  final ValueChanged<Song> onSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final prev = previous;
-    final nxt = next;
-    return SafeArea(
-      bottom: false,
-      left: false,
-      child: SizedBox(
-        height: 48,
-        child: Row(
-          children: [
-            IconButton(
-              icon: const Icon(Icons.chevron_left),
-              tooltip: l10n.previousSong,
-              onPressed: prev == null ? null : () => onSelect(prev),
-            ),
-            const Spacer(),
-            IconButton(
-              icon: const Icon(Icons.chevron_right),
-              tooltip: l10n.nextSong,
-              onPressed: nxt == null ? null : () => onSelect(nxt),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _EmptyReader extends StatelessWidget {
   const _EmptyReader({required this.message});
 
@@ -666,14 +619,14 @@ class _EmptyReader extends StatelessWidget {
             Icon(
               Icons.menu_book_outlined,
               size: 56,
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
+              color: theme.colorScheme.primary,
             ),
             const SizedBox(height: 16),
             Text(
               message,
               textAlign: TextAlign.center,
               style: theme.textTheme.titleMedium?.copyWith(
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
+                color: theme.extension<AppColorExtension>()!.textMuted,
               ),
             ),
           ],

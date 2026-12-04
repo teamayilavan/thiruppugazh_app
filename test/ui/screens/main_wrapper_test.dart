@@ -6,6 +6,7 @@ import 'package:thiruppugazh/l10n/app_localizations.dart';
 import 'package:thiruppugazh/providers/reading_state_provider.dart';
 import 'package:thiruppugazh/services/daily_song_service.dart';
 import 'package:thiruppugazh/services/reminder_notification_service.dart';
+import 'package:thiruppugazh/ui/screens/home_screen.dart';
 import 'package:thiruppugazh/ui/screens/discover_screen.dart';
 import 'package:thiruppugazh/ui/screens/main_wrapper.dart';
 import 'package:thiruppugazh/ui/screens/song_list_screen.dart';
@@ -20,18 +21,34 @@ AppLocalizations _l10n(WidgetTester tester) =>
 Finder _readerHint(WidgetTester tester) =>
     find.text(_l10n(tester).selectSongToRead);
 
-Finder _iconButton(String tooltip) =>
-    find.byWidgetPredicate((w) => w is IconButton && w.tooltip == tooltip);
+/// The reading pane's labelled Previous song / Next song buttons.
+Finder _labelledButton(String label) => find.ancestor(
+  of: find.text(label),
+  matching: find.byWidgetPredicate((w) => w is TextButton),
+);
 
-Finder _nextButton(WidgetTester tester) => _iconButton(_l10n(tester).nextSong);
+Finder _nextButton(WidgetTester tester) =>
+    _labelledButton(_l10n(tester).nextSong);
 
 Finder _prevButton(WidgetTester tester) =>
-    _iconButton(_l10n(tester).previousSong);
+    _labelledButton(_l10n(tester).previousSong);
 
 bool _enabled(WidgetTester tester, Finder button) =>
-    tester.widget<IconButton>(button).onPressed != null;
+    tester.widget<ButtonStyleButton>(button).onPressed != null;
 
 Future<void> _openFromList(WidgetTester tester, String title) async {
+  // The list sits below the search field and buttons; bring the row into
+  // view first.
+  await tester.scrollUntilVisible(
+    find.text(title),
+    200,
+    scrollable: find
+        .descendant(
+          of: find.byType(HomeScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first,
+  );
   await tester.tap(find.text(title).first);
   await settleShell(tester);
 }
@@ -86,6 +103,50 @@ void main() {
       // Neighbours are 2 and 5 (there is no 4).
       expect(_enabled(tester, _prevButton(tester)), isTrue);
       expect(_enabled(tester, _nextButton(tester)), isTrue);
+    });
+
+    testWidgets('previous, chanting and next share the song page bar', (
+      tester,
+    ) async {
+      await pumpShell(tester, tabletLandscape, lastSongId: 3);
+      final songBar = find.descendant(
+        of: find.byType(SongDetailScreen),
+        matching: find.byType(AppBar),
+      );
+      // One bar above the song, not a second strip of arrows.
+      expect(songBar, findsOneWidget);
+      for (final control in [
+        _prevButton(tester),
+        _nextButton(tester),
+        find.byTooltip(_l10n(tester).chantingMode),
+      ]) {
+        expect(find.descendant(of: songBar, matching: control), findsOneWidget);
+      }
+    });
+
+    testWidgets('the title joins the pane bar once the song scrolls', (
+      tester,
+    ) async {
+      await pumpShell(tester, tabletLandscape, lastSongId: 3);
+      final songBar = find.descendant(
+        of: find.byType(SongDetailScreen),
+        matching: find.byType(AppBar),
+      );
+      Finder barTitle() =>
+          find.descendant(of: songBar, matching: find.text('Charlie Song'));
+      expect(barTitle(), findsNothing);
+
+      await tester.drag(
+        find
+            .descendant(
+              of: find.byType(SongDetailScreen),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+        const Offset(0, -400),
+      );
+      await settleShell(tester);
+      expect(barTitle(), findsOneWidget);
     });
 
     testWidgets('showing the remembered song does not count as opening it', (

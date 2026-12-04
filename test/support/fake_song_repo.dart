@@ -87,6 +87,10 @@ class FakeSongRepo extends SongRepository {
   Future<List<int>> getCategoryIdsForSong(int songId) async => [];
 
   @override
+  Future<List<Song>> getFavoriteSongs() async =>
+      testSongs.where((s) => s.isFavorite).toList();
+
+  @override
   Future<List<Highlight>> getHighlightsForSong(int songId) async => [];
 
   @override

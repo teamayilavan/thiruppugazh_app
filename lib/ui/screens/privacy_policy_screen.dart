@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../widgets/adaptive_layout.dart';
 import '../../theme/app_theme.dart';
 
@@ -10,13 +11,13 @@ import '../../theme/app_theme.dart';
 class PrivacyPolicyScreen extends StatelessWidget {
   const PrivacyPolicyScreen({super.key});
 
-  static const String _lastUpdatedEn = '24 October 2026';
-  static const String _lastUpdatedTa = '24 அக்டோபர் 2026';
+  static const String _lastUpdatedEn = '2 December 2026';
+  static const String _lastUpdatedTa = '2 டிசம்பர் 2026';
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Privacy Policy')),
+      appBar: AppBar(title: Text(AppLocalizations.of(context)!.privacyPolicy)),
       body: ContentWidth(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16.0),
@@ -61,11 +62,11 @@ class PrivacyPolicyScreen extends StatelessWidget {
     ),
     (
       '2. உங்கள் சாதனத்தில் சேமிக்கப்படும் தரவு',
-      'நீங்கள் உருவாக்குபவை மட்டுமே சேமிக்கப்படும்: பிடித்த பாடல்கள், நீங்கள் உருவாக்கிய வகைகளின் பெயர்கள், குறிப்புகள், சிறப்பிடங்கள் (highlights), சேமித்த இணைப்புகள் (இணைய முகவரியும் விருப்பமான தலைப்பும்), மற்றும் அமைப்புகள் (மொழி, கருப்பொருள், எழுத்தின் அளவு, தினசரி அறிவிப்பு, சமீபத்தில் திறந்த பாடல்கள், கடைசி தானியங்கி காப்புப்பிரதி நேரம்). இவை செயலியின் தனிப்பட்ட சேமிப்பிடத்தில் உங்கள் சாதனத்திலேயே இருக்கும்; எங்களால் பார்க்க முடியாது. செயலியை நீக்கினாலோ (uninstall), செயலியின் தரவை அழித்தாலோ இவை நீங்கும்; செயலியிலேயே ஒவ்வொன்றையும் நீக்கவும் முடியும்.',
+      'நீங்கள் உருவாக்குபவை மட்டுமே சேமிக்கப்படும்: பிடித்த பாடல்கள், நீங்கள் உருவாக்கிய வகைகளின் பெயர்கள், குறிப்புகள், அடிக்கோடுகள் (highlights), சேமித்த இணைப்புகள் (இணைய முகவரியும் விருப்பமான தலைப்பும்), மற்றும் அமைப்புகள் (மொழி, தோற்றம், எழுத்தின் அளவு, தினசரி அறிவிப்பு, சமீபத்தில் திறந்த பாடல்கள், கடைசி தானியங்கி காப்புப்பிரதி நேரம்). இவை செயலியின் தனிப்பட்ட சேமிப்பிடத்தில் உங்கள் சாதனத்திலேயே இருக்கும்; எங்களால் பார்க்க முடியாது. செயலியை நீக்கினாலோ (uninstall), செயலியின் தரவை அழித்தாலோ இவை நீங்கும்; செயலியிலேயே ஒவ்வொன்றையும் நீக்கவும் முடியும்.',
     ),
     (
       '3. காப்புப்பிரதிகள்',
-      'அ) ஆண்ட்ராய்டு தானியங்கி காப்புப்பிரதி (Auto Backup): உங்கள் சாதனத்தில் Google காப்புப்பிரதி இயக்கப்பட்டிருந்தால், பிடித்தவை, வகைகள், குறிப்புகள், சிறப்பிடங்கள், இணைப்புகள் மற்றும் அமைப்புகள் அடங்கிய சிறிய கோப்பை ஆண்ட்ராய்டு உங்கள் Google கணக்கில் சேமிக்கலாம். இது Google-ஆல் அதன் விதிமுறைகளின்படி கையாளப்படுகிறது; டீம் அயிலவனால் இதைப் பார்க்கவோ அணுகவோ முடியாது. புதிய சாதனத்தில் அல்லது மீண்டும் நிறுவும்போது தரவை மீட்க இது உதவும். ஆண்ட்ராய்டு அமைப்புகளில் (Google > காப்புப்பிரதி) இதை நிறுத்தலாம் அல்லது நீக்கலாம். பாடல் உரைகள் காப்புப்பிரதியில் சேர்க்கப்படுவதில்லை.\n\nஆ) ஏற்றுமதி / இறக்குமதி: "தரவை ஏற்றுமதி செய்" என்பதைத் தேர்ந்தெடுத்தால், இதே தரவு அடங்கிய கோப்பு உருவாக்கப்பட்டு ஆண்ட்ராய்டின் பகிர்வுத் திரை திறக்கும். அந்தக் கோப்பு எங்கே செல்லும் என்பது நீங்கள் தேர்ந்தெடுக்கும் செயலியைப் பொறுத்தது. ஒரு தற்காலிகப் பிரதி செயலியின் தற்காலிக சேமிப்பில் இருக்கும்; அது பின்னர் தானாக அகற்றப்படும். "இறக்குமதி" நீங்கள் தேர்ந்தெடுக்கும் கோப்பை மட்டுமே படிக்கும். காப்புப்பிரதிகளில் உங்கள் தனிப்பட்ட குறிப்புகள் இருக்கக்கூடும் என்பதால் அவற்றைப் பாதுகாப்பாக வைத்திருங்கள்.',
+      'அ) ஆண்ட்ராய்டு தானியங்கி காப்புப்பிரதி (Auto Backup): உங்கள் சாதனத்தில் Google காப்புப்பிரதி இயக்கப்பட்டிருந்தால், பிடித்தவை, வகைகள், குறிப்புகள், அடிக்கோடுகள், இணைப்புகள் மற்றும் அமைப்புகள் அடங்கிய சிறிய கோப்பை ஆண்ட்ராய்டு உங்கள் Google கணக்கில் சேமிக்கலாம். இது Google-ஆல் அதன் விதிமுறைகளின்படி கையாளப்படுகிறது; டீம் அயிலவனால் இதைப் பார்க்கவோ அணுகவோ முடியாது. புதிய சாதனத்தில் அல்லது மீண்டும் நிறுவும்போது தரவை மீட்க இது உதவும். ஆண்ட்ராய்டு அமைப்புகளில் (Google > காப்புப்பிரதி) இதை நிறுத்தலாம் அல்லது நீக்கலாம். பாடல் உரைகள் காப்புப்பிரதியில் சேர்க்கப்படுவதில்லை.\n\nஆ) ஏற்றுமதி / இறக்குமதி: "ஏற்றுமதி" இரண்டு வழிகளைத் தரும். "கோப்பாகச் சேமி" ஆண்ட்ராய்டின் "சேமிக்கும் இடம்" திரையைத் திறக்கும்; இதே தரவு அடங்கிய கோப்பு நீங்கள் தேர்ந்தெடுக்கும் இடத்தில் மட்டுமே (எடுத்துக்காட்டாக Downloads அல்லது Google Drive) எழுதப்படும்; சேமிப்பக அனுமதி தேவையில்லை. "வேறு செயலி மூலம் அனுப்பு" ஆண்ட்ராய்டின் பகிர்வுத் திரையைத் திறக்கும்; அந்தக் கோப்பு எங்கே செல்லும் என்பது நீங்கள் தேர்ந்தெடுக்கும் செயலியைப் பொறுத்தது; ஒரு தற்காலிகப் பிரதி செயலியின் தற்காலிக சேமிப்பில் இருக்கும்; அது பின்னர் தானாக அகற்றப்படும். "இறக்குமதி" நீங்கள் தேர்ந்தெடுக்கும் கோப்பை மட்டுமே படிக்கும். காப்புப்பிரதிகளில் உங்கள் தனிப்பட்ட குறிப்புகள் இருக்கக்கூடும் என்பதால் அவற்றைப் பாதுகாப்பாக வைத்திருங்கள்.',
     ),
     (
       '4. அனுமதிகள்',
@@ -73,7 +74,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
     ),
     (
       '5. பகிர்தலும் இணைப்புகளும்',
-      'செயலிக்குப் பகிர்தல்: வேறொரு செயலியிலிருந்து ஒரு இணைப்பை அல்லது உரையை "திருப்புகழ்" செயலிக்குப் பகிரும்போது, அந்த இணைப்பைப் பாடலுடன் சேர்க்க உதவ, அந்த உரையை மட்டும் செயலி படிக்கும். நீங்கள் பாடலைத் தேர்ந்தெடுத்தால் மட்டுமே அது சேமிக்கப்படும்.\n\nசெயலியிலிருந்து பகிர்தல்: பாடல் உரை அல்லது இணைப்பை நீங்கள் தொட்டுப் பகிரும்போது மட்டுமே ஆண்ட்ராய்டின் பகிர்வுத் திரை திறக்கும்.\n\nஇணையதளங்களைத் திறத்தல்: YouTube, Google, Kaumaram.com, Mayuragiri.com, GitHub ஆகியவற்றுக்கான பொத்தான்களும் நீங்கள் சேமித்த இணைப்புகளும், நீங்கள் உறுதிசெய்த பின்னரே உங்கள் உலாவியில் அல்லது தொடர்புடைய செயலியில் திறக்கும். அந்த இணையதளங்கள் வேறு அமைப்புகளால் நடத்தப்படுபவை; அவற்றுக்குத் தனி தனியுரிமைக் கொள்கைகள் உண்டு. நீங்கள் அவற்றைப் பார்வையிட்டதை (தேடல் பொத்தான்களில் பாடலின் தலைப்பைத் தேடல் சொல்லாக) அவை அறியக்கூடும். இவற்றை நாங்கள் கட்டுப்படுத்துவதில்லை.',
+      'செயலிக்குப் பகிர்தல்: வேறொரு செயலியிலிருந்து ஒரு இணைப்பை அல்லது உரையை "திருப்புகழ்" செயலிக்குப் பகிரும்போது, அந்த இணைப்பைப் பாடலுடன் சேர்க்க உதவ, அந்த உரையை மட்டும் செயலி படிக்கும். நீங்கள் பாடலைத் தேர்ந்தெடுத்தால் மட்டுமே அது சேமிக்கப்படும்.\n\nசெயலியிலிருந்து பகிர்தல்: பாடல் உரை அல்லது இணைப்பை நீங்கள் தொட்டுப் பகிரும்போது மட்டுமே ஆண்ட்ராய்டின் பகிர்வுத் திரை திறக்கும்.\n\nஇணையதளங்களைத் திறத்தல்: YouTube, Google, Kaumaram.com, Mayuragiri.com, GitHub ஆகியவற்றுக்கான பொத்தான்களும், தொடர்பு பக்கத்தில் உள்ள டீம் அயிலவனின் பக்கங்களும் (ayilavan.org, Threads, Instagram, Facebook, YouTube, X), நீங்கள் சேமித்த இணைப்புகளும், நீங்கள் உறுதிசெய்த பின்னரே உங்கள் உலாவியில் அல்லது தொடர்புடைய செயலியில் திறக்கும். தொடர்பு பக்கத்தில் உள்ள மின்னஞ்சல் முகவரியைத் தொட்டால் உங்கள் மின்னஞ்சல் செயலி திறக்கும். அந்த இணையதளங்கள் வேறு அமைப்புகளால் நடத்தப்படுபவை; அவற்றுக்குத் தனி தனியுரிமைக் கொள்கைகள் உண்டு. நீங்கள் அவற்றைப் பார்வையிட்டதை (தேடல் பொத்தான்களில் பாடலின் தலைப்பைத் தேடல் சொல்லாக) அவை அறியக்கூடும். இவற்றை நாங்கள் கட்டுப்படுத்துவதில்லை.',
     ),
     (
       '6. குக்கீகள் மற்றும் ட்ராக்கிங்',
@@ -96,7 +97,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
     ),
     (
       '3. Backups',
-      'a) Android Auto Backup: if Google backup is turned on for your device, Android may save a small file containing your favorites, categories, notes, highlights, links and settings to your Google account. Google handles it under its own terms; Team Ayilavan cannot see or access it. It lets your data come back on a new device or after reinstalling. You can turn it off or delete it in Android settings (Google > Backup). The song texts themselves are not part of the backup.\n\nb) Export / Import: when you choose "Export Data", the app creates a file with the same data and opens Android\'s share sheet. Where that file goes depends on the app you choose. A temporary copy stays in the app\'s cache and is removed automatically later. "Import" reads only the file you pick. Backups can contain your personal notes, so keep them safe.',
+      'a) Android Auto Backup: if Google backup is turned on for your device, Android may save a small file containing your favorites, categories, notes, highlights, links and settings to your Google account. Google handles it under its own terms; Team Ayilavan cannot see or access it. It lets your data come back on a new device or after reinstalling. You can turn it off or delete it in Android settings (Google > Backup). The song texts themselves are not part of the backup.\n\nb) Export / Import: "Export" offers two choices. "Save to a file" opens Android\'s own "Save to" screen, and the file with the same data is written only where you choose (for example Downloads or Google Drive); no storage permission is needed. "Send with another app" opens Android\'s share sheet, and where the file goes depends on the app you choose; a temporary copy stays in the app\'s cache and is removed automatically later. "Import" reads only the file you pick. Backups can contain your personal notes, so keep them safe.',
     ),
     (
       '4. Permissions',
@@ -104,7 +105,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
     ),
     (
       '5. Sharing and Links',
-      'Sharing into the app: when you share a link or text from another app to Thiruppugazh, the app reads only that text so you can attach the link to a song. It is saved only if you choose a song.\n\nSharing out: the Android share sheet opens only when you tap to share a song\'s text or link.\n\nOpening websites: the buttons for YouTube, Google, Kaumaram.com, Mayuragiri.com and GitHub, and the links you saved, open in your browser or the matching app only after you confirm. Those sites are run by others and have their own privacy policies. They may learn that you visited them (and, for the search buttons, the song title used as the search term). We do not control them.',
+      'Sharing into the app: when you share a link or text from another app to Thiruppugazh, the app reads only that text so you can attach the link to a song. It is saved only if you choose a song.\n\nSharing out: the Android share sheet opens only when you tap to share a song\'s text or link.\n\nOpening websites: the buttons for YouTube, Google, Kaumaram.com, Mayuragiri.com and GitHub, Team Ayilavan\'s pages on the Contact page (ayilavan.org, Threads, Instagram, Facebook, YouTube and X), and the links you saved, open in your browser or the matching app only after you confirm. Tapping the email address on the Contact page opens your email app. Those sites are run by others and have their own privacy policies. They may learn that you visited them (and, for the search buttons, the song title used as the search term). We do not control them.',
     ),
     (
       '6. Cookies and Tracking',

@@ -114,6 +114,19 @@ void main() {
     expect(find.byType(SettingsScreen), findsOneWidget);
   });
 
+  testWidgets('TalkBack can press Try it, not just read it', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester, _tallPhone);
+    // The button's label is merged into its card; the card must carry the
+    // button's tap, or TalkBack reads "Try it" but cannot press it.
+    final card = find.semantics.byLabel(RegExp(r'Try it: Favorites$'));
+    expect(card, findsOne);
+    tester.semantics.tap(card);
+    await settleShell(tester);
+    expect(find.byType(SongListScreen), findsOneWidget);
+    handle.dispose();
+  });
+
   testWidgets('Try it on Search opens Search', (tester) async {
     await _pump(tester, _tallPhone);
     await tester.tap(_tryItIn('Search by title or lyrics'));

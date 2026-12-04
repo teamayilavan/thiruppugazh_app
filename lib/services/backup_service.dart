@@ -1,13 +1,16 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:sqflite/sqflite.dart' show DatabaseExecutor;
 import '../data/database/database_helper.dart';
 import '../data/models/category_model.dart';
+import '../data/repositories/song_repository.dart';
 import '../data/models/highlight_model.dart';
 import '../data/models/link_model.dart';
 import '../data/models/note_model.dart';
@@ -15,6 +18,7 @@ import '../l10n/app_localizations.dart';
 import '../constants/app_constants.dart';
 import '../utils/app_logger.dart';
 import '../utils/link_utils.dart';
+import '../ui/widgets/confirm_dialog.dart';
 
 /// The only backup format version this app understands. A backup written
 /// by a future app version with a higher `version` would otherwise be
@@ -136,6 +140,19 @@ class BackupPreview {
   final Map<String, dynamic> rawMap;
 }
 
+/// Saves [bytes] as a file the user names and places; resolves to where it
+/// was saved, or null if the user cancelled.
+typedef BackupFileSaver =
+    Future<Uri?> Function(String fileName, Uint8List bytes);
+
+/// Android's "Save to" screen (ACTION_CREATE_DOCUMENT via file_picker).
+Future<Uri?> saveWithSystemPicker(String fileName, Uint8List bytes) =>
+    FilePicker.saveFile(
+      fileName: fileName,
+      bytes: bytes,
+      mimeType: 'application/json',
+    );
+
 class BackupService {
   final DatabaseHelper _dbHelper = DatabaseHelper();
 
@@ -173,40 +190,64 @@ class BackupService {
 
   /// Exports user data (Favorites, Categories, Notes, Highlights, Links) to a JSON file
   /// and prompts the user to share/save it.
-  Future<void> exportData(BuildContext context) async {
+  /// File name an export suggests, e.g. thiruppugazh_backup_20261202_2230.json.
+  static String exportFileName(DateTime now) =>
+      '$_exportFilePrefix${DateFormat('yyyyMMdd_HHmm').format(now)}.json';
+
+  /// "Save to a file": writes the backup through Android's "Save to" screen
+  /// (the system document picker: Downloads, phone storage, Drive...). No
+  /// storage permission is needed, and no copy is left in the cache.
+  /// "Backup saved" shows only when a file was actually written; cancelling
+  /// shows nothing. [saver] and [buildJson] are for tests.
+  Future<void> exportToFile(
+    BuildContext context, {
+    BackupFileSaver saver = saveWithSystemPicker,
+    Future<Map<String, dynamic>> Function()? buildJson,
+  }) async {
     final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final exportMap = await (buildJson ?? buildBackupJson)();
+      final bytes = Uint8List.fromList(utf8.encode(jsonEncode(exportMap)));
+      final saved = await saver(exportFileName(DateTime.now()), bytes);
+      if (saved != null) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.exportSaved)));
+      }
+    } catch (e, stackTrace) {
+      AppLogger.error(
+        'Export to file failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailedGeneric)));
+    }
+  }
+
+  /// "Send with another app": the Android share sheet, as before. Android
+  /// only reports which app was picked, not whether it saved or sent the
+  /// file, so no success message is shown. The temporary copy is swept by
+  /// [deleteStaleExports].
+  Future<void> exportBySharing(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
     try {
       await deleteStaleExports();
       final exportMap = await buildBackupJson();
-      final jsonString = jsonEncode(exportMap);
+      final now = DateTime.now();
       final directory = await getTemporaryDirectory();
-      final dateStr = DateFormat('yyyyMMdd_HHmm').format(DateTime.now());
-      final fileName = '$_exportFilePrefix$dateStr.json';
-      final file = File('${directory.path}/$fileName');
-      await file.writeAsString(jsonString);
+      final file = File('${directory.path}/${exportFileName(now)}');
+      await file.writeAsString(jsonEncode(exportMap));
 
-      final result = await SharePlus.instance.share(
+      await SharePlus.instance.share(
         ShareParams(
           files: [XFile(file.path)],
           subject: l10n.backupShareSubject,
-          text: l10n.backupShareText(dateStr),
+          text: l10n.backupShareText(DateFormat('yyyyMMdd_HHmm').format(now)),
         ),
       );
-
-      if (result.status == ShareResultStatus.success) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(l10n.exportSuccess)));
-        }
-      }
     } catch (e, stackTrace) {
       AppLogger.error('Export failed', error: e, stackTrace: stackTrace);
-      if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l10n.exportFailedGeneric)));
-      }
+      messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailedGeneric)));
     }
   }
 
@@ -314,6 +355,15 @@ class BackupService {
   /// confirm -- applies it inside a transaction and reports what happened.
   Future<void> importData(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
+    // The import writes to the database directly; telling the repository
+    // afterwards makes open lists (Categories, Library, hearts) reload.
+    SongRepository? repository;
+    try {
+      repository = Provider.of<SongRepository>(context, listen: false);
+    } on ProviderNotFoundException {
+      repository = null;
+    }
+
     final preview = await pickAndPreviewBackup(context);
     if (preview == null) return;
 
@@ -330,7 +380,7 @@ class BackupService {
     }
 
     try {
-      final result = await applyImport(preview.rawMap);
+      final result = await applyImport(preview.rawMap, repository: repository);
       if (context.mounted) {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
@@ -362,31 +412,18 @@ class BackupService {
     final dateStr = preview.exportedAt != null
         ? DateFormat.yMMMd().format(preview.exportedAt!)
         : l10n.importUnknownDate;
-    return showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.importConfirmationTitle),
-        content: Text(
-          l10n.importConfirmationDetailedMessage(
-            preview.favorites,
-            preview.categories,
-            preview.notes,
-            preview.highlights,
-            preview.links,
-            dateStr,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.yes),
-          ),
-        ],
+    return showConfirmDialog(
+      context,
+      title: l10n.importConfirmationTitle,
+      message: l10n.importConfirmationDetailedMessage(
+        preview.favorites,
+        preview.categories,
+        preview.notes,
+        preview.highlights,
+        preview.links,
+        dateStr,
       ),
+      confirmLabel: l10n.importData,
     );
   }
 
@@ -396,7 +433,12 @@ class BackupService {
   /// (and counted) rather than left to trip the songs foreign-key
   /// constraint and abort the whole import. No [BuildContext] -- this is
   /// also called by the silent auto-restore path at startup.
-  Future<ImportResult> applyImport(Map<String, dynamic> map) async {
+  /// Applies a backup. On success, [repository] (when given) is told, so
+  /// open lists reload.
+  Future<ImportResult> applyImport(
+    Map<String, dynamic> map, {
+    SongRepository? repository,
+  }) async {
     // Every row written fires the mutation hook; pause it for the import
     // and fire it once afterwards so the auto-backup is rewritten once.
     final hook = DatabaseHelper.onMutation;
@@ -409,7 +451,10 @@ class BackupService {
     } finally {
       DatabaseHelper.onMutation = hook;
       // A failed import rolled back: nothing changed, nothing to back up.
-      if (succeeded) hook?.call();
+      if (succeeded) {
+        hook?.call();
+        repository?.refresh();
+      }
     }
   }
 
@@ -469,7 +514,9 @@ class BackupService {
       for (final noteMap in notesList) {
         // Drop the backup's id; saveNote merges by song_id, and a fresh
         // insert gets a locally assigned id.
-        final Note? note = _tryParse(() => Note.fromMap(withoutRowId(noteMap as Map)));
+        final Note? note = _tryParse(
+          () => Note.fromMap(withoutRowId(noteMap as Map)),
+        );
         if (note != null && validSongIds.contains(note.songId)) {
           await _dbHelper.saveNote(note, executor: txn);
           notesImported++;
@@ -482,7 +529,9 @@ class BackupService {
       int highlightsSkipped = 0;
       final List<dynamic> highlightsList = map['highlights'] ?? [];
       for (final hlMap in highlightsList) {
-        final Highlight? hl = _tryParse(() => Highlight.fromMap(withoutRowId(hlMap as Map)));
+        final Highlight? hl = _tryParse(
+          () => Highlight.fromMap(withoutRowId(hlMap as Map)),
+        );
         if (hl != null && validSongIds.contains(hl.songId)) {
           await _dbHelper.removeHighlight(
             hl.songId,
@@ -533,7 +582,9 @@ class BackupService {
     var imported = 0;
     var skipped = 0;
     for (final linkMap in linksList) {
-      final SongLink? link = _tryParse(() => SongLink.fromMap(withoutRowId(linkMap as Map)));
+      final SongLink? link = _tryParse(
+        () => SongLink.fromMap(withoutRowId(linkMap as Map)),
+      );
       if (link == null ||
           !validSongIds.contains(link.songId) ||
           !LinkUtils.isValidUrl(link.url)) {
@@ -566,9 +617,7 @@ void validateBackupMap(Map<String, dynamic> map) {
   validateBackupVersion(map);
 
   if (!map.containsKey('favorites') || !map.containsKey('categories')) {
-    throw const FormatException(
-      'Missing required keys: favorites, categories',
-    );
+    throw const FormatException('Missing required keys: favorites, categories');
   }
 
   final favorites = map['favorites'];

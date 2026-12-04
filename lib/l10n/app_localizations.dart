@@ -110,18 +110,6 @@ abstract class AppLocalizations {
   /// **'Categories'**
   String get categories;
 
-  /// No description provided for @search.
-  ///
-  /// In en, this message translates to:
-  /// **'Search'**
-  String get search;
-
-  /// No description provided for @settings.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings'**
-  String get settings;
-
   /// No description provided for @myLibrary.
   ///
   /// In en, this message translates to:
@@ -152,17 +140,11 @@ abstract class AppLocalizations {
   /// **'Are you sure you want to close Thiruppugazh?'**
   String get exitAppMessage;
 
-  /// No description provided for @no.
+  /// Button in the Exit app? dialog that closes the app
   ///
   /// In en, this message translates to:
-  /// **'No'**
-  String get no;
-
-  /// No description provided for @yes.
-  ///
-  /// In en, this message translates to:
-  /// **'Yes'**
-  String get yes;
+  /// **'Exit'**
+  String get exitApp;
 
   /// No description provided for @thiruppugazhTitle.
   ///
@@ -212,12 +194,6 @@ abstract class AppLocalizations {
   /// **'Meaning'**
   String get meaning;
 
-  /// No description provided for @shareSong.
-  ///
-  /// In en, this message translates to:
-  /// **'Share this Song'**
-  String get shareSong;
-
   /// No description provided for @searchOnYouTube.
   ///
   /// In en, this message translates to:
@@ -235,12 +211,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open Mayuragiri Page'**
   String get openMayuragiriPage;
-
-  /// No description provided for @share.
-  ///
-  /// In en, this message translates to:
-  /// **'Share'**
-  String get share;
 
   /// No description provided for @addToCategories.
   ///
@@ -265,24 +235,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save'**
   String get save;
-
-  /// No description provided for @delete.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete'**
-  String get delete;
-
-  /// No description provided for @deleteNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete Note'**
-  String get deleteNote;
-
-  /// No description provided for @deleteNoteConfirmation.
-  ///
-  /// In en, this message translates to:
-  /// **'Are you sure you want to delete this note?'**
-  String get deleteNoteConfirmation;
 
   /// No description provided for @favorites.
   ///
@@ -416,18 +368,6 @@ abstract class AppLocalizations {
   /// **'Theme'**
   String get theme;
 
-  /// No description provided for @current.
-  ///
-  /// In en, this message translates to:
-  /// **'Current'**
-  String get current;
-
-  /// No description provided for @chooseTheme.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose Theme'**
-  String get chooseTheme;
-
   /// No description provided for @light.
   ///
   /// In en, this message translates to:
@@ -439,12 +379,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dark'**
   String get dark;
-
-  /// No description provided for @systemDefault.
-  ///
-  /// In en, this message translates to:
-  /// **'System Default'**
-  String get systemDefault;
 
   /// No description provided for @dailyReminder.
   ///
@@ -542,17 +476,23 @@ abstract class AppLocalizations {
   /// **'Team Ayilavan'**
   String get ayilavanAni;
 
+  /// No description provided for @murugaDevotees.
+  ///
+  /// In en, this message translates to:
+  /// **'Muruga devotees worldwide'**
+  String get murugaDevotees;
+
+  /// Credits page: the last credit, thanking Muruga devotees around the world
+  ///
+  /// In en, this message translates to:
+  /// **'For their devotion, prayers and support'**
+  String get murugaDevoteesCredit;
+
   /// No description provided for @contact.
   ///
   /// In en, this message translates to:
   /// **'Contact'**
   String get contact;
-
-  /// No description provided for @contactEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'teamayilavan@gmail.com'**
-  String get contactEmail;
 
   /// No description provided for @anErrorOccurred.
   ///
@@ -620,18 +560,6 @@ abstract class AppLocalizations {
   /// **'Open'**
   String get open;
 
-  /// No description provided for @kaumaramDomain.
-  ///
-  /// In en, this message translates to:
-  /// **'Kaumaram'**
-  String get kaumaramDomain;
-
-  /// No description provided for @youTubeDomain.
-  ///
-  /// In en, this message translates to:
-  /// **'YouTube'**
-  String get youTubeDomain;
-
   /// No description provided for @language.
   ///
   /// In en, this message translates to:
@@ -668,22 +596,16 @@ abstract class AppLocalizations {
   /// **'English'**
   String get english;
 
-  /// No description provided for @dataManagement.
-  ///
-  /// In en, this message translates to:
-  /// **'Data Management'**
-  String get dataManagement;
-
   /// No description provided for @exportData.
   ///
   /// In en, this message translates to:
-  /// **'Export Data'**
+  /// **'Export'**
   String get exportData;
 
   /// No description provided for @importData.
   ///
   /// In en, this message translates to:
-  /// **'Import Data'**
+  /// **'Import'**
   String get importData;
 
   /// No description provided for @importConfirmationTitle.
@@ -691,12 +613,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Import Backup'**
   String get importConfirmationTitle;
-
-  /// No description provided for @importConfirmationMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'This will import data from a backup file.\n\n• Categories and Favorites will be merged.\n• Notes and Highlights will be overwritten for existing songs.\n\nDo you want to continue?'**
-  String get importConfirmationMessage;
 
   /// No description provided for @importConfirmationDetailedMessage.
   ///
@@ -747,17 +663,59 @@ abstract class AppLocalizations {
   /// **'Last automatic backup: not yet'**
   String get lastAutoBackupNever;
 
-  /// No description provided for @exportSuccess.
+  /// No description provided for @emailLabel.
   ///
   /// In en, this message translates to:
-  /// **'Export successful'**
-  String get exportSuccess;
+  /// **'Email'**
+  String get emailLabel;
 
-  /// No description provided for @exportFailed.
+  /// No description provided for @websiteLabel.
   ///
   /// In en, this message translates to:
-  /// **'Export failed'**
-  String get exportFailed;
+  /// **'Website'**
+  String get websiteLabel;
+
+  /// No description provided for @followUs.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow us'**
+  String get followUs;
+
+  /// No description provided for @copyEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy email'**
+  String get copyEmail;
+
+  /// No description provided for @emailCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Email copied'**
+  String get emailCopied;
+
+  /// Contact page: tapping the email found no mail app
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open an email app'**
+  String get couldNotOpenEmail;
+
+  /// Export choice: Android's Save to screen (Downloads, phone storage, Drive)
+  ///
+  /// In en, this message translates to:
+  /// **'Save to a file'**
+  String get exportSaveToFile;
+
+  /// Export choice: the Android share sheet (WhatsApp, email...)
+  ///
+  /// In en, this message translates to:
+  /// **'Send with another app'**
+  String get exportSendCopy;
+
+  /// Shown only after the backup file was actually written
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved'**
+  String get exportSaved;
 
   /// No description provided for @exportFailedGeneric.
   ///
@@ -770,18 +728,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Import failed. Please try again.'**
   String get importFailedGeneric;
-
-  /// No description provided for @importSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Import completed successfully'**
-  String get importSuccess;
-
-  /// No description provided for @importFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Import failed'**
-  String get importFailed;
 
   /// No description provided for @songNote.
   ///
@@ -894,13 +840,13 @@ abstract class AppLocalizations {
   /// No description provided for @customCategories.
   ///
   /// In en, this message translates to:
-  /// **'Custom Categories'**
+  /// **'Your categories'**
   String get customCategories;
 
   /// No description provided for @noCustomCategories.
   ///
   /// In en, this message translates to:
-  /// **'No custom categories created'**
+  /// **'You haven\'t created any categories yet'**
   String get noCustomCategories;
 
   /// No description provided for @searchFilterTitle.
@@ -945,72 +891,6 @@ abstract class AppLocalizations {
   /// **'Get the app here:'**
   String get getTheAppHere;
 
-  /// No description provided for @genericError.
-  ///
-  /// In en, this message translates to:
-  /// **'An unexpected error occurred.'**
-  String get genericError;
-
-  /// No description provided for @networkError.
-  ///
-  /// In en, this message translates to:
-  /// **'Network error occurred.'**
-  String get networkError;
-
-  /// No description provided for @databaseError.
-  ///
-  /// In en, this message translates to:
-  /// **'Database error occurred.'**
-  String get databaseError;
-
-  /// No description provided for @fileNotFound.
-  ///
-  /// In en, this message translates to:
-  /// **'File not found.'**
-  String get fileNotFound;
-
-  /// No description provided for @permissionDenied.
-  ///
-  /// In en, this message translates to:
-  /// **'Permission denied.'**
-  String get permissionDenied;
-
-  /// No description provided for @timeout.
-  ///
-  /// In en, this message translates to:
-  /// **'Request timed out.'**
-  String get timeout;
-
-  /// No description provided for @required.
-  ///
-  /// In en, this message translates to:
-  /// **'This field is required.'**
-  String get required;
-
-  /// No description provided for @emailInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Please enter a valid email address.'**
-  String get emailInvalid;
-
-  /// No description provided for @passwordTooShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Password must be at least 8 characters.'**
-  String get passwordTooShort;
-
-  /// No description provided for @passwordMismatch.
-  ///
-  /// In en, this message translates to:
-  /// **'Passwords do not match.'**
-  String get passwordMismatch;
-
-  /// No description provided for @phoneInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Please enter a valid phone number.'**
-  String get phoneInvalid;
-
   /// No description provided for @title.
   ///
   /// In en, this message translates to:
@@ -1035,12 +915,6 @@ abstract class AppLocalizations {
   /// **'The six sacred abodes of Lord Murugan'**
   String get arupadaiVeeduSubtitle;
 
-  /// No description provided for @songCountLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} songs'**
-  String songCountLabel(Object count);
-
   /// No description provided for @noSongsFoundForTemple.
   ///
   /// In en, this message translates to:
@@ -1058,12 +932,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap to view song details'**
   String get tapToViewSongDetails;
-
-  /// No description provided for @highlights.
-  ///
-  /// In en, this message translates to:
-  /// **'Highlights'**
-  String get highlights;
 
   /// No description provided for @notes.
   ///
@@ -1083,11 +951,35 @@ abstract class AppLocalizations {
   /// **'No notes yet.'**
   String get noNotesFound;
 
+  /// No description provided for @deleteNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Note'**
+  String get deleteNote;
+
+  /// No description provided for @deleteNoteConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this note?'**
+  String get deleteNoteConfirmation;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
   /// No description provided for @highlight.
   ///
   /// In en, this message translates to:
   /// **'Highlight'**
   String get highlight;
+
+  /// No description provided for @highlights.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlights'**
+  String get highlights;
 
   /// No description provided for @privacyPolicy.
   ///
@@ -1118,12 +1010,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View Source Code on GitHub'**
   String get viewSourceCode;
-
-  /// No description provided for @visitMayuragiriWebsite.
-  ///
-  /// In en, this message translates to:
-  /// **'Visit Mayuragiri.com'**
-  String get visitMayuragiriWebsite;
 
   /// No description provided for @increaseLyricsFontSize.
   ///
@@ -1196,12 +1082,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Are you sure you want to remove this link?'**
   String get deleteLinkConfirmation;
-
-  /// No description provided for @linkAdded.
-  ///
-  /// In en, this message translates to:
-  /// **'Link added'**
-  String get linkAdded;
 
   /// No description provided for @linkAddedToSong.
   ///
@@ -1305,6 +1185,12 @@ abstract class AppLocalizations {
   /// **'Start again'**
   String get chantStartAgain;
 
+  /// Button on the chanting screen after the song is complete; goes back to the song.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get chantDone;
+
   /// No description provided for @chantShowTune.
   ///
   /// In en, this message translates to:
@@ -1322,12 +1208,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Chanting: {current} of {total}'**
   String continueChantingAt(int current, int total);
-
-  /// No description provided for @continueLastOpened.
-  ///
-  /// In en, this message translates to:
-  /// **'Last opened'**
-  String get continueLastOpened;
 
   /// No description provided for @chantOneMinute.
   ///
@@ -1494,19 +1374,19 @@ abstract class AppLocalizations {
   /// No description provided for @discoverChantingBody.
   ///
   /// In en, this message translates to:
-  /// **'On any song, tap the meditating figure beside “Lyrics” to read one verse at a time, in large text, with the tune as a cue.'**
+  /// **'On any song, tap the play button at the top to read one verse at a time, in large text, with the tune as a cue.'**
   String get discoverChantingBody;
 
   /// No description provided for @discoverContinueTitle.
   ///
   /// In en, this message translates to:
-  /// **'Continue where you left off'**
+  /// **'Recent songs'**
   String get discoverContinueTitle;
 
   /// No description provided for @discoverContinueBody.
   ///
   /// In en, this message translates to:
-  /// **'The Songs tab remembers the last song you opened, and the verse you were chanting.'**
+  /// **'Recent, on the Songs tab, lists the songs you opened. If you stopped chanting part way, tap the play button there to carry on from that verse.'**
   String get discoverContinueBody;
 
   /// No description provided for @discoverFavoritesTitle.
@@ -1590,7 +1470,7 @@ abstract class AppLocalizations {
   /// No description provided for @discoverReminderBody.
   ///
   /// In en, this message translates to:
-  /// **'Turn on a daily notification in Settings. Tapping it opens today\'s song.'**
+  /// **'Turn on a daily notification in More. Tapping it opens today\'s song.'**
   String get discoverReminderBody;
 
   /// No description provided for @discoverSearchTitle.
@@ -1614,7 +1494,7 @@ abstract class AppLocalizations {
   /// No description provided for @discoverKeepAwakeBody.
   ///
   /// In en, this message translates to:
-  /// **'Stop the screen dimming while you read. Switch it on in Settings.'**
+  /// **'Stop the screen dimming while you read. Switch it on in More.'**
   String get discoverKeepAwakeBody;
 
   /// No description provided for @discoverLanguageTitle.
@@ -1626,7 +1506,7 @@ abstract class AppLocalizations {
   /// No description provided for @discoverLanguageBody.
   ///
   /// In en, this message translates to:
-  /// **'Choose Tamil or English lyrics in Settings. On a song, the text-size buttons make lyrics larger or smaller.'**
+  /// **'Choose Tamil or English lyrics in More or at the top of a song. Both places change the lyric text size too.'**
   String get discoverLanguageBody;
 
   /// No description provided for @discoverBackupTitle.
@@ -1638,7 +1518,7 @@ abstract class AppLocalizations {
   /// No description provided for @discoverBackupBody.
   ///
   /// In en, this message translates to:
-  /// **'Export your favorites, categories, notes, highlights and links, and import them on another phone. Settings also shows your last automatic backup.'**
+  /// **'Export your favorites, categories, notes, highlights and links, and import them on another phone. More also shows your last automatic backup.'**
   String get discoverBackupBody;
 
   /// No description provided for @discoverTabletTitle.
@@ -1670,6 +1550,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get discoverCardDismiss;
+
+  /// Home button that lists the songs opened most recently.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get homeRecent;
+
+  /// Heading above the full song list on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'All songs ({count})'**
+  String allSongsCount(int count);
+
+  /// Shown in the Recent sheet before any song has been opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Songs you open will appear here.'**
+  String get recentEmpty;
+
+  /// Heading on the More page above theme and lyric text size.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get sectionAppearance;
+
+  /// Heading on the More page above the keep-screen-on switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading'**
+  String get sectionReading;
+
+  /// Heading on the More page above the daily reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get sectionReminder;
+
+  /// Heading on the More page above Export / Import and the last backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data'**
+  String get sectionYourData;
+
+  /// Heading on the More page above Discover, privacy policy, updates, source code and credits.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get sectionAbout;
+
+  /// Short label on the theme card that follows the phone setting.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// Label of the lyric text size slider on the More page.
+  ///
+  /// In en, this message translates to:
+  /// **'Lyric text size'**
+  String get lyricTextSize;
+
+  /// A real lyric line (song 7, first line) shown under the size slider when lyrics are in Tamil. Same in both languages.
+  ///
+  /// In en, this message translates to:
+  /// **'அருக்கு மங்கையர் மலரடி வருடியெ'**
+  String get lyricSizePreviewTamil;
+
+  /// The same lyric line in English letters, shown when lyrics are in English. Same in both languages.
+  ///
+  /// In en, this message translates to:
+  /// **'arukku mangaiyar malaradi varudiye'**
+  String get lyricSizePreviewEnglish;
+
+  /// Quiet line near the bottom of the More page.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data stays on your device.'**
+  String get dataStaysOnPhone;
+
+  /// Heading above the full temple list.
+  ///
+  /// In en, this message translates to:
+  /// **'All temples ({count})'**
+  String allTemplesCount(int count);
+
+  /// Number of songs at a temple or in a category.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 song} other{{count} songs}}'**
+  String songCount(int count);
+
+  /// Button on Categories that creates a category.
+  ///
+  /// In en, this message translates to:
+  /// **'New category'**
+  String get newCategory;
+
+  /// Under "no categories yet" on Categories, above the Create Category button.
+  ///
+  /// In en, this message translates to:
+  /// **'Create one to group songs your way, such as songs to learn this month.'**
+  String get noCustomCategoriesHint;
+
+  /// Heading above the search results.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 result} other{{count} results}}'**
+  String searchResultCount(int count);
 }
 
 class _AppLocalizationsDelegate

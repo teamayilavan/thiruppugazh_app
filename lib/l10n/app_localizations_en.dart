@@ -15,12 +15,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categories => 'Categories';
 
   @override
-  String get search => 'Search';
-
-  @override
-  String get settings => 'Settings';
-
-  @override
   String get myLibrary => 'Library';
 
   @override
@@ -36,10 +30,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exitAppMessage => 'Are you sure you want to close Thiruppugazh?';
 
   @override
-  String get no => 'No';
-
-  @override
-  String get yes => 'Yes';
+  String get exitApp => 'Exit';
 
   @override
   String get thiruppugazhTitle => 'Thiruppugazh';
@@ -66,9 +57,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get meaning => 'Meaning';
 
   @override
-  String get shareSong => 'Share this Song';
-
-  @override
   String get searchOnYouTube => 'Search on YouTube';
 
   @override
@@ -76,9 +64,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openMayuragiriPage => 'Open Mayuragiri Page';
-
-  @override
-  String get share => 'Share';
 
   @override
   String get addToCategories => 'Add to Categories';
@@ -91,16 +76,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get save => 'Save';
-
-  @override
-  String get delete => 'Delete';
-
-  @override
-  String get deleteNote => 'Delete Note';
-
-  @override
-  String get deleteNoteConfirmation =>
-      'Are you sure you want to delete this note?';
 
   @override
   String get favorites => 'Favorites';
@@ -179,19 +154,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get theme => 'Theme';
 
   @override
-  String get current => 'Current';
-
-  @override
-  String get chooseTheme => 'Choose Theme';
-
-  @override
   String get light => 'Light';
 
   @override
   String get dark => 'Dark';
-
-  @override
-  String get systemDefault => 'System Default';
 
   @override
   String get dailyReminder => 'Daily notification';
@@ -245,10 +211,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ayilavanAni => 'Team Ayilavan';
 
   @override
-  String get contact => 'Contact';
+  String get murugaDevotees => 'Muruga devotees worldwide';
 
   @override
-  String get contactEmail => 'teamayilavan@gmail.com';
+  String get murugaDevoteesCredit => 'For their devotion, prayers and support';
+
+  @override
+  String get contact => 'Contact';
 
   @override
   String get anErrorOccurred => 'An error occurred';
@@ -286,12 +255,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get open => 'Open';
 
   @override
-  String get kaumaramDomain => 'Kaumaram';
-
-  @override
-  String get youTubeDomain => 'YouTube';
-
-  @override
   String get language => 'Language';
 
   @override
@@ -311,20 +274,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get english => 'English';
 
   @override
-  String get dataManagement => 'Data Management';
+  String get exportData => 'Export';
 
   @override
-  String get exportData => 'Export Data';
-
-  @override
-  String get importData => 'Import Data';
+  String get importData => 'Import';
 
   @override
   String get importConfirmationTitle => 'Import Backup';
-
-  @override
-  String get importConfirmationMessage =>
-      'This will import data from a backup file.\n\n• Categories and Favorites will be merged.\n• Notes and Highlights will be overwritten for existing songs.\n\nDo you want to continue?';
 
   @override
   String importConfirmationDetailedMessage(
@@ -362,22 +318,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lastAutoBackupNever => 'Last automatic backup: not yet';
 
   @override
-  String get exportSuccess => 'Export successful';
+  String get emailLabel => 'Email';
 
   @override
-  String get exportFailed => 'Export failed';
+  String get websiteLabel => 'Website';
+
+  @override
+  String get followUs => 'Follow us';
+
+  @override
+  String get copyEmail => 'Copy email';
+
+  @override
+  String get emailCopied => 'Email copied';
+
+  @override
+  String get couldNotOpenEmail => 'Couldn\'t open an email app';
+
+  @override
+  String get exportSaveToFile => 'Save to a file';
+
+  @override
+  String get exportSendCopy => 'Send with another app';
+
+  @override
+  String get exportSaved => 'Backup saved';
 
   @override
   String get exportFailedGeneric => 'Export failed. Please try again.';
 
   @override
   String get importFailedGeneric => 'Import failed. Please try again.';
-
-  @override
-  String get importSuccess => 'Import completed successfully';
-
-  @override
-  String get importFailed => 'Import failed';
 
   @override
   String get songNote => 'Song Note';
@@ -436,10 +407,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rename => 'Rename';
 
   @override
-  String get customCategories => 'Custom Categories';
+  String get customCategories => 'Your categories';
 
   @override
-  String get noCustomCategories => 'No custom categories created';
+  String get noCustomCategories => 'You haven\'t created any categories yet';
 
   @override
   String get searchFilterTitle => 'Title';
@@ -465,39 +436,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get getTheAppHere => 'Get the app here:';
 
   @override
-  String get genericError => 'An unexpected error occurred.';
-
-  @override
-  String get networkError => 'Network error occurred.';
-
-  @override
-  String get databaseError => 'Database error occurred.';
-
-  @override
-  String get fileNotFound => 'File not found.';
-
-  @override
-  String get permissionDenied => 'Permission denied.';
-
-  @override
-  String get timeout => 'Request timed out.';
-
-  @override
-  String get required => 'This field is required.';
-
-  @override
-  String get emailInvalid => 'Please enter a valid email address.';
-
-  @override
-  String get passwordTooShort => 'Password must be at least 8 characters.';
-
-  @override
-  String get passwordMismatch => 'Passwords do not match.';
-
-  @override
-  String get phoneInvalid => 'Please enter a valid phone number.';
-
-  @override
   String get title => 'Title';
 
   @override
@@ -510,11 +448,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get arupadaiVeeduSubtitle => 'The six sacred abodes of Lord Murugan';
 
   @override
-  String songCountLabel(Object count) {
-    return '$count songs';
-  }
-
-  @override
   String get noSongsFoundForTemple => 'No songs found for this temple';
 
   @override
@@ -522,9 +455,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tapToViewSongDetails => 'Tap to view song details';
-
-  @override
-  String get highlights => 'Highlights';
 
   @override
   String get notes => 'Notes';
@@ -536,7 +466,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noNotesFound => 'No notes yet.';
 
   @override
+  String get deleteNote => 'Delete Note';
+
+  @override
+  String get deleteNoteConfirmation =>
+      'Are you sure you want to delete this note?';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
   String get highlight => 'Highlight';
+
+  @override
+  String get highlights => 'Highlights';
 
   @override
   String get privacyPolicy => 'Privacy Policy';
@@ -554,9 +497,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewSourceCode => 'View Source Code on GitHub';
-
-  @override
-  String get visitMayuragiriWebsite => 'Visit Mayuragiri.com';
 
   @override
   String get increaseLyricsFontSize => 'Increase lyrics font size';
@@ -595,9 +535,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deleteLinkConfirmation =>
       'Are you sure you want to remove this link?';
-
-  @override
-  String get linkAdded => 'Link added';
 
   @override
   String linkAddedToSong(String song) {
@@ -657,6 +594,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chantStartAgain => 'Start again';
 
   @override
+  String get chantDone => 'Done';
+
+  @override
   String get chantShowTune => 'Show tune';
 
   @override
@@ -666,9 +606,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String continueChantingAt(int current, int total) {
     return 'Chanting: $current of $total';
   }
-
-  @override
-  String get continueLastOpened => 'Last opened';
 
   @override
   String get chantOneMinute => '1 min';
@@ -765,14 +702,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discoverChantingBody =>
-      'On any song, tap the meditating figure beside “Lyrics” to read one verse at a time, in large text, with the tune as a cue.';
+      'On any song, tap the play button at the top to read one verse at a time, in large text, with the tune as a cue.';
 
   @override
-  String get discoverContinueTitle => 'Continue where you left off';
+  String get discoverContinueTitle => 'Recent songs';
 
   @override
   String get discoverContinueBody =>
-      'The Songs tab remembers the last song you opened, and the verse you were chanting.';
+      'Recent, on the Songs tab, lists the songs you opened. If you stopped chanting part way, tap the play button there to carry on from that verse.';
 
   @override
   String get discoverFavoritesTitle => 'Favorites';
@@ -821,7 +758,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discoverReminderBody =>
-      'Turn on a daily notification in Settings. Tapping it opens today\'s song.';
+      'Turn on a daily notification in More. Tapping it opens today\'s song.';
 
   @override
   String get discoverSearchTitle => 'Search by title or lyrics';
@@ -835,21 +772,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discoverKeepAwakeBody =>
-      'Stop the screen dimming while you read. Switch it on in Settings.';
+      'Stop the screen dimming while you read. Switch it on in More.';
 
   @override
   String get discoverLanguageTitle => 'Language and text size';
 
   @override
   String get discoverLanguageBody =>
-      'Choose Tamil or English lyrics in Settings. On a song, the text-size buttons make lyrics larger or smaller.';
+      'Choose Tamil or English lyrics in More or at the top of a song. Both places change the lyric text size too.';
 
   @override
   String get discoverBackupTitle => 'Backup and restore';
 
   @override
   String get discoverBackupBody =>
-      'Export your favorites, categories, notes, highlights and links, and import them on another phone. Settings also shows your last automatic backup.';
+      'Export your favorites, categories, notes, highlights and links, and import them on another phone. More also shows your last automatic backup.';
 
   @override
   String get discoverTabletTitle => 'Reading pane on tablets';
@@ -867,4 +804,83 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discoverCardDismiss => 'Close';
+
+  @override
+  String get homeRecent => 'Recent';
+
+  @override
+  String allSongsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'All songs ($countString)';
+  }
+
+  @override
+  String get recentEmpty => 'Songs you open will appear here.';
+
+  @override
+  String get sectionAppearance => 'Appearance';
+
+  @override
+  String get sectionReading => 'Reading';
+
+  @override
+  String get sectionReminder => 'Reminder';
+
+  @override
+  String get sectionYourData => 'Your data';
+
+  @override
+  String get sectionAbout => 'About';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get lyricTextSize => 'Lyric text size';
+
+  @override
+  String get lyricSizePreviewTamil => 'அருக்கு மங்கையர் மலரடி வருடியெ';
+
+  @override
+  String get lyricSizePreviewEnglish => 'arukku mangaiyar malaradi varudiye';
+
+  @override
+  String get dataStaysOnPhone => 'Your data stays on your device.';
+
+  @override
+  String allTemplesCount(int count) {
+    return 'All temples ($count)';
+  }
+
+  @override
+  String songCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs',
+      one: '1 song',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get newCategory => 'New category';
+
+  @override
+  String get noCustomCategoriesHint =>
+      'Create one to group songs your way, such as songs to learn this month.';
+
+  @override
+  String searchResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+    );
+    return '$_temp0';
+  }
 }
