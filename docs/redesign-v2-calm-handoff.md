@@ -1,7 +1,8 @@
 # v2 "Calm" redesign: handoff
 
-Last updated 2026-12-04, session 4: **1.9.0+11 is built for the store.** The redesign is
-finished and merged into `next`; the `redesign` branch is deleted.
+Last updated 2026-12-04, end of session 4: **1.9.0+11 was submitted to Google Play on
+2026-12-04** from `next` (merge `d5e8633`). The redesign is finished; the `redesign` branch is
+deleted (its commits live on in `next`).
 
 ## Where things stand (start here)
 
@@ -15,9 +16,12 @@ finished and merged into `next`; the `redesign` branch is deleted.
   (search, song, chanting, temples, categories, library, import of a real backup, reminder
   scheduled at local 08:00, version 1.9.0 (11)). The emulator is back on the debug build with
   its data restored (`design/comparison/app-data-backup-2026-12-04.tar`).
-- **Next:** the owner uploads `build/app/outputs/bundle/release/app-release.aab` to Play from
-  `next`, lets it soak, then `next` is merged into `main` and tagged `v1.9.0`. Before upload,
-  the owner taps the Contact page's YouTube and X links once on a phone.
+- **Next:** let 1.9.0 soak on the store. When the owner says it is good, merge `next` into
+  `main` (it then equals the store again) and tag `v1.9.0`. Not done yet; ask first.
+- Advised but not confirmed: an internal-testing update over a real 1.8.0 install (the one path
+  not tested here), and a check of the Contact page's YouTube and X links.
+- On update, Recent keeps the newest 6 songs (was 10); the oldest 4 and their chant positions
+  drop. No other user data is touched (no schema change, dbVersion still 6).
 - `next` still carries the 9 `scriptures/` commits (a copy lives in the multimedia repo);
   removing `scriptures/` from the app repo is a separate, later decision.
 - Open wording points not taken in session 4 (sentence case, plainer errors, System = கணினி,

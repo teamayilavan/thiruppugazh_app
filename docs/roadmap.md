@@ -5,13 +5,11 @@ file is only for what is coming. New work lands on `next`, soaks, then merges to
 
 ## Next
 
-### 1.9: the v2 "Calm" redesign (branch `redesign`, in progress)
+### 1.9.0: the v2 "Calm" redesign (submitted to Play 2026-12-04, soaking on `next`)
 
-A complete visual redesign that keeps every existing feature: the last release in the
-current format. Calmer colours, labelled buttons instead of floating ones, nothing over the
-lyrics. Done: theme, song page, chanting mode, Home. Still to do: More (Settings), Temples,
-Categories, Library, Search, tablets, a manual wording review of every Tamil and English
-string by the owner, then the 1.9.0 release. Status, decisions and how to continue:
+Every screen redesigned, every feature kept; see `CHANGELOG.md` `[1.9.0+11]`. Left: once it
+has soaked, merge `next` into `main` and tag `v1.9.0`. Small follow-ups (open wording points,
+whether `scriptures/` stays in this repo) are listed in
 [`docs/redesign-v2-calm-handoff.md`](redesign-v2-calm-handoff.md).
 
 ## Exploring
