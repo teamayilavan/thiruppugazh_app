@@ -1,23 +1,28 @@
 # v2 "Calm" redesign: handoff
 
-Last updated 2026-12-03, end of session 3. Development of every screen is done and committed;
-what is left is the owner's phone check of the session 3 colours, the wording review (step 8)
-and the release (step 9). Read this first when continuing.
+Last updated 2026-12-04, session 4: **1.9.0+11 is built for the store.** The redesign is
+finished and merged into `next`; the `redesign` branch is deleted.
 
 ## Where things stand (start here)
 
-- Branch **`redesign`**, pushed to `origin/redesign` at the end of this session. Working tree
-  clean. `flutter analyze` clean, **430 tests pass**.
-- **Session 3 (2026-12-03):** the owner chose to keep the v2 layout but go back to the app's
-  original green colours (see "Decisions": Theme), made pill switches stand out, and layered
-  sheets, dialogs and menus. A signed **release APK** was built from `78b071e` (still
-  `1.8.0+10`, a test build, not for the store) for the owner to try on a phone.
-- **Next action: the owner's feedback from the phone**, then the wording review. The owner fills the **Decision** column in
-  `docs/wording-review.csv` (or `docs/wording-review.md`, same content) and hands it back.
-  Then: show the exact edits, wait for a yes, apply them all in one go to both ARB files (and the
-  hard-coded privacy policy), `flutter gen-l10n`, analyze, test, check the changed screens in
-  Tamil and English, commit. Regenerate the review files afterwards (see "Tools").
-- Then **step 9, release** (below). Nothing has been built in release mode yet.
+- **Session 4 (2026-12-04):** the owner checked the session 3 build on a phone ("all is fine"),
+  then handed back the wording review (12 Tamil changes, applied in `f818fc2`, with the same
+  highlights word in Discover and the privacy policy). Also fixed: the reminder time zone
+  (Asia/Calcutta fell back to UTC; full tz database now), lists reload after an import, and
+  Home's search box focuses the field (`8f026be`). Version `1.9.0+11`.
+- Verified: analyze clean, 433 tests pass, upgrade matrix v1 to v5 with user data passes, the
+  changed Tamil screens checked on the emulator, and the **signed release APK smoke-tested**
+  (search, song, chanting, temples, categories, library, import of a real backup, reminder
+  scheduled at local 08:00, version 1.9.0 (11)). The emulator is back on the debug build with
+  its data restored (`design/comparison/app-data-backup-2026-12-04.tar`).
+- **Next:** the owner uploads `build/app/outputs/bundle/release/app-release.aab` to Play from
+  `next`, lets it soak, then `next` is merged into `main` and tagged `v1.9.0`. Before upload,
+  the owner taps the Contact page's YouTube and X links once on a phone.
+- `next` still carries the 9 `scriptures/` commits (a copy lives in the multimedia repo);
+  removing `scriptures/` from the app repo is a separate, later decision.
+- Open wording points not taken in session 4 (sentence case, plainer errors, System = கணினி,
+  Contact title, English-only notification channel name) stay in `docs/wording-review.*`.
+  On More, the Appearance heading and the Theme row now both read தோற்றம் in Tamil.
 
 ## What this is
 
