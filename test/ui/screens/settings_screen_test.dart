@@ -328,6 +328,6 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('தோற்றம்'), findsOneWidget);
+    expect(find.text('தோற்றம்'), findsWidgets); // section heading and theme row
   });
 }

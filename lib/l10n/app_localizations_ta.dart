@@ -15,12 +15,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get categories => 'வகைகள்';
 
   @override
-  String get search => 'தேடு';
-
-  @override
-  String get settings => 'அமைப்புகள்';
-
-  @override
   String get myLibrary => 'தொகுப்பு';
 
   @override
@@ -37,12 +31,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get exitApp => 'வெளியேறு';
-
-  @override
-  String get no => 'இல்லை';
-
-  @override
-  String get yes => 'ஆம்';
 
   @override
   String get thiruppugazhTitle => 'திருப்புகழ்';
@@ -69,9 +57,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get meaning => 'பொருள்';
 
   @override
-  String get shareSong => 'இந்த பாடலை பகிர்';
-
-  @override
   String get searchOnYouTube => 'YouTube இல் தேடு';
 
   @override
@@ -79,9 +64,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get openMayuragiriPage => 'மயூரகிரி பக்கத்தை திற';
-
-  @override
-  String get share => 'பகிர்';
 
   @override
   String get addToCategories => 'வகைகளில் சேர்';
@@ -94,16 +76,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get save => 'சேமி';
-
-  @override
-  String get delete => 'நீக்கு';
-
-  @override
-  String get deleteNote => 'குறிப்பை நீக்கு';
-
-  @override
-  String get deleteNoteConfirmation =>
-      'இந்தக் குறிப்பை நிச்சயமாக நீக்க விரும்புகிறீர்களா?';
 
   @override
   String get favorites => 'பிடித்தவை';
@@ -168,7 +140,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get create => 'உருவாக்கு';
 
   @override
-  String get globalSearch => 'உலகளாவிய தேடல்';
+  String get globalSearch => 'தேடல்';
 
   @override
   String get searchByTitleOrLyrics => 'தலைப்பு அல்லது பாடல்வரிகளால் தேடு...';
@@ -180,22 +152,13 @@ class AppLocalizationsTa extends AppLocalizations {
   String get noResultsFound => 'முடிவுகள் எதுவும் இல்லை.';
 
   @override
-  String get theme => 'கருப்பொருள்';
-
-  @override
-  String get current => 'தற்போதுள்ளது';
-
-  @override
-  String get chooseTheme => 'கருப்பொருளைத் தேர்வுசெய்';
+  String get theme => 'தோற்றம்';
 
   @override
   String get light => 'ஒளி';
 
   @override
   String get dark => 'இருள்';
-
-  @override
-  String get systemDefault => 'கணினி இயல்புநிலை';
 
   @override
   String get dailyReminder => 'தினசரி அறிவிப்பு';
@@ -205,7 +168,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get reminderPermissionDenied =>
-      'இந்த செயலிக்கான அறிவிப்புகள் தடுக்கப்பட்டுள்ளன, எனவே நினைவூட்டலை இயக்க முடியவில்லை. கணினி அமைப்புகளில் அறிவிப்புகளை அனுமதித்து மீண்டும் முயற்சிக்கவும்.';
+      'இந்த செயலிக்கான அறிவிப்புகள் தடுக்கப்பட்டுள்ளன, எனவே நினைவூட்டலை இயக்க முடியவில்லை. கைபேசி அமைப்புகளில் அறிவிப்புகளை அனுமதித்து மீண்டும் முயற்சிக்கவும்.';
 
   @override
   String get reminderNotificationTitle => 'திருப்புகழ்';
@@ -258,9 +221,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get contact => 'தொடர்பிற்கு';
 
   @override
-  String get contactEmail => 'teamayilavan@gmail.com';
-
-  @override
   String get anErrorOccurred => 'ஒரு பிழை ஏற்பட்டது';
 
   @override
@@ -297,12 +257,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get open => 'திற';
 
   @override
-  String get kaumaramDomain => 'கௌமாரம்';
-
-  @override
-  String get youTubeDomain => 'YouTube';
-
-  @override
   String get language => 'மொழி';
 
   @override
@@ -322,9 +276,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get english => 'English';
 
   @override
-  String get dataManagement => 'தரவு மேலாண்மை';
-
-  @override
   String get exportData => 'ஏற்றுமதி';
 
   @override
@@ -332,10 +283,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get importConfirmationTitle => 'காப்புப்பிரதியை இறக்குமதி செய்';
-
-  @override
-  String get importConfirmationMessage =>
-      'இது காப்புப்பிரதிக் கோப்பிலிருந்து தரவை இறக்குமதி செய்யும்.\n\n• வகைகளும் பிடித்தவையும் இணைக்கப்படும்.\n• ஏற்கெனவே உள்ள பாடல்களின் குறிப்புகளும் சிறப்பிடங்களும் மாற்றப்படும்.\n\nதொடரவா?';
 
   @override
   String importConfirmationDetailedMessage(
@@ -374,12 +321,6 @@ class AppLocalizationsTa extends AppLocalizations {
       'கடைசி தானியங்கி காப்புப்பிரதி: இன்னும் இல்லை';
 
   @override
-  String get exportSuccess => 'ஏற்றுமதி வெற்றிகரமாக முடிந்தது';
-
-  @override
-  String get exportFailed => 'ஏற்றுமதி தோல்வியடைந்தது';
-
-  @override
   String get emailLabel => 'மின்னஞ்சல்';
 
   @override
@@ -415,12 +356,6 @@ class AppLocalizationsTa extends AppLocalizations {
       'இறக்குமதி தோல்வியடைந்தது. மீண்டும் முயலவும்.';
 
   @override
-  String get importSuccess => 'இறக்குமதி வெற்றிகரமாக முடிந்தது';
-
-  @override
-  String get importFailed => 'இறக்குமதி தோல்வியடைந்தது';
-
-  @override
   String get songNote => 'பாடல் குறிப்பு';
 
   @override
@@ -445,10 +380,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String get tapToToggleFavorite => 'பிடித்தவை நிலையை மாற்ற தட்டவும்';
 
   @override
-  String get randomSong => 'சீரற்ற பாடல்';
+  String get randomSong => 'ஏதேனும் ஒரு பாடல்';
 
   @override
-  String get tapToViewRandomSong => 'ஒரு சீரற்ற பாடலைக் காண தட்டவும்';
+  String get tapToViewRandomSong => 'ஏதேனும் ஒரு பாடலைக் காண தட்டவும்';
 
   @override
   String get todaysSong => 'இன்றைய பாடல்';
@@ -507,40 +442,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get getTheAppHere => 'செயலியை இங்கே பெறவும்:';
 
   @override
-  String get genericError => 'எதிர்பாராத பிழை ஏற்பட்டது.';
-
-  @override
-  String get networkError => 'பிணைய பிழை ஏற்பட்டது.';
-
-  @override
-  String get databaseError => 'தரவுத்தள பிழை ஏற்பட்டது.';
-
-  @override
-  String get fileNotFound => 'கோப்பு காணப்படவில்லை.';
-
-  @override
-  String get permissionDenied => 'அனுமதி மறுக்கப்பட்டது.';
-
-  @override
-  String get timeout => 'கோரிக்கை காலாவதியானது.';
-
-  @override
-  String get required => 'இலம் கட்டாயம் நிரப்பப்பட வேண்டும்.';
-
-  @override
-  String get emailInvalid => 'சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்.';
-
-  @override
-  String get passwordTooShort =>
-      'கடவுச்சொல் குறைந்தது 8 எழுத்துக்கள் இருக்க வேண்டும்.';
-
-  @override
-  String get passwordMismatch => 'கடவுச்சொற்கள் பொருந்தவில்லை.';
-
-  @override
-  String get phoneInvalid => 'சரியான தொலைபேசி எண்ணை உள்ளிடவும்.';
-
-  @override
   String get title => 'தலைப்பு';
 
   @override
@@ -562,25 +463,35 @@ class AppLocalizationsTa extends AppLocalizations {
   String get tapToViewSongDetails => 'பாடல் விவரங்களைக் காண தட்டவும்';
 
   @override
-  String get highlights => 'சிறப்பம்சங்கள்';
-
-  @override
   String get notes => 'குறிப்புகள்';
 
   @override
-  String get noHighlightsFound => 'சிறப்பம்சங்கள் எதுவும் இல்லை.';
+  String get noHighlightsFound => 'அடிக்கோடுகள் எதுவும் இல்லை.';
 
   @override
   String get noNotesFound => 'குறிப்புகள் எதுவும் இல்லை.';
 
   @override
+  String get deleteNote => 'குறிப்பை நீக்கு';
+
+  @override
+  String get deleteNoteConfirmation =>
+      'இந்தக் குறிப்பை நிச்சயமாக நீக்க விரும்புகிறீர்களா?';
+
+  @override
+  String get delete => 'நீக்கு';
+
+  @override
   String get highlight => 'வண்ணமிடு';
+
+  @override
+  String get highlights => 'அடிக்கோடுகள்';
 
   @override
   String get privacyPolicy => 'தனியுரிமைக் கொள்கை';
 
   @override
-  String get checkForUpdates => 'புதுப்பிப்புகளைச் சரிபார்க்க';
+  String get checkForUpdates => 'புதுப்பிப்புகளைக் காண';
 
   @override
   String get couldNotOpenPlayStore => 'Google Play-ஐத் திறக்க முடியவில்லை';
@@ -591,10 +502,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get viewSourceCode => 'GitHub-இல் மூலக் குறியீட்டைக் காண்க';
-
-  @override
-  String get visitMayuragiriWebsite => 'மயூரகிரி.காம்-ஐப் பார்வையிடவும்';
+  String get viewSourceCode => 'GitHub-இல் காண்க';
 
   @override
   String get increaseLyricsFontSize => 'பாடல் வரிகளின் எழுத்துருவை பெரிதாக்கு';
@@ -635,9 +543,6 @@ class AppLocalizationsTa extends AppLocalizations {
       'இந்த இணைப்பை நிச்சயமாக நீக்க விரும்புகிறீர்களா?';
 
   @override
-  String get linkAdded => 'இணைப்பு சேர்க்கப்பட்டது';
-
-  @override
   String linkAddedToSong(String song) {
     return '$song பாடலில் இணைப்பு சேர்க்கப்பட்டது';
   }
@@ -659,7 +564,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get chantingMode => 'பாராயண முறை';
 
   @override
-  String get chantManual => 'கைமுறை';
+  String get chantManual => 'கை இயக்கம்';
 
   @override
   String get chantAuto => 'தானியங்கி';
@@ -710,9 +615,6 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get continueLastOpened => 'கடைசியாகத் திறந்தது';
-
-  @override
   String get chantOneMinute => '1 நிமி';
 
   @override
@@ -744,7 +646,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get importUnknownDate => 'தெரியாத தேதி';
 
   @override
-  String get couldNotOpenGithub => 'GitHub களஞ்சியத்தைத் திறக்க முடியவில்லை';
+  String get couldNotOpenGithub => 'GitHub திறக்க முடியவில்லை';
 
   @override
   String get selectSongToRead => 'இங்கே படிக்க ஒரு பாடலைத் தேர்ந்தெடுக்கவும்';
@@ -810,7 +712,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'எந்தப் பாடலிலும் மேலே உள்ள ▶ பொத்தானைத் தொட்டால், ஒரு நேரத்தில் ஒரு பத்தி பெரிய எழுத்தில், சந்தக் குறிப்புடன் தெரியும்.';
 
   @override
-  String get discoverContinueTitle => 'விட்ட இடத்திலிருந்து தொடரவும்';
+  String get discoverContinueTitle => 'சமீபத்திய பாடல்கள்';
 
   @override
   String get discoverContinueBody =>
@@ -831,7 +733,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'வாரத்தின் ஒவ்வொரு நாளுக்கும் ஒரு பட்டியல் என, பாடல்களை உங்கள் விருப்பப்படி தொகுக்கலாம்.';
 
   @override
-  String get discoverLibraryTitle => 'வண்ணமிடல், குறிப்புகள், இணைப்புகள்';
+  String get discoverLibraryTitle => 'அடிக்கோடுகள், குறிப்புகள், இணைப்புகள்';
 
   @override
   String get discoverLibraryBody =>
@@ -863,7 +765,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get discoverReminderBody =>
-      'அமைப்புகளில் தினசரி அறிவிப்பை இயக்கலாம். அதைத் தொட்டால் இன்றைய பாடல் திறக்கும்.';
+      '“மேலும்” பக்கத்தில் தினசரி அறிவிப்பை இயக்கலாம். அதைத் தொட்டால் இன்றைய பாடல் திறக்கும்.';
 
   @override
   String get discoverSearchTitle => 'தலைப்பு அல்லது வரிகளால் தேடல்';
@@ -877,21 +779,21 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get discoverKeepAwakeBody =>
-      'படிக்கும்போது திரை மங்காமல் இருக்க, அமைப்புகளில் இதை இயக்கலாம்.';
+      'படிக்கும்போது திரை மங்காமல் இருக்க, “மேலும்” பக்கத்தில் இதை இயக்கலாம்.';
 
   @override
   String get discoverLanguageTitle => 'மொழியும் எழுத்தளவும்';
 
   @override
   String get discoverLanguageBody =>
-      'அமைப்புகளிலோ பாடலின் மேற்பகுதியிலோ தமிழ் அல்லது ஆங்கிலப் பாடல் வரிகளைத் தேர்ந்தெடுக்கலாம். அங்குள்ள எழுத்தளவு பொத்தான்கள் வரிகளைப் பெரிதாக்கும் அல்லது சிறிதாக்கும்.';
+      '“மேலும்” பக்கத்திலோ பாடலின் மேற்பகுதியிலோ தமிழ் அல்லது ஆங்கிலப் பாடல் வரிகளைத் தேர்ந்தெடுக்கலாம். இரண்டு இடங்களிலும் வரிகளின் எழுத்தளவையும் மாற்றலாம்.';
 
   @override
   String get discoverBackupTitle => 'காப்புப்பிரதி, மீட்டமைத்தல்';
 
   @override
   String get discoverBackupBody =>
-      'பிடித்தவை, வகைகள், குறிப்புகள், வண்ணமிடல்கள், இணைப்புகளை ஏற்றுமதி செய்து, வேறு தொலைபேசியில் இறக்குமதி செய்யலாம். கடைசி தானியங்கி காப்புப்பிரதியும் அமைப்புகளில் தெரியும்.';
+      'பிடித்தவை, வகைகள், குறிப்புகள், அடிக்கோடுகள், இணைப்புகளை ஏற்றுமதி செய்து, வேறு தொலைபேசியில் இறக்குமதி செய்யலாம். கடைசி தானியங்கி காப்புப்பிரதியும் “மேலும்” பக்கத்தில் தெரியும்.';
 
   @override
   String get discoverTabletTitle => 'டேப்லெட்டில் வாசிப்புப் பலகை';
