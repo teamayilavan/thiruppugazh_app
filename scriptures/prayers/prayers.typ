@@ -1,5 +1,7 @@
 // அருணகிரிநாதரின் வேண்டுதல்கள் — one prayer per page, Tamil only.
 #let data = json(sys.inputs.at("data", default: "prayers-ta.json"))
+// Word-separated (பதம் பிரித்த) data, from scripts/make_separated.py, carries a `source`.
+#let split = data.len() > 0 and "source" in data.first()
 
 #let green = rgb("#196519")
 #let ink = rgb("#0D3619")
@@ -48,6 +50,10 @@
     பெரும்பாலும் அருள்வாயே, தருவாயே, தாராய், வரவேணும் போன்ற சொற்களில் நிறைவு பெறுகிறது.
     இந்தத் தொகுப்பில் ஒவ்வொரு பக்கத்திலும் ஒரு வேண்டுதல் உள்ளது: பாடல் எண், தலைப்பு, தலம்,
     வேண்டுதல் அடங்கிய முழு வாக்கியம், அதன் பொருள். வேண்டும் சொல் மஞ்சள் நிறத்தில் குறிக்கப்பட்டுள்ளது.
+    #if split [
+      பாடல் வரிகள் எளிதாகப் படிக்கும்படி பதம் பிரித்துத் தரப்பட்டுள்ளன. அடைப்புக்குள் உள்ள எழுத்துகள்
+      சந்த ஓசைக்காகச் சேர்க்கப்பட்டவை.
+    ]
   ]
   #v(1fr)
   #align(center, text(size: 8.5pt, fill: muted)[பாடல் வரிகளும் பொருளும் திருப்புகழ் செயலியின் தரவுத்தளத்திலிருந்து எடுக்கப்பட்டவை. பாடல் எண்கள் செயலியில் உள்ளவையே.])
@@ -77,6 +83,7 @@
   block(inset: (left: 6mm), stroke: (left: 2pt + leaf))[
     #set text(size: size)
     #set par(leading: 1.05em)
+    #show regex("\([^)]+\)"): it => text(fill: muted, it)
     #for (j, l) in e.lines.enumerate() {
       lyric-line(l, e.word, j == n - 1)
       if j < n - 1 { linebreak() }
