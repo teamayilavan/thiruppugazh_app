@@ -90,3 +90,15 @@ Stray carriage returns (invisible) are also present: meanings of 29 songs, words
 - Fix the source (`songs/*.json`, `assets/mayuragiri_data.json`, `assets/english_data.json`) as well as the bundled database, or a rebuild brings the errors back.
 - Installed apps keep their old database, so a fix reaches them only through a data migration like v5 (`UPDATE` only; never delete or replace a song row, or notes, highlights and links go with it).
 - A3 is mechanical. A1 and A2 can be cleared mechanically, but the correct text for the A1 songs is not in `mayuragiri_data.json` under any song id, so restoring it needs an outside source. B and A4 also need checking against a reliable source.
+
+## Proposed fix for the next release (not approved)
+
+Status on 2026-12-12: documented only. The owner will continue in a later session; no data or code has been changed.
+
+- **A1, A2:** clear the wrong word-split, per language, so the section is hidden. Leave 1046 (right text, two lines missing).
+- **A3:** strip the tune lines from the English lyrics.
+- **A4:** remove "to come" from 1335 to 1340.
+- **Cleanups:** "call Giri", ".x", `*` marks, carriage returns, non-breaking spaces in `place`, merge `விரிஞ்சிபுரம்*` (songs and temple counts).
+- **Files:** bundled DB, source JSON, new `assets/song_fixes_v7.json`, `migrateToV7` (DB 6 to 7, `UPDATE` of song and temple data only), tests, `CHANGELOG.md`, `docs/database.md`. User tables and backup format unchanged.
+- **Verify:** upgrade from every earlier version with user data, `flutter analyze`, `flutter test`, emulator.
+- **Needs a reliable source first:** B (broken words), 1305, section D (missing content), correct word-splits for the A1 and A2 songs.
