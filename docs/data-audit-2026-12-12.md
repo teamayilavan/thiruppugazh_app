@@ -89,4 +89,4 @@ Stray carriage returns (invisible) are also present: meanings of 29 songs, words
 
 - Fix the source (`songs/*.json`, `assets/mayuragiri_data.json`, `assets/english_data.json`) as well as the bundled database, or a rebuild brings the errors back.
 - Installed apps keep their old database, so a fix reaches them only through a data migration like v5 (`UPDATE` only; never delete or replace a song row, or notes, highlights and links go with it).
-- A1, A2 and A3 are mechanical. B and A4 need someone to check against a reliable source.
+- A3 is mechanical. A1 and A2 can be cleared mechanically, but the correct text for the A1 songs is not in `mayuragiri_data.json` under any song id, so restoring it needs an outside source. B and A4 also need checking against a reliable source.
