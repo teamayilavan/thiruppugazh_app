@@ -9,6 +9,7 @@ Notable changes to this project. Format loosely follows [Keep a Changelog](https
 
 ### Changed
 - The **Temples** tab is now a button on Home; Home's buttons are two rows of two.
+- The privacy policy mentions the songs you are learning and your progress (13 December 2026).
 
 ### Data
 For learning by heart: Database version 7 adds two learning tables; backups and Auto Backup include them (backup version unchanged, older backups import as before).

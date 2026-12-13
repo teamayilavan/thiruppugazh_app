@@ -8,6 +8,9 @@ This plan follows the design's recommendations for its open questions (release o
 bottom-bar button, one "Today" card, practice follows the lyrics switch). If the owner
 answers differently, the affected tasks are marked **[Q1]** to **[Q4]**.
 
+**Status:** Phase 1 is built; see [`learn-by-heart-handoff.md`](learn-by-heart-handoff.md)
+for what is verified and what is left.
+
 ## Owner decisions, 2026-12-13 (these override the text below)
 
 - The data fixes are not a prerequisite. **Phase 1 is DB v7**: read every "v8" below as v7 and

@@ -168,6 +168,15 @@ Future<Uri?> saveWithSystemPicker(String fileName, Uint8List bytes) =>
       mimeType: 'application/json',
     );
 
+/// The import dialog's text: what [detail] says, with the [learning] line
+/// put before its closing question.
+String importConfirmationText(String detail, String? learning) {
+  if (learning == null) return detail;
+  final parts = detail.split('\n\n');
+  parts.insert(parts.length - 1, learning);
+  return parts.join('\n\n');
+}
+
 class BackupService {
   final DatabaseHelper _dbHelper = DatabaseHelper();
 
@@ -436,7 +445,7 @@ class BackupService {
     return showConfirmDialog(
       context,
       title: l10n.importConfirmationTitle,
-      message: [
+      message: importConfirmationText(
         l10n.importConfirmationDetailedMessage(
           preview.favorites,
           preview.categories,
@@ -445,9 +454,10 @@ class BackupService {
           preview.links,
           dateStr,
         ),
-        if (preview.learningSongs > 0)
-          l10n.importConfirmationLearning(preview.learningSongs),
-      ].join('\n\n'),
+        preview.learningSongs > 0
+            ? l10n.importConfirmationLearning(preview.learningSongs)
+            : null,
+      ),
       confirmLabel: l10n.importData,
     );
   }

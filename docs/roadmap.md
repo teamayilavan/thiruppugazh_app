@@ -15,9 +15,8 @@ whether `scriptures/` stays in this repo) are listed in
 ### Learn by heart (built on `feature/learn-and-play`, not released)
 
 A Learn tab with verse-by-verse practice and spaced revision. Plan and owner decisions:
-[`docs/learn-by-heart-plan.md`](learn-by-heart-plan.md). Left before release: the release
-checks in Task 1.17, the owner's wording review
-([`docs/wording-review-learn.md`](wording-review-learn.md)), and the privacy policy.
+[`docs/learn-by-heart-plan.md`](learn-by-heart-plan.md). Where it stands, what is verified
+and what is left before release: [`docs/learn-by-heart-handoff.md`](learn-by-heart-handoff.md).
 
 After it: daily prayer, more ways to learn, a quiz, then stories (same plan, Phases 2 to 5).
 
