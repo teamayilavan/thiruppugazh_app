@@ -1,8 +1,8 @@
 # Learn by heart: handoff (13 December 2026)
 
-Start here to continue the work. Branch: `feature/learn-and-play`. The commits for the daily
-prayer, the recovery fix and these notes are local, **not pushed**. Nothing is merged into
-`next` or `main`, and the app version is not bumped.
+Start here to continue the work. Branch: `feature/learn-and-play`. The daily prayer, the recovery
+fix and these notes are pushed. Nothing is merged into `next` or `main`, and the app version
+is not bumped.
 
 The next session takes up other features (owner, 13 December 2026). Read the release blocker
 under "Left before release" first.
