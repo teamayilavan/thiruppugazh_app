@@ -14,6 +14,24 @@ open question, used until the owner answers; **(my call)** a minor choice I sett
 
 ---
 
+## Owner decisions, 2026-12-13 (these override anything below that differs)
+
+1. **Do not wait for the data fixes.** Build the feature now; experts still have to review the
+   songs and fixes. So learning takes **DB v7** and the data fixes take a later version.
+   Corrected content is swapped in then: progress follows section 9.3. Songs with damaged
+   text stay blocked (11.3) until corrected.
+2. **Temples becomes a button on Home.** The second bottom-bar tab, freed by that, becomes the
+   home of the new features: a practice card, then cards for scriptures and later ideas. This
+   replaces open question 2 and the Home learning card of 7.3. The new tab and the Home
+   button row need their sketches approved before they are built.
+3. **Today on Home holds both** the song and the prayer.
+4. **Practice in English letters is offered as an option.**
+5. **No prayer is left out for lack of a word split.** The 11 get splits, in
+   `scriptures/prayers/word-splits-pending-review.json` (proposals, not yet checked by an
+   expert). This replaces the "left out" rule in section 8. To review: 1313 (low
+   confidence), 1329 (a fragment with no meaning), 1330 (no meaning), 1335 (the stored
+   meaning belongs to another verse), 1337 (courtesan theme).
+
 ## Open questions for the owner
 
 Ordered by how much they change what gets built. The design below uses the recommendation.

@@ -8,6 +8,15 @@ This plan follows the design's recommendations for its open questions (release o
 bottom-bar button, one "Today" card, practice follows the lyrics switch). If the owner
 answers differently, the affected tasks are marked **[Q1]** to **[Q4]**.
 
+## Owner decisions, 2026-12-13 (these override the text below)
+
+- The data fixes are not a prerequisite. **Phase 1 is DB v7**: read every "v8" below as v7 and
+  drop the v7 era from the upgrade matrix (v6 stays). The data fixes take a later version.
+- The second tab (today Temples) becomes the new features' home; Temples moves to a Home
+  button. Tasks 1.14 and 1.15 are redesigned around it, with sketches approved first. The
+  learning card lives on that tab, not on Home.
+- Practice in English letters is an option the devotee chooses.
+
 ## Working rules for every phase
 
 - Each phase ships on its own through `next`: build, publish, soak, merge `next` into `main`,
