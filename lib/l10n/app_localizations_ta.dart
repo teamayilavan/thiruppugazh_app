@@ -297,6 +297,17 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String importConfirmationLearning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count பாடல்களும்',
+      one: '1 பாடலும்',
+    );
+    return 'நீங்கள் மனப்பாடம் செய்யும் $_temp0 இதில் உள்ளன. ஒவ்வொரு அடிக்கும் மிகச் சமீபத்திய பயிற்சி வைத்துக்கொள்ளப்படும்.';
+  }
+
+  @override
   String get importResultSuccess => 'இறக்குமதி வெற்றிகரமாக முடிந்தது';
 
   @override

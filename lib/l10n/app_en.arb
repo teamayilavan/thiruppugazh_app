@@ -117,6 +117,12 @@
       "date": {"type": "String"}
     }
   },
+  "importConfirmationLearning": "It also has {count, plural, =1{1 song} other{{count} songs}} you are learning. For each verse, the most recent practice is kept.",
+  "@importConfirmationLearning": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
   "importResultSuccess": "Import completed successfully",
   "@importResultSuccess": {},
   "importResultWithSkips": "Import completed. {skipped} item(s) skipped (song no longer available).",

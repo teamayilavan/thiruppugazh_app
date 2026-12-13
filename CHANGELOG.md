@@ -4,6 +4,8 @@ Notable changes to this project. Format loosely follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+Groundwork for learning songs by heart (no screens yet). Database version 7 adds two learning tables; backups and Auto Backup include them (backup version unchanged, older backups import as before).
+
 ## [1.9.0+11] — 2026-12-04
 
 ### Changed

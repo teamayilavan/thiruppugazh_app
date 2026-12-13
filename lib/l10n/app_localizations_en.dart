@@ -295,6 +295,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String importConfirmationLearning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs',
+      one: '1 song',
+    );
+    return 'It also has $_temp0 you are learning. For each verse, the most recent practice is kept.';
+  }
+
+  @override
   String get importResultSuccess => 'Import completed successfully';
 
   @override

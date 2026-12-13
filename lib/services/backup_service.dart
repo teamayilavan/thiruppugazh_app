@@ -13,6 +13,7 @@ import '../data/models/category_model.dart';
 import '../data/repositories/song_repository.dart';
 import '../data/models/highlight_model.dart';
 import '../data/models/link_model.dart';
+import '../data/models/learning_models.dart';
 import '../data/models/note_model.dart';
 import '../l10n/app_localizations.dart';
 import '../constants/app_constants.dart';
@@ -89,6 +90,10 @@ class ImportResult {
     required this.highlightsSkipped,
     this.linksImported = 0,
     this.linksSkipped = 0,
+    this.learningSongsImported = 0,
+    this.learningSongsSkipped = 0,
+    this.versesImported = 0,
+    this.versesSkipped = 0,
   });
 
   final int favoritesImported;
@@ -102,14 +107,22 @@ class ImportResult {
   final int highlightsSkipped;
   final int linksImported;
   final int linksSkipped;
+  final int learningSongsImported;
+  final int learningSongsSkipped;
+  final int versesImported;
+  final int versesSkipped;
 
   int get totalSkipped =>
+      learningSongsSkipped +
+      versesSkipped +
       favoritesSkipped +
       categorySongsSkipped +
       notesSkipped +
       highlightsSkipped +
       linksSkipped;
   int get totalImported =>
+      learningSongsImported +
+      versesImported +
       favoritesImported +
       categorySongsImported +
       notesImported +
@@ -129,6 +142,7 @@ class BackupPreview {
     required this.exportedAt,
     required this.rawMap,
     this.links = 0,
+    this.learningSongs = 0,
   });
 
   final int favorites;
@@ -136,6 +150,7 @@ class BackupPreview {
   final int notes;
   final int highlights;
   final int links;
+  final int learningSongs;
   final DateTime? exportedAt;
   final Map<String, dynamic> rawMap;
 }
@@ -167,6 +182,8 @@ class BackupService {
     final notes = await _dbHelper.getAllNotes();
     final highlights = await _dbHelper.getAllHighlights();
     final links = await _dbHelper.getAllLinks();
+    final learningSongs = await _dbHelper.getLearningSongs();
+    final verseProgress = await _dbHelper.getVerseProgress();
 
     final customCategories = categories.where((c) => c.id != 1).toList();
 
@@ -185,6 +202,8 @@ class BackupService {
       'notes': notes.map((n) => n.toMap()).toList(),
       'highlights': highlights.map((h) => h.toMap()).toList(),
       'links': links.map((l) => l.toMap()).toList(),
+      'learning_songs': learningSongs.map((s) => s.toMap()).toList(),
+      'verse_progress': verseProgress.map((p) => p.toMap()).toList(),
     };
   }
 
@@ -315,6 +334,7 @@ class BackupService {
       final notes = (importMap['notes'] as List?) ?? const [];
       final highlights = (importMap['highlights'] as List?) ?? const [];
       final links = (importMap['links'] as List?) ?? const [];
+      final learning = (importMap['learning_songs'] as List?) ?? const [];
       final exportedAtRaw = importMap['exported_at'];
 
       return BackupPreview(
@@ -323,6 +343,7 @@ class BackupService {
         notes: notes.length,
         highlights: highlights.length,
         links: links.length,
+        learningSongs: learning.length,
         exportedAt: exportedAtRaw is String
             ? DateTime.tryParse(exportedAtRaw)
             : null,
@@ -415,14 +436,18 @@ class BackupService {
     return showConfirmDialog(
       context,
       title: l10n.importConfirmationTitle,
-      message: l10n.importConfirmationDetailedMessage(
-        preview.favorites,
-        preview.categories,
-        preview.notes,
-        preview.highlights,
-        preview.links,
-        dateStr,
-      ),
+      message: [
+        l10n.importConfirmationDetailedMessage(
+          preview.favorites,
+          preview.categories,
+          preview.notes,
+          preview.highlights,
+          preview.links,
+          dateStr,
+        ),
+        if (preview.learningSongs > 0)
+          l10n.importConfirmationLearning(preview.learningSongs),
+      ].join('\n\n'),
       confirmLabel: l10n.importData,
     );
   }
@@ -551,7 +576,13 @@ class BackupService {
         executor: txn,
       );
 
+      final learning = await _importLearning(map, validSongIds, txn);
+
       return ImportResult(
+        learningSongsImported: learning.songs,
+        learningSongsSkipped: learning.songsSkipped,
+        versesImported: learning.verses,
+        versesSkipped: learning.versesSkipped,
         favoritesImported: favIdsToApply.length,
         favoritesSkipped: favIds.length - favIdsToApply.length,
         categoriesImported: categoriesImported,
@@ -565,6 +596,46 @@ class BackupService {
         linksSkipped: linksResult.skipped,
       );
     });
+  }
+
+  /// Merges the backup's learning list and progress. A song already being
+  /// learned keeps its range and pause; a verse keeps whichever practice is
+  /// later. Rows that cannot be used are skipped and counted.
+  Future<({int songs, int songsSkipped, int verses, int versesSkipped})>
+  _importLearning(
+    Map<String, dynamic> map,
+    Set<int> validSongIds,
+    DatabaseExecutor executor,
+  ) async {
+    var songs = 0, songsSkipped = 0, verses = 0, versesSkipped = 0;
+    for (final row in (map['learning_songs'] as List?) ?? const []) {
+      final song = _tryParse(() => LearningSong.fromMap(row as Map));
+      if (song == null || !validSongIds.contains(song.songId)) {
+        songsSkipped++;
+        continue;
+      }
+      await _dbHelper.insertLearningSongIfAbsent(song, executor: executor);
+      songs++;
+    }
+    final learning = {
+      for (final s in await _dbHelper.getLearningSongs(executor: executor))
+        s.songId,
+    };
+    for (final row in (map['verse_progress'] as List?) ?? const []) {
+      final progress = _tryParse(() => VerseProgress.fromMap(row as Map));
+      if (progress == null || !learning.contains(progress.songId)) {
+        versesSkipped++;
+        continue;
+      }
+      await _dbHelper.importVerseProgressIfNewer(progress, executor: executor);
+      verses++;
+    }
+    return (
+      songs: songs,
+      songsSkipped: songsSkipped,
+      verses: verses,
+      versesSkipped: versesSkipped,
+    );
   }
 
   /// Merges the backup's `links` into the database. Malformed rows, rows for
@@ -605,6 +676,10 @@ const int maxBackupFileBytes = 5 * 1024 * 1024;
 /// Largest number of entries accepted in any one list of a backup.
 const int maxBackupListLength = 10000;
 
+/// Learning rows are limited by the songs' verses (about 10,500), which is more
+/// than the general list limit allows.
+const int maxBackupLearningRows = 20000;
+
 /// Most song entries allowed across all categories of one backup. A real
 /// backup tops out near songs x categories (a few tens of thousands); this
 /// stops a crafted file from stalling the import transaction.
@@ -615,6 +690,15 @@ const int maxBackupCategorySongs = 100000;
 /// silent auto-restore, so both apply the same checks.
 void validateBackupMap(Map<String, dynamic> map) {
   validateBackupVersion(map);
+
+  for (final key in ['learning_songs', 'verse_progress']) {
+    final list = map[key];
+    if (list == null) continue;
+    if (list is! List) throw FormatException('$key must be a list');
+    if (list.length > maxBackupLearningRows) {
+      throw FormatException('$key list is unexpectedly large');
+    }
+  }
 
   if (!map.containsKey('favorites') || !map.containsKey('categories')) {
     throw const FormatException('Missing required keys: favorites, categories');

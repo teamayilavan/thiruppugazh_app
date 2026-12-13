@@ -627,6 +627,12 @@ abstract class AppLocalizations {
     String date,
   );
 
+  /// No description provided for @importConfirmationLearning.
+  ///
+  /// In en, this message translates to:
+  /// **'It also has {count, plural, =1{1 song} other{{count} songs}} you are learning. For each verse, the most recent practice is kept.'**
+  String importConfirmationLearning(int count);
+
   /// No description provided for @importResultSuccess.
   ///
   /// In en, this message translates to:
