@@ -458,6 +458,9 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
               initialChildSize: 0.7,
               builder: (context, controller) => SingleChildScrollView(
                 controller: controller,
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.viewPaddingOf(context).bottom + 16,
+                ),
                 child: SongMeaningsCard(
                   title: l10n.learnMeaning,
                   words: words,

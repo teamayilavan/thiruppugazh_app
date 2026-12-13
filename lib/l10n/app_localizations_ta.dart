@@ -318,7 +318,13 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String learnTodayPlan(int review, int fresh) {
-    return '$review மீள்பார்வை, $fresh புதியவை';
+    String _temp0 = intl.Intl.pluralLogic(
+      fresh,
+      locale: localeName,
+      other: '$fresh புதியவை',
+      one: '1 புதியது',
+    );
+    return '$review மீள்பார்வை, $_temp0';
   }
 
   @override
@@ -477,7 +483,13 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String learnSummary(int review, int fresh) {
-    return '$review மீள்பார்வை · $fresh புதியவை';
+    String _temp0 = intl.Intl.pluralLogic(
+      fresh,
+      locale: localeName,
+      other: '$fresh புதியவை',
+      one: '1 புதியது',
+    );
+    return '$review மீள்பார்வை · $_temp0';
   }
 
   @override
