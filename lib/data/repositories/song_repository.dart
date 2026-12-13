@@ -15,6 +15,9 @@ class SongRepository extends ChangeNotifier {
 
   // --- Song and Meaning Methods ---
 
+  Future<List<Song>> getSongsByIds(List<int> ids) =>
+      dbHelper.getSongsByIds(ids);
+
   // --- Highlights Methods ---
 
   Future<int> addHighlight(Highlight highlight) async {

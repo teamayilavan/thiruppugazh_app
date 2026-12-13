@@ -1,0 +1,284 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../constants/app_constants.dart';
+import '../data/models/learning_models.dart';
+import '../data/models/song_model.dart';
+import '../data/repositories/learning_store.dart';
+import '../data/repositories/song_repository.dart';
+import '../services/learning_planner.dart';
+import '../services/learning_scheduler.dart';
+import '../services/verse_reconciler.dart';
+import '../utils/app_logger.dart';
+import '../utils/learning_verses.dart';
+import '../utils/local_date.dart';
+import '../utils/verse_fingerprint.dart';
+
+/// One song on the learning list, ready to show.
+class LearningEntry {
+  const LearningEntry({required this.song, required this.state});
+
+  final Song song;
+  final LearningSongState state;
+
+  LearningSong get learning => state.song;
+  int get verseCount => state.verseHashes.length;
+
+  /// Verses in the chosen range.
+  int get chosen => state.lastVerse < state.firstVerse
+      ? 0
+      : state.lastVerse - state.firstVerse + 1;
+
+  int get started =>
+      state.progress.where((p) => state.includes(p.verseIndex)).length;
+
+  /// Verses that have survived a week or more.
+  int get known => state.progress
+      .where((p) => state.includes(p.verseIndex) && p.box >= 4)
+      .length;
+}
+
+/// The learning list and today's work.
+class LearningProvider with ChangeNotifier {
+  LearningProvider({
+    required LearningStore store,
+    required SongRepository songs,
+    DateTime Function()? clock,
+  }) : _store = store,
+       _songs = songs,
+       _clock = clock ?? DateTime.now {
+    _songs.addListener(reload);
+    ready = reload();
+  }
+
+  static const int defaultNewPerDay = 2;
+  static const int maxNewPerDay = 4;
+
+  final LearningStore _store;
+  final SongRepository _songs;
+  final DateTime Function() _clock;
+
+  late final Future<void> ready;
+
+  List<LearningEntry> _entries = [];
+  int _introducedToday = 0;
+  int _newPerDay = defaultNewPerDay;
+  bool _showTune = true;
+  bool _loaded = false;
+  bool _disposed = false;
+  Future<void>? _loading;
+  bool _again = false;
+
+  bool get isLoaded => _loaded;
+  List<LearningEntry> get entries => List.unmodifiable(_entries);
+  int get newVersesPerDay => _newPerDay;
+  bool get showTune => _showTune;
+  DateTime get now => _clock();
+
+  LearningEntry? entryFor(int songId) {
+    for (final e in _entries) {
+      if (e.song.id == songId) return e;
+    }
+    return null;
+  }
+
+  /// Today's session, leaving out what [done] (`songId:verse`) has covered.
+  SessionPlan plan({Set<String> done = const {}}) => planSession(
+    songs: [for (final e in _entries) e.state],
+    now: _clock(),
+    newPerDay: _newPerDay,
+    introducedToday: _introducedToday,
+    doneThisSession: done,
+  );
+
+  /// Reloads from storage. Calls made while loading are folded into one more
+  /// pass, so an older read can never finish after a newer one.
+  Future<void> reload() {
+    if (_loading != null) {
+      _again = true;
+      return _loading!;
+    }
+    return _loading = _load().whenComplete(() {
+      _loading = null;
+      if (_again) {
+        _again = false;
+        return reload();
+      }
+    });
+  }
+
+  Future<void> _load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final perDay = prefs.get(AppConstants.learnNewVersesPerDayPrefsKey);
+      _newPerDay = perDay is int && perDay >= 1 && perDay <= maxNewPerDay
+          ? perDay
+          : defaultNewPerDay;
+      final tune = prefs.get(AppConstants.learnShowTunePrefsKey);
+      _showTune = tune is bool ? tune : true;
+
+      final learning = await _store.songs();
+      final songs = {
+        for (final s in await _songs.getSongsByIds([
+          for (final l in learning) l.songId,
+        ]))
+          s.id: s,
+      };
+      var progress = await _store.progress();
+      final results = <int, ReconcileResult>{};
+      var moved = false;
+      for (final l in learning) {
+        final song = songs[l.songId];
+        if (song == null || !isLearnable(song)) continue;
+        final result = reconcileVerses(
+          [
+            for (final p in progress)
+              if (p.songId == l.songId) p,
+          ],
+          _hashes(song),
+        );
+        results[l.songId] = result;
+        if (result.moves.isNotEmpty) {
+          await _store.moveVerses(l.songId, result.moves);
+          moved = true;
+        }
+      }
+      if (moved) progress = await _store.progress();
+
+      _entries = [
+        for (final l in learning)
+          if (songs[l.songId] case final song?)
+            LearningEntry(
+              song: song,
+              state: LearningSongState(
+                song: l,
+                // A song whose text is being corrected offers nothing, and
+                // its progress is left as it is.
+                verseHashes: isLearnable(song) ? _hashes(song) : const [],
+                progress: [
+                  for (final p in progress)
+                    if (p.songId == l.songId) p,
+                ],
+                corrected: results[l.songId]?.corrected ?? const {},
+              ),
+            ),
+      ];
+      _introducedToday = await _store.countIntroducedOn(dateKey(_clock()));
+    } catch (e, st) {
+      AppLogger.error('Loading learning data failed', error: e, stackTrace: st);
+    }
+    _loaded = true;
+    _notify();
+  }
+
+  static List<String> _hashes(Song song) => [
+    for (final verse in learningVerses(song)) verseFingerprint(verse),
+  ];
+
+  /// Adds the song with the chosen verses, or changes them if it is already
+  /// on the list. Progress is never removed by changing the range.
+  Future<void> setRange(int songId, int firstVerse, int? lastVerse) async {
+    final current = entryFor(songId)?.learning;
+    if (current == null) {
+      await _store.addSong(
+        LearningSong(
+          songId: songId,
+          addedAt: _clock(),
+          firstVerse: firstVerse,
+          lastVerse: lastVerse,
+        ),
+      );
+    } else {
+      await _store.updateSong(
+        current.copyWith(
+          firstVerse: firstVerse,
+          lastVerse: lastVerse,
+          clearLastVerse: lastVerse == null,
+        ),
+      );
+    }
+    await reload();
+  }
+
+  Future<void> setPaused(int songId, bool paused) async {
+    final current = entryFor(songId)?.learning;
+    if (current == null) return;
+    await _store.updateSong(current.copyWith(paused: paused));
+    await reload();
+  }
+
+  Future<void> removeSong(int songId) async {
+    await _store.removeSong(songId);
+    await reload();
+  }
+
+  Future<void> saveNewVerse(int songId, int verseIndex) async {
+    final hash = _hashAt(songId, verseIndex);
+    if (hash == null) return;
+    await _store.saveVerse(
+      introduceVerse(
+        songId: songId,
+        verseIndex: verseIndex,
+        hash: hash,
+        now: _clock(),
+      ),
+    );
+    await reload();
+  }
+
+  Future<void> saveRating(int songId, int verseIndex, Rating rating) async {
+    final hash = _hashAt(songId, verseIndex);
+    final entry = entryFor(songId);
+    if (hash == null || entry == null) return;
+    for (final row in entry.state.progress) {
+      if (row.verseIndex != verseIndex) continue;
+      await _store.saveVerse(
+        applyRating(row, rating, now: _clock(), currentHash: hash),
+      );
+      await reload();
+      return;
+    }
+  }
+
+  String? _hashAt(int songId, int verseIndex) {
+    final hashes = entryFor(songId)?.state.verseHashes;
+    return hashes != null && verseIndex < hashes.length
+        ? hashes[verseIndex]
+        : null;
+  }
+
+  Future<void> setNewVersesPerDay(int count) async {
+    _newPerDay = count.clamp(1, maxNewPerDay);
+    _notify();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(AppConstants.learnNewVersesPerDayPrefsKey, _newPerDay);
+  }
+
+  Future<void> setShowTune(bool value) async {
+    _showTune = value;
+    _notify();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(AppConstants.learnShowTunePrefsKey, value);
+  }
+
+  /// Never notify in the middle of a frame.
+  void _notify() {
+    if (_disposed) return;
+    final binding = SchedulerBinding.instance;
+    if (binding.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      binding.addPostFrameCallback((_) {
+        if (!_disposed) notifyListeners();
+      });
+    } else {
+      notifyListeners();
+    }
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _songs.removeListener(reload);
+    super.dispose();
+  }
+}

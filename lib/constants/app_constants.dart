@@ -27,6 +27,10 @@ class AppConstants {
   static const String recentSearchesPrefsKey = 'recent_searches';
   static const String discoverCardDismissedPrefsKey = 'discover_card_dismissed';
 
+  static const String learnNewVersesPerDayPrefsKey = 'learn_new_verses_per_day';
+  static const String learnShowTunePrefsKey = 'learn_show_tune';
+  static const String learnScriptPrefsKey = 'learn_script';
+
   // ==================== Store ====================
   /// The app's Google Play page (the Play app opens it and offers an update
   /// if there is one). The app itself never goes online.

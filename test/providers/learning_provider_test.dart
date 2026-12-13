@@ -1,0 +1,97 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:thiruppugazh/constants/app_constants.dart';
+import 'package:thiruppugazh/data/models/song_model.dart';
+import 'package:thiruppugazh/providers/learning_provider.dart';
+import 'package:thiruppugazh/services/learning_planner.dart';
+import 'package:thiruppugazh/services/learning_scheduler.dart';
+
+import '../support/fake_learning_store.dart';
+import '../support/fake_song_repo.dart';
+import '../support/learning_fixtures.dart';
+
+class _Repo extends FakeSongRepo {
+  List<String> lines = [for (var i = 0; i < 16; i++) 'வரி ${'க' * (i + 1)}'];
+
+  @override
+  Future<List<Song>> getSongsByIds(List<int> ids) async => [
+    for (final id in ids) learningSong(id: id, lyrics: lines),
+  ];
+
+  void changed() => notifyListeners();
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late _Repo repo;
+  late FakeLearningStore store;
+  var now = DateTime(2027, 1, 10, 7);
+
+  Future<LearningProvider> make() async {
+    final provider = LearningProvider(
+      store: store,
+      songs: repo,
+      clock: () => now,
+    );
+    await provider.ready;
+    return provider;
+  }
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    repo = _Repo();
+    store = FakeLearningStore();
+    now = DateTime(2027, 1, 10, 7);
+  });
+
+  test('adding a song offers its first verses; they come due next day', () async {
+    final p = await make();
+    await p.setRange(1, 0, null);
+    expect(p.plan().newOffered, 2);
+    await p.saveNewVerse(1, 0);
+    await p.saveNewVerse(1, 1);
+    expect(p.plan().cards, isEmpty);
+    expect((p.entryFor(1)!.started, p.entryFor(1)!.chosen), (2, 8));
+
+    now = DateTime(2027, 1, 11, 7);
+    await p.reload();
+    expect(p.plan().dueTotal, 2);
+    await p.saveRating(1, 0, Rating.good);
+    expect(store.rows[(1, 0)]!.box, 2);
+  });
+
+  test('corrected lyrics are flagged and an inserted verse moves rows', () async {
+    final p = await make();
+    await p.setRange(1, 0, null);
+    await p.saveNewVerse(1, 0);
+    repo.lines = ['புதிய', 'அடி', ...repo.lines];
+    repo.changed();
+    await p.reload();
+    expect(store.rows.keys, [(1, 1)]);
+
+    repo.lines = [...repo.lines]..[2] = 'மாற்றம்';
+    await p.reload();
+    expect(p.plan().cards.first.kind, CardKind.corrected);
+  });
+
+  test('pause hides a song, remove forgets it', () async {
+    final p = await make();
+    await p.setRange(1, 0, null);
+    await p.setPaused(1, true);
+    expect(p.plan().cards, isEmpty);
+    await p.removeSong(1);
+    expect(p.entries, isEmpty);
+  });
+
+  test('settings are kept and bad values fall back', () async {
+    SharedPreferences.setMockInitialValues({
+      AppConstants.learnNewVersesPerDayPrefsKey: 'many',
+    });
+    final p = await make();
+    expect((p.newVersesPerDay, p.showTune), (2, true));
+    await p.setNewVersesPerDay(9);
+    expect(p.newVersesPerDay, 4);
+    expect((await make()).newVersesPerDay, 4);
+  });
+}
