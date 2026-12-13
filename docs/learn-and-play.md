@@ -2,6 +2,9 @@
 
 **Status:** Discussion only. Nothing is built. The owner is thinking it over and will come back with a direction.
 **Written:** 2026-12-12, on branch `feature/learn-and-play` (from `next` at `4766588`).
+**Update 2026-12-13:** learning by heart is confirmed as the main goal, with a daily prayer
+alongside. The recommendation is now C, not B; still undecided. See
+[`v2-content-plan.md`](v2-content-plan.md).
 
 ---
 
