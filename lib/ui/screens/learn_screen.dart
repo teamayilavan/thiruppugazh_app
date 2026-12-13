@@ -15,6 +15,7 @@ import '../widgets/error_display_widget.dart';
 import '../widgets/pill_toggle.dart';
 import 'choose_song_screen.dart';
 import 'learning_session_screen.dart';
+import 'prayers_screen.dart';
 
 /// The home of learning: today's practice and the songs being learned. Later
 /// features (prayers, stories, quiz) get their own cards here.
@@ -83,6 +84,23 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
                   children: [
                     SectionLabel(l10n.practice),
                     _practiceCard(l10n, learning),
+                    SectionLabel(l10n.prayers),
+                    CardGroup(
+                      children: [
+                        ListTile(
+                          key: const ValueKey('learn_all_prayers'),
+                          leading: const Icon(Icons.self_improvement),
+                          title: Text(l10n.allPrayers),
+                          subtitle: Text(l10n.prayersCardBody),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const PrayersScreen(),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                     if (entries.isNotEmpty) ...[
                       SectionLabel(l10n.learnMySongs),
                       CardGroup(

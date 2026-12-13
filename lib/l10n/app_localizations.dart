@@ -2000,6 +2000,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 result} other{{count} results}}'**
   String searchResultCount(int count);
+
+  /// No description provided for @todaysPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s prayer'**
+  String get todaysPrayer;
+
+  /// No description provided for @prayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer'**
+  String get prayer;
+
+  /// No description provided for @prayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayers'**
+  String get prayers;
+
+  /// No description provided for @allPrayers.
+  ///
+  /// In en, this message translates to:
+  /// **'All prayers'**
+  String get allPrayers;
+
+  /// No description provided for @prayersCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayers from the songs, to read any day'**
+  String get prayersCardBody;
+
+  /// No description provided for @prayersAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get prayersAll;
+
+  /// No description provided for @prayersFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed'**
+  String get prayersFeed;
+
+  /// No description provided for @prayerSongNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Song {number}'**
+  String prayerSongNumber(int number);
+
+  /// No description provided for @prayerLearn.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn these verses'**
+  String get prayerLearn;
+
+  /// No description provided for @prayerInLearning.
+  ///
+  /// In en, this message translates to:
+  /// **'In your learning list'**
+  String get prayerInLearning;
+
+  /// No description provided for @prayersLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The prayers couldn\'t be opened.'**
+  String get prayersLoadFailed;
 }
 
 class _AppLocalizationsDelegate

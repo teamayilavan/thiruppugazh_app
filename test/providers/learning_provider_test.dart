@@ -130,4 +130,42 @@ void main() {
     await p.reload();
     expect(p.loadFailed, isFalse);
   });
+
+  group("learning a prayer's verses", () {
+    test('adds the song with just those verses', () async {
+      final p = await make();
+      await p.addVerses(1, 1, 2);
+      expect(p.entryFor(1)!.learning.firstVerse, 1);
+      expect(p.entryFor(1)!.learning.lastVerse, 2);
+      expect(p.covers(1, 1, 2), isTrue);
+      expect(p.covers(1, 0, 2), isFalse);
+      expect(p.covers(2, 1, 2), isFalse);
+    });
+
+    test('widens a range already being learned and never narrows it', () async {
+      final p = await make();
+      await p.setRange(1, 1, 1);
+      await p.addVerses(1, 3, 3);
+      await p.addVerses(1, 2, 2);
+      expect(p.entryFor(1)!.learning.firstVerse, 1);
+      expect(p.entryFor(1)!.learning.lastVerse, 3);
+    });
+
+    test('keeps "to the end" when widening', () async {
+      final p = await make();
+      await p.setRange(1, 2, null);
+      await p.addVerses(1, 0, 0);
+      expect(p.entryFor(1)!.learning.firstVerse, 0);
+      expect(p.entryFor(1)!.learning.lastVerse, isNull);
+    });
+
+    test('resumes a paused song', () async {
+      final p = await make();
+      await p.setRange(1, 0, 0);
+      await p.setPaused(1, true);
+      expect(p.covers(1, 0, 0), isFalse);
+      await p.addVerses(1, 0, 0);
+      expect(p.entryFor(1)!.learning.paused, isFalse);
+    });
+  });
 }

@@ -6,7 +6,7 @@ import 'package:thiruppugazh/l10n/app_localizations.dart';
 import 'package:thiruppugazh/providers/reading_state_provider.dart';
 import 'package:thiruppugazh/ui/screens/chanting_screen.dart';
 import 'package:thiruppugazh/ui/widgets/discover_card.dart';
-import 'package:thiruppugazh/ui/widgets/todays_song_card.dart';
+import 'package:thiruppugazh/ui/widgets/today_card.dart';
 import 'package:thiruppugazh/ui/screens/home_screen.dart';
 import 'package:thiruppugazh/ui/screens/search_screen.dart';
 
@@ -90,6 +90,8 @@ void main() {
       await reading.recordOpened(2);
       await reading.recordOpened(5);
     });
+    await tester.ensureVisible(find.byKey(const ValueKey('home_recent')));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('home_recent')));
     await settleShell(tester);
 
@@ -107,6 +109,8 @@ void main() {
     tester,
   ) async {
     await pumpShell(tester, phonePortrait);
+    await tester.ensureVisible(find.byKey(const ValueKey('home_recent')));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('home_recent')));
     await settleShell(tester);
     expect(find.text(_l10n(tester).recentEmpty), findsOneWidget);
@@ -161,7 +165,7 @@ void main() {
     final discover = find.byType(DiscoverCard);
     final search = find.byKey(const ValueKey('home_search_field'));
     final buttons = find.byKey(const ValueKey('home_favorites'));
-    final today = find.byType(TodaysSongCard);
+    final today = find.byType(TodayCard);
     expect(discover, findsOneWidget);
     expect(top(discover), lessThan(top(search)));
     expect(top(search), lessThan(top(buttons)));
@@ -184,6 +188,8 @@ void main() {
       await reading.recordOpened(2);
       await reading.recordChantPosition(5, 0);
     });
+    await tester.ensureVisible(find.byKey(const ValueKey('home_recent')));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('home_recent')));
     await settleShell(tester);
 

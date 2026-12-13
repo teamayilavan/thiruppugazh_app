@@ -230,6 +230,35 @@ class LearningProvider with ChangeNotifier {
     await reload();
   }
 
+  /// True if the verses from [first] to [last] are all being learned now.
+  bool covers(int songId, int first, int last) {
+    final current = entryFor(songId)?.learning;
+    if (current == null || current.paused) return false;
+    final end = current.lastVerse;
+    return current.firstVerse <= first && (end == null || end >= last);
+  }
+
+  /// Starts learning these verses (a null [last] is the song's end). A song
+  /// already on the list is widened to include them and resumed; its range is
+  /// never narrowed.
+  Future<void> addVerses(int songId, int first, int? last) async {
+    await ready;
+    final current = entryFor(songId)?.learning;
+    if (current == null) return setRange(songId, first, last);
+    final end = current.lastVerse;
+    final from = first < current.firstVerse ? first : current.firstVerse;
+    final to = end == null || last == null ? null : (last > end ? last : end);
+    await _store.updateSong(
+      current.copyWith(
+        firstVerse: from,
+        lastVerse: to,
+        clearLastVerse: to == null,
+        paused: false,
+      ),
+    );
+    await reload();
+  }
+
   Future<void> setPaused(int songId, bool paused) async {
     final current = entryFor(songId)?.learning;
     if (current == null) return;

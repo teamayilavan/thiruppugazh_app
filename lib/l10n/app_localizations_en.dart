@@ -1086,4 +1086,39 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get todaysPrayer => 'Today\'s prayer';
+
+  @override
+  String get prayer => 'Prayer';
+
+  @override
+  String get prayers => 'Prayers';
+
+  @override
+  String get allPrayers => 'All prayers';
+
+  @override
+  String get prayersCardBody => 'Prayers from the songs, to read any day';
+
+  @override
+  String get prayersAll => 'All';
+
+  @override
+  String get prayersFeed => 'Feed';
+
+  @override
+  String prayerSongNumber(int number) {
+    return 'Song $number';
+  }
+
+  @override
+  String get prayerLearn => 'Learn these verses';
+
+  @override
+  String get prayerInLearning => 'In your learning list';
+
+  @override
+  String get prayersLoadFailed => 'The prayers couldn\'t be opened.';
 }

@@ -27,10 +27,19 @@ int _dateSeed(DateTime date) => date.year * 10000 + date.month * 100 + date.day;
 
 /// A deterministic index in `[0, corpusSize)` for [date] -- today's song of
 /// the day. Same date, same index, every time, for every installation.
-int dailySongIndexForDate(DateTime date, int corpusSize) {
+int dailySongIndexForDate(DateTime date, int corpusSize) =>
+    _pick(_dateSeed(date), corpusSize);
+
+/// Today's prayer, picked the same way but from its own seed, so it does not
+/// move in step with today's song.
+int dailyPrayerIndexForDate(DateTime date, int corpusSize) =>
+    _pick(_dateSeed(date) + _prayerSeedOffset, corpusSize);
+
+const int _prayerSeedOffset = 100000000;
+
+int _pick(int seed, int corpusSize) {
   if (corpusSize <= 0) {
     throw ArgumentError.value(corpusSize, 'corpusSize', 'must be positive');
   }
-  final hash = _splitMix64(_dateSeed(date));
-  return _positiveMod(hash, corpusSize);
+  return _positiveMod(_splitMix64(seed), corpusSize);
 }

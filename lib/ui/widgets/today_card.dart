@@ -1,28 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../data/models/prayer_model.dart';
 import '../../data/models/song_model.dart';
 import '../../data/repositories/song_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/lyrics_language_provider.dart';
 import '../../services/daily_song_service.dart';
+import '../../services/prayer_service.dart';
 import '../../theme/app_theme.dart';
+import '../../utils/app_logger.dart';
+import '../screens/prayer_screen.dart';
 import 'adaptive_layout.dart';
 
-/// Today's song (இன்றைய பாடல்), picked deterministically from today's date
-/// via [dailySongIndexForDate] -- every installation shows the same song on
-/// the same calendar date, and it stays put until the next local date.
-/// Always visible; unlike the practice-layer's own daily pick, this one
-/// ignores reading/completion state entirely.
-class TodaysSongCard extends StatefulWidget {
-  const TodaysSongCard({super.key});
+/// Today's prayer (இன்றைய வேண்டுதல்) and today's song (இன்றைய பாடல்), both
+/// picked from today's date, so every installation shows the same ones on the
+/// same day. Either row shows without the other if it cannot be read.
+class TodayCard extends StatefulWidget {
+  const TodayCard({super.key});
 
   @override
-  State<TodaysSongCard> createState() => _TodaysSongCardState();
+  State<TodayCard> createState() => _TodayCardState();
 }
 
-class _TodaysSongCardState extends State<TodaysSongCard> {
+class _TodayCardState extends State<TodayCard> {
   Song? _song;
+  Prayer? _prayer;
   bool _loading = true;
   bool _requestedLoad = false;
 
@@ -31,31 +34,43 @@ class _TodaysSongCardState extends State<TodaysSongCard> {
     super.didChangeDependencies();
     if (_requestedLoad) return;
     _requestedLoad = true;
-    _loadTodaysSong();
+    _load();
   }
 
-  Future<void> _loadTodaysSong() async {
+  Future<void> _load() async {
     final repo = Provider.of<SongRepository>(context, listen: false);
+    final prayerService = context.read<PrayerService>();
+    final now = DateTime.now();
 
-    try {
+    Future<Song?> song() async {
       final count = await repo.getSongsCount();
-      if (count <= 0) {
-        if (mounted) setState(() => _loading = false);
-        return;
-      }
-      final index = dailySongIndexForDate(DateTime.now(), count);
-      final song = await repo.getSongByIndex(index);
-
-      if (!mounted) return;
-      setState(() {
-        _song = song;
-        _loading = false;
-      });
-    } catch (_) {
-      // Non-fatal: the card just stays empty for this visit rather than
-      // crashing the home screen over a missed daily pick.
-      if (mounted) setState(() => _loading = false);
+      if (count <= 0) return null;
+      return repo.getSongByIndex(dailySongIndexForDate(now, count));
     }
+
+    Future<Prayer?> prayer() async {
+      final all = await prayerService.prayers();
+      if (all.isEmpty) return null;
+      return all[dailyPrayerIndexForDate(now, all.length)];
+    }
+
+    // A missed pick leaves its row out rather than breaking Home.
+    Future<T?> orNothing<T>(Future<T?> pick) =>
+        pick.catchError((Object e, StackTrace st) {
+          AppLogger.error("A pick for today failed", error: e, stackTrace: st);
+          return null;
+        });
+
+    final (pickedSong, pickedPrayer) = await (
+      orNothing(song()),
+      orNothing(prayer()),
+    ).wait;
+    if (!mounted) return;
+    setState(() {
+      _song = pickedSong;
+      _prayer = pickedPrayer;
+      _loading = false;
+    });
   }
 
   @override
@@ -68,81 +83,134 @@ class _TodaysSongCardState extends State<TodaysSongCard> {
     }
 
     final song = _song;
-    if (song == null) return const SizedBox.shrink();
+    final prayer = _prayer;
+    if (song == null && prayer == null) return const SizedBox.shrink();
 
-    final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).extension<AppColorExtension>()!;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      child: Card(
+        color: colors.card,
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          children: [
+            if (prayer != null) _prayerRow(prayer),
+            if (prayer != null && song != null)
+              Divider(height: 1, thickness: 1, color: colors.line),
+            if (song != null) _songRow(song),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _prayerRow(Prayer prayer) {
+    final l10n = AppLocalizations.of(context)!;
+    final lines = prayer.lines.take(2).toList();
+    return _row(
+      key: const ValueKey('home_todays_prayer'),
+      icon: Icons.self_improvement,
+      label: l10n.todaysPrayer,
+      semantics: '${l10n.todaysPrayer}. ${lines.join(' ')}',
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => PrayerScreen(prayer: prayer)),
+      ),
+      content: [
+        for (final line in lines)
+          Text(
+            line,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _songRow(Song song) {
+    final l10n = AppLocalizations.of(context)!;
     final lyricsLanguage = context
         .watch<LyricsLanguageProvider>()
         .lyricsLanguage;
-
     final useEnglish =
         lyricsLanguage == LyricsLanguage.english && song.hasEnglishContent;
     final title = useEnglish ? (song.englishTitle ?? song.title) : song.title;
     final place = useEnglish ? (song.englishVenue ?? song.place) : song.place;
-
-    // The card's fill (colors.card) is a mid-tone green in both themes, so
-    // the app's general-purpose textHigh/textMuted colors (tuned for the
-    // plain surface background) don't have enough contrast against it.
-    // onSurface is the same high-contrast color the app already uses for
-    // ordinary readable text, and it reads clearly on colors.card in both
-    // light and dark mode.
     final onCard = Theme.of(context).colorScheme.onSurface;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      child: Semantics(
-        button: true,
-        label: '${l10n.todaysSong}. $title. $place',
-        hint: l10n.tapToViewTodaysSong,
-        child: Card(
-          color: colors.card,
-          child: InkWell(
-            onTap: () => openSong(context, song),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16.0,
-                vertical: 16.0,
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.calendar_today_outlined, color: onCard, size: 26),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.todaysSong,
-                          style: Theme.of(context).textTheme.labelMedium
-                              ?.copyWith(color: onCard, letterSpacing: 0.5),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          title,
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(
-                                color: onCard,
-                                fontWeight: FontWeight.bold,
-                              ),
-                        ),
-                        if (place.isNotEmpty) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            place,
-                            style: Theme.of(
-                              context,
-                            ).textTheme.bodySmall?.copyWith(color: onCard),
-                          ),
-                        ],
-                      ],
+    return _row(
+      icon: Icons.calendar_today_outlined,
+      label: l10n.todaysSong,
+      semantics: '${l10n.todaysSong}. $title. $place',
+      hint: l10n.tapToViewTodaysSong,
+      onTap: () => openSong(context, song),
+      content: [
+        Text(
+          title,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            color: onCard,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        if (place.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text(
+            place,
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: onCard),
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// One tappable row of the card: icon, small label, then [content].
+  Widget _row({
+    Key? key,
+    required IconData icon,
+    required String label,
+    required String semantics,
+    String? hint,
+    required VoidCallback onTap,
+    required List<Widget> content,
+  }) {
+    // The card's fill is a mid-tone green in both themes, where only the
+    // high-contrast onSurface reads well.
+    final onCard = Theme.of(context).colorScheme.onSurface;
+    return Semantics(
+      button: true,
+      label: semantics,
+      hint: hint,
+      child: InkWell(
+        key: key,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Icon(icon, color: onCard, size: 26),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: onCard,
+                        letterSpacing: 0.5,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Icon(Icons.chevron_right, color: onCard),
-                ],
+                    const SizedBox(height: 4),
+                    ...content,
+                  ],
+                ),
               ),
-            ),
+              const SizedBox(width: 8),
+              Icon(Icons.chevron_right, color: onCard),
+            ],
           ),
         ),
       ),

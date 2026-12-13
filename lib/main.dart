@@ -19,6 +19,7 @@ import 'providers/reminder_settings_provider.dart';
 import 'providers/song_list_provider.dart';
 import 'services/auto_backup_service.dart';
 import 'services/backup_service.dart';
+import 'services/prayer_service.dart';
 import 'ui/screens/main_wrapper.dart';
 import 'utils/app_logger.dart';
 import 'theme/app_theme.dart';
@@ -34,6 +35,7 @@ Future<void> main() async {
     MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: repository),
+        Provider(create: (context) => PrayerService()),
         ChangeNotifierProvider(create: (context) => ThemeProvider()),
         ChangeNotifierProvider(create: (context) => LanguageProvider()),
         ChangeNotifierProvider(create: (context) => LyricsLanguageProvider()),

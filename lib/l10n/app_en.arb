@@ -494,5 +494,17 @@
         "type": "int"
       }
     }
-  }
+  },
+  "todaysPrayer": "Today's prayer",
+  "prayer": "Prayer",
+  "prayers": "Prayers",
+  "allPrayers": "All prayers",
+  "prayersCardBody": "Prayers from the songs, to read any day",
+  "prayersAll": "All",
+  "prayersFeed": "Feed",
+  "prayerSongNumber": "Song {number}",
+  "@prayerSongNumber": {"placeholders": {"number": {"type": "int"}}},
+  "prayerLearn": "Learn these verses",
+  "prayerInLearning": "In your learning list",
+  "prayersLoadFailed": "The prayers couldn't be opened."
 }

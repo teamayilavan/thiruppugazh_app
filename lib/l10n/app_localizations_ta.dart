@@ -1106,4 +1106,40 @@ class AppLocalizationsTa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get todaysPrayer => 'இன்றைய வேண்டுதல்';
+
+  @override
+  String get prayer => 'வேண்டுதல்';
+
+  @override
+  String get prayers => 'வேண்டுதல்கள்';
+
+  @override
+  String get allPrayers => 'எல்லா வேண்டுதல்களும்';
+
+  @override
+  String get prayersCardBody =>
+      'பாடல்களில் உள்ள வேண்டுதல்கள், எந்நாளும் படிக்கலாம்';
+
+  @override
+  String get prayersAll => 'அனைத்தும்';
+
+  @override
+  String get prayersFeed => 'தொடர் வாசிப்பு';
+
+  @override
+  String prayerSongNumber(int number) {
+    return 'பாடல் $number';
+  }
+
+  @override
+  String get prayerLearn => 'இந்த அடிகளைக் கற்க';
+
+  @override
+  String get prayerInLearning => 'கற்கும் பட்டியலில் உள்ளது';
+
+  @override
+  String get prayersLoadFailed => 'வேண்டுதல்களைத் திறக்க முடியவில்லை.';
 }

@@ -7,7 +7,7 @@ import '../../providers/song_list_provider.dart';
 import '../../providers/lyrics_language_provider.dart';
 import '../../providers/reading_state_provider.dart';
 import '../widgets/discover_card.dart';
-import '../widgets/todays_song_card.dart';
+import '../widgets/today_card.dart';
 import '../widgets/adaptive_layout.dart';
 import '../../utils/verses.dart';
 import 'chanting_screen.dart';
@@ -546,7 +546,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                     SliverToBoxAdapter(child: _buildSearchField(l10n)),
-                    const SliverToBoxAdapter(child: TodaysSongCard()),
+                    const SliverToBoxAdapter(child: TodayCard()),
                     SliverToBoxAdapter(child: _buildActions(l10n)),
                     SliverToBoxAdapter(
                       child: Padding(

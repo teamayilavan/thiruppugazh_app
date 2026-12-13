@@ -100,6 +100,7 @@ flutter:
     - assets/mayuragiri_data.json
     - assets/song_fixes_v5.json
     - assets/song_restore_v5.json
+    - assets/prayers.json
     - assets/images/hero.webp
 
 

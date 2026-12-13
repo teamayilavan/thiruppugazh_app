@@ -93,6 +93,17 @@ void main() {
       await pumpShell(tester, tabletLandscape);
       expect(find.byType(NavigationRail), findsOneWidget);
       expect(_readerHint(tester), findsOneWidget);
+      // The list starts below the Today card on a window this short.
+      await tester.scrollUntilVisible(
+        find.text('Alpha Song'),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(HomeScreen),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
       expect(find.text('Alpha Song'), findsWidgets);
     });
   });

@@ -330,5 +330,16 @@
   "songCount": "{count, plural, =1{1 பாடல்} other{{count} பாடல்கள்}}",
   "newCategory": "புதிய வகை",
   "noCustomCategoriesHint": "பாடல்களை உங்கள் விருப்பப்படி தொகுக்க ஒரு வகையை உருவாக்குங்கள்; எடுத்துக்காட்டாக, இந்த மாதம் கற்க வேண்டிய பாடல்கள்.",
-  "searchResultCount": "{count, plural, =1{1 முடிவு} other{{count} முடிவுகள்}}"
+  "searchResultCount": "{count, plural, =1{1 முடிவு} other{{count} முடிவுகள்}}",
+  "todaysPrayer": "இன்றைய வேண்டுதல்",
+  "prayer": "வேண்டுதல்",
+  "prayers": "வேண்டுதல்கள்",
+  "allPrayers": "எல்லா வேண்டுதல்களும்",
+  "prayersCardBody": "பாடல்களில் உள்ள வேண்டுதல்கள், எந்நாளும் படிக்கலாம்",
+  "prayersAll": "அனைத்தும்",
+  "prayersFeed": "தொடர் வாசிப்பு",
+  "prayerSongNumber": "பாடல் {number}",
+  "prayerLearn": "இந்த அடிகளைக் கற்க",
+  "prayerInLearning": "கற்கும் பட்டியலில் உள்ளது",
+  "prayersLoadFailed": "வேண்டுதல்களைத் திறக்க முடியவில்லை."
 }
