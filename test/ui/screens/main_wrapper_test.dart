@@ -408,7 +408,7 @@ void main() {
           final l10n = _l10n(tester);
           final tabs = [
             l10n.songs,
-            l10n.temples,
+            l10n.learn,
             l10n.categories,
             l10n.myLibrary,
             l10n.more,

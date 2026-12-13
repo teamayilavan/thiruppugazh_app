@@ -1,0 +1,539 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+
+import '../../data/models/song_model.dart';
+import '../../l10n/app_localizations.dart';
+import '../../providers/learning_provider.dart';
+import '../../providers/lyrics_font_size_provider.dart';
+import '../../providers/lyrics_language_provider.dart';
+import '../../services/learning_planner.dart';
+import '../../services/learning_scheduler.dart';
+import '../../services/screen_awake_service.dart';
+import '../../theme/app_theme.dart';
+import '../../utils/learning_verses.dart';
+import '../../utils/local_date.dart';
+import '../../utils/verse_hints.dart';
+import '../widgets/adaptive_layout.dart';
+import '../widgets/pill_toggle.dart';
+import '../widgets/song_sections.dart';
+
+const double _sessionMaxWidth = 640;
+const double _verseScale = 1.2;
+
+/// The steps of learning a new verse.
+enum _Stage { read, hints, recall }
+
+class _Card {
+  _Card(this.songId, this.verse, this.kind, {this.retry = false});
+
+  final int songId;
+  final int verse;
+  final CardKind kind;
+
+  /// A second go at a verse just rated Again: practice only, not saved.
+  final bool retry;
+
+  String get key => '$songId:$verse';
+}
+
+/// Today's practice: the verses due for revision, then any new ones.
+class LearningSessionScreen extends StatefulWidget {
+  const LearningSessionScreen({super.key});
+
+  @override
+  State<LearningSessionScreen> createState() => _LearningSessionScreenState();
+}
+
+class _LearningSessionScreenState extends State<LearningSessionScreen> {
+  List<_Card> _cards = [];
+  int _index = 0;
+  _Stage _stage = _Stage.read;
+  bool _revealed = false;
+  bool _hinted = false;
+  bool _newRetried = false;
+  bool _saving = false;
+  bool _started = false;
+
+  final Set<String> _done = {};
+  int _reviewed = 0;
+  int _learned = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    ScreenAwakeService.acquire();
+    _start();
+  }
+
+  @override
+  void dispose() {
+    ScreenAwakeService.release();
+    super.dispose();
+  }
+
+  Future<void> _start() async {
+    final learning = context.read<LearningProvider>();
+    await learning.ready;
+    if (!mounted) return;
+    setState(() {
+      _load(learning.plan(done: _done));
+      _started = true;
+    });
+  }
+
+  void _load(SessionPlan plan) {
+    _cards = [
+      for (final c in plan.cards) _Card(c.songId, c.verseIndex, c.kind),
+    ];
+    _index = 0;
+    _resetCard();
+  }
+
+  void _resetCard() {
+    _stage = _Stage.read;
+    _revealed = false;
+    _newRetried = false;
+    // A verse coming back after Again starts with the hint.
+    _hinted = _index < _cards.length && _cards[_index].retry;
+  }
+
+  Future<void> _rate(Rating rating) async {
+    if (_saving) return;
+    final card = _cards[_index];
+    final learning = context.read<LearningProvider>();
+
+    // A new verse gets one more look before it is saved.
+    if (card.kind == CardKind.newVerse &&
+        rating == Rating.again &&
+        !_newRetried) {
+      setState(() {
+        _newRetried = true;
+        _stage = _Stage.hints;
+        _revealed = false;
+      });
+      return;
+    }
+
+    _saving = true;
+    if (card.kind == CardKind.newVerse) {
+      await learning.saveNewVerse(card.songId, card.verse);
+      _learned++;
+    } else if (!card.retry) {
+      await learning.saveRating(card.songId, card.verse, rating);
+      _reviewed++;
+      if (rating == Rating.again) {
+        _cards.insert(
+          (_index + 4).clamp(0, _cards.length),
+          _Card(card.songId, card.verse, CardKind.review, retry: true),
+        );
+      }
+    }
+    _done.add(card.key);
+    if (!mounted) return;
+    setState(() {
+      _index++;
+      _resetCard();
+      _saving = false;
+    });
+  }
+
+  /// Whether this song is practised in English letters.
+  bool _useEnglish(Song song) {
+    final chosen = context.watch<LearningProvider>().practiseInEnglish;
+    final following =
+        context.watch<LyricsLanguageProvider>().lyricsLanguage ==
+        LyricsLanguage.english;
+    return (chosen ?? following) && matchingEnglishVerses(song) != null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final learning = context.watch<LearningProvider>();
+    final onCard = _started && _index < _cards.length;
+    final entry = onCard ? learning.entryFor(_cards[_index].songId) : null;
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: const CloseButton(),
+        title: Text(l10n.learnByHeart),
+        actions: [
+          if (onCard) ...[
+            IconButton(
+              tooltip: l10n.chantShowTune,
+              isSelected: learning.showTune,
+              icon: const Icon(Icons.music_note_outlined),
+              selectedIcon: const Icon(Icons.music_note),
+              onPressed: () => learning.setShowTune(!learning.showTune),
+            ),
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.only(right: 16),
+                child: Text(l10n.learnCardOf(_index + 1, _cards.length)),
+              ),
+            ),
+          ],
+        ],
+      ),
+      body: !_started
+          ? const Center(child: CircularProgressIndicator())
+          : entry == null
+          ? _finished(l10n, learning)
+          : _cardBody(l10n, learning, entry),
+    );
+  }
+
+  Widget _cardBody(
+    AppLocalizations l10n,
+    LearningProvider learning,
+    LearningEntry entry,
+  ) {
+    final theme = Theme.of(context);
+    final ext = theme.extension<AppColorExtension>()!;
+    final card = _cards[_index];
+    final song = entry.song;
+    final english = _useEnglish(song);
+    final verses = english
+        ? matchingEnglishVerses(song)!
+        : learningVerses(song);
+    // The song changed under us (an import).
+    if (card.verse >= verses.length) return _finished(l10n, learning);
+    final verse = verses[card.verse];
+    final title = english ? (song.englishTitle ?? song.title) : song.title;
+    final place = english ? (song.englishVenue ?? song.place) : song.place;
+    final isNew = card.kind == CardKind.newVerse;
+    final reading = isNew && _stage == _Stage.read;
+    final hinting = isNew && _stage == _Stage.hints;
+    final recalling = !isNew || _stage == _Stage.recall;
+    final size = context.watch<LyricsFontSizeProvider>().fontSize * _verseScale;
+
+    final muted = theme.textTheme.labelLarge?.copyWith(color: ext.textMuted);
+    Widget lines(List<String> text, {double scale = 1}) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final line in text)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Text(
+              line,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                fontSize: size * scale,
+                height: 1.6,
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
+          ),
+      ],
+    );
+
+    final split = reading && !english ? trustedWordSplit(song) : null;
+    final tune = english && song.englishTuneList.isNotEmpty
+        ? song.englishTuneList
+        : song.tuneList;
+    final showVerse = reading || _revealed;
+    final showHint = !showVerse && (hinting || (recalling && _hinted));
+
+    return Column(
+      children: [
+        LinearProgressIndicator(value: _index / _cards.length),
+        Expanded(
+          child: SingleChildScrollView(
+            key: ValueKey('card_${card.key}_${_stage.name}'),
+            padding: const EdgeInsets.all(16),
+            child: ContentWidth(
+              maxWidth: _sessionMaxWidth,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    '$title · '
+                    '${l10n.learnVerseOf(card.verse + 1, verses.length)}',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  if (matchingEnglishVerses(song) != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Center(
+                        child: Semantics(
+                          label: l10n.learnPractiseIn,
+                          child: PillToggle<bool>(
+                            options: [
+                              PillOption(false, l10n.tamil),
+                              PillOption(true, l10n.english),
+                            ],
+                            selected: english,
+                            onChanged: learning.setPractiseInEnglish,
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (card.kind == CardKind.corrected)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Text(
+                        l10n.learnCorrected,
+                        textAlign: TextAlign.center,
+                        style: muted,
+                      ),
+                    ),
+                  const SizedBox(height: 16),
+                  if (recalling) ...[
+                    if (card.verse > 0) ...[
+                      Text(
+                        l10n.learnPreviousEnding,
+                        textAlign: TextAlign.center,
+                        style: muted,
+                      ),
+                      lines([verses[card.verse - 1].last], scale: 0.85),
+                    ] else
+                      lines(['$title · $place'], scale: 0.85),
+                    const SizedBox(height: 12),
+                  ],
+                  if (learning.showTune && tune.isNotEmpty) ...[
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: ext.container,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(l10n.tune, style: muted),
+                            for (final line in tune)
+                              Text(
+                                line,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: theme.colorScheme.onSurface,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  Text(
+                    reading
+                        ? l10n.learnReadAloud
+                        : hinting
+                        ? l10n.learnSayWithHints
+                        : card.verse > 0
+                        ? l10n.learnSayNext
+                        : l10n.learnSayFirst,
+                    textAlign: TextAlign.center,
+                    style: muted,
+                  ),
+                  const SizedBox(height: 8),
+                  if (showVerse)
+                    KeyedSubtree(
+                      key: const ValueKey('learn_verse'),
+                      child: lines(verse),
+                    ),
+                  if (showHint)
+                    lines([for (final line in verse) firstLettersHint(line)]),
+                  if (split != null) ...[
+                    const SizedBox(height: 16),
+                    Text(
+                      l10n.learnWordsSplit,
+                      textAlign: TextAlign.center,
+                      style: muted,
+                    ),
+                    lines(split[card.verse], scale: 0.85),
+                  ],
+                  if (reading) _meaningButton(l10n, song, english),
+                ],
+              ),
+            ),
+          ),
+        ),
+        SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            child: ContentWidth(
+              maxWidth: _sessionMaxWidth,
+              child: _buttons(l10n, reading: reading, hinting: hinting),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buttons(
+    AppLocalizations l10n, {
+    required bool reading,
+    required bool hinting,
+  }) {
+    Widget row(List<Widget> children) => Row(
+      children: [
+        for (var i = 0; i < children.length; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(child: children[i]),
+        ],
+      ],
+    );
+    const size = Size(48, 52);
+    const padding = EdgeInsets.symmetric(horizontal: 8);
+    Widget label(String text) =>
+        Text(text, textAlign: TextAlign.center, maxLines: 2);
+    Widget filled(String key, String text, VoidCallback onPressed) =>
+        FilledButton(
+          key: ValueKey(key),
+          style: FilledButton.styleFrom(minimumSize: size, padding: padding),
+          onPressed: onPressed,
+          child: label(text),
+        );
+    Widget outlined(String key, String text, VoidCallback? onPressed) =>
+        OutlinedButton(
+          key: ValueKey(key),
+          style: OutlinedButton.styleFrom(minimumSize: size, padding: padding),
+          onPressed: onPressed,
+          child: label(text),
+        );
+    void show() => setState(() => _revealed = true);
+
+    if (reading) {
+      return row([
+        filled(
+          'learn_next',
+          l10n.learnNext,
+          () => setState(() => _stage = _Stage.hints),
+        ),
+      ]);
+    }
+    if (hinting) {
+      return row([
+        if (!_revealed) outlined('learn_show', l10n.learnShow, show),
+        filled(
+          'learn_next',
+          l10n.learnNext,
+          () => setState(() {
+            _stage = _Stage.recall;
+            _revealed = false;
+          }),
+        ),
+      ]);
+    }
+    if (!_revealed) {
+      return row([
+        outlined(
+          'learn_hint',
+          l10n.learnHint,
+          _hinted ? null : () => setState(() => _hinted = true),
+        ),
+        filled('learn_show', l10n.learnShow, show),
+      ]);
+    }
+    return row([
+      outlined('learn_again', l10n.learnAgain, () => _rate(Rating.again)),
+      outlined('learn_hard', l10n.learnHard, () => _rate(Rating.hard)),
+      filled('learn_good', l10n.learnGotIt, () => _rate(Rating.good)),
+    ]);
+  }
+
+  Widget _meaningButton(AppLocalizations l10n, Song song, bool english) {
+    final words = english ? song.englishWords : song.words;
+    final meanings = english ? song.englishMeaningsList : song.meanings;
+    if (words.isEmpty || words.length != meanings.length) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Center(
+        child: TextButton.icon(
+          icon: const Icon(Icons.menu_book_outlined),
+          label: Text(l10n.learnMeaning),
+          onPressed: () => showModalBottomSheet<void>(
+            context: context,
+            isScrollControlled: true,
+            showDragHandle: true,
+            builder: (context) => DraggableScrollableSheet(
+              expand: false,
+              initialChildSize: 0.7,
+              builder: (context, controller) => SingleChildScrollView(
+                controller: controller,
+                child: SongMeaningsCard(
+                  title: l10n.learnMeaning,
+                  words: words,
+                  meanings: meanings,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _finished(AppLocalizations l10n, LearningProvider learning) {
+    final theme = Theme.of(context);
+    final plan = learning.plan(done: _done);
+    final nextOn = plan.nextDueOn;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: ContentWidth(
+          maxWidth: _sessionMaxWidth,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.check_circle_outline,
+                size: 56,
+                color: theme.colorScheme.primary,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                l10n.learnDoneForToday,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleLarge,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.learnSummary(_reviewed, _learned),
+                textAlign: TextAlign.center,
+              ),
+              if (nextOn != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  l10n.learnNextDue(
+                    DateFormat.MMMd(
+                      Localizations.localeOf(context).languageCode,
+                    ).format(parseDateKey(nextOn)),
+                    plan.nextDueCount,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+              const SizedBox(height: 24),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 12,
+                runSpacing: 8,
+                children: [
+                  if (plan.cards.isNotEmpty)
+                    OutlinedButton(
+                      key: const ValueKey('learn_more'),
+                      onPressed: () => setState(() => _load(plan)),
+                      child: Text(l10n.learnReviseMore),
+                    ),
+                  FilledButton(
+                    key: const ValueKey('learn_done'),
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text(l10n.chantDone),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

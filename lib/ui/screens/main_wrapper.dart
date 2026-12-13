@@ -7,7 +7,7 @@ import 'home_screen.dart';
 import 'search_screen.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/adaptive_layout.dart';
-import 'temples_screen.dart';
+import 'learn_screen.dart';
 import 'settings_screen.dart';
 import 'highlights_notes_screen.dart';
 import 'package:app_links/app_links.dart';
@@ -71,7 +71,7 @@ class _MainWrapperState extends State<MainWrapper> {
 
   static const List<Widget> _widgetOptions = <Widget>[
     HomeScreen(),
-    TemplesScreen(),
+    LearnScreen(),
     CategoriesScreen(),
     HighlightsNotesScreen(),
     SettingsScreen(),
@@ -425,11 +425,7 @@ class _MainWrapperState extends State<MainWrapper> {
 
     final destinations = <_Destination>[
       _Destination(Icons.music_note_outlined, Icons.music_note, l10n.songs),
-      _Destination(
-        Icons.temple_hindu_outlined,
-        Icons.temple_hindu,
-        l10n.temples,
-      ),
+      _Destination(Icons.school_outlined, Icons.school, l10n.learn),
       _Destination(Icons.category_outlined, Icons.category, l10n.categories),
       _Destination(
         Icons.library_books_outlined,

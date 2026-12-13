@@ -633,6 +633,318 @@ abstract class AppLocalizations {
   /// **'It also has {count, plural, =1{1 song} other{{count} songs}} you are learning. For each verse, the most recent practice is kept.'**
   String importConfirmationLearning(int count);
 
+  /// No description provided for @learn.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn'**
+  String get learn;
+
+  /// No description provided for @practice.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice'**
+  String get practice;
+
+  /// No description provided for @learnByHeart.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn by heart'**
+  String get learnByHeart;
+
+  /// No description provided for @learnTodayPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'{review} to revise, {fresh} new'**
+  String learnTodayPlan(int review, int fresh);
+
+  /// No description provided for @learnAboutMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'About {minutes} min'**
+  String learnAboutMinutes(int minutes);
+
+  /// No description provided for @learnStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get learnStart;
+
+  /// No description provided for @learnDoneForToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Done for today'**
+  String get learnDoneForToday;
+
+  /// No description provided for @learnNextDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {date}, {count} to revise'**
+  String learnNextDue(String date, int count);
+
+  /// No description provided for @learnNewWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Revise first. New verses wait.'**
+  String get learnNewWait;
+
+  /// No description provided for @learnAllPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'All your songs are paused.'**
+  String get learnAllPaused;
+
+  /// No description provided for @learnMySongs.
+  ///
+  /// In en, this message translates to:
+  /// **'Songs I\'m learning'**
+  String get learnMySongs;
+
+  /// No description provided for @learnAddSong.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a song'**
+  String get learnAddSong;
+
+  /// No description provided for @learnEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a song and learn it a few lines at a time.'**
+  String get learnEmpty;
+
+  /// No description provided for @learnChooseSong.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a song'**
+  String get learnChooseSong;
+
+  /// No description provided for @learnWholeSong.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole song ({count} verses)'**
+  String learnWholeSong(int count);
+
+  /// No description provided for @learnFirstHalf.
+  ///
+  /// In en, this message translates to:
+  /// **'First half (verses {from}–{to})'**
+  String learnFirstHalf(int from, int to);
+
+  /// No description provided for @learnSecondHalf.
+  ///
+  /// In en, this message translates to:
+  /// **'Second half (verses {from}–{to})'**
+  String learnSecondHalf(int from, int to);
+
+  /// No description provided for @learnChosenVerses.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen verses'**
+  String get learnChosenVerses;
+
+  /// No description provided for @learnFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From verse'**
+  String get learnFrom;
+
+  /// No description provided for @learnTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To verse'**
+  String get learnTo;
+
+  /// No description provided for @learnStartLearning.
+  ///
+  /// In en, this message translates to:
+  /// **'Start learning'**
+  String get learnStartLearning;
+
+  /// No description provided for @learnNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'The text of this song is being checked. It cannot be learned yet.'**
+  String get learnNotReady;
+
+  /// No description provided for @learnOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get learnOptions;
+
+  /// No description provided for @learnChangeVerses.
+  ///
+  /// In en, this message translates to:
+  /// **'Change verses'**
+  String get learnChangeVerses;
+
+  /// No description provided for @learnPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get learnPause;
+
+  /// No description provided for @learnResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get learnResume;
+
+  /// No description provided for @learnPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get learnPaused;
+
+  /// No description provided for @learnOpenSong.
+  ///
+  /// In en, this message translates to:
+  /// **'Open song'**
+  String get learnOpenSong;
+
+  /// No description provided for @learnRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get learnRemove;
+
+  /// No description provided for @learnRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop learning this song?'**
+  String get learnRemoveTitle;
+
+  /// No description provided for @learnRemoveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Its practice progress will be deleted.'**
+  String get learnRemoveMessage;
+
+  /// No description provided for @learnProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{started} of {total} verses started · {known} by heart'**
+  String learnProgress(int started, int total, int known);
+
+  /// No description provided for @learnNewPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'New verses a day'**
+  String get learnNewPerDay;
+
+  /// No description provided for @learnVerseOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Verse {number} of {total}'**
+  String learnVerseOf(int number, int total);
+
+  /// No description provided for @learnCardOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{number}/{total}'**
+  String learnCardOf(int number, int total);
+
+  /// No description provided for @learnPreviousEnding.
+  ///
+  /// In en, this message translates to:
+  /// **'End of the previous verse'**
+  String get learnPreviousEnding;
+
+  /// No description provided for @learnSayNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Say the next verse aloud.'**
+  String get learnSayNext;
+
+  /// No description provided for @learnSayFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Say the first verse aloud.'**
+  String get learnSayFirst;
+
+  /// No description provided for @learnReadAloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Read it aloud three times.'**
+  String get learnReadAloud;
+
+  /// No description provided for @learnSayWithHints.
+  ///
+  /// In en, this message translates to:
+  /// **'Say it with the help of the first letters.'**
+  String get learnSayWithHints;
+
+  /// No description provided for @learnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hint'**
+  String get learnHint;
+
+  /// No description provided for @learnShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get learnShow;
+
+  /// No description provided for @learnNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get learnNext;
+
+  /// No description provided for @learnAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Again'**
+  String get learnAgain;
+
+  /// No description provided for @learnHard.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard'**
+  String get learnHard;
+
+  /// No description provided for @learnGotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get learnGotIt;
+
+  /// No description provided for @learnCorrected.
+  ///
+  /// In en, this message translates to:
+  /// **'This verse was corrected in an app update. Check it below.'**
+  String get learnCorrected;
+
+  /// No description provided for @learnWordsSplit.
+  ///
+  /// In en, this message translates to:
+  /// **'Words separated'**
+  String get learnWordsSplit;
+
+  /// No description provided for @learnMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Meaning'**
+  String get learnMeaning;
+
+  /// No description provided for @learnSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{review} revised · {fresh} new'**
+  String learnSummary(int review, int fresh);
+
+  /// No description provided for @learnReviseMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Revise more'**
+  String get learnReviseMore;
+
+  /// No description provided for @learnPractiseIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise in'**
+  String get learnPractiseIn;
+
   /// No description provided for @importResultSuccess.
   ///
   /// In en, this message translates to:

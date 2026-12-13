@@ -50,18 +50,21 @@ void main() {
   });
 
   for (final language in const ['en', 'ta']) {
-    testWidgets('favorites, random and recent share one row, $language', (
+    testWidgets('the four buttons make two rows of two, $language', (
       tester,
     ) async {
       await pumpShell(tester, phonePortrait, language: language);
       final buttons = [
         find.byKey(const ValueKey('home_favorites')),
+        find.byKey(const ValueKey('home_temples')),
         find.byKey(const ValueKey('home_random')),
         find.byKey(const ValueKey('home_recent')),
       ];
       final rects = [for (final b in buttons) tester.getRect(b)];
+      expect(rects[1].top, rects[0].top, reason: 'first row');
+      expect(rects[3].top, rects[2].top, reason: 'second row');
+      expect(rects[2].top, greaterThan(rects[0].bottom));
       for (final r in rects) {
-        expect(r.top, rects.first.top, reason: 'same row');
         expect(
           r.width,
           moreOrLessEquals(rects.first.width),

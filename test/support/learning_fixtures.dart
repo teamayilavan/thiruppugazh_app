@@ -5,6 +5,7 @@ Song learningSong({
   List<String>? lyrics,
   int tuneLength = 2,
   List<String> english = const [],
+  List<String> split = const [],
 }) => Song(
   id: id,
   title: 'பாடல் $id',
@@ -19,4 +20,5 @@ Song learningSong({
   pathavurai: '',
   patham: const [],
   englishLyricsList: english,
+  mayuragiriLyricsSeparatedList: split,
 );

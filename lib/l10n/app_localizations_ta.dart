@@ -308,6 +308,185 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String get learn => 'கற்க';
+
+  @override
+  String get practice => 'பயிற்சி';
+
+  @override
+  String get learnByHeart => 'மனப்பாடம்';
+
+  @override
+  String learnTodayPlan(int review, int fresh) {
+    return '$review மீள்பார்வை, $fresh புதியவை';
+  }
+
+  @override
+  String learnAboutMinutes(int minutes) {
+    return 'சுமார் $minutes நிமிடம்';
+  }
+
+  @override
+  String get learnStart => 'தொடங்கு';
+
+  @override
+  String get learnDoneForToday => 'இன்றைய பயிற்சி நிறைவு';
+
+  @override
+  String learnNextDue(String date, int count) {
+    return 'அடுத்தது: $date, $count மீள்பார்வை';
+  }
+
+  @override
+  String get learnNewWait => 'முதலில் மீள்பார்வை. புதிய அடிகள் பிறகு.';
+
+  @override
+  String get learnAllPaused => 'எல்லாப் பாடல்களும் நிறுத்தத்தில் உள்ளன.';
+
+  @override
+  String get learnMySongs => 'நான் கற்கும் பாடல்கள்';
+
+  @override
+  String get learnAddSong => 'பாடல் சேர்';
+
+  @override
+  String get learnEmpty =>
+      'ஒரு பாடலைத் தேர்ந்தெடுத்து, சில வரிகளாகக் கற்கலாம்.';
+
+  @override
+  String get learnChooseSong => 'பாடலைத் தேர்ந்தெடு';
+
+  @override
+  String learnWholeSong(int count) {
+    return 'முழுப் பாடல் ($count அடிகள்)';
+  }
+
+  @override
+  String learnFirstHalf(int from, int to) {
+    return 'முதல் பாதி (அடி $from–$to)';
+  }
+
+  @override
+  String learnSecondHalf(int from, int to) {
+    return 'இரண்டாம் பாதி (அடி $from–$to)';
+  }
+
+  @override
+  String get learnChosenVerses => 'தேர்ந்தெடுத்த அடிகள்';
+
+  @override
+  String get learnFrom => 'முதல் அடி';
+
+  @override
+  String get learnTo => 'கடைசி அடி';
+
+  @override
+  String get learnStartLearning => 'கற்கத் தொடங்கு';
+
+  @override
+  String get learnNotReady =>
+      'இப்பாடலின் உரை சரிபார்க்கப்படுகிறது. இப்போது கற்க இயலாது.';
+
+  @override
+  String get learnOptions => 'விருப்பங்கள்';
+
+  @override
+  String get learnChangeVerses => 'அடிகளை மாற்று';
+
+  @override
+  String get learnPause => 'நிறுத்தி வை';
+
+  @override
+  String get learnResume => 'தொடர்';
+
+  @override
+  String get learnPaused => 'நிறுத்தத்தில்';
+
+  @override
+  String get learnOpenSong => 'பாடலைத் திற';
+
+  @override
+  String get learnRemove => 'நீக்கு';
+
+  @override
+  String get learnRemoveTitle => 'இப்பாடலைக் கற்பதை நீக்கவா?';
+
+  @override
+  String get learnRemoveMessage => 'இதன் பயிற்சி முன்னேற்றம் அழிக்கப்படும்.';
+
+  @override
+  String learnProgress(int started, int total, int known) {
+    return '$total அடிகளில் $started தொடங்கியது · $known மனப்பாடம்';
+  }
+
+  @override
+  String get learnNewPerDay => 'நாளுக்குப் புதிய அடிகள்';
+
+  @override
+  String learnVerseOf(int number, int total) {
+    return 'அடி $number / $total';
+  }
+
+  @override
+  String learnCardOf(int number, int total) {
+    return '$number/$total';
+  }
+
+  @override
+  String get learnPreviousEnding => 'முந்தைய அடியின் முடிவு';
+
+  @override
+  String get learnSayNext => 'அடுத்த அடியைச் சொல்லிப் பாருங்கள்.';
+
+  @override
+  String get learnSayFirst => 'முதல் அடியைச் சொல்லிப் பாருங்கள்.';
+
+  @override
+  String get learnReadAloud => 'மூன்று முறை உரக்கப் படியுங்கள்.';
+
+  @override
+  String get learnSayWithHints => 'முதல் எழுத்துகளின் துணையுடன் சொல்லுங்கள்.';
+
+  @override
+  String get learnHint => 'உதவி';
+
+  @override
+  String get learnShow => 'காட்டு';
+
+  @override
+  String get learnNext => 'அடுத்து';
+
+  @override
+  String get learnAgain => 'மீண்டும்';
+
+  @override
+  String get learnHard => 'தடுமாற்றம்';
+
+  @override
+  String get learnGotIt => 'சரியாக';
+
+  @override
+  String get learnCorrected =>
+      'செயலி புதுப்பிப்பில் இந்த அடி திருத்தப்பட்டது. கீழே சரிபாருங்கள்.';
+
+  @override
+  String get learnWordsSplit => 'பதம் பிரித்தது';
+
+  @override
+  String get learnMeaning => 'பொருள்';
+
+  @override
+  String learnSummary(int review, int fresh) {
+    return '$review மீள்பார்வை · $fresh புதியவை';
+  }
+
+  @override
+  String get learnReviseMore => 'இன்னும் பயில';
+
+  @override
+  String get learnPractiseIn => 'பயிற்சி எழுத்து';
+
+  @override
   String get importResultSuccess => 'இறக்குமதி வெற்றிகரமாக முடிந்தது';
 
   @override

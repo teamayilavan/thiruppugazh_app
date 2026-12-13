@@ -65,6 +65,7 @@ class LearningProvider with ChangeNotifier {
   int _introducedToday = 0;
   int _newPerDay = defaultNewPerDay;
   bool _showTune = true;
+  bool? _inEnglish;
   bool _loaded = false;
   bool _disposed = false;
   Future<void>? _loading;
@@ -74,6 +75,9 @@ class LearningProvider with ChangeNotifier {
   List<LearningEntry> get entries => List.unmodifiable(_entries);
   int get newVersesPerDay => _newPerDay;
   bool get showTune => _showTune;
+
+  /// The script chosen for practice, or null to follow the lyrics setting.
+  bool? get practiseInEnglish => _inEnglish;
   DateTime get now => _clock();
 
   LearningEntry? entryFor(int songId) {
@@ -117,6 +121,12 @@ class LearningProvider with ChangeNotifier {
           : defaultNewPerDay;
       final tune = prefs.get(AppConstants.learnShowTunePrefsKey);
       _showTune = tune is bool ? tune : true;
+      final script = prefs.get(AppConstants.learnScriptPrefsKey);
+      _inEnglish = script == 'en'
+          ? true
+          : script == 'ta'
+          ? false
+          : null;
 
       final learning = await _store.songs();
       final songs = {
@@ -260,6 +270,16 @@ class LearningProvider with ChangeNotifier {
     _notify();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(AppConstants.learnShowTunePrefsKey, value);
+  }
+
+  Future<void> setPractiseInEnglish(bool value) async {
+    _inEnglish = value;
+    _notify();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      AppConstants.learnScriptPrefsKey,
+      value ? 'en' : 'ta',
+    );
   }
 
   /// Never notify in the middle of a frame.

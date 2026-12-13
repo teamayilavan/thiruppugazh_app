@@ -306,6 +306,184 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get learn => 'Learn';
+
+  @override
+  String get practice => 'Practice';
+
+  @override
+  String get learnByHeart => 'Learn by heart';
+
+  @override
+  String learnTodayPlan(int review, int fresh) {
+    return '$review to revise, $fresh new';
+  }
+
+  @override
+  String learnAboutMinutes(int minutes) {
+    return 'About $minutes min';
+  }
+
+  @override
+  String get learnStart => 'Start';
+
+  @override
+  String get learnDoneForToday => 'Done for today';
+
+  @override
+  String learnNextDue(String date, int count) {
+    return 'Next: $date, $count to revise';
+  }
+
+  @override
+  String get learnNewWait => 'Revise first. New verses wait.';
+
+  @override
+  String get learnAllPaused => 'All your songs are paused.';
+
+  @override
+  String get learnMySongs => 'Songs I\'m learning';
+
+  @override
+  String get learnAddSong => 'Add a song';
+
+  @override
+  String get learnEmpty => 'Choose a song and learn it a few lines at a time.';
+
+  @override
+  String get learnChooseSong => 'Choose a song';
+
+  @override
+  String learnWholeSong(int count) {
+    return 'Whole song ($count verses)';
+  }
+
+  @override
+  String learnFirstHalf(int from, int to) {
+    return 'First half (verses $from–$to)';
+  }
+
+  @override
+  String learnSecondHalf(int from, int to) {
+    return 'Second half (verses $from–$to)';
+  }
+
+  @override
+  String get learnChosenVerses => 'Chosen verses';
+
+  @override
+  String get learnFrom => 'From verse';
+
+  @override
+  String get learnTo => 'To verse';
+
+  @override
+  String get learnStartLearning => 'Start learning';
+
+  @override
+  String get learnNotReady =>
+      'The text of this song is being checked. It cannot be learned yet.';
+
+  @override
+  String get learnOptions => 'Options';
+
+  @override
+  String get learnChangeVerses => 'Change verses';
+
+  @override
+  String get learnPause => 'Pause';
+
+  @override
+  String get learnResume => 'Resume';
+
+  @override
+  String get learnPaused => 'Paused';
+
+  @override
+  String get learnOpenSong => 'Open song';
+
+  @override
+  String get learnRemove => 'Remove';
+
+  @override
+  String get learnRemoveTitle => 'Stop learning this song?';
+
+  @override
+  String get learnRemoveMessage => 'Its practice progress will be deleted.';
+
+  @override
+  String learnProgress(int started, int total, int known) {
+    return '$started of $total verses started · $known by heart';
+  }
+
+  @override
+  String get learnNewPerDay => 'New verses a day';
+
+  @override
+  String learnVerseOf(int number, int total) {
+    return 'Verse $number of $total';
+  }
+
+  @override
+  String learnCardOf(int number, int total) {
+    return '$number/$total';
+  }
+
+  @override
+  String get learnPreviousEnding => 'End of the previous verse';
+
+  @override
+  String get learnSayNext => 'Say the next verse aloud.';
+
+  @override
+  String get learnSayFirst => 'Say the first verse aloud.';
+
+  @override
+  String get learnReadAloud => 'Read it aloud three times.';
+
+  @override
+  String get learnSayWithHints => 'Say it with the help of the first letters.';
+
+  @override
+  String get learnHint => 'Hint';
+
+  @override
+  String get learnShow => 'Show';
+
+  @override
+  String get learnNext => 'Next';
+
+  @override
+  String get learnAgain => 'Again';
+
+  @override
+  String get learnHard => 'Hard';
+
+  @override
+  String get learnGotIt => 'Got it';
+
+  @override
+  String get learnCorrected =>
+      'This verse was corrected in an app update. Check it below.';
+
+  @override
+  String get learnWordsSplit => 'Words separated';
+
+  @override
+  String get learnMeaning => 'Meaning';
+
+  @override
+  String learnSummary(int review, int fresh) {
+    return '$review revised · $fresh new';
+  }
+
+  @override
+  String get learnReviseMore => 'Revise more';
+
+  @override
+  String get learnPractiseIn => 'Practise in';
+
+  @override
   String get importResultSuccess => 'Import completed successfully';
 
   @override

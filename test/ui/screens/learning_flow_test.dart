@@ -1,0 +1,181 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:thiruppugazh/data/models/learning_models.dart';
+import 'package:thiruppugazh/data/models/search_filter.dart';
+import 'package:thiruppugazh/data/models/song_model.dart';
+import 'package:thiruppugazh/l10n/app_localizations.dart';
+import 'package:thiruppugazh/providers/learning_provider.dart';
+import 'package:thiruppugazh/ui/screens/learn_screen.dart';
+import 'package:thiruppugazh/ui/screens/learning_session_screen.dart';
+import 'package:thiruppugazh/ui/screens/main_wrapper.dart';
+import 'package:thiruppugazh/ui/screens/temples_screen.dart';
+import 'package:thiruppugazh/utils/learning_verses.dart';
+import 'package:thiruppugazh/utils/verse_fingerprint.dart';
+
+import '../../support/fake_learning_store.dart';
+import '../../support/fake_song_repo.dart';
+import '../../support/learning_fixtures.dart';
+import '../../support/shell_harness.dart';
+
+/// One Tamil song of eight two-line verses.
+class _Repo extends FakeSongRepo {
+  final Song song = learningSong(
+    lyrics: [for (var i = 1; i <= 16; i++) 'வரி ${'அ' * i}'],
+  );
+
+  @override
+  Future<List<Song>> getSongsByIds(List<int> ids) async => [
+    if (ids.contains(1)) song,
+  ];
+
+  @override
+  Future<List<Song>> searchSongsWithFilter(SearchFilter filter) async => [song];
+}
+
+void main() {
+  AppLocalizations l10n(WidgetTester tester) =>
+      AppLocalizations.of(tester.element(find.byType(MainWrapper, skipOffstage: false)))!;
+
+  LearningProvider provider(WidgetTester tester) =>
+      Provider.of<LearningProvider>(
+        tester.element(find.byType(MainWrapper, skipOffstage: false)),
+        listen: false,
+      );
+
+  Future<void> tap(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.pump();
+    await tester.tap(finder);
+    await settleShell(tester);
+  }
+
+  Future<void> tapKey(WidgetTester tester, String key) =>
+      tap(tester, find.byKey(ValueKey(key)));
+
+  Future<void> openLearn(
+    WidgetTester tester, {
+    Size size = phonePortrait,
+    String language = 'en',
+    ThemeMode themeMode = ThemeMode.light,
+  }) async {
+    await pumpShell(
+      tester,
+      size,
+      repo: _Repo(),
+      language: language,
+      themeMode: themeMode,
+    );
+    await tap(tester, find.text(l10n(tester).learn).last);
+  }
+
+  Future<void> addSong(WidgetTester tester) async {
+    await tapKey(tester, 'learn_add_first');
+    await tester.enterText(find.byType(TextField), 'song');
+    await tester.pump(const Duration(seconds: 1));
+    await settleShell(tester);
+    await tap(tester, find.text('பாடல் 1').last);
+    await tapKey(tester, 'learn_save');
+  }
+
+  testWidgets('add a song and learn its first two verses', (tester) async {
+    await openLearn(tester);
+    await addSong(tester);
+    final strings = l10n(tester);
+    expect(find.text(strings.learnTodayPlan(0, 2)), findsOneWidget);
+
+    await tapKey(tester, 'learn_start');
+    expect(find.byType(LearningSessionScreen), findsOneWidget);
+    for (var verse = 0; verse < 2; verse++) {
+      // Read, then with hints, then from the cue: hidden until Show.
+      expect(find.byKey(const ValueKey('learn_verse')), findsOneWidget);
+      await tapKey(tester, 'learn_next');
+      expect(find.byKey(const ValueKey('learn_verse')), findsNothing);
+      await tapKey(tester, 'learn_next');
+      expect(find.byKey(const ValueKey('learn_verse')), findsNothing);
+      await tapKey(tester, 'learn_show');
+      expect(provider(tester).entryFor(1)!.started, verse);
+      await tapKey(tester, 'learn_good');
+    }
+    expect(find.text(strings.learnSummary(0, 2)), findsOneWidget);
+    await tapKey(tester, 'learn_done');
+    expect(find.text(strings.learnDoneForToday), findsOneWidget);
+  });
+
+  testWidgets('a verse rated Again comes back once, unsaved', (tester) async {
+    final store = FakeLearningStore();
+    await store.addSong(
+      LearningSong(songId: 1, addedAt: DateTime(2026), lastVerse: 0),
+    );
+    await store.saveVerse(
+      VerseProgress(
+        songId: 1,
+        verseIndex: 0,
+        verseHash: verseFingerprint(learningVerses(_Repo().song).first),
+        box: 3,
+        dueOn: '2026-01-01',
+        introducedAt: DateTime(2026),
+      ),
+    );
+    await pumpShell(tester, phonePortrait, repo: _Repo(), learningStore: store);
+    await tap(tester, find.text(l10n(tester).learn).last);
+    await tapKey(tester, 'learn_start');
+
+    await tapKey(tester, 'learn_show');
+    await tapKey(tester, 'learn_again');
+    expect(store.rows[(1, 0)]!.box, 1);
+
+    // It returns with the first letters showing; this answer is practice.
+    await tapKey(tester, 'learn_show');
+    await tapKey(tester, 'learn_good');
+    expect(store.rows[(1, 0)]!.box, 1);
+    expect(find.text(l10n(tester).learnSummary(1, 0)), findsOneWidget);
+  });
+
+  testWidgets('a song can be paused and removed', (tester) async {
+    await openLearn(tester);
+    await addSong(tester);
+    final strings = l10n(tester);
+
+    await tapKey(tester, 'learn_song_1');
+    await tapKey(tester, 'learn_option_pause');
+    expect(find.text(strings.learnAllPaused), findsOneWidget);
+
+    await tapKey(tester, 'learn_song_1');
+    await tapKey(tester, 'learn_option_remove');
+    await tapKey(tester, 'confirm_dialog_action');
+    expect(find.text(strings.learnEmpty), findsOneWidget);
+  });
+
+  for (final mode in const [ThemeMode.light, ThemeMode.dark]) {
+    testWidgets('Tamil fits a small phone, $mode', (tester) async {
+      await openLearn(
+        tester,
+        size: const Size(320, 640),
+        language: 'ta',
+        themeMode: mode,
+      );
+      await addSong(tester);
+      expect(tester.takeException(), isNull);
+      await tapKey(tester, 'learn_start');
+      for (final key in ['learn_next', 'learn_next', 'learn_show']) {
+        await tapKey(tester, key);
+        expect(tester.takeException(), isNull);
+      }
+    });
+  }
+
+  testWidgets('a sideways tablet keeps the Learn tab in its column', (
+    tester,
+  ) async {
+    await openLearn(tester, size: tabletLandscape);
+    expect(find.byType(LearnScreen), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Temples opens from Home', (tester) async {
+    await pumpShell(tester, phonePortrait);
+    await tapKey(tester, 'home_temples');
+    expect(find.byType(TemplesScreen), findsOneWidget);
+  });
+}

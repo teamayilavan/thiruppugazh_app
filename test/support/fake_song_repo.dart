@@ -62,6 +62,12 @@ class FakeSongRepo extends SongRepository {
   }
 
   @override
+  Future<List<Song>> getSongsByIds(List<int> ids) async => [
+    for (final s in testSongs)
+      if (ids.contains(s.id)) s,
+  ];
+
+  @override
   Future<Song?> getAdjacentSong(int id, {required bool next}) async {
     final ordered = next ? testSongs : testSongs.reversed;
     for (final s in ordered) {

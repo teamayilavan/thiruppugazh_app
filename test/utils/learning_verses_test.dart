@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:thiruppugazh/data/models/song_model.dart';
 import 'package:thiruppugazh/utils/learning_verses.dart';
 
 import '../support/learning_fixtures.dart';
@@ -20,6 +21,17 @@ void main() {
       expect(isLearnable(learningSong(id: id)), isFalse, reason: '$id');
     }
     expect(isLearnable(learningSong(lyrics: const [])), isFalse);
+  });
+
+  test('a word-split is shown only when it is of the same text', () {
+    final lyrics = [for (var i = 0; i < 4; i++) 'கைத்தல நிறைகனி அப்பமொ'];
+    final split = [for (var i = 0; i < 4; i++) 'கைத் தல நிறை கனி அப்பமொ'];
+    final other = [for (var i = 0; i < 4; i++) 'முத்தைத் தரு பத்தித் திரு'];
+    Song song(List<String> s) => learningSong(lyrics: lyrics, split: s);
+    expect(trustedWordSplit(song(split)), hasLength(2));
+    expect(trustedWordSplit(song(other)), isNull);
+    expect(trustedWordSplit(song(split.sublist(0, 2))), isNull);
+    expect(trustedWordSplit(song(const [])), isNull);
   });
 
   test('English verses are offered only when they match line for line', () {

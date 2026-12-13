@@ -5,6 +5,8 @@ import 'l10n/app_localizations.dart';
 
 import 'data/database/database_helper.dart';
 import 'data/repositories/song_repository.dart';
+import 'providers/learning_provider.dart';
+import 'data/repositories/learning_store.dart';
 import 'providers/auto_backup_status_provider.dart';
 import 'providers/theme_provider.dart';
 import 'providers/discover_provider.dart';
@@ -40,6 +42,12 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (context) => ReadingStateProvider()),
         ChangeNotifierProvider(create: (context) => KeepScreenOnProvider()),
         ChangeNotifierProvider(create: (context) => DiscoverProvider()),
+        ChangeNotifierProvider(
+          create: (context) => LearningProvider(
+            store: SqliteLearningStore(),
+            songs: repository,
+          ),
+        ),
         ChangeNotifierProvider.value(value: autoBackupStatus),
         ChangeNotifierProvider(
           create: (context) => SongListProvider(repository),

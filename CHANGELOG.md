@@ -4,7 +4,14 @@ Notable changes to this project. Format loosely follows [Keep a Changelog](https
 
 ## [Unreleased]
 
-Groundwork for learning songs by heart (no screens yet). Database version 7 adds two learning tables; backups and Auto Backup include them (backup version unchanged, older backups import as before).
+### Added
+- **Learn by heart.** A new **Learn** tab: choose a song (whole, a half or chosen verses) and learn it a verse at a time: read it, recite it with first letters, then from the end of the previous verse. Verses come back after 1, 3, 7, 14, 30 and 60 days, at most 10 revisions and 2 new verses a day (1 to 4). Practice can be in Tamil or, where it matches, English letters.
+
+### Changed
+- The **Temples** tab is now a button on Home; Home's buttons are two rows of two.
+
+### Data
+For learning by heart: Database version 7 adds two learning tables; backups and Auto Backup include them (backup version unchanged, older backups import as before).
 
 ## [1.9.0+11] — 2026-12-04
 

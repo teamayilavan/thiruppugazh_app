@@ -7,12 +7,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thiruppugazh/constants/app_constants.dart';
+import 'package:thiruppugazh/data/repositories/learning_store.dart';
 import 'package:thiruppugazh/data/repositories/song_repository.dart';
 import 'package:thiruppugazh/l10n/app_localizations.dart';
 import 'package:thiruppugazh/providers/auto_backup_status_provider.dart';
 import 'package:thiruppugazh/providers/discover_provider.dart';
 import 'package:thiruppugazh/providers/keep_screen_on_provider.dart';
 import 'package:thiruppugazh/providers/language_provider.dart';
+import 'package:thiruppugazh/providers/learning_provider.dart';
 import 'package:thiruppugazh/providers/lyrics_font_size_provider.dart';
 import 'package:thiruppugazh/providers/lyrics_language_provider.dart';
 import 'package:thiruppugazh/providers/reading_state_provider.dart';
@@ -22,6 +24,7 @@ import 'package:thiruppugazh/providers/theme_provider.dart';
 import 'package:thiruppugazh/theme/app_theme.dart';
 import 'package:thiruppugazh/ui/screens/main_wrapper.dart';
 
+import 'fake_learning_store.dart';
 import 'fake_song_repo.dart';
 
 /// Window sizes the app is tested at.
@@ -37,6 +40,7 @@ Future<void> pumpShell(
   int? lastSongId,
   ThemeMode themeMode = ThemeMode.light,
   SongRepository? repo,
+  LearningStore? learningStore,
   bool showDiscoverCard = false,
 }) async {
   tester.view.physicalSize = size;
@@ -91,6 +95,12 @@ Future<void> pumpShell(
         ChangeNotifierProvider(create: (_) => ReminderSettingsProvider()),
         ChangeNotifierProvider(create: (_) => KeepScreenOnProvider()),
         ChangeNotifierProvider(create: (_) => DiscoverProvider()),
+        ChangeNotifierProvider(
+          create: (_) => LearningProvider(
+            store: learningStore ?? FakeLearningStore(),
+            songs: songRepo,
+          ),
+        ),
         ChangeNotifierProvider.value(value: reading),
         ChangeNotifierProvider(create: (_) => AutoBackupStatusProvider()),
         ChangeNotifierProvider(create: (_) => SongListProvider(songRepo)),
