@@ -8,17 +8,16 @@ The application follows a standard Flutter navigation pattern using a `BottomNav
 The root widget for the authenticated/main flow. It manages the bottom navigation state and switches between the following tabs:
 
 1.  **Home (`HomeScreen`)** (v2 Calm redesign, 1.9)
-    -   Top to bottom: the hero image (a `SliverAppBar`; once it scrolls away a slim bar with the title and a search button stays pinned), the title, `DiscoverCard`, a search field that opens `SearchScreen`, `TodaysSongCard`, one row of three equal buttons (**Favorites**, **Random song**, **Recent**), then "All songs (N)" (`SongListProvider.totalCount`) and the paginated song list in one grouped card. Pull-to-refresh. No floating buttons.
+    -   Top to bottom: the hero image (a `SliverAppBar`; once it scrolls away a slim bar with the title and a search button stays pinned), the title, `DiscoverCard`, a search field that opens `SearchScreen`, `TodaysSongCard`, two rows of two equal buttons, icon beside label (**Favorites**, **Temples**; **Random song**, **Recent**), then "All songs (N)" (`SongListProvider.totalCount`) and the paginated song list in one grouped card. Pull-to-refresh. No floating buttons.
     -   **Today's Song card**: a deterministic, date-seeded pick — the same song for every install for the whole calendar day, changing at the next local date.
     -   **Random song** opens a uniformly random song chosen DB-wide (`DatabaseHelper.getRandomSong()`), not just from whatever page happens to be loaded.
     -   **Recent** opens a bottom sheet of `ReadingStateProvider.recentSongIds` (up to 6, newest first). A song with a saved chanting position (`chantIndexFor`) shows "Chanting: 3 of 8" and a play button that opens `ChantingScreen` at that verse. This replaced the Continue card (removed in 1.9).
     -   **Favorite hearts**: the list shows a small heart on favorite songs. Home keeps a set of favorite ids from `SongRepository.getFavoriteSongs()` and reloads it whenever the repository notifies, because the paginated `Song` objects are not refreshed when a favorite changes.
     -   **Navigation**: Tapping a song navigates to `SongDetailScreen`.
 
-2.  **Temples (`TemplesScreen`)** (song lists from a temple, a category or Search use the shared `SongRow`; a small heart marks favorites, kept current by `FavoriteIds` (`lib/ui/widgets/favorite_ids.dart`), which reloads the favorite ids whenever `SongRepository` notifies; the Favorites list itself shows none)
-    -   **Arupadai Veedu grid**: a fixed 2×3 grid of the six Arupadai Veedu abodes at the top of the screen, with song counts, as quick shortcuts into each abode's song list.
-    -   Below that, the full alphabetical list of temples derived from song metadata.
-    -   **Navigation**: Tapping a temple (grid or list) navigates to a filtered list of songs for that temple.
+2.  **Learn (`LearnScreen`)** (learning by heart; see below)
+    -   A **Practice** card (today's plan and Start, or "done" with the next due date), **Songs I'm learning** (progress per song; a tap offers Open song, Change verses, Pause/Resume, Remove) with **Add a song** (`ChooseSongScreen`), and **New verses a day** (1 to 4). Later learning features get their own cards here.
+    -   **Start** pushes `LearningSessionScreen` over the whole window (root navigator). A new verse is read, recited from first letters, then recalled from the previous verse's last line; a due verse starts at recall. Ratings are Again, Hard and Got it.
 
 3.  **Categories (`CategoriesScreen`)**
     -   Displays system (Favorites) and user-defined categories.
@@ -34,11 +33,19 @@ The root widget for the authenticated/main flow. It manages the bottom navigatio
     -   **Your data**: Export and Import side by side, plus a read-only "Last automatic backup: …" line (`AutoBackupStatusProvider`; see `docs/automated-backup-plan.md`). **Export** opens `showExportSheet` (`lib/ui/widgets/export_sheet.dart`) with two choices: **Save to a file** (`BackupService.exportToFile`: Android's "Save to" screen through `FilePicker.saveFile`, ACTION_CREATE_DOCUMENT, no storage permission, nothing left in the cache; "Backup saved" only when a file was written) and **Send with another app** (`BackupService.exportBySharing`: the share sheet; no success message, because Android only reports which app was picked; the cache copy is swept by `deleteStaleExports`). Import: `pickAndPreviewBackup` → confirmation dialog with the real file contents → `applyImport`, transactional.
     -   **About**, in this order: Discover features, Credits (`CreditsScreen`), Contact (`ContactScreen`), Privacy Policy, Check for updates, source code on GitHub. Under the card, centred: "Your data stays on your device." and the version line.
 
+### Temples (`TemplesScreen`)
+
+Not a tab: it opens from the Temples button on Home. (Song lists from a temple, a category or Search use the shared `SongRow`; a small heart marks favorites, kept current by `FavoriteIds` (`lib/ui/widgets/favorite_ids.dart`), which reloads the favorite ids whenever `SongRepository` notifies; the Favorites list itself shows none)
+
+-   **Arupadai Veedu grid**: a fixed 2×3 grid of the six Arupadai Veedu abodes at the top of the screen, with song counts, as quick shortcuts into each abode's song list.
+-   Below that, the full alphabetical list of temples derived from song metadata.
+-   **Navigation**: Tapping a temple (grid or list) navigates to a filtered list of songs for that temple.
+
 ### Detail Screens
 
 #### `SongDetailScreen`
 The core view for reading a song (v2 Calm layout, 1.9). One scroll, nothing floating over the lyrics.
--   **App bar**: Back and **Chanting mode** (play icon). The song title appears in the bar once the page title scrolls away.
+-   **App bar**: Back, **Learn by heart** (cap icon, filled once the song is in Learn; `showLearningSheet` chooses the verses) and **Chanting mode** (play icon). The song title appears in the bar once the page title scrolls away.
 -   **Top of the page**: the lyrics script switch (`PillToggle`, `lib/ui/widgets/pill_toggle.dart`, changes the app-wide Lyrics Language setting) and the A− / A+ text-size buttons.
 -   **Scroll**: title, temple and tune, lyrics (text selection creates Highlights), word-separated lyrics, meanings, saved links, then tiles: Add Link, Share Text / Share Link, Search on YouTube / Google, Kaumaram / Mayuragiri pages.
 -   **Bottom bar**: **Favorites**, **Add to Categories**, **Song Note** (pencil; filled when the song has a note), each an icon above a label. Favorites and the note show a soft-green pill when on.
@@ -92,6 +99,7 @@ Displays the privacy policy in Tamil and English.
 -   **Provider Pattern**: Used for state management across the app.
 -   `SongRepository`: Interacts with `DatabaseHelper`.
 -   `SongListProvider`: Manages the list of songs and search filters.
+-   `LearningProvider`: The songs being learned and their verse progress, read through `LearningStore` (SQLite tables `learning_songs` and `verse_progress`, see `docs/database.md`), and three device preferences (new verses a day, show tune, practice script). The rules live in pure services: `learning_scheduler.dart` (revision intervals 1, 3, 7, 14, 30, 60 days), `learning_planner.dart` (today's cards: at most 10 revisions a session and the chosen number of new verses a day) and `verse_reconciler.dart` (keeps progress on the right verse after a lyric correction).
 -   `ThemeProvider`: Manages light/dark mode.
 -   `LanguageProvider`: Manages the app's UI localization (English/Tamil).
 -   `LyricsLanguageProvider`: Manages which language *song content* (lyrics, meanings, tune) displays in — independent of the UI language above; falls back to Tamil for the 7 songs without English content.

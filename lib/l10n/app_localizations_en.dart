@@ -312,6 +312,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get practice => 'Practice';
 
   @override
+  String get learnSaveFailed => 'Couldn\'t save. Please try again.';
+
+  @override
+  String get learnLoadFailed =>
+      'Your learning list couldn\'t be read. Nothing has been removed.';
+
+  @override
   String get learnAdded => 'Added. Practise it from the Learn tab.';
 
   @override
@@ -888,6 +895,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discoverTryIt => 'Try it';
+
+  @override
+  String get discoverLearnBody =>
+      'Learn a song a verse at a time, and revise it over the following days. Add songs in the Learn tab, or with the cap at the top of a song.';
 
   @override
   String get discoverChantingTitle => 'Chanting mode';

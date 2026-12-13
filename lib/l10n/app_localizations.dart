@@ -645,6 +645,18 @@ abstract class AppLocalizations {
   /// **'Practice'**
   String get practice;
 
+  /// No description provided for @learnSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Please try again.'**
+  String get learnSaveFailed;
+
+  /// No description provided for @learnLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your learning list couldn\'t be read. Nothing has been removed.'**
+  String get learnLoadFailed;
+
   /// No description provided for @learnAdded.
   ///
   /// In en, this message translates to:
@@ -1688,6 +1700,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try it'**
   String get discoverTryIt;
+
+  /// No description provided for @discoverLearnBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn a song a verse at a time, and revise it over the following days. Add songs in the Learn tab, or with the cap at the top of a song.'**
+  String get discoverLearnBody;
 
   /// No description provided for @discoverChantingTitle.
   ///

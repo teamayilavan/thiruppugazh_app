@@ -11,6 +11,7 @@ import '../widgets/adaptive_layout.dart';
 import '../widgets/add_to_learning_sheet.dart';
 import '../widgets/card_group.dart';
 import '../widgets/confirm_dialog.dart';
+import '../widgets/error_display_widget.dart';
 import '../widgets/pill_toggle.dart';
 import 'choose_song_screen.dart';
 import 'learning_session_screen.dart';
@@ -69,6 +70,11 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
       appBar: AppBar(title: Text(l10n.learn)),
       body: !learning.isLoaded
           ? const Center(child: CircularProgressIndicator())
+          : learning.loadFailed
+          ? ErrorDisplayWidget(
+              errorMessage: l10n.learnLoadFailed,
+              onRetry: learning.reload,
+            )
           : SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
               child: ContentWidth(

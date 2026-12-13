@@ -127,4 +127,61 @@ void main() {
       );
     }
   });
+
+  VerseProgress row(int index, String hash, {int box = 3, int day = 5}) =>
+      VerseProgress(
+        songId: 1,
+        verseIndex: index,
+        verseHash: hash,
+        box: box,
+        dueOn: '2027-01-20',
+        introducedAt: DateTime(2027, 1, 1),
+        lastReviewedAt: DateTime(2027, 1, day),
+        reviews: 2,
+      );
+
+  Future<List<(int, String, int)>> verses() async => [
+    for (final p in await helper.getVerseProgress())
+      (p.verseIndex, p.verseHash, p.box),
+  ];
+
+  Map<String, dynamic> backupOf(List<VerseProgress> rows) => {
+    ...oldBackup(),
+    'learning_songs': [
+      LearningSong(songId: 1, addedAt: DateTime(2027, 1, 1)).toMap(),
+    ],
+    'verse_progress': [for (final r in rows) r.toMap()],
+  };
+
+  test('an older backup never replaces another verse at that place', () async {
+    await openTestDatabase();
+    await helper.insertLearningSongIfAbsent(
+      LearningSong(songId: 1, addedAt: DateTime(2027, 1, 1)),
+    );
+    // Verse X moved to index 3 after a correction.
+    await helper.saveVerseProgress(row(3, 'f1:aaaaaaaa', day: 2));
+    await service.applyImport(backupOf([row(3, 'f1:bbbbbbbb', day: 9)]));
+    expect(await verses(), [(3, 'f1:aaaaaaaa', 3)]);
+  });
+
+  test('progress follows its text to where the verse is now', () async {
+    await openTestDatabase();
+    await helper.insertLearningSongIfAbsent(
+      LearningSong(songId: 1, addedAt: DateTime(2027, 1, 1)),
+    );
+    await helper.saveVerseProgress(row(3, 'f1:aaaaaaaa', day: 2));
+    // The backup is from before the move, but practised later.
+    await service.applyImport(
+      backupOf([row(2, 'f1:aaaaaaaa', box: 5, day: 9)]),
+    );
+    expect(await verses(), [(3, 'f1:aaaaaaaa', 5)]);
+  });
+
+  test('repeated verses keep their own progress', () async {
+    await openTestDatabase();
+    await service.applyImport(
+      backupOf([row(2, 'f1:cccccccc'), row(5, 'f1:cccccccc', box: 2)]),
+    );
+    expect(await verses(), [(2, 'f1:cccccccc', 3), (5, 'f1:cccccccc', 2)]);
+  });
 }

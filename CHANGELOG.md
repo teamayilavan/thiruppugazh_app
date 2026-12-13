@@ -5,7 +5,7 @@ Notable changes to this project. Format loosely follows [Keep a Changelog](https
 ## [Unreleased]
 
 ### Added
-- **Learn by heart.** A new **Learn** tab (songs can also be added from the song page): choose a song (whole, a half or chosen verses) and learn it a verse at a time: read it, recite it with first letters, then from the end of the previous verse. Verses come back after 1, 3, 7, 14, 30 and 60 days, at most 10 revisions and 2 new verses a day (1 to 4). Practice can be in Tamil or, where it matches, English letters.
+- **Learn by heart.** A new **Learn** tab (songs can also be added from the song page; Discover has a card for it): choose a song (whole, a half or chosen verses) and learn it a verse at a time: read it, recite it with first letters, then from the end of the previous verse. Verses come back after 1, 3, 7, 14, 30 and 60 days, at most 10 revisions a session and 2 new verses a day (1 to 4). Practice can be in Tamil or, where it matches, English letters.
 
 ### Changed
 - The **Temples** tab is now a button on Home; Home's buttons are two rows of two.

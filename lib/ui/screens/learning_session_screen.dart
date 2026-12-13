@@ -11,6 +11,7 @@ import '../../services/learning_planner.dart';
 import '../../services/learning_scheduler.dart';
 import '../../services/screen_awake_service.dart';
 import '../../theme/app_theme.dart';
+import '../../utils/app_logger.dart';
 import '../../utils/learning_verses.dart';
 import '../../utils/local_date.dart';
 import '../../utils/verse_hints.dart';
@@ -53,6 +54,7 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
   bool _hinted = false;
   bool _newRetried = false;
   bool _saving = false;
+  bool _saveFailed = false;
   bool _started = false;
 
   final Set<String> _done = {};
@@ -94,6 +96,7 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
     _stage = _Stage.read;
     _revealed = false;
     _newRetried = false;
+    _saveFailed = false;
     // A verse coming back after Again starts with the hint.
     _hinted = _index < _cards.length && _cards[_index].retry;
   }
@@ -116,25 +119,34 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
     }
 
     _saving = true;
-    if (card.kind == CardKind.newVerse) {
-      await learning.saveNewVerse(card.songId, card.verse);
-      _learned++;
-    } else if (!card.retry) {
-      await learning.saveRating(card.songId, card.verse, rating);
-      _reviewed++;
-      if (rating == Rating.again) {
-        _cards.insert(
-          (_index + 4).clamp(0, _cards.length),
-          _Card(card.songId, card.verse, CardKind.review, retry: true),
-        );
+    if (_saveFailed) setState(() => _saveFailed = false);
+    try {
+      if (card.kind == CardKind.newVerse) {
+        await learning.saveNewVerse(card.songId, card.verse);
+        _learned++;
+      } else if (!card.retry) {
+        await learning.saveRating(card.songId, card.verse, rating);
+        _reviewed++;
+        if (rating == Rating.again) {
+          _cards.insert(
+            (_index + 4).clamp(0, _cards.length),
+            _Card(card.songId, card.verse, CardKind.review, retry: true),
+          );
+        }
       }
+    } catch (e, st) {
+      AppLogger.error('Saving practice failed', error: e, stackTrace: st);
+      // Said above the buttons, so they stay free to try again.
+      if (mounted) setState(() => _saveFailed = true);
+      return;
+    } finally {
+      _saving = false;
     }
     _done.add(card.key);
     if (!mounted) return;
     setState(() {
       _index++;
       _resetCard();
-      _saving = false;
     });
   }
 
@@ -357,7 +369,22 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
             child: ContentWidth(
               maxWidth: _sessionMaxWidth,
-              child: _buttons(l10n, reading: reading, hinting: hinting),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_saveFailed)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        l10n.learnSaveFailed,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: theme.colorScheme.error),
+                      ),
+                    ),
+                  _buttons(l10n, reading: reading, hinting: hinting),
+                ],
+              ),
             ),
           ),
         ),

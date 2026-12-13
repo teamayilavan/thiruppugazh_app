@@ -314,6 +314,13 @@ class AppLocalizationsTa extends AppLocalizations {
   String get practice => 'பயிற்சி';
 
   @override
+  String get learnSaveFailed => 'சேமிக்க முடியவில்லை. மீண்டும் முயலுங்கள்.';
+
+  @override
+  String get learnLoadFailed =>
+      'கற்கும் பட்டியலைப் படிக்க முடியவில்லை. எதுவும் நீக்கப்படவில்லை.';
+
+  @override
   String get learnAdded => 'சேர்க்கப்பட்டது. ‘கற்க’ பகுதியில் பயிலலாம்.';
 
   @override
@@ -908,6 +915,10 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get discoverTryIt => 'முயன்று பார்';
+
+  @override
+  String get discoverLearnBody =>
+      'பாடலை அடி அடியாகக் கற்று, அடுத்த நாட்களில் மீள்பார்வை செய்யலாம். ‘கற்க’ பகுதியிலோ, பாடலின் மேலுள்ள தொப்பிக் குறியிலோ பாடலைச் சேர்க்கலாம்.';
 
   @override
   String get discoverChantingTitle => 'பாராயண முறை';

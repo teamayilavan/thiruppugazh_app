@@ -27,6 +27,7 @@ class _ChooseSongScreenState extends State<ChooseSongScreen> {
   List<Song> _suggested = [];
   List<Song> _results = [];
   String _query = '';
+  String? _searched;
 
   @override
   void initState() {
@@ -72,10 +73,20 @@ class _ChooseSongScreenState extends State<ChooseSongScreen> {
   Future<void> _search() async {
     final query = _query;
     if (query.isEmpty || !mounted) return;
-    final results = await context.read<SongRepository>().searchSongsWithFilter(
-      SearchFilter(query: query),
-    );
-    if (mounted && query == _query) setState(() => _results = results);
+    var results = <Song>[];
+    try {
+      results = await context.read<SongRepository>().searchSongsWithFilter(
+        SearchFilter(query: query),
+      );
+    } catch (e, st) {
+      AppLogger.error('Searching songs failed', error: e, stackTrace: st);
+    }
+    if (mounted && query == _query) {
+      setState(() {
+        _results = results;
+        _searched = query;
+      });
+    }
   }
 
   @override
@@ -102,6 +113,16 @@ class _ChooseSongScreenState extends State<ChooseSongScreen> {
                 ),
               ),
             ),
+            if (songs.isEmpty && (_query.isEmpty || _searched == _query))
+              Padding(
+                padding: const EdgeInsets.all(32),
+                child: Text(
+                  _query.isEmpty
+                      ? l10n.startTypingToSearch
+                      : l10n.noResultsFound,
+                  textAlign: TextAlign.center,
+                ),
+              ),
             Expanded(
               child: ListView.builder(
                 itemCount: songs.length,

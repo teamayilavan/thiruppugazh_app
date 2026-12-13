@@ -34,6 +34,7 @@ class DatabaseHelper {
     _instance._wasRecovered = false;
     _instance._userDataRescued = false;
   }
+
   static const int _dbVersion = AppConstants.dbVersion;
 
   /// True if this run's [_initDatabase] had to (re)copy the database from
@@ -213,7 +214,9 @@ class DatabaseHelper {
       final dir = Directory(dirname(path));
       await for (final entity in dir.list(followLinks: false)) {
         if (entity is File &&
-            basename(entity.path).startsWith('${basename(path)}$_setAsideInfix')) {
+            basename(
+              entity.path,
+            ).startsWith('${basename(path)}$_setAsideInfix')) {
           await _deleteQuietly(entity.path);
         }
       }
@@ -343,11 +346,7 @@ class DatabaseHelper {
     Object? lastError;
     StackTrace? lastStackTrace;
 
-    for (
-      var attempt = 1;
-      attempt <= _copyVerifyMaxAttempts;
-      attempt++
-    ) {
+    for (var attempt = 1; attempt <= _copyVerifyMaxAttempts; attempt++) {
       try {
         AppLogger.info("Creating new copy from asset (attempt $attempt)");
         await Directory(dirname(path)).create(recursive: true);
@@ -457,7 +456,10 @@ class DatabaseHelper {
 
   // --- Highlights Methods ---
 
-  Future<int> addHighlight(Highlight highlight, {DatabaseExecutor? executor}) async {
+  Future<int> addHighlight(
+    Highlight highlight, {
+    DatabaseExecutor? executor,
+  }) async {
     final DatabaseExecutor db = executor ?? await database;
     final rows = await db.insert('highlights', highlight.toMap());
     DatabaseHelper.onMutation?.call();
@@ -651,7 +653,11 @@ class DatabaseHelper {
       try {
         parsed.add(parse(row));
       } on FormatException catch (e, st) {
-        AppLogger.error('Skipping a bad learning row', error: e, stackTrace: st);
+        AppLogger.error(
+          'Skipping a bad learning row',
+          error: e,
+          stackTrace: st,
+        );
       }
     }
     return parsed;
@@ -698,7 +704,11 @@ class DatabaseHelper {
   /// Removes the song from the learning list, and its progress with it.
   Future<void> deleteLearningSong(int songId) async {
     final db = await database;
-    await db.delete('learning_songs', where: 'song_id = ?', whereArgs: [songId]);
+    await db.delete(
+      'learning_songs',
+      where: 'song_id = ?',
+      whereArgs: [songId],
+    );
     DatabaseHelper.onMutation?.call();
   }
 
@@ -729,27 +739,46 @@ class DatabaseHelper {
     DatabaseHelper.onMutation?.call();
   }
 
-  /// Saves an imported row unless the one here was practised as recently.
+  /// Takes a verse's progress from a backup if it was practised later than
+  /// what is here. A verse is known by its text as well as its place, so
+  /// progress that moved after a lyric correction is found where it is now,
+  /// and another verse's progress is never written over. [matchByText] is
+  /// false when the backup holds the same text at more than one place.
   Future<bool> importVerseProgressIfNewer(
     VerseProgress progress, {
     required DatabaseExecutor executor,
+    bool matchByText = true,
   }) async {
-    final rows = await executor.query(
-      'verse_progress',
-      columns: ['last_reviewed_at'],
-      where: 'song_id = ? AND verse_index = ?',
-      whereArgs: [progress.songId, progress.verseIndex],
+    final local = await getVerseProgress(
+      songId: progress.songId,
+      executor: executor,
     );
-    if (rows.isNotEmpty) {
-      final incoming = progress.lastReviewedAt;
-      final local = DateTime.tryParse(
-        rows.first['last_reviewed_at'] as String? ?? '',
-      );
-      if (incoming == null || (local != null && !incoming.isAfter(local))) {
-        return false;
-      }
+    final here = local
+        .where((p) => p.verseIndex == progress.verseIndex)
+        .firstOrNull;
+    final sameText = local
+        .where((p) => p.verseHash == progress.verseHash)
+        .toList();
+    final target = here?.verseHash == progress.verseHash
+        ? here
+        : matchByText && sameText.length == 1
+        ? sameText.single
+        : null;
+
+    if (target == null) {
+      if (here != null) return false;
+      await saveVerseProgress(progress, executor: executor);
+      return true;
     }
-    await saveVerseProgress(progress, executor: executor);
+    final incoming = progress.lastReviewedAt;
+    final reviewed = target.lastReviewedAt;
+    if (incoming == null || (reviewed != null && !incoming.isAfter(reviewed))) {
+      return false;
+    }
+    await saveVerseProgress(
+      progress.copyWith(verseIndex: target.verseIndex),
+      executor: executor,
+    );
     return true;
   }
 
@@ -1116,7 +1145,10 @@ class DatabaseHelper {
     return await db.query('song_categories');
   }
 
-  Future<Category?> getCategoryByName(String name, {DatabaseExecutor? executor}) async {
+  Future<Category?> getCategoryByName(
+    String name, {
+    DatabaseExecutor? executor,
+  }) async {
     final DatabaseExecutor db = executor ?? await database;
     final maps = await db.query(
       'categories',

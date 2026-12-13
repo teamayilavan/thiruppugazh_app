@@ -6,6 +6,7 @@ import '../../theme/app_theme.dart';
 import '../widgets/adaptive_layout.dart';
 import 'categories_screen.dart';
 import 'highlights_notes_screen.dart';
+import 'learn_screen.dart';
 import 'search_screen.dart';
 import 'settings_screen.dart';
 import 'song_list_screen.dart';
@@ -38,6 +39,13 @@ class DiscoverFeature {
 /// Every feature the page can show, in display order. Each one is a real,
 /// shipped feature; add a card here when a release adds one.
 List<DiscoverFeature> discoverFeatures() => [
+  DiscoverFeature(
+    id: 'learn',
+    icon: Icons.school_outlined,
+    title: (l) => l.learnByHeart,
+    description: (l) => l.discoverLearnBody,
+    destination: (_) => const LearnScreen(),
+  ),
   DiscoverFeature(
     id: 'chanting',
     icon: Icons.self_improvement,

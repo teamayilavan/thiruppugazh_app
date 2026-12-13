@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -19,6 +21,23 @@ import '../../support/fake_song_repo.dart';
 import '../../support/learning_fixtures.dart';
 import '../../support/shell_harness.dart';
 
+class _SlowStore extends FakeLearningStore {
+  final Completer<void> gate = Completer<void>();
+  bool failSave = false;
+
+  @override
+  Future<void> addSong(LearningSong song) async {
+    await gate.future;
+    return super.addSong(song);
+  }
+
+  @override
+  Future<void> saveVerse(VerseProgress p) async {
+    if (failSave) throw StateError('disk full');
+    return super.saveVerse(p);
+  }
+}
+
 /// One Tamil song of eight two-line verses.
 class _Repo extends FakeSongRepo {
   final Song song = learningSong(
@@ -35,8 +54,9 @@ class _Repo extends FakeSongRepo {
 }
 
 void main() {
-  AppLocalizations l10n(WidgetTester tester) =>
-      AppLocalizations.of(tester.element(find.byType(MainWrapper, skipOffstage: false)))!;
+  AppLocalizations l10n(WidgetTester tester) => AppLocalizations.of(
+    tester.element(find.byType(MainWrapper, skipOffstage: false)),
+  )!;
 
   LearningProvider provider(WidgetTester tester) =>
       Provider.of<LearningProvider>(
@@ -188,6 +208,50 @@ void main() {
     );
     expect(button.isSelected, isTrue);
     expect(provider(tester).entryFor(1), isNotNull);
+  });
+
+  testWidgets('closing the sheet while it saves keeps the song page', (
+    tester,
+  ) async {
+    final store = _SlowStore();
+    await pumpShell(tester, phonePortrait, repo: _Repo(), learningStore: store);
+    openSong(tester.element(find.byType(MainWrapper)), _Repo().song);
+    await settleShell(tester);
+    await tapKey(tester, 'song_learn_button');
+    await tapKey(tester, 'learn_save');
+    await tester.binding.handlePopRoute();
+    await settleShell(tester);
+    store.gate.complete();
+    await settleShell(tester);
+    expect(find.byKey(const ValueKey('song_learn_button')), findsOneWidget);
+  });
+
+  testWidgets('a rating that cannot be saved can be tried again', (
+    tester,
+  ) async {
+    final store = _SlowStore()..gate.complete();
+    await pumpShell(tester, phonePortrait, repo: _Repo(), learningStore: store);
+    await tap(tester, find.text(l10n(tester).learn).last);
+    await addSong(tester);
+    await tapKey(tester, 'learn_start');
+    await tapKey(tester, 'learn_next');
+    await tapKey(tester, 'learn_next');
+    await tapKey(tester, 'learn_show');
+    final strings = l10n(tester);
+
+    store.failSave = true;
+    await tapKey(tester, 'learn_good');
+    expect(find.text(strings.learnSaveFailed), findsOneWidget);
+
+    store.failSave = false;
+    await tapKey(tester, 'learn_good');
+    expect(store.rows.length, 1);
+  });
+
+  testWidgets('a search with no match says so', (tester) async {
+    await openLearn(tester);
+    await tapKey(tester, 'learn_add_first');
+    expect(find.text(l10n(tester).startTypingToSearch), findsOneWidget);
   });
 
   testWidgets('Temples opens from Home', (tester) async {

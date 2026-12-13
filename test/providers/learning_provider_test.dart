@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thiruppugazh/constants/app_constants.dart';
+import 'package:thiruppugazh/data/models/learning_models.dart';
 import 'package:thiruppugazh/data/models/song_model.dart';
 import 'package:thiruppugazh/providers/learning_provider.dart';
 import 'package:thiruppugazh/services/learning_planner.dart';
@@ -9,6 +10,14 @@ import 'package:thiruppugazh/services/learning_scheduler.dart';
 import '../support/fake_learning_store.dart';
 import '../support/fake_song_repo.dart';
 import '../support/learning_fixtures.dart';
+
+class _BrokenStore extends FakeLearningStore {
+  bool broken = true;
+
+  @override
+  Future<List<LearningSong>> songs() async =>
+      broken ? throw StateError('unreadable') : super.songs();
+}
 
 class _Repo extends FakeSongRepo {
   List<String> lines = [for (var i = 0; i < 16; i++) 'வரி ${'க' * (i + 1)}'];
@@ -45,35 +54,41 @@ void main() {
     now = DateTime(2027, 1, 10, 7);
   });
 
-  test('adding a song offers its first verses; they come due next day', () async {
-    final p = await make();
-    await p.setRange(1, 0, null);
-    expect(p.plan().newOffered, 2);
-    await p.saveNewVerse(1, 0);
-    await p.saveNewVerse(1, 1);
-    expect(p.plan().cards, isEmpty);
-    expect((p.entryFor(1)!.started, p.entryFor(1)!.chosen), (2, 8));
+  test(
+    'adding a song offers its first verses; they come due next day',
+    () async {
+      final p = await make();
+      await p.setRange(1, 0, null);
+      expect(p.plan().newOffered, 2);
+      await p.saveNewVerse(1, 0);
+      await p.saveNewVerse(1, 1);
+      expect(p.plan().cards, isEmpty);
+      expect((p.entryFor(1)!.started, p.entryFor(1)!.chosen), (2, 8));
 
-    now = DateTime(2027, 1, 11, 7);
-    await p.reload();
-    expect(p.plan().dueTotal, 2);
-    await p.saveRating(1, 0, Rating.good);
-    expect(store.rows[(1, 0)]!.box, 2);
-  });
+      now = DateTime(2027, 1, 11, 7);
+      await p.reload();
+      expect(p.plan().dueTotal, 2);
+      await p.saveRating(1, 0, Rating.good);
+      expect(store.rows[(1, 0)]!.box, 2);
+    },
+  );
 
-  test('corrected lyrics are flagged and an inserted verse moves rows', () async {
-    final p = await make();
-    await p.setRange(1, 0, null);
-    await p.saveNewVerse(1, 0);
-    repo.lines = ['புதிய', 'அடி', ...repo.lines];
-    repo.changed();
-    await p.reload();
-    expect(store.rows.keys, [(1, 1)]);
+  test(
+    'corrected lyrics are flagged and an inserted verse moves rows',
+    () async {
+      final p = await make();
+      await p.setRange(1, 0, null);
+      await p.saveNewVerse(1, 0);
+      repo.lines = ['புதிய', 'அடி', ...repo.lines];
+      repo.changed();
+      await p.reload();
+      expect(store.rows.keys, [(1, 1)]);
 
-    repo.lines = [...repo.lines]..[2] = 'மாற்றம்';
-    await p.reload();
-    expect(p.plan().cards.first.kind, CardKind.corrected);
-  });
+      repo.lines = [...repo.lines]..[2] = 'மாற்றம்';
+      await p.reload();
+      expect(p.plan().cards.first.kind, CardKind.corrected);
+    },
+  );
 
   test('pause hides a song, remove forgets it', () async {
     final p = await make();
@@ -93,5 +108,26 @@ void main() {
     await p.setNewVersesPerDay(9);
     expect(p.newVersesPerDay, 4);
     expect((await make()).newVersesPerDay, 4);
+  });
+
+  test('a new day brings new verses without a reload', () async {
+    now = DateTime(2027, 1, 10, 23, 50);
+    final p = await make();
+    await p.setRange(1, 0, null);
+    await p.saveNewVerse(1, 0);
+    await p.saveNewVerse(1, 1);
+    expect(p.plan().newOffered, 0);
+    // Past midnight with the app left open: nothing has been reloaded.
+    now = DateTime(2027, 1, 11, 0, 5);
+    expect(p.plan().newOffered, 2);
+  });
+
+  test('a list that cannot be read is reported, then read on retry', () async {
+    store = _BrokenStore();
+    final p = await make();
+    expect(p.loadFailed, isTrue);
+    (store as _BrokenStore).broken = false;
+    await p.reload();
+    expect(p.loadFailed, isFalse);
   });
 }

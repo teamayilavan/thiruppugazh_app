@@ -12,6 +12,15 @@ has soaked, merge `next` into `main` and tag `v1.9.0`. Small follow-ups (open wo
 whether `scriptures/` stays in this repo) are listed in
 [`docs/redesign-v2-calm-handoff.md`](redesign-v2-calm-handoff.md).
 
+### Learn by heart (built on `feature/learn-and-play`, not released)
+
+A Learn tab with verse-by-verse practice and spaced revision. Plan and owner decisions:
+[`docs/learn-by-heart-plan.md`](learn-by-heart-plan.md). Left before release: the release
+checks in Task 1.17, the owner's wording review
+([`docs/wording-review-learn.md`](wording-review-learn.md)), and the privacy policy.
+
+After it: daily prayer, more ways to learn, a quiz, then stories (same plan, Phases 2 to 5).
+
 ## Exploring
 
 Nothing committed yet. Ideas are kept in `docs/superpowers/notes/` (local) until they are

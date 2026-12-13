@@ -63,6 +63,8 @@ class LearningProvider with ChangeNotifier {
 
   List<LearningEntry> _entries = [];
   int _introducedToday = 0;
+  String? _introducedOn;
+  bool _failed = false;
   int _newPerDay = defaultNewPerDay;
   bool _showTune = true;
   bool? _inEnglish;
@@ -72,6 +74,9 @@ class LearningProvider with ChangeNotifier {
   bool _again = false;
 
   bool get isLoaded => _loaded;
+
+  /// The list could not be read and there is nothing to show from before.
+  bool get loadFailed => _failed && _entries.isEmpty;
   List<LearningEntry> get entries => List.unmodifiable(_entries);
   int get newVersesPerDay => _newPerDay;
   bool get showTune => _showTune;
@@ -88,13 +93,17 @@ class LearningProvider with ChangeNotifier {
   }
 
   /// Today's session, leaving out what [done] (`songId:verse`) has covered.
-  SessionPlan plan({Set<String> done = const {}}) => planSession(
-    songs: [for (final e in _entries) e.state],
-    now: _clock(),
-    newPerDay: _newPerDay,
-    introducedToday: _introducedToday,
-    doneThisSession: done,
-  );
+  SessionPlan plan({Set<String> done = const {}}) {
+    final now = _clock();
+    return planSession(
+      songs: [for (final e in _entries) e.state],
+      now: now,
+      newPerDay: _newPerDay,
+      // Yesterday's count does not hold back a new day.
+      introducedToday: dateKey(now) == _introducedOn ? _introducedToday : 0,
+      doneThisSession: done,
+    );
+  }
 
   /// Reloads from storage. Calls made while loading are folded into one more
   /// pass, so an older read can never finish after a newer one.
@@ -141,17 +150,23 @@ class LearningProvider with ChangeNotifier {
       for (final l in learning) {
         final song = songs[l.songId];
         if (song == null || !isLearnable(song)) continue;
-        final result = reconcileVerses(
-          [
+        // One song's trouble must not hide the others.
+        try {
+          final result = reconcileVerses([
             for (final p in progress)
               if (p.songId == l.songId) p,
-          ],
-          _hashes(song),
-        );
-        results[l.songId] = result;
-        if (result.moves.isNotEmpty) {
-          await _store.moveVerses(l.songId, result.moves);
-          moved = true;
+          ], _hashes(song));
+          results[l.songId] = result;
+          if (result.moves.isNotEmpty) {
+            await _store.moveVerses(l.songId, result.moves);
+            moved = true;
+          }
+        } catch (e, st) {
+          AppLogger.error(
+            'Matching verses failed for song ${l.songId}',
+            error: e,
+            stackTrace: st,
+          );
         }
       }
       if (moved) progress = await _store.progress();
@@ -174,8 +189,12 @@ class LearningProvider with ChangeNotifier {
               ),
             ),
       ];
-      _introducedToday = await _store.countIntroducedOn(dateKey(_clock()));
+      final today = dateKey(_clock());
+      _introducedToday = await _store.countIntroducedOn(today);
+      _introducedOn = today;
+      _failed = false;
     } catch (e, st) {
+      _failed = true;
       AppLogger.error('Loading learning data failed', error: e, stackTrace: st);
     }
     _loaded = true;

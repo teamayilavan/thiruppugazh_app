@@ -8,6 +8,7 @@ import 'package:thiruppugazh/l10n/app_localizations.dart';
 import 'package:thiruppugazh/providers/auto_backup_status_provider.dart';
 import 'package:thiruppugazh/providers/keep_screen_on_provider.dart';
 import 'package:thiruppugazh/providers/language_provider.dart';
+import 'package:thiruppugazh/providers/learning_provider.dart';
 import 'package:thiruppugazh/providers/lyrics_font_size_provider.dart';
 import 'package:thiruppugazh/providers/lyrics_language_provider.dart';
 import 'package:thiruppugazh/providers/reminder_settings_provider.dart';
@@ -15,10 +16,12 @@ import 'package:thiruppugazh/providers/song_list_provider.dart';
 import 'package:thiruppugazh/providers/theme_provider.dart';
 import 'package:thiruppugazh/theme/app_theme.dart';
 import 'package:thiruppugazh/ui/screens/discover_screen.dart';
+import 'package:thiruppugazh/ui/screens/learn_screen.dart';
 import 'package:thiruppugazh/ui/screens/search_screen.dart';
 import 'package:thiruppugazh/ui/screens/settings_screen.dart';
 import 'package:thiruppugazh/ui/screens/song_list_screen.dart';
 
+import '../../support/fake_learning_store.dart';
 import '../../support/fake_song_repo.dart';
 import '../../support/shell_harness.dart';
 
@@ -50,6 +53,10 @@ Future<void> _pump(
         ChangeNotifierProvider(create: (_) => KeepScreenOnProvider()),
         ChangeNotifierProvider(create: (_) => AutoBackupStatusProvider()),
         ChangeNotifierProvider(create: (_) => SongListProvider(repo)),
+        ChangeNotifierProvider(
+          create: (_) =>
+              LearningProvider(store: FakeLearningStore(), songs: repo),
+        ),
       ],
       child: MaterialApp(
         localizationsDelegates: const [
@@ -105,6 +112,13 @@ void main() {
     await tester.tap(_tryItIn('Favorites'));
     await settleShell(tester);
     expect(find.byType(SongListScreen), findsOneWidget);
+  });
+
+  testWidgets('Try it on Learn by heart opens Learn', (tester) async {
+    await _pump(tester, _tallPhone);
+    await tester.tap(_tryItIn('Learn by heart'));
+    await settleShell(tester);
+    expect(find.byType(LearnScreen), findsOneWidget);
   });
 
   testWidgets('Try it on Daily reminder opens Settings', (tester) async {

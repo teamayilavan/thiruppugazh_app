@@ -621,13 +621,27 @@ class BackupService {
       for (final s in await _dbHelper.getLearningSongs(executor: executor))
         s.songId,
     };
+    final incoming = <VerseProgress>[];
+    final texts = <(int, String), int>{};
     for (final row in (map['verse_progress'] as List?) ?? const []) {
       final progress = _tryParse(() => VerseProgress.fromMap(row as Map));
       if (progress == null || !learning.contains(progress.songId)) {
         versesSkipped++;
         continue;
       }
-      await _dbHelper.importVerseProgressIfNewer(progress, executor: executor);
+      incoming.add(progress);
+      texts.update(
+        (progress.songId, progress.verseHash),
+        (n) => n + 1,
+        ifAbsent: () => 1,
+      );
+    }
+    for (final progress in incoming) {
+      await _dbHelper.importVerseProgressIfNewer(
+        progress,
+        executor: executor,
+        matchByText: texts[(progress.songId, progress.verseHash)] == 1,
+      );
       verses++;
     }
     return (

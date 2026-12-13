@@ -38,9 +38,11 @@ bool _enabled(WidgetTester tester, Finder button) =>
 
 Future<void> _openFromList(WidgetTester tester, String title) async {
   // The list sits below the search field and buttons; bring the row into
-  // view first.
+  // view first. Only list rows: on some dates Today's song card shows the
+  // same title.
+  final row = find.widgetWithText(ListTile, title);
   await tester.scrollUntilVisible(
-    find.text(title),
+    row,
     200,
     scrollable: find
         .descendant(
@@ -49,7 +51,7 @@ Future<void> _openFromList(WidgetTester tester, String title) async {
         )
         .first,
   );
-  await tester.tap(find.text(title).first);
+  await tester.tap(row);
   await settleShell(tester);
 }
 
@@ -354,7 +356,18 @@ void main() {
         ),
         matching: find.byType(TextButton),
       );
+      await tester.scrollUntilVisible(
+        tryFavorites,
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(DiscoverScreen),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
       await tester.ensureVisible(tryFavorites);
+      await tester.pump();
       await tester.tap(tryFavorites);
       await settleShell(tester);
       expect(find.byType(SongListScreen), findsOneWidget);

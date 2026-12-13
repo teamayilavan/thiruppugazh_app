@@ -5,6 +5,7 @@ import '../../data/models/song_model.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/learning_provider.dart';
 import '../../providers/lyrics_language_provider.dart';
+import '../../utils/app_logger.dart';
 import '../../utils/learning_verses.dart';
 
 /// Which verses of [song] to learn: the whole song, a half, or a range. Adds
@@ -45,6 +46,7 @@ class _LearningSheetState extends State<_LearningSheet> {
   int _from = 0;
   late int _to = _count - 1;
   bool _saving = false;
+  bool _failed = false;
 
   @override
   void initState() {
@@ -77,12 +79,26 @@ class _LearningSheetState extends State<_LearningSheet> {
       _Choice.custom => (_from, _to),
     };
     final navigator = Navigator.of(context);
-    await context.read<LearningProvider>().setRange(
-      widget.song.id,
-      first,
-      last,
-    );
-    navigator.pop(true);
+    final route = ModalRoute.of(context);
+    try {
+      await context.read<LearningProvider>().setRange(
+        widget.song.id,
+        first,
+        last,
+      );
+    } catch (e, st) {
+      AppLogger.error('Saving the verses failed', error: e, stackTrace: st);
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _failed = true;
+        });
+      }
+      return;
+    }
+    // The sheet may have been closed meanwhile; popping then would close
+    // the page under it.
+    if (route?.isCurrent ?? false) navigator.pop(true);
   }
 
   @override
@@ -165,6 +181,15 @@ class _LearningSheetState extends State<_LearningSheet> {
                 ),
               ),
             const SizedBox(height: 16),
+            if (_failed)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  l10n.learnSaveFailed,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: theme.colorScheme.error),
+                ),
+              ),
             FilledButton(
               key: const ValueKey('learn_save'),
               onPressed: _saving ? null : _save,
