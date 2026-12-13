@@ -9,19 +9,21 @@ import '../../utils/learning_verses.dart';
 
 /// Which verses of [song] to learn: the whole song, a half, or a range. Adds
 /// the song to the learning list, or changes its verses if already there.
-Future<void> showLearningSheet(BuildContext context, Song song) async {
+/// True if the learner saved a choice.
+Future<bool> showLearningSheet(BuildContext context, Song song) async {
   if (!isLearnable(song)) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(AppLocalizations.of(context)!.learnNotReady)),
     );
-    return;
+    return false;
   }
-  await showModalBottomSheet<void>(
+  final saved = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
     builder: (_) => _LearningSheet(song: song),
   );
+  return saved ?? false;
 }
 
 enum _Choice { whole, firstHalf, secondHalf, custom }
@@ -80,7 +82,7 @@ class _LearningSheetState extends State<_LearningSheet> {
       first,
       last,
     );
-    navigator.pop();
+    navigator.pop(true);
   }
 
   @override

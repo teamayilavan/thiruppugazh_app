@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:thiruppugazh/providers/learning_provider.dart';
 import 'package:thiruppugazh/data/models/song_model.dart';
 import 'package:thiruppugazh/data/repositories/song_repository.dart';
 import 'package:thiruppugazh/l10n/app_localizations.dart';
@@ -14,6 +15,7 @@ import 'package:thiruppugazh/theme/app_theme.dart';
 import 'package:thiruppugazh/ui/screens/song_detail_screen.dart';
 
 import '../../support/fake_song_repo.dart';
+import '../../support/fake_learning_store.dart';
 
 Future<void> _pump(
   WidgetTester tester,
@@ -38,6 +40,12 @@ Future<void> _pump(
         ),
         ChangeNotifierProvider(create: (_) => LyricsFontSizeProvider()),
         ChangeNotifierProvider(create: (_) => LyricsLanguageProvider()),
+        ChangeNotifierProvider(
+          create: (_) => LearningProvider(
+            store: FakeLearningStore(),
+            songs: FakeSongRepo(),
+          ),
+        ),
         ChangeNotifierProvider(create: (_) => KeepScreenOnProvider()),
         ChangeNotifierProvider.value(value: reading),
       ],
@@ -116,7 +124,7 @@ void main() {
   });
 
   group('song page bars', () {
-    testWidgets('app bar has only chanting mode; no floating buttons', (
+    testWidgets('app bar has Learn and Chanting only; no floating buttons', (
       tester,
     ) async {
       await _pump(tester, const Size(400, 800));
@@ -131,8 +139,15 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.descendant(of: appBar, matching: find.byType(IconButton)),
+        find.descendant(
+          of: appBar,
+          matching: find.byTooltip(l10n.learnByHeart),
+        ),
         findsOneWidget,
+      );
+      expect(
+        find.descendant(of: appBar, matching: find.byType(IconButton)),
+        findsNWidgets(2),
       );
     });
 

@@ -125,6 +125,7 @@
   },
   "learn": "Learn",
   "practice": "Practice",
+  "learnAdded": "Added. Practise it from the Learn tab.",
   "learnByHeart": "Learn by heart",
   "learnTodayPlan": "{review} to revise, {fresh} new",
   "@learnTodayPlan": {"placeholders": {"review": {"type": "int"}, "fresh": {"type": "int"}}},

@@ -314,6 +314,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get practice => 'பயிற்சி';
 
   @override
+  String get learnAdded => 'சேர்க்கப்பட்டது. ‘கற்க’ பகுதியில் பயிலலாம்.';
+
+  @override
   String get learnByHeart => 'மனப்பாடம்';
 
   @override

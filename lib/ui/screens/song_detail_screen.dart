@@ -7,6 +7,7 @@ import '../../data/models/highlight_model.dart';
 import '../../data/models/note_model.dart';
 import '../../data/models/link_model.dart';
 import '../../data/repositories/song_repository.dart';
+import '../widgets/add_to_learning_sheet.dart';
 import '../widgets/adaptive_layout.dart';
 import '../widgets/add_to_category_dialog.dart';
 import '../widgets/add_link_sheet.dart';
@@ -21,6 +22,7 @@ import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/app_logger.dart';
 import '../../providers/lyrics_language_provider.dart';
+import '../../providers/learning_provider.dart';
 import '../../providers/lyrics_font_size_provider.dart';
 import '../../providers/keep_screen_on_provider.dart';
 import '../../providers/reading_state_provider.dart';
@@ -452,6 +454,33 @@ ${_displayLyricsList.join('\n')}''';
     );
   }
 
+  Future<void> _learnSong() async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final learning = context.read<LearningProvider>();
+    await learning.ready;
+    if (!mounted) return;
+    final isNew = learning.entryFor(widget.song.id) == null;
+    final saved = await showLearningSheet(context, widget.song);
+    if (saved && isNew && mounted) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.learnAdded)));
+    }
+  }
+
+  /// Adds this song to Learn; filled when it is already there.
+  Widget _learnButton(AppLocalizations l10n) {
+    final learning = context.watch<LearningProvider>();
+    final added = learning.entryFor(widget.song.id) != null;
+    return IconButton(
+      key: const ValueKey('song_learn_button'),
+      isSelected: added,
+      icon: const Icon(Icons.school_outlined),
+      selectedIcon: const Icon(Icons.school),
+      tooltip: l10n.learnByHeart,
+      onPressed: _learnSong,
+    );
+  }
+
   void _showCategorySheet() {
     showModalBottomSheet(
       context: context,
@@ -489,6 +518,7 @@ ${_displayLyricsList.join('\n')}''';
           ? Text(_displayTitle, maxLines: 1, overflow: TextOverflow.ellipsis)
           : null,
       actions: [
+        _learnButton(l10n),
         IconButton(
           icon: const Icon(Icons.play_circle_outline),
           tooltip: l10n.chantingMode,
@@ -532,6 +562,7 @@ ${_displayLyricsList.join('\n')}''';
         ],
       ),
       actions: [
+        _learnButton(l10n),
         IconButton(
           icon: const Icon(Icons.play_circle_outline),
           tooltip: l10n.chantingMode,

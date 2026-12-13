@@ -10,6 +10,7 @@ import 'package:thiruppugazh/ui/screens/learn_screen.dart';
 import 'package:thiruppugazh/ui/screens/learning_session_screen.dart';
 import 'package:thiruppugazh/ui/screens/main_wrapper.dart';
 import 'package:thiruppugazh/ui/screens/temples_screen.dart';
+import 'package:thiruppugazh/ui/widgets/adaptive_layout.dart';
 import 'package:thiruppugazh/utils/learning_verses.dart';
 import 'package:thiruppugazh/utils/verse_fingerprint.dart';
 
@@ -171,6 +172,22 @@ void main() {
     await openLearn(tester, size: tabletLandscape);
     expect(find.byType(LearnScreen), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a song can be added from its own page', (tester) async {
+    await pumpShell(tester, phonePortrait, repo: _Repo(), lastSongId: 1);
+    final strings = l10n(tester);
+    openSong(tester.element(find.byType(MainWrapper)), _Repo().song);
+    await settleShell(tester);
+
+    await tapKey(tester, 'song_learn_button');
+    await tapKey(tester, 'learn_save');
+    expect(find.text(strings.learnAdded), findsOneWidget);
+    final button = tester.widget<IconButton>(
+      find.byKey(const ValueKey('song_learn_button')),
+    );
+    expect(button.isSelected, isTrue);
+    expect(provider(tester).entryFor(1), isNotNull);
   });
 
   testWidgets('Temples opens from Home', (tester) async {

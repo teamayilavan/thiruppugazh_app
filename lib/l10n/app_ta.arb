@@ -207,6 +207,7 @@
   "importConfirmationLearning": "நீங்கள் மனப்பாடம் செய்யும் {count, plural, =1{1 பாடலும்} other{{count} பாடல்களும்}} இதில் உள்ளன. ஒவ்வொரு அடிக்கும் மிகச் சமீபத்திய பயிற்சி வைத்துக்கொள்ளப்படும்.",
   "learn": "கற்க",
   "practice": "பயிற்சி",
+  "learnAdded": "சேர்க்கப்பட்டது. ‘கற்க’ பகுதியில் பயிலலாம்.",
   "learnByHeart": "மனப்பாடம்",
   "learnTodayPlan": "{review} மீள்பார்வை, {fresh, plural, =1{1 புதியது} other{{fresh} புதியவை}}",
   "learnAboutMinutes": "சுமார் {minutes} நிமிடம்",

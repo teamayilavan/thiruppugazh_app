@@ -645,6 +645,12 @@ abstract class AppLocalizations {
   /// **'Practice'**
   String get practice;
 
+  /// No description provided for @learnAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added. Practise it from the Learn tab.'**
+  String get learnAdded;
+
   /// No description provided for @learnByHeart.
   ///
   /// In en, this message translates to:

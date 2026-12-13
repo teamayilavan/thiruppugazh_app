@@ -312,6 +312,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get practice => 'Practice';
 
   @override
+  String get learnAdded => 'Added. Practise it from the Learn tab.';
+
+  @override
   String get learnByHeart => 'Learn by heart';
 
   @override
