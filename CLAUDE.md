@@ -1,5 +1,21 @@
 # Thiruppugazh app: working agreements
 
+## RELEASE BLOCKER: no signed build until both fixes are in
+
+**Do not make a signed (release) APK or App Bundle, of any version, until BOTH of these are
+in the code being built.** Owner's decision, 13 December 2026. Debug builds are fine. If
+asked for a signed build while either is missing, say so and do not build it.
+
+The next release is v2 as a whole (learning, daily prayer and both fixes).
+
+1. **Song content fixes in the database. NOT DONE.** The errors and the proposed plan are in
+   `docs/data-audit-2026-12-12.md` on `next` (`git show next:docs/data-audit-2026-12-12.md`).
+   Learning took DB v7, so the data fixes are **v8**, not the v7 that document says.
+2. **Recovery from a damaged database. DONE** on `feature/learn-and-play` (commit `0ac4660`),
+   and only there: `main` and `next` still have the bug. Check the build includes it.
+
+Remove this section only after that release is published.
+
 ## Make intentional changes only
 
 Before editing, creating, or deleting code (`lib/`, `test/`, `assets/`, `android/`,

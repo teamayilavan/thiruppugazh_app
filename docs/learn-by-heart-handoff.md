@@ -1,6 +1,10 @@
 # Learn by heart: handoff (13 December 2026)
 
-Start here to continue the work. Branch: `feature/learn-and-play` (pushed). Nothing is merged
+Start here to continue the work. The next session takes up other features (owner, 13 December
+2026); read the release blocker under "Left before release" first.
+
+Also open from the daily prayer: on a phone, the taller Today card pushes Random song and
+Recent below the first screen (offered to tighten it; not decided). Branch: `feature/learn-and-play` (pushed). Nothing is merged
 into `next` or `main`, and the app version is not bumped.
 
 ## Built
@@ -29,6 +33,11 @@ Practice was checked in Tamil and English, light and dark.
 
 ## Left before release
 
+**RELEASE BLOCKER (owner, 13 December 2026): make no signed build until both the song content
+fixes (DB v8, not done) and the damaged-database recovery fix (`0ac4660`, done on this branch
+only) are in.** v2 is released as a whole; the recovery fix is not ported to `next` on its own.
+See the top of `CLAUDE.md`.
+
 1. Owner's Tamil wording review: [`wording-review-learn.md`](wording-review-learn.md).
 2. On the emulator: the import dialog after the last text fix; the song-page button in Tamil
    and in the tablet reading pane.
@@ -53,7 +62,7 @@ Practice was checked in Tamil and English, light and dark.
 - Behaviour unchanged from 1.9: a file backup carries no settings, and importing replaces the
   notes and highlights of songs that are in the backup.
 
-## Daily prayer (built 13 December 2026, not committed)
+## Daily prayer (built and committed 13 December 2026, not pushed)
 
 Today card on Home, prayer page, all prayers (list and feed) from the Learn tab, and Learn
 these verses. No database change: the prayers are a bundled read-only asset.
@@ -79,8 +88,7 @@ corruption. After the fix the same cut restores from the snapshot, and a readabl
 rescued in full. Desktop tests cannot show the deletion; repeat the emulator check if the
 recovery code changes.
 
-The same code is in `main` and `next`. To ship it before this branch, port it to `next`: the
-two learning tables do not exist there, so it will not cherry-pick cleanly.
+The same code is in `main` and `next`. The owner decided not to port it: it ships with v2.
 
 ## Next feature: daily prayer (original note)
 
