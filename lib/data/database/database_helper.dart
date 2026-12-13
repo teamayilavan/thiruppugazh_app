@@ -247,10 +247,15 @@ class DatabaseHelper {
   /// [oldPath] into the freshly copied [db]. Each table is tried on its own,
   /// so one unreadable table doesn't lose the others. Returns true only if
   /// every table copied cleanly (so the old file can then be deleted).
+  ///
+  /// The old file is read through a connection of its own, never with ATTACH.
+  /// Android deletes the database of a writable connection that meets
+  /// corruption, and on [db] that would be the new one. sqflite's read-only
+  /// connections ignore corruption, so the damaged file is left as it is.
   Future<bool> _rescueUserData(Database db, String oldPath) async {
-    var allOk = true;
+    final Database old;
     try {
-      await db.execute('ATTACH DATABASE ? AS old', [oldPath]);
+      old = await openReadOnlyDatabase(oldPath, singleInstance: false);
     } catch (e, st) {
       AppLogger.error(
         'Could not open the set-aside database for rescue',
@@ -259,51 +264,14 @@ class DatabaseHelper {
       );
       return false;
     }
-    const statements = <String, String>{
-      'categories':
-          'INSERT OR IGNORE INTO main.categories(id, name) '
-          'SELECT id, name FROM old.categories',
-      'song_categories':
-          'INSERT OR IGNORE INTO main.song_categories(song_id, category_id) '
-          'SELECT song_id, category_id FROM old.song_categories '
-          'WHERE song_id IN (SELECT id FROM main.songs) '
-          'AND category_id IN (SELECT id FROM main.categories)',
-      'notes':
-          'INSERT INTO main.notes(song_id, content, created_at, updated_at) '
-          'SELECT song_id, content, created_at, updated_at FROM old.notes '
-          'WHERE song_id IN (SELECT id FROM main.songs)',
-      'highlights':
-          'INSERT INTO main.highlights'
-          '(song_id, verse_index, text_content, created_at) '
-          'SELECT song_id, verse_index, text_content, created_at '
-          'FROM old.highlights WHERE song_id IN (SELECT id FROM main.songs)',
-      'links':
-          'INSERT INTO main.links(song_id, url, title, created_at) '
-          'SELECT song_id, url, title, created_at FROM old.links '
-          'WHERE song_id IN (SELECT id FROM main.songs)',
-      // The learning song first: its verses refer to it.
-      'learning_songs':
-          'INSERT OR IGNORE INTO main.learning_songs'
-          '(song_id, added_at, first_verse, last_verse, paused) '
-          'SELECT song_id, added_at, first_verse, last_verse, paused '
-          'FROM old.learning_songs WHERE song_id IN (SELECT id FROM main.songs)',
-      'verse_progress':
-          'INSERT OR IGNORE INTO main.verse_progress'
-          '(song_id, verse_index, verse_hash, box, due_on, introduced_at, '
-          'last_reviewed_at, reviews, lapses) '
-          'SELECT song_id, verse_index, verse_hash, box, due_on, introduced_at, '
-          'last_reviewed_at, reviews, lapses FROM old.verse_progress '
-          'WHERE song_id IN (SELECT song_id FROM main.learning_songs)',
-      'favorites':
-          'UPDATE main.songs SET is_favorite = 1 WHERE id IN '
-          '(SELECT id FROM old.songs WHERE is_favorite = 1)',
-    };
+
+    var allOk = true;
     // Which tables the old file actually has: a database from before a table
     // existed (e.g. links, added in v6) is not a failure, just nothing to copy.
     final oldTables = <String>{};
     try {
-      final rows = await db.rawQuery(
-        "SELECT name FROM old.sqlite_master WHERE type = 'table'",
+      final rows = await old.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'table'",
       );
       oldTables.addAll(rows.map((r) => r['name'] as String));
     } catch (e, st) {
@@ -314,24 +282,132 @@ class DatabaseHelper {
         stackTrace: st,
       );
     }
-    for (final entry in statements.entries) {
-      final table = entry.key == 'favorites' ? 'songs' : entry.key;
-      if (oldTables.isNotEmpty && !oldTables.contains(table)) continue;
+
+    Future<void> rescue(
+      String what,
+      String table,
+      Future<void> Function() copy,
+    ) async {
+      if (oldTables.isNotEmpty && !oldTables.contains(table)) return;
       try {
-        await db.execute(entry.value);
+        await copy();
       } catch (e, st) {
         allOk = false;
         AppLogger.error(
-          'Rescuing ${entry.key} from the set-aside database failed',
+          'Rescuing $what from the set-aside database failed',
           error: e,
           stackTrace: st,
         );
       }
     }
+
+    Future<Set<Object?>> idsIn(String table, String column) async => {
+      for (final row in await db.query(table, columns: [column])) row[column],
+    };
+
+    // Copies [columns] of every row [keep] accepts, all or none.
+    Future<void> copyRows(
+      String table,
+      List<String> columns, {
+      Future<bool Function(Map<String, Object?> row)> Function()? keep,
+      ConflictAlgorithm? onConflict,
+    }) => rescue(table, table, () async {
+      final rows = await old.query(table, columns: columns);
+      final wanted = await keep?.call();
+      await db.transaction((txn) async {
+        for (final row in rows) {
+          if (wanted != null && !wanted(row)) continue;
+          await txn.insert(table, row, conflictAlgorithm: onConflict);
+        }
+      });
+    });
+
+    // Rows about a song or category the new database doesn't have are dropped.
+    Future<bool Function(Map<String, Object?>)> knownSong() async {
+      final songs = await idsIn('songs', 'id');
+      return (row) => songs.contains(row['song_id']);
+    }
+
+    await copyRows('categories', [
+      'id',
+      'name',
+    ], onConflict: ConflictAlgorithm.ignore);
+    await copyRows(
+      'song_categories',
+      ['song_id', 'category_id'],
+      keep: () async {
+        final song = await knownSong();
+        final categories = await idsIn('categories', 'id');
+        return (row) => song(row) && categories.contains(row['category_id']);
+      },
+      onConflict: ConflictAlgorithm.ignore,
+    );
+    await copyRows('notes', [
+      'song_id',
+      'content',
+      'created_at',
+      'updated_at',
+    ], keep: knownSong);
+    await copyRows('highlights', [
+      'song_id',
+      'verse_index',
+      'text_content',
+      'created_at',
+    ], keep: knownSong);
+    await copyRows('links', [
+      'song_id',
+      'url',
+      'title',
+      'created_at',
+    ], keep: knownSong);
+    // The learning song first: its verses refer to it.
+    await copyRows(
+      'learning_songs',
+      ['song_id', 'added_at', 'first_verse', 'last_verse', 'paused'],
+      keep: knownSong,
+      onConflict: ConflictAlgorithm.ignore,
+    );
+    await copyRows(
+      'verse_progress',
+      [
+        'song_id',
+        'verse_index',
+        'verse_hash',
+        'box',
+        'due_on',
+        'introduced_at',
+        'last_reviewed_at',
+        'reviews',
+        'lapses',
+      ],
+      keep: () async {
+        final learning = await idsIn('learning_songs', 'song_id');
+        return (row) => learning.contains(row['song_id']);
+      },
+      onConflict: ConflictAlgorithm.ignore,
+    );
+    await rescue('favorites', 'songs', () async {
+      final rows = await old.query(
+        'songs',
+        columns: ['id'],
+        where: 'is_favorite = 1',
+      );
+      await db.transaction((txn) async {
+        for (final row in rows) {
+          await txn.update(
+            'songs',
+            {'is_favorite': 1},
+            where: 'id = ?',
+            whereArgs: [row['id']],
+          );
+        }
+      });
+    });
+
     try {
-      await db.execute('DETACH DATABASE old');
+      await old.close();
     } catch (_) {
-      allOk = false;
+      // The rows are already across; a failed close loses nothing.
     }
     return allOk;
   }
@@ -437,6 +513,12 @@ class DatabaseHelper {
       return false;
     }
   }
+
+  /// The rescue on its own: favorites cannot be reached through startup in a
+  /// test, as a database with songs in it counts as usable.
+  @visibleForTesting
+  Future<bool> rescueUserData(Database db, String oldPath) =>
+      _rescueUserData(db, oldPath);
 
   /// Kept on the helper for tests; see [DatabaseSchema.migrateToV5].
   @visibleForTesting

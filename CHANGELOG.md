@@ -12,6 +12,9 @@ Notable changes to this project. Format loosely follows [Keep a Changelog](https
 - The **Temples** tab is now a button on Home; Home's buttons are two rows of two.
 - The privacy policy mentions the songs you are learning and your progress (13 December 2026).
 
+### Fixed
+- Recovering from a damaged database no longer deletes the new copy. The old file was attached to the app's own connection, so Android, meeting the damage there, wiped the fresh database: no songs until a restart, and the automatic restore of favorites, notes and learning was lost. It is now read through a read-only connection of its own. Also in 1.8.0 and 1.9.0.
+
 ### Data
 For learning by heart: Database version 7 adds two learning tables; backups and Auto Backup include them (backup version unchanged, older backups import as before).
 

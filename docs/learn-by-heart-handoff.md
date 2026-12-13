@@ -68,13 +68,19 @@ these verses. No database change: the prayers are a bundled read-only asset.
   tablet and landscape on a device, TalkBack, a release build.
 - Left: owner's Tamil wording review of the new strings; the meanings' source credit.
 
-### Found while testing: recovery from a corrupt database
+### Fixed while testing: recovery from a corrupt database
 
-Not caused by this work; the same code is on `main`. A truncated database on the emulator was
-set aside and re-copied, but the rescue's `ATTACH DATABASE` on the corrupt file made Android
-report corruption on the **new** database and delete it. The app showed no songs until it was
-restarted. The auto-restore marker had been written by then, so the next launch did not
-restore from the snapshot. Not reproduced in a unit test (desktop SQLite has no such handler).
+`_rescueUserData` attached the set-aside file to the new database's connection. On Android,
+corruption met there deletes that connection's database, the new one. Reproduced on the
+emulator by cutting the database to 8 MiB (`run-as ... truncate -s 8388608`): no songs, the
+auto-restore failed and was marked as attempted, and the learning list was gone after a
+restart. It now reads the old file through sqflite's read-only connection, which ignores
+corruption. After the fix the same cut restores from the snapshot, and a readable old file is
+rescued in full. Desktop tests cannot show the deletion; repeat the emulator check if the
+recovery code changes.
+
+The same code is in `main` and `next`. To ship it before this branch, port it to `next`: the
+two learning tables do not exist there, so it will not cherry-pick cleanly.
 
 ## Next feature: daily prayer (original note)
 
