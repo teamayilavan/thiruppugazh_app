@@ -53,7 +53,30 @@ Practice was checked in Tamil and English, light and dark.
 - Behaviour unchanged from 1.9: a file backup carries no settings, and importing replaces the
   notes and highlights of songs that are in the backup.
 
-## Next feature: daily prayer
+## Daily prayer (built 13 December 2026, not committed)
+
+Today card on Home, prayer page, all prayers (list and feed) from the Learn tab, and Learn
+these verses. No database change: the prayers are a bundled read-only asset.
+
+- **Master data:** `scriptures/prayers/prayers_v2.json`, a copy of the file in the
+  `thiruppugazh_venduthalgal` project (owner's decision). After editing the master there,
+  copy it here and run `python scripts/build_prayers.py`.
+- 425 prayers: 1329 and 1337 are left out. Nine use the word splits in
+  `word-splits-pending-review.json`, which no expert has checked.
+- Checked: `flutter analyze`, `flutter test`, the script tests, and a debug build on the
+  emulator in Tamil (Home dark; prayer page light; adding to learning). Not checked: English,
+  tablet and landscape on a device, TalkBack, a release build.
+- Left: owner's Tamil wording review of the new strings; the meanings' source credit.
+
+### Found while testing: recovery from a corrupt database
+
+Not caused by this work; the same code is on `main`. A truncated database on the emulator was
+set aside and re-copied, but the rescue's `ATTACH DATABASE` on the corrupt file made Android
+report corruption on the **new** database and delete it. The app showed no songs until it was
+restarted. The auto-restore marker had been written by then, so the next launch did not
+restore from the snapshot. Not reproduced in a unit test (desktop SQLite has no such handler).
+
+## Next feature: daily prayer (original note)
 
 Phase 2 in [`learn-by-heart-plan.md`](learn-by-heart-plan.md). Before starting, the owner
 decides which copy of the prayer data is the master (this repo's `scriptures/prayers/`, the

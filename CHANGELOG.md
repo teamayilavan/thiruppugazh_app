@@ -5,6 +5,7 @@ Notable changes to this project. Format loosely follows [Keep a Changelog](https
 ## [Unreleased]
 
 ### Added
+- **Daily prayer.** Home's card for today now holds a prayer from the songs as well as today's song. Its page marks the asking word and gives the meaning, with **Open song** and **Learn these verses**. The Learn tab opens all 425 prayers, as a list in song order or as a feed in a new order each visit. Tamil only. The prayers ship inside the app (`assets/prayers.json`, built by `scripts/build_prayers.py`); no database, backup or setting change.
 - **Learn by heart.** A new **Learn** tab (songs can also be added from the song page; Discover has a card for it): choose a song (whole, a half or chosen verses) and learn it a verse at a time: read it, recite it with first letters, then from the end of the previous verse. Verses come back after 1, 3, 7, 14, 30 and 60 days, at most 10 revisions a session and 2 new verses a day (1 to 4). Practice can be in Tamil or, where it matches, English letters.
 
 ### Changed
