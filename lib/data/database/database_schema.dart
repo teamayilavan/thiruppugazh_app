@@ -105,6 +105,7 @@ class DatabaseSchema {
 
     // 6b. Create Links table
     await createLinksTable(db);
+    await createLearningTables(db);
 
     // 7. Populate Temples Table
     // We only want to populate if it's empty to avoid re-calculating on every open/upgrade unnecessarily,
@@ -196,6 +197,55 @@ class DatabaseSchema {
       CREATE INDEX IF NOT EXISTS idx_notes_song_id
       ON notes(song_id)
     ''');
+  }
+
+  /// The user-owned learning tables. Progress hangs off the learning song, so
+  /// removing a song from the list removes its verses with it.
+  static Future<void> createLearningTables(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS learning_songs(
+        song_id     INTEGER PRIMARY KEY,
+        added_at    TEXT    NOT NULL,
+        first_verse INTEGER NOT NULL DEFAULT 0,
+        last_verse  INTEGER,
+        paused      INTEGER NOT NULL DEFAULT 0,
+        FOREIGN KEY(song_id) REFERENCES songs(id) ON DELETE CASCADE
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS verse_progress(
+        song_id          INTEGER NOT NULL,
+        verse_index      INTEGER NOT NULL,
+        verse_hash       TEXT    NOT NULL,
+        box              INTEGER NOT NULL,
+        due_on           TEXT    NOT NULL,
+        introduced_at    TEXT    NOT NULL,
+        last_reviewed_at TEXT,
+        reviews          INTEGER NOT NULL DEFAULT 0,
+        lapses           INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY(song_id, verse_index),
+        FOREIGN KEY(song_id) REFERENCES learning_songs(song_id)
+          ON DELETE CASCADE
+      )
+    ''');
+    await db.execute('''
+      CREATE INDEX IF NOT EXISTS idx_verse_progress_due
+      ON verse_progress(due_on)
+    ''');
+  }
+
+  /// v7: adds the learning tables. Purely additive, idempotent and non-fatal.
+  static Future<void> migrateToV7(Database db) async {
+    AppLogger.info('Running v7 migration: adding learning tables');
+    try {
+      await createLearningTables(db);
+    } catch (e, st) {
+      AppLogger.error(
+        'v7 migration: failed to create learning tables',
+        error: e,
+        stackTrace: st,
+      );
+    }
   }
 
   static Future<void> createLinksTable(DatabaseExecutor db) async {

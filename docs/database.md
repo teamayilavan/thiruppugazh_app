@@ -2,7 +2,7 @@
 
 The application uses SQLite via the `sqflite` package. The database file `thiruppugazh.db` is pre-populated and bundled as an asset, then copied to the device on first launch.
 
-**Current version:** 6 (adds the user-owned `links` table; v5 was data-only: fixed mis-parsed songs 1328 and 1338, restored songs 1–6)
+**Current version:** 7 (adds the user-owned learning tables; 6 added the `links` table; v5 was data-only: fixed mis-parsed songs 1328 and 1338, restored songs 1–6)
 
 ---
 
@@ -144,6 +144,12 @@ Web links a user attached to a song (a video, a discourse, a shared post). Many 
 
 ---
 
+### `learning_songs` and `verse_progress`
+
+User data for learning by heart. `learning_songs` is the "songs I'm learning" list: `song_id` (key), `added_at`, `first_verse`, `last_verse` (0-based, inclusive; NULL = to the end), `paused`. `verse_progress` holds one row per learned verse: `song_id`, `verse_index` (key with `song_id`), `verse_hash`, `box` (1 to 6), `due_on` (`YYYY-MM-DD`, local), `introduced_at`, `last_reviewed_at`, `reviews`, `lapses`. It references `learning_songs`, so removing a song from the list removes its progress (`idx_verse_progress_due` on `due_on`).
+
+`verse_progress.verse_index` is a **verse** index into the song's Tamil lyrics grouped by `splitIntoVerses`. (`highlights.verse_index` is in fact a line index into the lyrics shown.) `verse_hash` fingerprints the verse's Tamil letters, so a later correction to the lyrics is noticed and progress is never moved onto different text silently. Never write `learning_songs` with `INSERT OR REPLACE`: it would cascade-delete the progress.
+
 ## Indexes
 
 | Index | Table | Column | Purpose |
@@ -166,10 +172,11 @@ Web links a user attached to a song (a video, a discourse, a shared post). Many 
 | 4 | Added `mayuragiri_lyrics_separated`/`mayuragiri_english_lyrics_separated` to `songs`; populated via `assets/mayuragiri_data.json` migration asset |
 | 5 | Data-only fix: `UPDATE`s songs 1328 and 1338 from `assets/song_fixes_v5.json` (`migrateToV5`). Touches only `lyrics`, `tune`, `tune_list`, `lyrics_list`, `pathavurai`, `search_content`, `mayuragiri_lyrics_separated` — never `is_favorite`, and never delete/replace (notes, highlights and category links cascade-delete with the song row). Also re-inserts songs 1–6 (`assets/song_restore_v5.json`, `INSERT OR IGNORE`, never overwriting an existing row, `is_favorite` always 0) and refreshes their temples' `song_count`. Fresh installs get the same rows from the rebuilt bundled DB. |
 | 6 | Added the `links` table and `idx_links_song_id` (`migrateToV6`). Purely additive, idempotent, and non-fatal; existing data is untouched. Fresh installs create it in `onCreate`. |
+| 7 | Added `learning_songs`, `verse_progress` and `idx_verse_progress_due` (`migrateToV7`). Purely additive, idempotent and non-fatal, and re-ensured on every open. Fresh installs create them in `onCreate`. |
 
 ### Recovery of an unusable database file
 
-On open, a file that is not a valid songs database (corrupt, or no songs) is **not deleted**. It is renamed to `thiruppugazh.db.corrupt-<timestamp>`, a fresh copy of the bundled database is put in place, and the user's own tables (`categories`, `song_categories`, `notes`, `highlights`, `links`, and `is_favorite`) are copied back from the old file table by table (`ATTACH`, best effort). If every table copied cleanly the old file is deleted; otherwise it is kept (one at most). `DatabaseHelper.wasRecovered` is then true, which lets the Auto Backup restore run again even if its one-shot marker already exists. No schema change.
+On open, a file that is not a valid songs database (corrupt, or no songs) is **not deleted**. It is renamed to `thiruppugazh.db.corrupt-<timestamp>`, a fresh copy of the bundled database is put in place, and the user's own tables (`categories`, `song_categories`, `notes`, `highlights`, `links`, `learning_songs`, `verse_progress`, and `is_favorite`) are copied back from the old file table by table (`ATTACH`, best effort). If every table copied cleanly the old file is deleted; otherwise it is kept (one at most). `DatabaseHelper.wasRecovered` is then true, which lets the Auto Backup restore run again even if its one-shot marker already exists. No schema change.
 
 ---
 

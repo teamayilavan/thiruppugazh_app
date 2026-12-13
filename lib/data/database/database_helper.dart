@@ -10,6 +10,7 @@ import '../models/search_filter.dart';
 import '../models/highlight_model.dart';
 import '../models/note_model.dart';
 import '../models/link_model.dart';
+import '../models/learning_models.dart';
 import '../../utils/app_logger.dart';
 import '../../constants/app_constants.dart';
 import 'database_schema.dart';
@@ -158,6 +159,9 @@ class DatabaseHelper {
         if (oldVersion < 6) {
           await DatabaseSchema.migrateToV6(db);
         }
+        if (oldVersion < 7) {
+          await DatabaseSchema.migrateToV7(db);
+        }
       },
       onOpen: (db) async {
         // Safety net for the v6 migration, which is deliberately non-fatal:
@@ -170,6 +174,16 @@ class DatabaseHelper {
         } catch (e, st) {
           AppLogger.error(
             'Could not ensure the links table on open',
+            error: e,
+            stackTrace: st,
+          );
+        }
+        // The same safety net for the v7 learning tables.
+        try {
+          await DatabaseSchema.createLearningTables(db);
+        } catch (e, st) {
+          AppLogger.error(
+            'Could not ensure the learning tables on open',
             error: e,
             stackTrace: st,
           );
@@ -264,6 +278,19 @@ class DatabaseHelper {
           'INSERT INTO main.links(song_id, url, title, created_at) '
           'SELECT song_id, url, title, created_at FROM old.links '
           'WHERE song_id IN (SELECT id FROM main.songs)',
+      // The learning song first: its verses refer to it.
+      'learning_songs':
+          'INSERT OR IGNORE INTO main.learning_songs'
+          '(song_id, added_at, first_verse, last_verse, paused) '
+          'SELECT song_id, added_at, first_verse, last_verse, paused '
+          'FROM old.learning_songs WHERE song_id IN (SELECT id FROM main.songs)',
+      'verse_progress':
+          'INSERT OR IGNORE INTO main.verse_progress'
+          '(song_id, verse_index, verse_hash, box, due_on, introduced_at, '
+          'last_reviewed_at, reviews, lapses) '
+          'SELECT song_id, verse_index, verse_hash, box, due_on, introduced_at, '
+          'last_reviewed_at, reviews, lapses FROM old.verse_progress '
+          'WHERE song_id IN (SELECT song_id FROM main.learning_songs)',
       'favorites':
           'UPDATE main.songs SET is_favorite = 1 WHERE id IN '
           '(SELECT id FROM old.songs WHERE is_favorite = 1)',
@@ -611,6 +638,158 @@ class DatabaseHelper {
   }
 
   // --- Query Methods ---
+
+  // ---- Learning by heart ----
+
+  /// Rows that cannot be trusted are left out rather than failing the list.
+  List<T> _parsedRows<T>(
+    List<Map<String, Object?>> rows,
+    T Function(Map<String, Object?>) parse,
+  ) {
+    final parsed = <T>[];
+    for (final row in rows) {
+      try {
+        parsed.add(parse(row));
+      } on FormatException catch (e, st) {
+        AppLogger.error('Skipping a bad learning row', error: e, stackTrace: st);
+      }
+    }
+    return parsed;
+  }
+
+  Future<List<LearningSong>> getLearningSongs({
+    DatabaseExecutor? executor,
+  }) async {
+    final db = executor ?? await database;
+    final rows = await db.query('learning_songs', orderBy: 'added_at, song_id');
+    return _parsedRows(rows, LearningSong.fromMap);
+  }
+
+  /// Returns false, changing nothing, when the song is already being learned.
+  /// Never insert with replace: that would cascade-delete its progress.
+  Future<bool> insertLearningSongIfAbsent(
+    LearningSong song, {
+    DatabaseExecutor? executor,
+  }) async {
+    final db = executor ?? await database;
+    final existing = await db.query(
+      'learning_songs',
+      columns: ['song_id'],
+      where: 'song_id = ?',
+      whereArgs: [song.songId],
+    );
+    if (existing.isNotEmpty) return false;
+    await db.insert('learning_songs', song.toMap());
+    DatabaseHelper.onMutation?.call();
+    return true;
+  }
+
+  Future<void> updateLearningSong(LearningSong song) async {
+    final db = await database;
+    await db.update(
+      'learning_songs',
+      song.toMap(),
+      where: 'song_id = ?',
+      whereArgs: [song.songId],
+    );
+    DatabaseHelper.onMutation?.call();
+  }
+
+  /// Removes the song from the learning list, and its progress with it.
+  Future<void> deleteLearningSong(int songId) async {
+    final db = await database;
+    await db.delete('learning_songs', where: 'song_id = ?', whereArgs: [songId]);
+    DatabaseHelper.onMutation?.call();
+  }
+
+  Future<List<VerseProgress>> getVerseProgress({
+    int? songId,
+    DatabaseExecutor? executor,
+  }) async {
+    final db = executor ?? await database;
+    final rows = await db.query(
+      'verse_progress',
+      where: songId == null ? null : 'song_id = ?',
+      whereArgs: songId == null ? null : [songId],
+      orderBy: 'song_id, verse_index',
+    );
+    return _parsedRows(rows, VerseProgress.fromMap);
+  }
+
+  Future<void> saveVerseProgress(
+    VerseProgress progress, {
+    DatabaseExecutor? executor,
+  }) async {
+    final db = executor ?? await database;
+    await db.insert(
+      'verse_progress',
+      progress.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+    DatabaseHelper.onMutation?.call();
+  }
+
+  /// Saves an imported row unless the one here was practised as recently.
+  Future<bool> importVerseProgressIfNewer(
+    VerseProgress progress, {
+    required DatabaseExecutor executor,
+  }) async {
+    final rows = await executor.query(
+      'verse_progress',
+      columns: ['last_reviewed_at'],
+      where: 'song_id = ? AND verse_index = ?',
+      whereArgs: [progress.songId, progress.verseIndex],
+    );
+    if (rows.isNotEmpty) {
+      final incoming = progress.lastReviewedAt;
+      final local = DateTime.tryParse(
+        rows.first['last_reviewed_at'] as String? ?? '',
+      );
+      if (incoming == null || (local != null && !incoming.isAfter(local))) {
+        return false;
+      }
+    }
+    await saveVerseProgress(progress, executor: executor);
+    return true;
+  }
+
+  /// Moves progress to new verse indexes ([moves]: old to new) in one
+  /// transaction, lifting all rows out first so none lands on another.
+  Future<void> applyVerseMoves(int songId, Map<int, int> moves) async {
+    if (moves.isEmpty) return;
+    await runInTransaction((txn) async {
+      final rows = [
+        for (final p in await getVerseProgress(songId: songId, executor: txn))
+          if (moves.containsKey(p.verseIndex)) p,
+      ];
+      for (final p in rows) {
+        await txn.delete(
+          'verse_progress',
+          where: 'song_id = ? AND verse_index = ?',
+          whereArgs: [songId, p.verseIndex],
+        );
+      }
+      for (final p in rows) {
+        await txn.insert(
+          'verse_progress',
+          p.copyWith(verseIndex: moves[p.verseIndex]).toMap(),
+        );
+      }
+    });
+    DatabaseHelper.onMutation?.call();
+  }
+
+  /// How many verses were first learned on the local day [dateKey].
+  Future<int> countVersesIntroducedOn(String dateKey) async {
+    final db = await database;
+    return Sqflite.firstIntValue(
+          await db.rawQuery(
+            'SELECT COUNT(*) FROM verse_progress WHERE introduced_at LIKE ?',
+            ['$dateKey%'],
+          ),
+        ) ??
+        0;
+  }
 
   Future<List<Song>> getAllSongs() async {
     final db = await database;
