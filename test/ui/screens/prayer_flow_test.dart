@@ -108,6 +108,40 @@ void main() {
     expect(line.bottom, lessThan(page.bottom - page.height / 4));
   });
 
+  testWidgets('the title is centred, with the place and number below', (
+    tester,
+  ) async {
+    await _openFromHome(tester);
+    final key = _today + 1;
+    final title = find.text('Prayer title $key').hitTestable();
+    final place = find.text('Place $key · Song $key').hitTestable();
+    expect(title, findsOneWidget);
+    expect(place, findsOneWidget);
+    expect(tester.widget<Text>(title).textAlign, TextAlign.center);
+    expect(tester.widget<Text>(place).textAlign, TextAlign.center);
+    expect(
+      tester.getTopLeft(place).dy,
+      greaterThan(tester.getTopLeft(title).dy),
+    );
+    final page = tester.getRect(find.byKey(ValueKey('prayer_page_$key')));
+    expect(tester.getCenter(title).dx, closeTo(page.center.dx, 1));
+    final line = find.byWidgetPredicate(
+      (w) => w is RichText && w.text.toPlainText() == 'grant me $_todaysWord',
+    );
+    expect(tester.widget<RichText>(line).textAlign, TextAlign.center);
+  });
+
+  testWidgets('the dots sit close together', (tester) async {
+    await _openFromHome(tester);
+    final lines = tester.getCenter(
+      find.byKey(const ValueKey('prayer_dot_lines')).hitTestable(),
+    );
+    final meaning = tester.getCenter(
+      find.byKey(const ValueKey('prayer_dot_meaning')).hitTestable(),
+    );
+    expect(meaning.dx - lines.dx, lessThanOrEqualTo(20));
+  });
+
   testWidgets('swiping up shows the other prayer, down goes back', (
     tester,
   ) async {

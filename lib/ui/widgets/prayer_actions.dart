@@ -17,6 +17,12 @@ String prayerSource(AppLocalizations l10n, Prayer prayer) => [
   l10n.prayerSongNumber(prayer.songId),
 ].join(' · ');
 
+/// Where a prayer's song is: place and number, under its title.
+String prayerPlace(AppLocalizations l10n, Prayer prayer) => [
+  if (prayer.place.isNotEmpty) prayer.place,
+  l10n.prayerSongNumber(prayer.songId),
+].join(' · ');
+
 /// The two things to do with a prayer: open its song, or learn its verses.
 class PrayerActions extends StatelessWidget {
   const PrayerActions({super.key, required this.prayer});

@@ -220,8 +220,9 @@ class _PrayerPageState extends State<_PrayerPage> {
         key: ValueKey('prayer_dot_$name'),
         onTap: () => _show(side),
         radius: 20,
+        // Narrow boxes keep the dots close; the tap area is still 32 high.
         child: SizedBox(
-          width: 32,
+          width: 16,
           height: 32,
           child: Center(
             child: AnimatedContainer(
@@ -256,7 +257,7 @@ class _PrayerPageState extends State<_PrayerPage> {
   Widget _line(String line, TextStyle? style, Color? wordColor) {
     final word = widget.prayer.word;
     final at = word.isEmpty ? -1 : line.indexOf(word);
-    if (at < 0) return Text(line, style: style);
+    if (at < 0) return Text(line, style: style, textAlign: TextAlign.center);
     return Text.rich(
       TextSpan(
         children: [
@@ -269,6 +270,7 @@ class _PrayerPageState extends State<_PrayerPage> {
         ],
       ),
       style: style,
+      textAlign: TextAlign.center,
     );
   }
 
@@ -281,6 +283,7 @@ class _PrayerPageState extends State<_PrayerPage> {
         Text(
           AppLocalizations.of(context)!.meaning,
           style: theme.textTheme.titleSmall?.copyWith(color: ext.textMuted),
+          textAlign: TextAlign.center,
         ),
         const SizedBox(height: 8),
         Text(
@@ -292,8 +295,9 @@ class _PrayerPageState extends State<_PrayerPage> {
   }
 }
 
-/// One side of a prayer: where it comes from, then [child]. A text that
-/// does not fit scrolls; swiping on past its end moves the feed.
+/// One side of a prayer, on a card: the song's title, its place and number,
+/// then [child]. A text that does not fit scrolls; swiping on past its end
+/// moves the feed.
 class _Side extends StatefulWidget {
   const _Side({
     required this.prayer,
@@ -336,7 +340,7 @@ class _SideState extends State<_Side> {
     final theme = Theme.of(context);
     final ext = theme.extension<AppColorExtension>()!;
     final l10n = AppLocalizations.of(context)!;
-    const padding = EdgeInsets.fromLTRB(24, 24, 24, 16);
+    const padding = EdgeInsets.fromLTRB(16, 16, 16, 8);
     return NotificationListener<ScrollNotification>(
       onNotification: _onScroll,
       child: LayoutBuilder(
@@ -350,19 +354,48 @@ class _SideState extends State<_Side> {
             ),
             child: Center(
               child: ContentWidth(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      prayerSource(l10n, widget.prayer),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: ext.textMuted,
-                      ),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: ext.card,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: ext.line ?? Colors.transparent),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          widget.prayer.title,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          prayerPlace(l10n, widget.prayer),
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: ext.textMuted,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Center(
+                          child: SizedBox(
+                            width: 40,
+                            height: 2,
+                            child: ColoredBox(
+                              color: ext.line ?? Colors.transparent,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        widget.child,
+                      ],
                     ),
-                    const SizedBox(height: 16),
-                    widget.child,
-                  ],
+                  ),
                 ),
               ),
             ),
