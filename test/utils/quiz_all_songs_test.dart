@@ -1,0 +1,80 @@
+import 'dart:io';
+import 'dart:math';
+
+import 'package:flutter/widgets.dart' show StringCharacters;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:thiruppugazh/data/models/song_model.dart';
+import 'package:thiruppugazh/utils/learning_verses.dart';
+import 'package:thiruppugazh/utils/quiz_questions.dart';
+
+final _tamil = RegExp('[\u0B80-\u0BFF]');
+final _gapMark = RegExp(r'^[.\-–—…]+$');
+
+/// Every text a question shows.
+List<String> _texts(QuizQuestion q) => switch (q) {
+  NextLineQuestion() => [q.prompt, ...q.choices],
+  OrderQuestion() => q.answer,
+  MissingWordQuestion() => [q.fullLine, ...q.choices],
+  MeaningQuestion() => [q.phrase, ...q.choices],
+};
+
+/// Checks the question maker against every song in the bundled database.
+void main() {
+  setUpAll(() => sqfliteFfiInit());
+
+  test('every playable song makes a sound round', () async {
+    final db = await databaseFactoryFfi.openDatabase(
+      File('assets/thiruppugazh.db').absolute.path,
+      options: OpenDatabaseOptions(readOnly: true),
+    );
+    final rows = await db.query('songs', orderBy: 'id');
+    await db.close();
+
+    var playable = 0;
+    final perType = <Type, int>{};
+    final problems = <String>[];
+    for (final row in rows) {
+      final song = Song.fromMap(row);
+      if (!isPlayable(song)) continue;
+      playable++;
+      for (var seed = 1; seed <= 3; seed++) {
+        final round = songRound(song, Random(seed));
+        if (round.isEmpty) problems.add('${song.id}: empty round');
+        for (final q in round) {
+          perType[q.runtimeType] = (perType[q.runtimeType] ?? 0) + 1;
+          final where = '${song.id} ${q.runtimeType}';
+          final (choices, answer) = switch (q) {
+            NextLineQuestion() => (q.choices, q.answer),
+            MissingWordQuestion() => (q.choices, q.answer),
+            MeaningQuestion() => (q.choices, q.answer),
+            OrderQuestion() => (null, null),
+          };
+          if (choices != null) {
+            if (choices.length != quizChoiceCount ||
+                choices.toSet().length != quizChoiceCount) {
+              problems.add('$where: choices $choices');
+            }
+            if (choices.where((c) => isCorrectChoice(c, answer!)).length != 1) {
+              problems.add('$where: not exactly one right choice');
+            }
+          }
+          if (q is MissingWordQuestion &&
+              (q.answer.characters.length < 3 || _gapMark.hasMatch(q.answer))) {
+            problems.add('$where: blanked "${q.answer}"');
+          }
+          if (q is MissingWordQuestion && trustedWordSplit(song) == null) {
+            problems.add('$where: untrusted split used');
+          }
+          for (final t in _texts(q)) {
+            if (!_tamil.hasMatch(t)) problems.add('$where: no Tamil in "$t"');
+          }
+        }
+      }
+    }
+    // ignore: avoid_print
+    print('playable songs: $playable, questions by type: $perType');
+    expect(problems, isEmpty, reason: problems.take(30).join('\n'));
+    expect(playable, greaterThan(1300));
+  });
+}

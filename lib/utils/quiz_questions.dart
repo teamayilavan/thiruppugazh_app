@@ -8,6 +8,10 @@ import 'learning_verses.dart';
 /// Choices offered for a tap-to-answer question.
 const int quizChoiceCount = 3;
 
+/// Longer meanings are left out of questions: three of them would not fit a
+/// phone screen. (About nine in ten meanings are shorter.)
+const int quizMaxMeaningLength = 160;
+
 /// One quiz question, made from one place in one song.
 sealed class QuizQuestion {
   const QuizQuestion({required this.songId, required this.verseIndex});
@@ -315,7 +319,15 @@ class _SongQuestions {
     final index = (position * pairs.length / lines.length).floor();
     if (!_used.add('meaning:$index')) return null;
     final (phrase, answer) = pairs[index];
-    final decoys = _pick(pairs.map((p) => p.$2), quizChoiceCount - 1, {answer});
+    if (answer.length > quizMaxMeaningLength) return null;
+    final decoys = _pick(
+      [
+        for (final p in pairs)
+          if (p.$2.length <= quizMaxMeaningLength) p.$2,
+      ],
+      quizChoiceCount - 1,
+      {answer},
+    );
     if (decoys == null) return null;
     return MeaningQuestion(
       songId: song.id,

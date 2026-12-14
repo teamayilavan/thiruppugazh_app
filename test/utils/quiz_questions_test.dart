@@ -245,6 +245,23 @@ void main() {
       }
     });
 
+    test('a meaning too long for a card is never asked or offered', () {
+      final long = 'நீண்ட பொருள் ' * 20;
+      final song = withMeanings(words, [long, ...meanings.sublist(1)]);
+      for (var seed = 0; seed < 20; seed++) {
+        for (final q in songRound(
+          song,
+          Random(seed),
+        ).whereType<MeaningQuestion>()) {
+          expect(
+            q.choices.every((c) => c.length <= quizMaxMeaningLength),
+            isTrue,
+          );
+          expect(q.phrase, isNot(words.first));
+        }
+      }
+    });
+
     test('cleanMeaning drops leading dots, stars and extra spaces', () {
       expect(cleanMeaning('... விழியை* காகம்  '), 'விழியை காகம்');
     });
