@@ -11,6 +11,10 @@ import 'package:thiruppugazh/utils/quiz_questions.dart';
 final _tamil = RegExp('[\u0B80-\u0BFF]');
 final _gapMark = RegExp(r'^[.\-–—…]+$');
 
+/// A word's Tamil letters only, so punctuation and brackets do not count.
+String _tamilKey(String w) =>
+    String.fromCharCodes(w.runes.where((r) => r >= 0x0B80 && r <= 0x0BFF));
+
 /// Every text a question shows.
 List<String> _texts(QuizQuestion q) => switch (q) {
   NextLineQuestion() => [q.prompt, ...q.choices],
@@ -62,6 +66,10 @@ void main() {
           if (q is MissingWordQuestion &&
               (q.answer.characters.length < 3 || _gapMark.hasMatch(q.answer))) {
             problems.add('$where: blanked "${q.answer}"');
+          }
+          if (q is MissingWordQuestion &&
+              q.choices.map(_tamilKey).toSet().length != quizChoiceCount) {
+            problems.add('$where: one word twice ${q.choices}');
           }
           if (q is MissingWordQuestion && trustedWordSplit(song) == null) {
             problems.add('$where: untrusted split used');

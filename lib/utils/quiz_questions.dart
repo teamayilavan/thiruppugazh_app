@@ -297,22 +297,26 @@ class _SongQuestions {
     final split = _split;
     if (split == null) return null;
     final line = split[position];
-    final candidates = [
-      for (final m in _word.allMatches(line))
-        if (_blankable(m.group(0)!)) m,
-    ];
+    final candidates = _words(line).toList();
     if (candidates.isEmpty) return null;
-    final match = candidates[random.nextInt(candidates.length)];
-    final answer = match.group(0)!;
+    final (start, answer) = candidates[random.nextInt(candidates.length)];
     if (!_used.add('word:$position')) return null;
+    final before = line.substring(0, start);
+    final after = line.substring(start + answer.length);
+    final otherLines = {
+      for (var i = 0; i < split.length; i++)
+        if (i != position) _tamilKey(split[i]),
+    };
     final length = answer.characters.length;
     final decoys = _pick(
       [
         for (final l in split)
-          for (final m in _word.allMatches(l))
-            if (_blankable(m.group(0)!) &&
-                (m.group(0)!.characters.length - length).abs() <= 2)
-              m.group(0)!,
+          for (final (_, word) in _words(l))
+            if ((word.characters.length - length).abs() <= 2 &&
+                // A word that turns this line into another line of the
+                // song would be a second right answer.
+                !otherLines.contains(_tamilKey('$before$word$after')))
+              word,
       ],
       quizChoiceCount - 1,
       {answer},
@@ -321,8 +325,8 @@ class _SongQuestions {
     return MissingWordQuestion(
       songId: song.id,
       verseIndex: lines[position].verse,
-      before: line.substring(0, match.start),
-      after: line.substring(match.end),
+      before: before,
+      after: after,
       choices: _withAnswer(decoys, answer),
       answer: answer,
       fullLine: line,
@@ -339,7 +343,9 @@ class _SongQuestions {
     final decoys = _pick(
       [
         for (final p in pairs)
-          if (p.$2.length <= quizMaxMeaningLength) p.$2,
+          // A phrase can appear twice with two meanings; neither is a
+          // wrong answer for it.
+          if (p.$1 != phrase && p.$2.length <= quizMaxMeaningLength) p.$2,
       ],
       quizChoiceCount - 1,
       {answer},
@@ -356,11 +362,28 @@ class _SongQuestions {
 }
 
 final _word = RegExp(r'\S+');
-final _gapMark = RegExp(r'^[.\-–—…]+$');
 
-/// A word worth blanking: 3 or more letters, not a gap mark.
-bool _blankable(String word) =>
-    !_gapMark.hasMatch(word) && word.characters.length >= 3;
+bool _isTamil(int rune) => rune >= 0x0B80 && rune <= 0x0BFF;
+
+/// [text]'s Tamil letters only: punctuation, brackets and spaces dropped.
+String _tamilKey(String text) =>
+    String.fromCharCodes(text.runes.where(_isTamil));
+
+/// The words of [line] worth blanking, with where each starts: the Tamil
+/// part of a token only (a comma or full stop stays in the line), 3 or more
+/// letters, and no bracket or mark inside it.
+Iterable<(int, String)> _words(String line) sync* {
+  for (final m in _word.allMatches(line)) {
+    final token = m.group(0)!;
+    final units = token.codeUnits;
+    final first = units.indexWhere(_isTamil);
+    final last = units.lastIndexWhere(_isTamil);
+    if (first < 0) continue;
+    final core = token.substring(first, last + 1);
+    if (core != _tamilKey(core) || core.characters.length < 3) continue;
+    yield (m.start + first, core);
+  }
+}
 
 /// A stored meaning made fit to show: no leading dots, footnote stars or
 /// extra spaces.

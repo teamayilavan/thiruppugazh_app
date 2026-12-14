@@ -178,6 +178,57 @@ void main() {
       }
     });
 
+    String key(String w) =>
+        String.fromCharCodes(w.runes.where((r) => r >= 0x0B80 && r <= 0x0BFF));
+
+    test('punctuation never makes two choices of one word', () {
+      // The same words, some with a comma, a full stop or a bracketed letter.
+      final marked = [
+        for (var i = 0; i < 16; i++)
+          i.isEven
+              ? '${words[i]}, ${words[i + 1]}. (${words[i + 2]})'
+              : '${words[i]} ${words[i + 1]} ${words[i + 2]}',
+      ];
+      final song = learningSong(lyrics: marked, split: marked);
+      var asked = 0;
+      for (var seed = 0; seed < 30; seed++) {
+        for (final q in songRound(
+          song,
+          Random(seed),
+        ).whereType<MissingWordQuestion>()) {
+          asked++;
+          expect(
+            q.choices.map(key).toSet().length,
+            quizChoiceCount,
+            reason: '${q.choices}',
+          );
+          expect(q.answer, key(q.answer), reason: 'blank only the word');
+          expect('${q.before}${q.answer}${q.after}', q.fullLine);
+        }
+      }
+      expect(asked, greaterThan(0));
+    });
+
+    test('no wrong word turns the line into another line of the song', () {
+      final twin = [...lines];
+      // Line 3 differs from line 1 by its middle word only.
+      final parts = lines[1].split(' ');
+      twin[3] = '${parts[0]} ${words[9]} ${parts[2]}';
+      final song = learningSong(lyrics: twin, split: twin);
+      for (var seed = 0; seed < 400; seed++) {
+        for (final q in songRound(
+          song,
+          Random(seed),
+        ).whereType<MissingWordQuestion>()) {
+          for (final c in q.choices) {
+            if (isCorrectChoice(c, q.answer)) continue;
+            final made = '${q.before}$c${q.after}';
+            expect(twin.contains(made), isFalse, reason: made);
+          }
+        }
+      }
+    });
+
     test('no missing word when the split belongs to another song', () {
       final other = [
         for (var i = 0; i < 16; i++) 'கொக்கு பறக்குது ஓடையில் மீன் $i',
@@ -258,6 +309,27 @@ void main() {
             isTrue,
           );
           expect(q.phrase, isNot(words.first));
+        }
+      }
+    });
+
+    test('a phrase that appears twice never offers its other meaning', () {
+      final twice = [...words]..[3] = words[0];
+      final song = withMeanings(twice, meanings);
+      for (var seed = 0; seed < 30; seed++) {
+        for (final q in songRound(
+          song,
+          Random(seed),
+        ).whereType<MeaningQuestion>()) {
+          final own = {
+            for (var i = 0; i < twice.length; i++)
+              if (twice[i] == q.phrase) cleanMeaning(meanings[i]),
+          };
+          expect(
+            q.choices.where(own.contains).length,
+            1,
+            reason: '${q.phrase}: ${q.choices}',
+          );
         }
       }
     });
