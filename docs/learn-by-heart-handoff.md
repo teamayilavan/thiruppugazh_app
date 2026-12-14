@@ -65,6 +65,31 @@ See the top of `CLAUDE.md`.
 - Behaviour unchanged from 1.9: a file backup carries no settings, and importing replaces the
   notes and highlights of songs that are in the backup.
 
+## Quiz (built 14 December 2026)
+
+Phase 4. **Play** on the song page (a one-song round) and **Quick round** on the Learn tab
+(mixed from favorites, learning and recent songs, topped up from a starter list of 21 songs:
+1, 2, 3, 6, 8, 9, 13, 101, 107, 114, 170, 192, 213, 228, 243, 269, 359, 525, 567, 1307, 1328,
+owner-approved). Four question types: next line, order the lines, missing word, meaning.
+Nothing is saved; no database, backup or preference change.
+
+- **Code:** `lib/utils/quiz_questions.dart` (question maker), `lib/services/quiz_pool.dart`,
+  `lib/ui/screens/play_screen.dart`; colors `correct` and `wrong` in `app_theme.dart`.
+- **Rules worth knowing:** answers judged by text; missing word only from a trusted word-split
+  (`trustedWordSplit`), words of 3 or more letters; meanings over 160 characters are left out
+  (`quizMaxMeaningLength`); songs in `learningBlocklist` are never played; songs 8 and 9 get
+  missing-word questions only once the v8 fixes clear their wrong split.
+- **Verified:** `flutter analyze` clean, `flutter test` 565 passing, including a test that
+  builds rounds for all 1,336 playable songs in the bundled database. Debug build on the
+  emulator: a quick round in Tamil (dark) and English (light), a one-song round from the song
+  page in Tamil, every question type, right and wrong answers, the summary, and Play this song.
+  A device check found a quick round giving four meaning questions in a row; fixed (types now
+  take turns) and checked again.
+- **Not verified:** TalkBack, the tablet reading pane on a device (widget test only), a release
+  build.
+- **Left:** owner's Tamil wording review (new rows at the end of
+  [`wording-review-learn.md`](wording-review-learn.md)).
+
 ## Daily prayer (built and committed 13 December 2026, not pushed)
 
 Today card on Home, prayer page, all prayers (list and feed) from the Learn tab, and Learn

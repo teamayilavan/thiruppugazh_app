@@ -45,7 +45,7 @@ for what is verified and what is left.
 | 1. Learn by heart | 1.11.0 | DB v8, two new tables | new: learning progress | Full task list |
 | 2. Daily prayer | 1.12.0 | none | none | Task list, less detail |
 | 3. Learning depth | later | none expected | same tables | Outline |
-| 4. Quiz | later | none | none (results not saved) | Outline |
+| 4. Quiz | with v2 | none | none (results not saved) | Built 2026-12-14; see below |
 | 5. Stories | after expert review | none | none | Outline |
 
 **[Q1]** Option b moves Phase 2 into Phase 0's release; option c swaps the DB numbers of
@@ -489,6 +489,10 @@ Each item its own small release or task group, after Phase 1 has been used for a
 - Tuning: session cap, time estimates, intervals, from the owner's and devotees' experience.
 
 ## Phase 4: Quiz (outline)
+
+**Built 2026-12-14** on `feature/learn-and-play`, to ship with v2. Design:
+`docs/superpowers/specs/2026-12-14-quiz-design.md` (local, git-ignored); what was verified is in
+[`learn-by-heart-handoff.md`](learn-by-heart-handoff.md).
 
 Questions generated on the phone from one song (later, from the songs being learned): order
 the lines, which verse comes next, missing word (blanks real words from the word-split only),
