@@ -62,3 +62,26 @@ write it in the **Decision** column; rows left empty stay as they are.
 | learnReviseMore | Revise more | இன்னும் பயில | |
 | learnPractiseIn | Practise in | பயிற்சி எழுத்து | |
 | discoverLearnBody | Learn a song a verse at a time, and revise it over the following days. Add songs in the Learn tab, or with the cap at the top of a song. | பாடலை அடி அடியாகக் கற்று, அடுத்த நாட்களில் மீள்பார்வை செய்யலாம். ‘கற்க’ பகுதியிலோ, பாடலின் மேலுள்ள தொப்பிக் குறியிலோ பாடலைச் சேர்க்கலாம். | |
+
+## Quiz (Play), added 2026-12-14
+
+| Key | English | Tamil | Decision |
+|---|---|---|---|
+| play | Play | விளையாடு | |
+| playQuickRound | Quick round | சிறு விளையாட்டு | |
+| playQuickRoundBody | 10 questions from songs you know | உங்களுக்குத் தெரிந்த பாடல்களிலிருந்து 10 கேள்விகள் | |
+| playNextLine | Which line comes next? | அடுத்த வரி எது? | |
+| playOrderLines | Tap the lines in order | வரிகளை வரிசைப்படி தொடுங்கள் | |
+| playMissingWord | Which word is missing? | விடுபட்ட சொல் எது? | |
+| playMeaning | What does this mean? | இதன் பொருள் என்ன? | |
+| playCheck | Check | சரிபார் | |
+| playNext | Next | அடுத்து | |
+| playCorrect | Right | சரி | |
+| playWrong | Not this one | இது இல்லை | |
+| playResult | {right} of {total} | {total} இல் {right} | |
+| playAllRight | All right. Well learned. | அனைத்தும் சரி. | |
+| playMissed | Look at these again | இவற்றை மீண்டும் பாருங்கள் | |
+| playAgain | Play again | மீண்டும் விளையாடு | |
+| playThisSong | Play this song | இந்தப் பாடலில் விளையாடு | |
+| playDone | Done | முடிந்தது | |
+| playNoQuestions | No questions could be made. | கேள்விகளை உருவாக்க முடியவில்லை. | |

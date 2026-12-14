@@ -2066,6 +2066,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The prayers couldn\'t be opened.'**
   String get prayersLoadFailed;
+
+  /// No description provided for @play.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get play;
+
+  /// No description provided for @playQuickRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick round'**
+  String get playQuickRound;
+
+  /// No description provided for @playQuickRoundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'10 questions from songs you know'**
+  String get playQuickRoundBody;
+
+  /// No description provided for @playNextLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Which line comes next?'**
+  String get playNextLine;
+
+  /// No description provided for @playOrderLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the lines in order'**
+  String get playOrderLines;
+
+  /// No description provided for @playMissingWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Which word is missing?'**
+  String get playMissingWord;
+
+  /// No description provided for @playMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'What does this mean?'**
+  String get playMeaning;
+
+  /// No description provided for @playCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get playCheck;
+
+  /// No description provided for @playNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get playNext;
+
+  /// No description provided for @playCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get playCorrect;
+
+  /// No description provided for @playWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Not this one'**
+  String get playWrong;
+
+  /// No description provided for @playResult.
+  ///
+  /// In en, this message translates to:
+  /// **'{right} of {total}'**
+  String playResult(int right, int total);
+
+  /// No description provided for @playAllRight.
+  ///
+  /// In en, this message translates to:
+  /// **'All right. Well learned.'**
+  String get playAllRight;
+
+  /// No description provided for @playMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at these again'**
+  String get playMissed;
+
+  /// No description provided for @playAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Play again'**
+  String get playAgain;
+
+  /// No description provided for @playThisSong.
+  ///
+  /// In en, this message translates to:
+  /// **'Play this song'**
+  String get playThisSong;
+
+  /// No description provided for @playDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get playDone;
+
+  /// No description provided for @playNoQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'No questions could be made.'**
+  String get playNoQuestions;
 }
 
 class _AppLocalizationsDelegate

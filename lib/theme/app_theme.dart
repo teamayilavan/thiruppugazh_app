@@ -12,6 +12,8 @@ class AppColorExtension extends ThemeExtension<AppColorExtension> {
     required this.line,
     required this.primarySoft,
     required this.highlight,
+    this.correct,
+    this.wrong,
   });
 
   /// Tonal fill: navigation bar, tiles, the background of segmented choices.
@@ -35,6 +37,12 @@ class AppColorExtension extends ThemeExtension<AppColorExtension> {
   /// Background behind a highlighted verse.
   final Color? highlight;
 
+  /// Quiz: the right answer's border and check mark.
+  final Color? correct;
+
+  /// Quiz: a wrong pick's border and cross.
+  final Color? wrong;
+
   @override
   AppColorExtension copyWith({
     Color? container,
@@ -44,6 +52,8 @@ class AppColorExtension extends ThemeExtension<AppColorExtension> {
     Color? line,
     Color? primarySoft,
     Color? highlight,
+    Color? correct,
+    Color? wrong,
   }) {
     return AppColorExtension(
       container: container ?? this.container,
@@ -53,6 +63,8 @@ class AppColorExtension extends ThemeExtension<AppColorExtension> {
       line: line ?? this.line,
       primarySoft: primarySoft ?? this.primarySoft,
       highlight: highlight ?? this.highlight,
+      correct: correct ?? this.correct,
+      wrong: wrong ?? this.wrong,
     );
   }
 
@@ -69,6 +81,8 @@ class AppColorExtension extends ThemeExtension<AppColorExtension> {
       line: Color.lerp(line, other.line, t),
       primarySoft: Color.lerp(primarySoft, other.primarySoft, t),
       highlight: Color.lerp(highlight, other.highlight, t),
+      correct: Color.lerp(correct, other.correct, t),
+      wrong: Color.lerp(wrong, other.wrong, t),
     );
   }
 }
@@ -126,6 +140,13 @@ class AppColors {
   /// Fill of a delete button in a confirmation dialog, light and dark:
   /// deep enough that its white label stays readable (about 5.6:1).
   static const Color destructiveFill = Color(0xFFC62828);
+
+  /// Quiz marks: the right answer and a wrong pick, light and dark. Always
+  /// shown with an icon too, never by colour alone.
+  static const Color correct = Color(0xFF196519);
+  static const Color wrong = Color(0xFFB71C1C);
+  static const Color dcorrect = Color(0xFFA3DDA3);
+  static const Color dwrong = Color(0xFFFFB4AB);
 }
 
 /// Builds one theme from a palette, so light and dark set exactly the same
@@ -145,6 +166,8 @@ ThemeData _buildTheme({
   required Color onAccent,
   required Color accentSoft,
   required Color highlight,
+  required Color correct,
+  required Color wrong,
 }) {
   final scheme = ColorScheme(
     brightness: brightness,
@@ -369,6 +392,8 @@ ThemeData _buildTheme({
         line: line,
         primarySoft: accentSoft,
         highlight: highlight,
+        correct: correct,
+        wrong: wrong,
       ),
     ],
   );
@@ -388,6 +413,8 @@ final lightTheme = _buildTheme(
   onAccent: AppColors.onAccent,
   accentSoft: AppColors.accentSoft,
   highlight: AppColors.highlight,
+  correct: AppColors.correct,
+  wrong: AppColors.wrong,
 );
 
 final darkTheme = _buildTheme(
@@ -404,4 +431,6 @@ final darkTheme = _buildTheme(
   onAccent: AppColors.donAccent,
   accentSoft: AppColors.daccentSoft,
   highlight: AppColors.dhighlight,
+  correct: AppColors.dcorrect,
+  wrong: AppColors.dwrong,
 );

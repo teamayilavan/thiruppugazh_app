@@ -1121,4 +1121,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prayersLoadFailed => 'The prayers couldn\'t be opened.';
+
+  @override
+  String get play => 'Play';
+
+  @override
+  String get playQuickRound => 'Quick round';
+
+  @override
+  String get playQuickRoundBody => '10 questions from songs you know';
+
+  @override
+  String get playNextLine => 'Which line comes next?';
+
+  @override
+  String get playOrderLines => 'Tap the lines in order';
+
+  @override
+  String get playMissingWord => 'Which word is missing?';
+
+  @override
+  String get playMeaning => 'What does this mean?';
+
+  @override
+  String get playCheck => 'Check';
+
+  @override
+  String get playNext => 'Next';
+
+  @override
+  String get playCorrect => 'Right';
+
+  @override
+  String get playWrong => 'Not this one';
+
+  @override
+  String playResult(int right, int total) {
+    return '$right of $total';
+  }
+
+  @override
+  String get playAllRight => 'All right. Well learned.';
+
+  @override
+  String get playMissed => 'Look at these again';
+
+  @override
+  String get playAgain => 'Play again';
+
+  @override
+  String get playThisSong => 'Play this song';
+
+  @override
+  String get playDone => 'Done';
+
+  @override
+  String get playNoQuestions => 'No questions could be made.';
 }

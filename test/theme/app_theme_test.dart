@@ -76,6 +76,14 @@ void main() {
         expect(contrast(scheme.onSurface, ext.highlight!), greaterThan(4.5));
       });
 
+      test('quiz right and wrong marks stand out on cards and the page', () {
+        for (final surface in [ext.card!, scheme.surface]) {
+          expect(contrast(ext.correct!, surface), greaterThanOrEqualTo(3));
+          expect(contrast(ext.wrong!, surface), greaterThanOrEqualTo(3));
+        }
+        expect(ext.correct, isNot(ext.wrong));
+      });
+
       test('the colour extension interpolates every field', () {
         final other = (name == 'light' ? darkTheme : lightTheme)
             .extension<AppColorExtension>()!;

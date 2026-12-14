@@ -1142,4 +1142,61 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get prayersLoadFailed => 'வேண்டுதல்களைத் திறக்க முடியவில்லை.';
+
+  @override
+  String get play => 'விளையாடு';
+
+  @override
+  String get playQuickRound => 'சிறு விளையாட்டு';
+
+  @override
+  String get playQuickRoundBody =>
+      'உங்களுக்குத் தெரிந்த பாடல்களிலிருந்து 10 கேள்விகள்';
+
+  @override
+  String get playNextLine => 'அடுத்த வரி எது?';
+
+  @override
+  String get playOrderLines => 'வரிகளை வரிசைப்படி தொடுங்கள்';
+
+  @override
+  String get playMissingWord => 'விடுபட்ட சொல் எது?';
+
+  @override
+  String get playMeaning => 'இதன் பொருள் என்ன?';
+
+  @override
+  String get playCheck => 'சரிபார்';
+
+  @override
+  String get playNext => 'அடுத்து';
+
+  @override
+  String get playCorrect => 'சரி';
+
+  @override
+  String get playWrong => 'இது இல்லை';
+
+  @override
+  String playResult(int right, int total) {
+    return '$total இல் $right';
+  }
+
+  @override
+  String get playAllRight => 'அனைத்தும் சரி.';
+
+  @override
+  String get playMissed => 'இவற்றை மீண்டும் பாருங்கள்';
+
+  @override
+  String get playAgain => 'மீண்டும் விளையாடு';
+
+  @override
+  String get playThisSong => 'இந்தப் பாடலில் விளையாடு';
+
+  @override
+  String get playDone => 'முடிந்தது';
+
+  @override
+  String get playNoQuestions => 'கேள்விகளை உருவாக்க முடியவில்லை.';
 }
