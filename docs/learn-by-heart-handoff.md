@@ -65,6 +65,16 @@ See the top of `CLAUDE.md`.
 - Behaviour unchanged from 1.9: a file backup carries no settings, and importing replaces the
   notes and highlights of songs that are in the backup.
 
+## Practice reminder (built 14 December 2026)
+
+`PracticeReminderProvider` follows `LearningProvider` (a proxy provider in `main.dart`) and plans
+a week of one-off notifications (ids 8100-8106, channel `practice_reminder`) through
+`ReminderNotificationService.schedulePractice`. Today is skipped when today's plan has no cards;
+nothing is scheduled when no song is active. It re-plans only when the outcome changes. Tapping
+opens `LearningSessionScreen`. Verified: unit and widget tests; on the emulator the switch asked
+for permission and seven 7 pm alarms appeared in `dumpsys alarm`, then switching off removed
+them. Not verified: a reminder actually firing and its tap on a device.
+
 ## Prayer feed and Learn layout (built 14 December 2026)
 
 Owner's request: prayers as a full-screen feed, and the Learn tab as cards.

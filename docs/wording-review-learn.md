@@ -94,3 +94,11 @@ write it in the **Decision** column; rows left empty stay as they are.
 | learnSettings | Learning settings | கற்றல் அமைப்புகள் | |
 
 Removed: `prayersAll` (All), `prayersFeed` (Feed), with the old toggle.
+
+## Practice reminder, added 2026-12-14
+
+| Key | English | Tamil | Owner's note |
+|---|---|---|---|
+| practiceReminder | Practice reminder | பயிற்சி நினைவூட்டல் | |
+| practiceReminderHint | Only on days you haven't practised yet | இன்னும் பயிற்சி செய்யாத நாட்களில் மட்டும் | |
+| practiceReminderBody | Time to practise the verses you are learning. | நீங்கள் கற்கும் அடிகளைப் பயிற்சி செய்யும் நேரம். | |
