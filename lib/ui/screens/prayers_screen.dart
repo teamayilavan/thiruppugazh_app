@@ -336,24 +336,36 @@ class _SideState extends State<_Side> {
     final theme = Theme.of(context);
     final ext = theme.extension<AppColorExtension>()!;
     final l10n = AppLocalizations.of(context)!;
+    const padding = EdgeInsets.fromLTRB(24, 24, 24, 16);
     return NotificationListener<ScrollNotification>(
       onNotification: _onScroll,
-      child: SingleChildScrollView(
-        physics: const ClampingScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
-        child: ContentWidth(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                prayerSource(l10n, widget.prayer),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: ext.textMuted,
+      child: LayoutBuilder(
+        // A text that fits sits in the middle; a longer one scrolls.
+        builder: (context, constraints) => SingleChildScrollView(
+          physics: const ClampingScrollPhysics(),
+          padding: padding,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: constraints.maxHeight - padding.vertical,
+            ),
+            child: Center(
+              child: ContentWidth(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      prayerSource(l10n, widget.prayer),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: ext.textMuted,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    widget.child,
+                  ],
                 ),
               ),
-              const SizedBox(height: 16),
-              widget.child,
-            ],
+            ),
           ),
         ),
       ),

@@ -96,6 +96,18 @@ void main() {
     expect(find.text(_l10n(tester).todaysPrayer), findsNothing);
   });
 
+  testWidgets('a short prayer sits in the middle of the screen', (
+    tester,
+  ) async {
+    await _openFromHome(tester);
+    final page = tester.getRect(
+      find.byKey(ValueKey('prayer_page_${_today + 1}')),
+    );
+    final line = tester.getRect(_line('grant me $_todaysWord'));
+    expect(line.top, greaterThan(page.top + page.height / 4));
+    expect(line.bottom, lessThan(page.bottom - page.height / 4));
+  });
+
   testWidgets('swiping up shows the other prayer, down goes back', (
     tester,
   ) async {
