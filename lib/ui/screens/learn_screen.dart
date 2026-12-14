@@ -11,6 +11,7 @@ import '../../providers/learning_provider.dart';
 import '../../providers/reading_state_provider.dart';
 import '../../services/quiz_pool.dart';
 import '../../utils/quiz_questions.dart';
+import '../../theme/app_theme.dart';
 import '../../utils/app_logger.dart';
 import '../../utils/local_date.dart';
 import '../widgets/adaptive_layout.dart';
@@ -69,6 +70,26 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
         subtitle: subtitle == null ? null : Text(subtitle),
         trailing: const Icon(Icons.chevron_right),
         onTap: onTap,
+      ),
+    ],
+  );
+
+  /// A feature still to come: shown, but not yet a button.
+  Widget _soon({
+    required String key,
+    required IconData icon,
+    required String title,
+    required String subtitle,
+  }) => CardGroup(
+    children: [
+      ListTile(
+        key: ValueKey(key),
+        // Muted from the theme; Material's disabled grey is not set there.
+        textColor: Theme.of(context).extension<AppColorExtension>()!.textMuted,
+        iconColor: Theme.of(context).extension<AppColorExtension>()!.textMuted,
+        leading: Icon(icon),
+        title: Text(title),
+        subtitle: Text(subtitle),
       ),
     ],
   );
@@ -246,6 +267,20 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
                       title: l10n.playQuickRound,
                       subtitle: l10n.playQuickRoundBody,
                       onTap: () => _openQuickRound(l10n),
+                    ),
+                    SectionLabel(l10n.learnComingSoon),
+                    _soon(
+                      key: 'learn_path_soon',
+                      icon: Icons.route_outlined,
+                      title: l10n.learnPath,
+                      subtitle: l10n.learnPathBody,
+                    ),
+                    const SizedBox(height: 12),
+                    _soon(
+                      key: 'learn_scriptures_soon',
+                      icon: Icons.menu_book_outlined,
+                      title: l10n.learnScriptures,
+                      subtitle: l10n.learnScripturesBody,
                     ),
                   ],
                 ),

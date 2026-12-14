@@ -451,6 +451,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get learnSettings => 'Learning settings';
 
   @override
+  String get learnComingSoon => 'Coming soon';
+
+  @override
+  String get learnPath => 'Learning path';
+
+  @override
+  String get learnPathBody =>
+      'From beginner to intermediate in 6 steps, 36 songs';
+
+  @override
+  String get learnScriptures => 'Scriptures';
+
+  @override
+  String get learnScripturesBody => 'Texts to read alongside the songs';
+
+  @override
   String get learnNewPerDay => 'New verses a day';
 
   @override

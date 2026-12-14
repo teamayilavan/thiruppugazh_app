@@ -873,6 +873,36 @@ abstract class AppLocalizations {
   /// **'Learning settings'**
   String get learnSettings;
 
+  /// No description provided for @learnComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get learnComingSoon;
+
+  /// No description provided for @learnPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning path'**
+  String get learnPath;
+
+  /// No description provided for @learnPathBody.
+  ///
+  /// In en, this message translates to:
+  /// **'From beginner to intermediate in 6 steps, 36 songs'**
+  String get learnPathBody;
+
+  /// No description provided for @learnScriptures.
+  ///
+  /// In en, this message translates to:
+  /// **'Scriptures'**
+  String get learnScriptures;
+
+  /// No description provided for @learnScripturesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Texts to read alongside the songs'**
+  String get learnScripturesBody;
+
   /// No description provided for @learnNewPerDay.
   ///
   /// In en, this message translates to:

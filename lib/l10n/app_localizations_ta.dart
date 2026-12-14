@@ -461,6 +461,22 @@ class AppLocalizationsTa extends AppLocalizations {
   String get learnSettings => 'கற்றல் அமைப்புகள்';
 
   @override
+  String get learnComingSoon => 'விரைவில்';
+
+  @override
+  String get learnPath => 'கற்றல் பாதை';
+
+  @override
+  String get learnPathBody =>
+      'தொடக்கம் முதல் இடைநிலை வரை: 6 படிகள், 36 பாடல்கள்';
+
+  @override
+  String get learnScriptures => 'நூல்கள்';
+
+  @override
+  String get learnScripturesBody => 'பாடல்களுடன் படிக்க வேண்டிய நூல்கள்';
+
+  @override
   String get learnNewPerDay => 'நாளுக்குப் புதிய அடிகள்';
 
   @override
