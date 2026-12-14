@@ -13,9 +13,10 @@ import '../../utils/app_logger.dart';
 import '../screens/prayer_screen.dart';
 import 'adaptive_layout.dart';
 
-/// Today's prayer (இன்றைய வேண்டுதல்) and today's song (இன்றைய பாடல்), both
-/// picked from today's date, so every installation shows the same ones on the
-/// same day. Either row shows without the other if it cannot be read.
+/// Today's prayer (இன்றைய வேண்டுதல்) and today's song (இன்றைய பாடல்), as two
+/// cards, both picked from today's date, so every installation shows the same
+/// ones on the same day. Either card shows without the other if it cannot be
+/// read.
 class TodayCard extends StatefulWidget {
   const TodayCard({super.key});
 
@@ -88,19 +89,23 @@ class _TodayCardState extends State<TodayCard> {
 
     final colors = Theme.of(context).extension<AppColorExtension>()!;
 
+    // Two cards, the prayer above the song, so each reads as its own thing.
+    Widget card(Widget row) => Card(
+      color: colors.card,
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: row,
+    );
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      child: Card(
-        color: colors.card,
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          children: [
-            if (prayer != null) _prayerRow(prayer),
-            if (prayer != null && song != null)
-              Divider(height: 1, thickness: 1, color: colors.line),
-            if (song != null) _songRow(song),
-          ],
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (prayer != null) card(_prayerRow(prayer)),
+          if (prayer != null && song != null) const SizedBox(height: 12),
+          if (song != null) card(_songRow(song)),
+        ],
       ),
     );
   }
@@ -140,6 +145,7 @@ class _TodayCardState extends State<TodayCard> {
     final onCard = Theme.of(context).colorScheme.onSurface;
 
     return _row(
+      key: const ValueKey('home_todays_song'),
       icon: Icons.calendar_today_outlined,
       label: l10n.todaysSong,
       semantics: '${l10n.todaysSong}. $title. $place',

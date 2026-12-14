@@ -50,6 +50,24 @@ void main() {
     expect(find.text('meaning of $_todaysWord'), findsOneWidget);
   });
 
+  testWidgets("today's prayer and today's song are two cards", (tester) async {
+    await pumpShell(tester, phonePortrait);
+    Finder cardOf(String key) => find.ancestor(
+      of: find.byKey(ValueKey(key)),
+      matching: find.byType(Card),
+    );
+    final prayerCard = cardOf('home_todays_prayer');
+    final songCard = cardOf('home_todays_song');
+    expect(prayerCard, findsOneWidget);
+    expect(songCard, findsOneWidget);
+    expect(tester.widget(prayerCard), isNot(same(tester.widget(songCard))));
+    // The prayer first, then the song, with a gap between them.
+    expect(
+      tester.getTopLeft(songCard).dy,
+      greaterThan(tester.getBottomLeft(prayerCard).dy),
+    );
+  });
+
   testWidgets('Home still shows the song if the prayers cannot be read', (
     tester,
   ) async {

@@ -7,8 +7,8 @@ is not bumped.
 The next session takes up other features (owner, 13 December 2026). Read the release blocker
 under "Left before release" first.
 
-Still open from the daily prayer: on a phone, the taller Today card pushes Random song and
-Recent below the first screen (offered to tighten it; not decided).
+Today's prayer and today's song are two cards on Home (owner, 14 December 2026). On a phone
+they push Random song and Recent below the first screen.
 
 ## Built
 
