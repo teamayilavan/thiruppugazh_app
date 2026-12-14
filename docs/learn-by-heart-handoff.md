@@ -79,12 +79,16 @@ Nothing is saved; no database, backup or preference change.
   (`trustedWordSplit`), words of 3 or more letters; meanings over 160 characters are left out
   (`quizMaxMeaningLength`); songs in `learningBlocklist` are never played; songs 8 and 9 get
   missing-word questions only once the v8 fixes clear their wrong split.
-- **Verified:** `flutter analyze` clean, `flutter test` 565 passing, including a test that
+- **Verified:** `flutter analyze` clean, `flutter test` 573 passing, including a test that
   builds rounds for all 1,336 playable songs in the bundled database. Debug build on the
   emulator: a quick round in Tamil (dark) and English (light), a one-song round from the song
   page in Tamil, every question type, right and wrong answers, the summary, and Play this song.
   A device check found a quick round giving four meaning questions in a row; fixed (types now
   take turns) and checked again.
+- **Code review** (fresh reviewer, whole branch): fixed a missing word offered with its
+  punctuated twin, a wrong word that made another line of the song, a phrase with two meanings,
+  the quick round doing nothing on a database error or opening twice, and a slow tap with very
+  many favorites (now at most 15 songs a round). Left: TalkBack labels on the choice cards.
 - **Not verified:** TalkBack, the tablet reading pane on a device (widget test only), a release
   build.
 - **Left:** owner's Tamil wording review (new rows at the end of
