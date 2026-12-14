@@ -11,6 +11,7 @@ import 'package:thiruppugazh/providers/language_provider.dart';
 import 'package:thiruppugazh/providers/learning_provider.dart';
 import 'package:thiruppugazh/providers/lyrics_font_size_provider.dart';
 import 'package:thiruppugazh/providers/lyrics_language_provider.dart';
+import 'package:thiruppugazh/providers/practice_reminder_provider.dart';
 import 'package:thiruppugazh/providers/reminder_settings_provider.dart';
 import 'package:thiruppugazh/providers/song_list_provider.dart';
 import 'package:thiruppugazh/providers/theme_provider.dart';
@@ -50,6 +51,7 @@ Future<void> _pump(
         ChangeNotifierProvider(create: (_) => LyricsLanguageProvider()),
         ChangeNotifierProvider(create: (_) => LyricsFontSizeProvider()),
         ChangeNotifierProvider(create: (_) => ReminderSettingsProvider()),
+        ChangeNotifierProvider(create: (_) => PracticeReminderProvider()),
         ChangeNotifierProvider(create: (_) => KeepScreenOnProvider()),
         ChangeNotifierProvider(create: (_) => AutoBackupStatusProvider()),
         ChangeNotifierProvider(create: (_) => SongListProvider(repo)),

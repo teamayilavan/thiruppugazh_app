@@ -18,6 +18,7 @@ import 'package:thiruppugazh/providers/learning_provider.dart';
 import 'package:thiruppugazh/providers/lyrics_font_size_provider.dart';
 import 'package:thiruppugazh/providers/lyrics_language_provider.dart';
 import 'package:thiruppugazh/providers/reading_state_provider.dart';
+import 'package:thiruppugazh/providers/practice_reminder_provider.dart';
 import 'package:thiruppugazh/providers/reminder_settings_provider.dart';
 import 'package:thiruppugazh/providers/song_list_provider.dart';
 import 'package:thiruppugazh/providers/theme_provider.dart';
@@ -104,6 +105,10 @@ Future<void> pumpShell(
             store: learningStore ?? FakeLearningStore(),
             songs: songRepo,
           ),
+        ),
+        ChangeNotifierProxyProvider<LearningProvider, PracticeReminderProvider>(
+          create: (_) => PracticeReminderProvider(),
+          update: (_, learning, reminder) => reminder!..learning = learning,
         ),
         ChangeNotifierProvider.value(value: reading),
         ChangeNotifierProvider(create: (_) => AutoBackupStatusProvider()),

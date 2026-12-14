@@ -19,7 +19,12 @@ class AppConstants {
   static const String lyricsFontSizePrefsKey = 'lyrics_font_size';
   static const String reminderEnabledPrefsKey = 'reminder_enabled';
   static const String reminderTimePrefsKey = 'reminder_time_minutes';
-  static const String autoBackupLastWriteAtPrefsKey = 'auto_backup_last_write_at';
+  static const String practiceReminderEnabledPrefsKey =
+      'practice_reminder_enabled';
+  static const String practiceReminderTimePrefsKey =
+      'practice_reminder_time_minutes';
+  static const String autoBackupLastWriteAtPrefsKey =
+      'auto_backup_last_write_at';
   static const String readingStatePrefsKey = 'reading_state';
   static const String chantPaceSecondsPrefsKey = 'chant_pace_seconds';
   static const String chantAutoPrefsKey = 'chant_auto';

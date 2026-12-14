@@ -17,6 +17,7 @@ import '../../services/backup_service.dart';
 import '../../providers/lyrics_font_size_provider.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/card_group.dart';
+import '../widgets/practice_reminder_card.dart';
 import '../widgets/link_actions.dart';
 import '../widgets/pill_toggle.dart';
 import 'contact_screen.dart';
@@ -163,6 +164,8 @@ class SettingsScreen extends StatelessWidget {
                   ),
               ],
             ),
+            const SizedBox(height: 12),
+            const PracticeReminderCard(),
             SectionLabel(l10n.sectionYourData),
             CardGroup(children: [_buildDataManagementSection(context, l10n)]),
             SectionLabel(l10n.sectionAbout),

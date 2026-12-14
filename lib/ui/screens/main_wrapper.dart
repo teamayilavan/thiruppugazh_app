@@ -8,6 +8,7 @@ import 'search_screen.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/adaptive_layout.dart';
 import 'learn_screen.dart';
+import 'learning_session_screen.dart';
 import 'settings_screen.dart';
 import 'highlights_notes_screen.dart';
 import 'package:app_links/app_links.dart';
@@ -81,6 +82,7 @@ class _MainWrapperState extends State<MainWrapper> {
   StreamSubscription<Uri>? _linkSubscription;
   StreamSubscription<String>? _shareSubscription;
   StreamSubscription<void>? _reminderSubscription;
+  StreamSubscription<void>? _practiceSubscription;
 
   @override
   void initState() {
@@ -101,6 +103,21 @@ class _MainWrapperState extends State<MainWrapper> {
     if (await ReminderNotificationService.launchedFromReminder()) {
       await _openTodaysSong();
     }
+    _practiceSubscription = ReminderNotificationService.practiceTaps.listen(
+      (_) => _openPractice(),
+    );
+    if (await ReminderNotificationService.launchedFromPractice()) {
+      _openPractice();
+    }
+  }
+
+  /// Tapping the practice reminder opens today's practice, over the whole
+  /// window as the Learn tab does.
+  void _openPractice() {
+    if (!mounted) return;
+    Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(builder: (_) => const LearningSessionScreen()),
+    );
   }
 
   Future<void> _openTodaysSong() async {
@@ -211,6 +228,7 @@ class _MainWrapperState extends State<MainWrapper> {
     HardwareKeyboard.instance.removeHandler(_handleKey);
     _shareSubscription?.cancel();
     _reminderSubscription?.cancel();
+    _practiceSubscription?.cancel();
     _linkSubscription?.cancel();
     super.dispose();
   }

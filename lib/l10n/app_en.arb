@@ -65,6 +65,9 @@
   "reminderPermissionDenied": "Notifications are blocked for this app, so the reminder can't turn on. Allow notifications in system Settings and try again.",
   "reminderNotificationTitle": "Thiruppugazh",
   "reminderNotificationBody": "Time for your daily Thiruppugazh reading.",
+  "practiceReminder": "Practice reminder",
+  "practiceReminderHint": "Only on days you haven't practised yet",
+  "practiceReminderBody": "Time to practise the verses you are learning.",
 
   "creditsTitle": "Credits",
   "sriGopalaSundaram": "Sri Gopala Sundaram",

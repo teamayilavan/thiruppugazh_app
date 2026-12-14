@@ -10,6 +10,7 @@ import 'package:thiruppugazh/providers/keep_screen_on_provider.dart';
 import 'package:thiruppugazh/providers/language_provider.dart';
 import 'package:thiruppugazh/providers/lyrics_font_size_provider.dart';
 import 'package:thiruppugazh/providers/lyrics_language_provider.dart';
+import 'package:thiruppugazh/providers/practice_reminder_provider.dart';
 import 'package:thiruppugazh/providers/reminder_settings_provider.dart';
 import 'package:thiruppugazh/providers/theme_provider.dart';
 import 'package:thiruppugazh/theme/app_theme.dart';
@@ -26,6 +27,7 @@ Widget _wrapped() {
       ChangeNotifierProvider(create: (_) => LyricsLanguageProvider()),
       ChangeNotifierProvider(create: (_) => LyricsFontSizeProvider()),
       ChangeNotifierProvider(create: (_) => ReminderSettingsProvider()),
+      ChangeNotifierProvider(create: (_) => PracticeReminderProvider()),
       ChangeNotifierProvider(create: (_) => AutoBackupStatusProvider()),
       ChangeNotifierProvider(create: (_) => KeepScreenOnProvider()),
     ],
@@ -49,6 +51,33 @@ Future<void> _pumpTall(WidgetTester tester) async {
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+  });
+
+  testWidgets('the practice reminder sits under the daily one', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      AppConstants.practiceReminderEnabledPrefsKey: true,
+      AppConstants.practiceReminderTimePrefsKey: 6 * 60 + 30,
+    });
+    await _pumpTall(tester);
+    await tester.pumpAndSettle();
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(SettingsScreen)),
+    )!;
+    final daily = find.text(l10n.dailyReminder);
+    final practice = find.text(l10n.practiceReminder);
+    expect(practice, findsOneWidget);
+    expect(
+      tester.getTopLeft(practice).dy,
+      greaterThan(tester.getTopLeft(daily).dy),
+    );
+    final toggle = tester.widget<SwitchListTile>(
+      find.byKey(const ValueKey('practice_reminder_switch')),
+    );
+    expect(toggle.value, isTrue);
+    expect(
+      find.byKey(const ValueKey('practice_reminder_time')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Credits opens its own page with the Mayuragiri credit', (
@@ -314,6 +343,7 @@ void main() {
           ChangeNotifierProvider(create: (_) => LyricsLanguageProvider()),
           ChangeNotifierProvider(create: (_) => LyricsFontSizeProvider()),
           ChangeNotifierProvider(create: (_) => ReminderSettingsProvider()),
+          ChangeNotifierProvider(create: (_) => PracticeReminderProvider()),
           ChangeNotifierProvider(create: (_) => AutoBackupStatusProvider()),
           ChangeNotifierProvider(create: (_) => KeepScreenOnProvider()),
         ],

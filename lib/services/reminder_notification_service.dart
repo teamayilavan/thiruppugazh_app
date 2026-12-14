@@ -28,6 +28,17 @@ class ReminderNotificationService {
       'device.';
   static const int _notificationId = 8000;
 
+  /// The practice reminder: a week of one-off notifications, ids
+  /// [practiceIdBase] to [practiceIdBase] + [practiceDays] - 1, on its own
+  /// channel so it can be silenced apart from the daily reminder.
+  static const int practiceIdBase = 8100;
+  static const int practiceDays = 7;
+  static const String _practiceChannelId = 'practice_reminder';
+  static const String _practiceChannelName = 'Practice reminder';
+  static const String _practiceChannelDescription =
+      'A reminder to practise the verses you are learning, on days you have '
+      'not practised yet. Generated entirely on this device.';
+
   bool _pluginInitialized = false;
 
   static final StreamController<void> _taps =
@@ -37,6 +48,24 @@ class ReminderNotificationService {
   /// in the background). A tap that launches the app is reported by
   /// [launchedFromReminder] instead.
   static Stream<void> get taps => _taps.stream;
+
+  static final StreamController<void> _practiceTaps =
+      StreamController<void>.broadcast();
+
+  /// Fires when the user taps a practice reminder while the app is running.
+  static Stream<void> get practiceTaps => _practiceTaps.stream;
+
+  /// Whether [response] is for a practice reminder.
+  @visibleForTesting
+  static bool isPracticeResponse(NotificationResponse? response) {
+    final id = response?.id;
+    return id != null &&
+        id >= practiceIdBase &&
+        id < practiceIdBase + practiceDays;
+  }
+
+  @visibleForTesting
+  static void emitPracticeTapForTesting() => _practiceTaps.add(null);
 
   /// Whether [response] is for the daily reminder. It matches on the
   /// notification's id, so reminders scheduled by earlier versions (which
@@ -49,30 +78,52 @@ class ReminderNotificationService {
   static void emitTapForTesting() => _taps.add(null);
 
   static bool _launchChecked = false;
+  static bool _practiceLaunchChecked = false;
+  static Future<NotificationResponse?>? _launch;
 
   /// Replaceable in tests, where there is no notification plugin.
   @visibleForTesting
   static Future<bool> Function() launchCheck = _launchedFromReminderNative;
 
+  /// Replaceable in tests, where there is no notification plugin.
+  @visibleForTesting
+  static Future<bool> Function() practiceLaunchCheck =
+      _launchedFromPracticeNative;
+
   /// True once per run if the app was started by tapping the daily reminder.
   static Future<bool> launchedFromReminder() => launchCheck();
+
+  /// True once per run if the app was started by tapping a practice reminder.
+  static Future<bool> launchedFromPractice() => practiceLaunchCheck();
 
   static Future<bool> _launchedFromReminderNative() async {
     if (!Platform.isAndroid || _launchChecked) return false;
     _launchChecked = true;
+    return isReminderResponse(await (_launch ??= _readLaunch()));
+  }
+
+  static Future<bool> _launchedFromPracticeNative() async {
+    if (!Platform.isAndroid || _practiceLaunchChecked) return false;
+    _practiceLaunchChecked = true;
+    return isPracticeResponse(await (_launch ??= _readLaunch()));
+  }
+
+  /// The notification that started the app, if one did. Read once.
+  static Future<NotificationResponse?> _readLaunch() async {
     try {
       final service = ReminderNotificationService();
       await service._ensureInitialized();
       final details = await service._plugin.getNotificationAppLaunchDetails();
-      return details?.didNotificationLaunchApp == true &&
-          isReminderResponse(details?.notificationResponse);
+      return details?.didNotificationLaunchApp == true
+          ? details?.notificationResponse
+          : null;
     } catch (e, st) {
       AppLogger.error(
         'Could not read the notification launch details',
         error: e,
         stackTrace: st,
       );
-      return false;
+      return null;
     }
   }
 
@@ -152,6 +203,7 @@ class ReminderNotificationService {
       settings: initSettings,
       onDidReceiveNotificationResponse: (response) {
         if (isReminderResponse(response)) _taps.add(null);
+        if (isPracticeResponse(response)) _practiceTaps.add(null);
       },
     );
     _pluginInitialized = true;
@@ -248,6 +300,95 @@ class ReminderNotificationService {
     } catch (e, st) {
       AppLogger.error(
         'Failed to cancel daily reminder notification',
+        error: e,
+        stackTrace: st,
+      );
+    }
+  }
+
+  /// When the practice reminders of the coming week fire: [time] on each of
+  /// [practiceDays] days, from today if [time] is still ahead and today is
+  /// not to be skipped, else from tomorrow.
+  @visibleForTesting
+  static List<tz.TZDateTime> practiceFireTimes(
+    tz.Location location,
+    TimeOfDay time,
+    tz.TZDateTime now, {
+    required bool skipToday,
+  }) {
+    var first = nextFireTime(location, time, now);
+    if (skipToday && first.day == now.day && first.month == now.month) {
+      first = nextFireTime(location, time, first);
+    }
+    return [
+      for (var i = 0; i < practiceDays; i++)
+        tz.TZDateTime(
+          location,
+          first.year,
+          first.month,
+          first.day + i,
+          time.hour,
+          time.minute,
+        ),
+    ];
+  }
+
+  /// Schedules the practice reminders for the coming week, replacing any
+  /// scheduled before. The app calls this again whenever it opens or the
+  /// learning changes, so the week keeps rolling while the app is used.
+  Future<void> schedulePractice(
+    TimeOfDay time, {
+    required bool skipToday,
+    required String title,
+    required String body,
+  }) async {
+    await cancelPractice();
+    try {
+      final location = await _localLocation();
+      final fireAt = practiceFireTimes(
+        location,
+        time,
+        tz.TZDateTime.now(location),
+        skipToday: skipToday,
+      );
+      for (var i = 0; i < fireAt.length; i++) {
+        await _plugin.zonedSchedule(
+          id: practiceIdBase + i,
+          title: title,
+          body: body,
+          scheduledDate: fireAt[i],
+          notificationDetails: const NotificationDetails(
+            android: AndroidNotificationDetails(
+              _practiceChannelId,
+              _practiceChannelName,
+              channelDescription: _practiceChannelDescription,
+              importance: Importance.defaultImportance,
+              priority: Priority.defaultPriority,
+            ),
+            iOS: DarwinNotificationDetails(),
+          ),
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        );
+      }
+    } catch (e, st) {
+      AppLogger.error(
+        'Failed to schedule the practice reminders',
+        error: e,
+        stackTrace: st,
+      );
+    }
+  }
+
+  /// Cancels every practice reminder.
+  Future<void> cancelPractice() async {
+    try {
+      await _ensureInitialized();
+      for (var i = 0; i < practiceDays; i++) {
+        await _plugin.cancel(id: practiceIdBase + i);
+      }
+    } catch (e, st) {
+      AppLogger.error(
+        'Failed to cancel the practice reminders',
         error: e,
         stackTrace: st,
       );

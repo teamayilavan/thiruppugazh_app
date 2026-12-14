@@ -410,6 +410,24 @@ abstract class AppLocalizations {
   /// **'Time for your daily Thiruppugazh reading.'**
   String get reminderNotificationBody;
 
+  /// No description provided for @practiceReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice reminder'**
+  String get practiceReminder;
+
+  /// No description provided for @practiceReminderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only on days you haven\'t practised yet'**
+  String get practiceReminderHint;
+
+  /// No description provided for @practiceReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to practise the verses you are learning.'**
+  String get practiceReminderBody;
+
   /// No description provided for @creditsTitle.
   ///
   /// In en, this message translates to:

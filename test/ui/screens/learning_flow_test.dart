@@ -224,6 +224,16 @@ void main() {
     expect(find.byKey(const ValueKey('learn_new_per_day')), findsNothing);
   });
 
+  testWidgets('the practice reminder is in the settings sheet', (tester) async {
+    await openLearn(tester);
+    await tapKey(tester, 'learn_settings');
+    expect(
+      find.byKey(const ValueKey('practice_reminder_switch')),
+      findsOneWidget,
+    );
+    expect(find.text(l10n(tester).practiceReminder), findsOneWidget);
+  });
+
   testWidgets('the last card scrolls clear of the settings button', (
     tester,
   ) async {

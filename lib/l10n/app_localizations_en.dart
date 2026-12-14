@@ -177,6 +177,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Time for your daily Thiruppugazh reading.';
 
   @override
+  String get practiceReminder => 'Practice reminder';
+
+  @override
+  String get practiceReminderHint => 'Only on days you haven\'t practised yet';
+
+  @override
+  String get practiceReminderBody =>
+      'Time to practise the verses you are learning.';
+
+  @override
   String get creditsTitle => 'Credits';
 
   @override

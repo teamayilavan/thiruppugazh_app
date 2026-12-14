@@ -17,6 +17,7 @@ import '../widgets/adaptive_layout.dart';
 import '../widgets/card_group.dart';
 import '../widgets/error_display_widget.dart';
 import '../widgets/pill_toggle.dart';
+import '../widgets/practice_reminder_card.dart';
 import 'learning_session_screen.dart';
 import 'learning_songs_screen.dart';
 import 'play_screen.dart';
@@ -101,6 +102,8 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
                   selected: learning.newVersesPerDay,
                   onChanged: learning.setNewVersesPerDay,
                 ),
+                const SizedBox(height: 16),
+                const PracticeReminderCard(),
               ],
             ),
           ),

@@ -7,6 +7,7 @@ import 'package:thiruppugazh/providers/reading_state_provider.dart';
 import 'package:thiruppugazh/services/daily_song_service.dart';
 import 'package:thiruppugazh/services/reminder_notification_service.dart';
 import 'package:thiruppugazh/ui/screens/home_screen.dart';
+import 'package:thiruppugazh/ui/screens/learning_session_screen.dart';
 import 'package:thiruppugazh/ui/screens/discover_screen.dart';
 import 'package:thiruppugazh/ui/screens/main_wrapper.dart';
 import 'package:thiruppugazh/ui/screens/song_list_screen.dart';
@@ -300,6 +301,25 @@ void main() {
 
       // The user never opened it, so rotating doesn't push a page.
       expect(find.byType(SongDetailScreen), findsNothing);
+    });
+  });
+
+  group('the practice reminder', () {
+    testWidgets('a tap opens practice', (tester) async {
+      await pumpShell(tester, phonePortrait);
+      ReminderNotificationService.emitPracticeTapForTesting();
+      await settleShell(tester);
+      expect(find.byType(LearningSessionScreen), findsOneWidget);
+    });
+
+    testWidgets('starting the app from it opens practice', (tester) async {
+      final original = ReminderNotificationService.practiceLaunchCheck;
+      ReminderNotificationService.practiceLaunchCheck = () async => true;
+      addTearDown(
+        () => ReminderNotificationService.practiceLaunchCheck = original,
+      );
+      await pumpShell(tester, phonePortrait);
+      expect(find.byType(LearningSessionScreen), findsOneWidget);
     });
   });
 

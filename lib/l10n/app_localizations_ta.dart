@@ -178,6 +178,17 @@ class AppLocalizationsTa extends AppLocalizations {
       'இன்றைய திருப்புகழ் பாராயணத்திற்கான நேரம்.';
 
   @override
+  String get practiceReminder => 'பயிற்சி நினைவூட்டல்';
+
+  @override
+  String get practiceReminderHint =>
+      'இன்னும் பயிற்சி செய்யாத நாட்களில் மட்டும்';
+
+  @override
+  String get practiceReminderBody =>
+      'நீங்கள் கற்கும் அடிகளைப் பயிற்சி செய்யும் நேரம்.';
+
+  @override
   String get creditsTitle => 'நன்றிகள்';
 
   @override

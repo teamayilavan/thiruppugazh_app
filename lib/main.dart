@@ -15,6 +15,7 @@ import 'providers/language_provider.dart';
 import 'providers/lyrics_language_provider.dart';
 import 'providers/lyrics_font_size_provider.dart';
 import 'providers/reading_state_provider.dart';
+import 'providers/practice_reminder_provider.dart';
 import 'providers/reminder_settings_provider.dart';
 import 'providers/song_list_provider.dart';
 import 'services/auto_backup_service.dart';
@@ -45,10 +46,14 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (context) => KeepScreenOnProvider()),
         ChangeNotifierProvider(create: (context) => DiscoverProvider()),
         ChangeNotifierProvider(
-          create: (context) => LearningProvider(
-            store: SqliteLearningStore(),
-            songs: repository,
-          ),
+          create: (context) =>
+              LearningProvider(store: SqliteLearningStore(), songs: repository),
+        ),
+        // Follows the learning, to remind only on days with practice to do.
+        ChangeNotifierProxyProvider<LearningProvider, PracticeReminderProvider>(
+          create: (context) => PracticeReminderProvider(),
+          update: (context, learning, reminder) =>
+              reminder!..learning = learning,
         ),
         ChangeNotifierProvider.value(value: autoBackupStatus),
         ChangeNotifierProvider(
