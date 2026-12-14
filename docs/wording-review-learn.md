@@ -102,3 +102,13 @@ Removed: `prayersAll` (All), `prayersFeed` (Feed), with the old toggle.
 | practiceReminder | Practice reminder | பயிற்சி நினைவூட்டல் | |
 | practiceReminderHint | Only on days you haven't practised yet | இன்னும் பயிற்சி செய்யாத நாட்களில் மட்டும் | |
 | practiceReminderBody | Time to practise the verses you are learning. | நீங்கள் கற்கும் அடிகளைப் பயிற்சி செய்யும் நேரம். | |
+
+## Coming soon cards, added 2026-12-14
+
+| Key | English | Tamil | Owner's note |
+|---|---|---|---|
+| learnComingSoon | Coming soon | விரைவில் | |
+| learnPath | Learning path | கற்றல் பாதை | |
+| learnPathBody | From beginner to intermediate in 6 steps, 36 songs | தொடக்கம் முதல் இடைநிலை வரை: 6 படிகள், 36 பாடல்கள் | |
+| learnScriptures | Scriptures | நூல்கள் | What "Scriptures" will hold is not decided; the Tamil may change with it. |
+| learnScripturesBody | Texts to read alongside the songs | பாடல்களுடன் படிக்க வேண்டிய நூல்கள் | |

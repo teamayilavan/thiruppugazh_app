@@ -1,14 +1,17 @@
-# Learn by heart: handoff (13 December 2026)
+# Learn by heart: handoff (updated 14 December 2026)
 
-Start here to continue the work. Branch: `feature/learn-and-play`. The daily prayer, the recovery
-fix and these notes are pushed. Nothing is merged into `next` or `main`, and the app version
-is not bumped.
+Start here to continue the work. Branch: `feature/learn-and-play`. Nothing is merged into
+`next` or `main`, and the app version is not bumped.
 
-The next session takes up other features (owner, 13 December 2026). Read the release blocker
-under "Left before release" first.
+**Last session: [`session-2026-12-14.md`](session-2026-12-14.md)** (quiz, prayer feed, Learn
+layout, practice reminder, coming-soon cards; what was verified and what is left). Read the
+release blocker under "Left before release" first.
 
-Today's prayer and today's song are two cards on Home (owner, 14 December 2026). On a phone
-they push Random song and Recent below the first screen.
+**Next up:** the song data fixes as DB v8 (release blocker, not started), then the owner's
+wording review, then the Learning path (beginner to intermediate, 6 steps, 36 songs).
+
+Prayer lyrics stay on the Mayuragiri word split (owner, 14 December 2026); no fuller split
+exists in any of the projects.
 
 ## Built
 
@@ -61,7 +64,8 @@ See the top of `CLAUDE.md`.
 - Songs 179, 834, 985 and 1305 cannot be added to Learn until their text is fixed
   (`learningBlocklist` in `lib/utils/learning_verses.dart`); remove them there once fixed.
 - The word splits for 11 prayers (`scriptures/prayers/word-splits-pending-review.json`) await
-  expert review.
+  expert review. The other prayers use the Mayuragiri split as it is (owner, 14 December 2026);
+  about 144 are only partly separated there (song 505, for example).
 - Behaviour unchanged from 1.9: a file backup carries no settings, and importing replaces the
   notes and highlights of songs that are in the backup.
 
