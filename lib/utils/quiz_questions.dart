@@ -117,6 +117,46 @@ List<QuizQuestion> songRound(Song song, Random random, {int count = 10}) {
   return round;
 }
 
+/// Songs widely sung and taught first, for a quick round before the devotee
+/// has songs of their own (owner-approved, 2026-12-14).
+const List<int> quizStarterSongIds = [
+  1, 2, 3, 6, 8, 9, 13, 101, 107, 114, 170, 192, 213, 228, 243, 269, 359, //
+  525, 567, 1307, 1328,
+];
+
+/// Questions a quick round takes from any one song.
+const int _perSongInMix = 3;
+
+/// About [count] questions mixed from [songs]: at most 3 from a song, and
+/// never two in a row from the same song.
+List<QuizQuestion> mixedRound(
+  List<Song> songs,
+  Random random, {
+  int count = 10,
+}) {
+  final queues = <List<QuizQuestion>>[
+    for (final song in [...songs]..shuffle(random))
+      if (songRound(song, random, count: _perSongInMix) case final qs
+          when qs.isNotEmpty)
+        [...qs],
+  ];
+  final round = <QuizQuestion>[];
+  int? last;
+  while (round.length < count) {
+    var added = false;
+    for (final queue in queues) {
+      if (round.length >= count) break;
+      if (queue.isEmpty || queue.first.songId == last) continue;
+      final q = queue.removeAt(0);
+      round.add(q);
+      last = q.songId;
+      added = true;
+    }
+    if (!added) break;
+  }
+  return round;
+}
+
 enum _Kind { nextLine, missingWord, order, meaning }
 
 class _Line {
