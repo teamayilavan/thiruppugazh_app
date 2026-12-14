@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:thiruppugazh/data/models/prayer_model.dart';
 import 'package:thiruppugazh/l10n/app_localizations.dart';
 import 'package:thiruppugazh/services/daily_song_service.dart';
 import 'package:thiruppugazh/ui/screens/prayer_list_screen.dart';
@@ -54,6 +55,25 @@ Future<void> _fling(WidgetTester tester, Offset by) async {
 Finder _line(String text) => find.textContaining(text, findRichText: true);
 
 void main() {
+  test('a prayer is named by its first two words, gap marks skipped', () {
+    Prayer named(String line) => Prayer.fromJson({
+      'key': '1',
+      'song': 1,
+      'title': '',
+      'place': '',
+      'lines': [line],
+      'word': '',
+      'meaning': '',
+      'first_verse': 0,
+      'last_verse': 0,
+    });
+    expect(prayerOpening(named('நாடா பிறப்புமுடி யாதோ')), 'நாடா பிறப்புமுடி');
+    expect(
+      prayerOpening(named('– நாயேன் ...... அரற்றுமொழி')),
+      'நாயேன் அரற்றுமொழி',
+    );
+  });
+
   testWidgets("Home's prayer opens the feed at today's prayer", (tester) async {
     await pumpShell(tester, phonePortrait);
     expect(find.text(_l10n(tester).todaysPrayer), findsOneWidget);
@@ -214,6 +234,12 @@ void main() {
     final one = find.byKey(const ValueKey('prayer_row_1'));
     final two = find.byKey(const ValueKey('prayer_row_2'));
     expect(tester.getTopLeft(one).dy, lessThan(tester.getTopLeft(two).dy));
+    // Each row names its prayer by the first two words of its first line.
+    expect(
+      find.descendant(of: one, matching: find.text('first alpha')),
+      findsOneWidget,
+    );
+    expect(find.text('first alpha line'), findsNothing);
 
     await _tap(tester, two);
     expect(find.byType(PrayerListScreen), findsNothing);

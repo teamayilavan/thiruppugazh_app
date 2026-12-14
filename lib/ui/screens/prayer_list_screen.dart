@@ -33,8 +33,8 @@ class PrayerListScreen extends StatelessWidget {
                       key: ValueKey('prayer_row_${prayer.key}'),
                       shape: cardRowShape(index, prayers.length),
                       title: Text(
-                        prayer.lines.first,
-                        maxLines: 2,
+                        prayerOpening(prayer),
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       subtitle: Text(prayerSource(l10n, prayer)),
@@ -49,4 +49,12 @@ class PrayerListScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A prayer's first two words, to name it in the list. Gap marks such as
+/// "......" or "–" are not words.
+String prayerOpening(Prayer prayer) {
+  final first = prayer.lines.isEmpty ? '' : prayer.lines.first;
+  final letter = RegExp(r'\p{L}', unicode: true);
+  return first.split(RegExp(r'\s+')).where(letter.hasMatch).take(2).join(' ');
 }
