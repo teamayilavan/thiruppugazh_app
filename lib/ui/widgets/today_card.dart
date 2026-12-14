@@ -10,7 +10,7 @@ import '../../services/daily_song_service.dart';
 import '../../services/prayer_service.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/app_logger.dart';
-import '../screens/prayer_screen.dart';
+import '../screens/prayers_screen.dart';
 import 'adaptive_layout.dart';
 
 /// Today's prayer (இன்றைய வேண்டுதல்) and today's song (இன்றைய பாடல்), as two
@@ -119,7 +119,9 @@ class _TodayCardState extends State<TodayCard> {
       label: l10n.todaysPrayer,
       semantics: '${l10n.todaysPrayer}. ${lines.join(' ')}',
       onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => PrayerScreen(prayer: prayer)),
+        MaterialPageRoute<void>(
+          builder: (_) => PrayersScreen(startAt: prayer.key),
+        ),
       ),
       content: [
         for (final line in lines)

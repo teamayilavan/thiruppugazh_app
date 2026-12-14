@@ -2031,18 +2031,6 @@ abstract class AppLocalizations {
   /// **'Prayers from the songs, to read any day'**
   String get prayersCardBody;
 
-  /// No description provided for @prayersAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get prayersAll;
-
-  /// No description provided for @prayersFeed.
-  ///
-  /// In en, this message translates to:
-  /// **'Feed'**
-  String get prayersFeed;
-
   /// No description provided for @prayerSongNumber.
   ///
   /// In en, this message translates to:

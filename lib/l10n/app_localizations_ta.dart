@@ -1124,12 +1124,6 @@ class AppLocalizationsTa extends AppLocalizations {
       'பாடல்களில் உள்ள வேண்டுதல்கள், எந்நாளும் படிக்கலாம்';
 
   @override
-  String get prayersAll => 'அனைத்தும்';
-
-  @override
-  String get prayersFeed => 'தொடர் வாசிப்பு';
-
-  @override
   String prayerSongNumber(int number) {
     return 'பாடல் $number';
   }

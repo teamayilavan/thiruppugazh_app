@@ -1103,12 +1103,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prayersCardBody => 'Prayers from the songs, to read any day';
 
   @override
-  String get prayersAll => 'All';
-
-  @override
-  String get prayersFeed => 'Feed';
-
-  @override
   String prayerSongNumber(int number) {
     return 'Song $number';
   }
