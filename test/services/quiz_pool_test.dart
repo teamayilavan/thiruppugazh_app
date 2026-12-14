@@ -137,6 +137,17 @@ void main() {
       }
     });
 
+    test('a very large pool is cut down before questions are made', () {
+      final many = [for (var id = 100; id < 400; id++) _song(id)];
+      final round = mixedRound(many, Random(3));
+      expect(round.length, 10);
+      expect(quickRoundMaxSongs, lessThanOrEqualTo(20));
+      expect(
+        round.map((q) => q.songId).toSet().length,
+        lessThanOrEqualTo(quickRoundMaxSongs),
+      );
+    });
+
     test('one song gives at most 3, none gives nothing', () {
       expect(
         mixedRound([songs.first], Random(1)).length,

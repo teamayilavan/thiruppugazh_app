@@ -15,6 +15,7 @@ import 'package:thiruppugazh/theme/app_theme.dart';
 import 'package:thiruppugazh/ui/screens/main_wrapper.dart';
 import 'package:thiruppugazh/ui/screens/play_screen.dart';
 import 'package:thiruppugazh/ui/screens/song_detail_screen.dart';
+import 'package:thiruppugazh/ui/widgets/adaptive_layout.dart';
 
 import '../../support/fake_learning_store.dart';
 import '../../support/fake_song_repo.dart';
@@ -32,6 +33,21 @@ class _PlayableRepo extends FakeSongRepo {
   Future<List<Song>> getSongsByIds(List<int> ids) async => [
     for (final id in ids) _playable(id),
   ];
+}
+
+/// A database that cannot be read.
+class _BrokenRepo extends FakeSongRepo {
+  @override
+  Future<List<Song>> getFavoriteSongs() async => throw StateError('damaged');
+}
+
+/// Answers slowly, so a second tap lands while the first still loads.
+class _SlowRepo extends _PlayableRepo {
+  @override
+  Future<List<Song>> getFavoriteSongs() async {
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    return const [];
+  }
 }
 
 Future<void> _pumpSong(
@@ -125,6 +141,19 @@ void main() {
     });
   });
 
+  for (final size in [tabletPortrait, tabletLandscape]) {
+    testWidgets(
+      'the reading pane bar fits in Tamil at ${size.width.toInt()} wide',
+      (tester) async {
+        await pumpShell(tester, size, language: 'ta', repo: _PlayableRepo());
+        openSong(tester.element(find.byType(MainWrapper)), _playable(228));
+        await settleShell(tester);
+        expect(find.byKey(_playKey), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   group('Learn tab', () {
     Future<void> openLearn(WidgetTester tester, SongRepository repo) async {
       await pumpShell(tester, phonePortrait, repo: repo);
@@ -167,6 +196,36 @@ void main() {
         tester.element(find.byType(PlayScreen)),
       )!;
       expect(find.text(l10n.playNoQuestions), findsOneWidget);
+    });
+
+    testWidgets('a database error still opens a round that says so', (
+      tester,
+    ) async {
+      await openLearn(tester, _BrokenRepo());
+      final card = find.byKey(const ValueKey('learn_quick_round'));
+      await tester.ensureVisible(card);
+      await tester.tap(card);
+      await settleShell(tester);
+      expect(tester.takeException(), isNull);
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(PlayScreen)),
+      )!;
+      expect(find.text(l10n.playNoQuestions), findsOneWidget);
+    });
+
+    testWidgets('a quick second tap opens one round, not two', (tester) async {
+      await openLearn(tester, _SlowRepo());
+      final card = find.byKey(const ValueKey('learn_quick_round'));
+      await tester.ensureVisible(card);
+      await tester.tap(card);
+      await tester.pump();
+      await tester.tap(card);
+      await settleShell(tester);
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+      );
+      await settleShell(tester);
+      expect(find.byType(PlayScreen, skipOffstage: false), findsOneWidget);
     });
   });
 }

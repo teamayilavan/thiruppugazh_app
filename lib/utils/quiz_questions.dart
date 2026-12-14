@@ -128,6 +128,10 @@ const List<int> quizStarterSongIds = [
   525, 567, 1307, 1328,
 ];
 
+/// A quick round makes questions from at most this many songs, chosen at
+/// random, so a long favorites list does not slow it down.
+const int quickRoundMaxSongs = 15;
+
 /// Questions a quick round takes from any one song.
 const int _perSongInMix = 3;
 
@@ -139,7 +143,7 @@ List<QuizQuestion> mixedRound(
   int count = 10,
 }) {
   final queues = <List<QuizQuestion>>[
-    for (final song in [...songs]..shuffle(random))
+    for (final song in ([...songs]..shuffle(random)).take(quickRoundMaxSongs))
       if (songRound(song, random, count: _perSongInMix) case final qs
           when qs.isNotEmpty)
         [...qs],

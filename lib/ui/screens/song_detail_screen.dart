@@ -471,15 +471,16 @@ ${_displayLyricsList.join('\n')}''';
     }
   }
 
-  /// Adds this song to Learn; filled when it is already there.
+  /// A round of questions from this song.
   void _openPlay() {
     final song = widget.song;
     final random = Random();
+    final questions = songRound(song, random);
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => PlayScreen(
           title: song.title,
-          questions: songRound(song, random),
+          questions: questions,
           newRound: () => songRound(song, random),
         ),
       ),
@@ -497,6 +498,7 @@ ${_displayLyricsList.join('\n')}''';
       ),
   ];
 
+  /// Adds this song to Learn; filled when it is already there.
   Widget _learnButton(AppLocalizations l10n) {
     final learning = context.watch<LearningProvider>();
     final added = learning.entryFor(widget.song.id) != null;
