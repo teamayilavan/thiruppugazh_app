@@ -79,11 +79,16 @@ Owner's request: prayers as a full-screen feed, and the Learn tab as cards.
 - **Learn** (`learn_screen.dart`): Practice, Songs I'm learning (opens
   `learning_songs_screen.dart`; with no songs it reads "Choose a song" and opens the chooser),
   Prayers, Quick round. "New verses a day" is in a sheet behind a small settings button.
-- **Verified:** `flutter analyze` clean, `flutter test` passing (584). On the emulator in Tamil
+- **Card (owner, same day):** each prayer sits on a card: title centred, place and number
+  under it, a short rule, the lines centred; the meaning's paragraph stays left-aligned. Dots
+  close together. Review fix: only a drag that starts at an end of a long text moves the feed.
+- **Verified:** `flutter analyze` clean, `flutter test` passing (587). On the emulator in Tamil
   dark: Home → feed at today's prayer, swipe up, swipe left to the meaning, list → prayer 11 in
   the feed, the new Learn order, the songs page with its two songs, the settings sheet. No errors
   in logcat; learning data on the emulator unchanged.
 - **Not verified:** English light on the device, TalkBack, a real tablet.
+- **Left from review (minor):** going back to a long prayer opens at its top; Retry shows no
+  spinner; a fast second drag during a hand-over might skip a prayer (not seen).
 - **Seen, not changed:** some stored meanings carry `**` footnote marks (e.g. song 305). The old
   prayer page showed them too; the quiz already strips them with `cleanMeaning`.
 
