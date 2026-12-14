@@ -1,11 +1,17 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/models/song_model.dart';
+import '../../data/repositories/song_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/learning_provider.dart';
 import '../../providers/lyrics_language_provider.dart';
+import '../../providers/reading_state_provider.dart';
+import '../../services/quiz_pool.dart';
+import '../../utils/quiz_questions.dart';
 import '../../utils/local_date.dart';
 import '../widgets/adaptive_layout.dart';
 import '../widgets/add_to_learning_sheet.dart';
@@ -15,6 +21,7 @@ import '../widgets/error_display_widget.dart';
 import '../widgets/pill_toggle.dart';
 import 'choose_song_screen.dart';
 import 'learning_session_screen.dart';
+import 'play_screen.dart';
 import 'prayers_screen.dart';
 
 /// The home of learning: today's practice and the songs being learned. Later
@@ -61,6 +68,45 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
     );
   }
 
+  /// A round mixed from the devotee's own songs (or starter songs).
+  Future<void> _openQuickRound(AppLocalizations l10n) async {
+    final repository = context.read<SongRepository>();
+    final learning = context.read<LearningProvider>();
+    final recent = context.read<ReadingStateProvider>().recentSongIds;
+    final pool = await quickRoundPool(
+      repository: repository,
+      learning: [for (final e in learning.entries) e.song],
+      recentIds: recent,
+    );
+    if (!mounted) return;
+    final random = Random();
+    final titles = {for (final s in pool) s.id: s.title};
+    final byId = {for (final s in pool) s.id: s};
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PlayScreen(
+          title: l10n.playQuickRound,
+          questions: mixedRound(pool, random),
+          newRound: () => mixedRound(pool, random),
+          songTitles: titles,
+          onPlaySong: (id) {
+            final song = byId[id];
+            if (song == null) return;
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => PlayScreen(
+                  title: song.title,
+                  questions: songRound(song, random),
+                  newRound: () => songRound(song, random),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -84,6 +130,19 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
                   children: [
                     SectionLabel(l10n.practice),
                     _practiceCard(l10n, learning),
+                    const SizedBox(height: 12),
+                    CardGroup(
+                      children: [
+                        ListTile(
+                          key: const ValueKey('learn_quick_round'),
+                          leading: const Icon(Icons.extension_outlined),
+                          title: Text(l10n.playQuickRound),
+                          subtitle: Text(l10n.playQuickRoundBody),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => _openQuickRound(l10n),
+                        ),
+                      ],
+                    ),
                     SectionLabel(l10n.prayers),
                     CardGroup(
                       children: [

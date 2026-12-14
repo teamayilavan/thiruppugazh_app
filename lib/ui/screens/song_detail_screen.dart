@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -27,7 +29,9 @@ import '../../providers/lyrics_font_size_provider.dart';
 import '../../providers/keep_screen_on_provider.dart';
 import '../../providers/reading_state_provider.dart';
 import '../../services/screen_awake_service.dart';
+import '../../utils/quiz_questions.dart';
 import 'chanting_screen.dart';
+import 'play_screen.dart';
 
 List<String> selectMayuragiriLyrics(Song song, bool useEnglish) {
   return useEnglish
@@ -468,6 +472,31 @@ ${_displayLyricsList.join('\n')}''';
   }
 
   /// Adds this song to Learn; filled when it is already there.
+  void _openPlay() {
+    final song = widget.song;
+    final random = Random();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PlayScreen(
+          title: song.title,
+          questions: songRound(song, random),
+          newRound: () => songRound(song, random),
+        ),
+      ),
+    );
+  }
+
+  /// Play, for a song with enough text to ask about.
+  List<Widget> _playButton(AppLocalizations l10n) => [
+    if (isPlayable(widget.song))
+      IconButton(
+        key: const ValueKey('song_play_button'),
+        icon: const Icon(Icons.extension_outlined),
+        tooltip: l10n.play,
+        onPressed: _openPlay,
+      ),
+  ];
+
   Widget _learnButton(AppLocalizations l10n) {
     final learning = context.watch<LearningProvider>();
     final added = learning.entryFor(widget.song.id) != null;
@@ -518,6 +547,7 @@ ${_displayLyricsList.join('\n')}''';
           ? Text(_displayTitle, maxLines: 1, overflow: TextOverflow.ellipsis)
           : null,
       actions: [
+        ..._playButton(l10n),
         _learnButton(l10n),
         IconButton(
           icon: const Icon(Icons.play_circle_outline),
@@ -562,6 +592,7 @@ ${_displayLyricsList.join('\n')}''';
         ],
       ),
       actions: [
+        ..._playButton(l10n),
         _learnButton(l10n),
         IconButton(
           icon: const Icon(Icons.play_circle_outline),

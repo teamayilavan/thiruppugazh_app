@@ -1,0 +1,172 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:thiruppugazh/data/models/song_model.dart';
+import 'package:thiruppugazh/data/repositories/song_repository.dart';
+import 'package:thiruppugazh/l10n/app_localizations.dart';
+import 'package:thiruppugazh/providers/keep_screen_on_provider.dart';
+import 'package:thiruppugazh/providers/learning_provider.dart';
+import 'package:thiruppugazh/providers/lyrics_font_size_provider.dart';
+import 'package:thiruppugazh/providers/lyrics_language_provider.dart';
+import 'package:thiruppugazh/providers/reading_state_provider.dart';
+import 'package:thiruppugazh/theme/app_theme.dart';
+import 'package:thiruppugazh/ui/screens/main_wrapper.dart';
+import 'package:thiruppugazh/ui/screens/play_screen.dart';
+import 'package:thiruppugazh/ui/screens/song_detail_screen.dart';
+
+import '../../support/fake_learning_store.dart';
+import '../../support/fake_song_repo.dart';
+import '../../support/learning_fixtures.dart';
+import '../../support/shell_harness.dart';
+
+Song _playable(int id) => learningSong(
+  id: id,
+  lyrics: [for (var i = 0; i < 8; i++) 'பாடல் $id வரி ${'அஆஇஈஉஊஎஏ'[i]}'],
+);
+
+/// Serves playable songs for any id, so the starter list fills a quick round.
+class _PlayableRepo extends FakeSongRepo {
+  @override
+  Future<List<Song>> getSongsByIds(List<int> ids) async => [
+    for (final id in ids) _playable(id),
+  ];
+}
+
+Future<void> _pumpSong(
+  WidgetTester tester,
+  Song song, {
+  ReaderNavigation? nav,
+  Size size = const Size(400, 800),
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  SharedPreferences.setMockInitialValues({});
+  final reading = ReadingStateProvider();
+  await tester.runAsync(() => reading.ready);
+  await tester.pumpWidget(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider<SongRepository>.value(value: FakeSongRepo()),
+        ChangeNotifierProvider(create: (_) => LyricsFontSizeProvider()),
+        ChangeNotifierProvider(create: (_) => LyricsLanguageProvider()),
+        ChangeNotifierProvider(
+          create: (_) => LearningProvider(
+            store: FakeLearningStore(),
+            songs: FakeSongRepo(),
+          ),
+        ),
+        ChangeNotifierProvider(create: (_) => KeepScreenOnProvider()),
+        ChangeNotifierProvider.value(value: reading),
+      ],
+      child: MaterialApp(
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: lightTheme,
+        home: SongDetailScreen(song: song, readerNavigation: nav),
+      ),
+    ),
+  );
+  for (var i = 0; i < 4; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+const _playKey = ValueKey('song_play_button');
+
+void main() {
+  group('song page', () {
+    testWidgets('Play opens a round of this song', (tester) async {
+      await _pumpSong(tester, _playable(228));
+      final l10n = AppLocalizations.of(tester.element(find.byType(Scaffold)))!;
+      final button = tester.widget<IconButton>(find.byKey(_playKey));
+      expect(button.tooltip, l10n.play);
+      expect(
+        find.descendant(
+          of: find.byKey(_playKey),
+          matching: find.byIcon(Icons.extension_outlined),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(_playKey));
+      await tester.pumpAndSettle();
+      final play = tester.widget<PlayScreen>(find.byType(PlayScreen));
+      expect(play.title, 'பாடல் 228');
+      expect(play.questions, isNotEmpty);
+      expect(play.questions.every((q) => q.songId == 228), isTrue);
+    });
+
+    testWidgets('no Play for a damaged or very short song', (tester) async {
+      await _pumpSong(tester, learningSong(id: 179));
+      expect(find.byKey(_playKey), findsNothing);
+      await _pumpSong(tester, testSong(3, 'Charlie Song'));
+      expect(find.byKey(_playKey), findsNothing);
+    });
+
+    testWidgets('the reading pane has Play too', (tester) async {
+      await _pumpSong(
+        tester,
+        _playable(228),
+        nav: ReaderNavigation(previous: () {}, next: () {}),
+        size: tabletLandscape,
+      );
+      expect(find.byKey(_playKey), findsOneWidget);
+    });
+  });
+
+  group('Learn tab', () {
+    Future<void> openLearn(WidgetTester tester, SongRepository repo) async {
+      await pumpShell(tester, phonePortrait, repo: repo);
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(MainWrapper)),
+      )!;
+      await tester.tap(find.text(l10n.learn).last);
+      await settleShell(tester);
+    }
+
+    testWidgets('a quick round is there with nothing learned yet', (
+      tester,
+    ) async {
+      await openLearn(tester, _PlayableRepo());
+      final card = find.byKey(const ValueKey('learn_quick_round'));
+      expect(card, findsOneWidget);
+
+      await tester.ensureVisible(card);
+      await tester.tap(card);
+      await settleShell(tester);
+      final play = tester.widget<PlayScreen>(find.byType(PlayScreen));
+      expect(play.questions.length, 10);
+      expect(play.songTitles, isNotEmpty);
+
+      // A missed song opens its own round on top.
+      play.onPlaySong!(play.questions.first.songId);
+      await settleShell(tester);
+      expect(find.byType(PlayScreen, skipOffstage: false), findsNWidgets(2));
+    });
+
+    testWidgets('with no playable songs it says so instead of failing', (
+      tester,
+    ) async {
+      await openLearn(tester, FakeSongRepo());
+      final card = find.byKey(const ValueKey('learn_quick_round'));
+      await tester.ensureVisible(card);
+      await tester.tap(card);
+      await settleShell(tester);
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(PlayScreen)),
+      )!;
+      expect(find.text(l10n.playNoQuestions), findsOneWidget);
+    });
+  });
+}
