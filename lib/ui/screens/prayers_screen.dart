@@ -9,6 +9,7 @@ import '../../utils/app_logger.dart';
 import '../widgets/adaptive_layout.dart';
 import '../widgets/error_display_widget.dart';
 import '../widgets/prayer_actions.dart';
+import 'prayer_list_screen.dart';
 
 /// The prayers as a feed: one prayer fills the screen. Swipe up for the
 /// next, down for the previous, left for its meaning. A new order on each
@@ -71,13 +72,34 @@ class _PrayersScreenState extends State<PrayersScreen> {
         : _pages.previousPage(duration: duration, curve: Curves.easeOut);
   }
 
+  /// The prayers in song order; the one chosen comes up in the feed.
+  Future<void> _openList(List<Prayer> prayers) async {
+    final chosen = await Navigator.of(context).push<Prayer>(
+      MaterialPageRoute(builder: (_) => PrayerListScreen(prayers: prayers)),
+    );
+    if (chosen == null || !mounted || !_pages.hasClients) return;
+    final index = _order.indexWhere((p) => p.key == chosen.key);
+    if (index >= 0) _pages.jumpToPage(index);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final prayers = _prayers;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.prayers)),
+      appBar: AppBar(
+        title: Text(l10n.prayers),
+        actions: [
+          if (prayers != null && prayers.isNotEmpty)
+            IconButton(
+              key: const ValueKey('prayers_list'),
+              icon: const Icon(Icons.format_list_bulleted),
+              tooltip: l10n.allPrayers,
+              onPressed: () => _openList(prayers),
+            ),
+        ],
+      ),
       body: _failed
           ? ErrorDisplayWidget(
               errorMessage: l10n.prayersLoadFailed,

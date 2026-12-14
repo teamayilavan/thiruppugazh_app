@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thiruppugazh/l10n/app_localizations.dart';
 import 'package:thiruppugazh/services/daily_song_service.dart';
+import 'package:thiruppugazh/ui/screens/prayer_list_screen.dart';
 import 'package:thiruppugazh/ui/screens/prayers_screen.dart';
 import 'package:thiruppugazh/ui/screens/song_detail_screen.dart';
 
@@ -156,6 +157,30 @@ void main() {
     );
     await _openAll(tester);
     expect(find.text(_l10n(tester).prayersLoadFailed), findsOneWidget);
+  });
+
+  testWidgets('the list opens a prayer in the feed', (tester) async {
+    await pumpShell(tester, phonePortrait);
+    await _openAll(tester);
+    await _tap(tester, find.byKey(const ValueKey('prayers_list')));
+
+    expect(find.byType(PrayerListScreen), findsOneWidget);
+    final one = find.byKey(const ValueKey('prayer_row_1'));
+    final two = find.byKey(const ValueKey('prayer_row_2'));
+    expect(tester.getTopLeft(one).dy, lessThan(tester.getTopLeft(two).dy));
+
+    await _tap(tester, two);
+    expect(find.byType(PrayerListScreen), findsNothing);
+    expect(_page(2), findsOneWidget);
+  });
+
+  testWidgets('back from the list keeps the feed where it was', (tester) async {
+    await _openFromHome(tester);
+    await _tap(tester, find.byKey(const ValueKey('prayers_list')));
+    await tester.pageBack();
+    await settleShell(tester);
+    expect(find.byType(PrayerListScreen), findsNothing);
+    expect(_page(_today + 1), findsOneWidget);
   });
 
   testWidgets('a prayer opens its song', (tester) async {
