@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:flutter/widgets.dart' show StringCharacters;
+
 import '../data/models/song_model.dart';
 import 'learning_verses.dart';
 
@@ -140,11 +142,32 @@ class _SongQuestions {
   final List<_Line> lines;
   final Set<String> _used = {};
 
+  /// The word-split lines, one for one with [lines], or null when the split
+  /// cannot be trusted (another song's text, or lines that do not match).
+  late final List<String>? _split = () {
+    final verses = trustedWordSplit(song);
+    if (verses == null) return null;
+    final flat = [for (final v in verses) ...v.map((l) => l.trim())];
+    return flat.length == lines.length ? flat : null;
+  }();
+
+  late final List<(String, String)>? _pairs = () {
+    if (song.words.length != song.meanings.length) return null;
+    final pairs = [
+      for (var i = 0; i < song.words.length; i++)
+        (song.words[i].trim(), cleanMeaning(song.meanings[i])),
+    ];
+    if (pairs.length < 4 || pairs.any((p) => p.$1.isEmpty || p.$2.isEmpty)) {
+      return null;
+    }
+    return pairs;
+  }();
+
   QuizQuestion? make(_Kind kind, int position) => switch (kind) {
     _Kind.nextLine => _nextLine(position),
     _Kind.order => _order(position),
-    _Kind.missingWord => null,
-    _Kind.meaning => null,
+    _Kind.missingWord => _missingWord(position),
+    _Kind.meaning => _meaning(position),
   };
 
   /// Picks [n] distinct texts from [pool], leaving out [exclude].
@@ -209,4 +232,72 @@ class _SongQuestions {
     }
     return true;
   }
+
+  QuizQuestion? _missingWord(int position) {
+    final split = _split;
+    if (split == null) return null;
+    final line = split[position];
+    final candidates = [
+      for (final m in _word.allMatches(line))
+        if (_blankable(m.group(0)!)) m,
+    ];
+    if (candidates.isEmpty) return null;
+    final match = candidates[random.nextInt(candidates.length)];
+    final answer = match.group(0)!;
+    if (!_used.add('word:$position')) return null;
+    final length = answer.characters.length;
+    final decoys = _pick(
+      [
+        for (final l in split)
+          for (final m in _word.allMatches(l))
+            if (_blankable(m.group(0)!) &&
+                (m.group(0)!.characters.length - length).abs() <= 2)
+              m.group(0)!,
+      ],
+      quizChoiceCount - 1,
+      {answer},
+    );
+    if (decoys == null) return null;
+    return MissingWordQuestion(
+      songId: song.id,
+      verseIndex: lines[position].verse,
+      before: line.substring(0, match.start),
+      after: line.substring(match.end),
+      choices: _withAnswer(decoys, answer),
+      answer: answer,
+      fullLine: line,
+    );
+  }
+
+  QuizQuestion? _meaning(int position) {
+    final pairs = _pairs;
+    if (pairs == null) return null;
+    final index = (position * pairs.length / lines.length).floor();
+    if (!_used.add('meaning:$index')) return null;
+    final (phrase, answer) = pairs[index];
+    final decoys = _pick(pairs.map((p) => p.$2), quizChoiceCount - 1, {answer});
+    if (decoys == null) return null;
+    return MeaningQuestion(
+      songId: song.id,
+      verseIndex: lines[position].verse,
+      phrase: phrase,
+      choices: _withAnswer(decoys, answer),
+      answer: answer,
+    );
+  }
 }
+
+final _word = RegExp(r'\S+');
+final _gapMark = RegExp(r'^[.\-–—…]+$');
+
+/// A word worth blanking: 3 or more letters, not a gap mark.
+bool _blankable(String word) =>
+    !_gapMark.hasMatch(word) && word.characters.length >= 3;
+
+/// A stored meaning made fit to show: no leading dots, footnote stars or
+/// extra spaces.
+String cleanMeaning(String raw) => raw
+    .replaceAll('*', '')
+    .replaceFirst(RegExp(r'^[\s.…]+'), '')
+    .replaceAll(RegExp(r'\s+'), ' ')
+    .trim();

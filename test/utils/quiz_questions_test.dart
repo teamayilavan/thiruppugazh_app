@@ -1,6 +1,8 @@
 import 'dart:math';
 
+import 'package:flutter/widgets.dart' show StringCharacters;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:thiruppugazh/data/models/song_model.dart';
 import 'package:thiruppugazh/utils/quiz_questions.dart';
 
 import '../support/learning_fixtures.dart';
@@ -130,6 +132,121 @@ void main() {
         describe(songRound(song, Random(7))),
         describe(songRound(song, Random(7))),
       );
+    });
+  });
+
+  group('missing word', () {
+    const words = [
+      'முருகா',
+      'கந்தனே',
+      'வேலவா',
+      'குமரா',
+      'சரவணா',
+      'மயிலோனே',
+      'அழகனே',
+      'தலைவனே',
+      'குகனே',
+      'சேவலோனே',
+      'பாலனே',
+      'வள்ளிநாதா',
+      'அரசனே',
+      'செல்வனே',
+      'இறைவனே',
+      'பெருமானே',
+      'தேவனே',
+      'நாதனே',
+    ];
+    final lines = [
+      for (var i = 0; i < 16; i++)
+        '${words[i]} ${words[i + 1]} ${words[i + 2]}',
+    ];
+
+    test('blanks a real word of 3 or more letters from a trusted split', () {
+      final song = learningSong(lyrics: lines, split: lines);
+      final missing = [
+        for (var seed = 0; seed < 10; seed++)
+          ...songRound(song, Random(seed)).whereType<MissingWordQuestion>(),
+      ];
+      expect(missing, isNotEmpty);
+      for (final q in missing) {
+        expect(q.answer.characters.length, greaterThanOrEqualTo(3));
+        expect(q.answer, isNot('–'));
+        expect('${q.before}${q.answer}${q.after}', q.fullLine);
+        expect(q.choices.length, quizChoiceCount);
+        expect(q.choices.toSet().length, quizChoiceCount);
+        expect(q.choices.where((c) => isCorrectChoice(c, q.answer)).length, 1);
+      }
+    });
+
+    test('no missing word when the split belongs to another song', () {
+      final other = [
+        for (var i = 0; i < 16; i++) 'கொக்கு பறக்குது ஓடையில் மீன் $i',
+      ];
+      final song = learningSong(lyrics: lines, split: other);
+      for (var seed = 0; seed < 10; seed++) {
+        expect(
+          songRound(song, Random(seed)).whereType<MissingWordQuestion>(),
+          isEmpty,
+        );
+      }
+    });
+  });
+
+  group('meaning', () {
+    Song withMeanings(List<String> words, List<String> meanings) {
+      final base = learningSong(lyrics: distinctLines());
+      return Song(
+        id: base.id,
+        title: base.title,
+        kaumaramId: base.kaumaramId,
+        lyrics: '',
+        place: '',
+        tune: '',
+        lyricsList: base.lyricsList,
+        tuneList: base.tuneList,
+        words: words,
+        meanings: meanings,
+        pathavurai: '',
+        patham: const [],
+      );
+    }
+
+    final words = [for (var i = 0; i < 6; i++) 'சொல் $i'];
+    final meanings = [for (var i = 0; i < 6; i++) '... பொருள் எண் $i*'];
+
+    test('asks the meaning of a phrase with cleaned meanings', () {
+      final song = withMeanings(words, meanings);
+      final asked = [
+        for (var seed = 0; seed < 10; seed++)
+          ...songRound(song, Random(seed)).whereType<MeaningQuestion>(),
+      ];
+      expect(asked, isNotEmpty);
+      final cleaned = meanings.map(cleanMeaning).toSet();
+      for (final q in asked) {
+        expect(words, contains(q.phrase));
+        expect(q.answer, cleanMeaning(meanings[words.indexOf(q.phrase)]));
+        expect(cleaned.containsAll(q.choices), isTrue);
+        expect(q.choices.toSet().length, quizChoiceCount);
+        expect(q.choices.where((c) => isCorrectChoice(c, q.answer)).length, 1);
+      }
+    });
+
+    test('no meaning question when words and meanings do not pair up', () {
+      for (final song in [
+        withMeanings(words, meanings.sublist(1)),
+        withMeanings(words.sublist(0, 3), meanings.sublist(0, 3)),
+      ]) {
+        for (var seed = 0; seed < 10; seed++) {
+          expect(
+            songRound(song, Random(seed)).whereType<MeaningQuestion>(),
+            isEmpty,
+          );
+        }
+      }
+    });
+
+    test('cleanMeaning drops leading dots, stars and extra spaces', () {
+      expect(cleanMeaning('... விழியை* காகம்  '), 'விழியை காகம்');
     });
   });
 }
