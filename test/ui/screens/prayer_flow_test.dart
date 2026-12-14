@@ -247,6 +247,55 @@ void main() {
     expect(find.text(_l10n(tester).learnAdded), findsOneWidget);
   });
 
+  testWidgets('a swipe that reaches the end of a long prayer stops there', (
+    tester,
+  ) async {
+    final line = 'திகழ் புகழ் கற்றுச் சொற்கள் பயிற்றித் திருவடியைப் ' * 2;
+    final json = jsonEncode([
+      for (final song in [1, 2])
+        {
+          'key': '$song',
+          'song': song,
+          'title': 'Prayer title $song',
+          'place': '',
+          'lines': [for (var i = 0; i < 13; i++) line],
+          'word': 'புகழ்',
+          'meaning': 'meaning $song',
+          'first_verse': 0,
+          'last_verse': 0,
+        },
+    ]);
+    await pumpShell(
+      tester,
+      const Size(320, 640),
+      prayers: fakePrayerService(json),
+    );
+    await _openAll(tester);
+    final first = _page(1).evaluate().isNotEmpty ? 1 : 2;
+    final text = tester
+        .stateList<ScrollableState>(
+          find.descendant(
+            of: find.byKey(ValueKey('prayer_page_$first')),
+            matching: find.byType(Scrollable),
+          ),
+        )
+        .firstWhere((s) => s.widget.axisDirection == AxisDirection.down)
+        .position;
+    text.jumpTo(text.maxScrollExtent - 150);
+    await tester.pump();
+
+    // One swipe longer than what is left: it ends at the last line.
+    await tester.drag(find.byType(PageView).first, const Offset(0, -300));
+    await settleShell(tester);
+    expect(_page(first), findsOneWidget);
+    expect(text.pixels, text.maxScrollExtent);
+
+    // The next swipe, from the end, moves on.
+    await tester.drag(find.byType(PageView).first, const Offset(0, -300));
+    await settleShell(tester);
+    expect(_page(3 - first), findsOneWidget);
+  });
+
   testWidgets('long Tamil prayers fit a small phone and still swipe', (
     tester,
   ) async {

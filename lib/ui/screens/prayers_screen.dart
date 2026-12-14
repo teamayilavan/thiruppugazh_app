@@ -320,14 +320,25 @@ class _SideState extends State<_Side> {
   double _past = 0;
   bool _handedOver = false;
 
+  /// Where the drag began: only a drag that starts at an end of the text
+  /// moves the feed, so a swipe that reaches the end stops there first.
+  bool _startedAtTop = false;
+  bool _startedAtEnd = false;
+
   bool _onScroll(ScrollNotification n) {
     if (n.metrics.axis != Axis.vertical) return false;
-    if (n is ScrollStartNotification || n is ScrollEndNotification) {
+    if (n is ScrollStartNotification) {
+      _past = 0;
+      _handedOver = false;
+      _startedAtTop = n.metrics.extentBefore == 0;
+      _startedAtEnd = n.metrics.extentAfter == 0;
+    } else if (n is ScrollEndNotification) {
       _past = 0;
       _handedOver = false;
     } else if (n is OverscrollNotification && n.dragDetails != null) {
       _past += n.overscroll;
-      if (!_handedOver && _past.abs() > _handOver) {
+      final armed = _past > 0 ? _startedAtEnd : _startedAtTop;
+      if (armed && !_handedOver && _past.abs() > _handOver) {
         _handedOver = true;
         widget.onPastEnd(_past > 0 ? 1 : -1);
       }
