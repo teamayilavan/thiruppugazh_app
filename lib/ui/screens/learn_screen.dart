@@ -8,25 +8,22 @@ import '../../data/models/song_model.dart';
 import '../../data/repositories/song_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/learning_provider.dart';
-import '../../providers/lyrics_language_provider.dart';
 import '../../providers/reading_state_provider.dart';
 import '../../services/quiz_pool.dart';
 import '../../utils/quiz_questions.dart';
 import '../../utils/app_logger.dart';
 import '../../utils/local_date.dart';
 import '../widgets/adaptive_layout.dart';
-import '../widgets/add_to_learning_sheet.dart';
 import '../widgets/card_group.dart';
-import '../widgets/confirm_dialog.dart';
 import '../widgets/error_display_widget.dart';
 import '../widgets/pill_toggle.dart';
-import 'choose_song_screen.dart';
 import 'learning_session_screen.dart';
+import 'learning_songs_screen.dart';
 import 'play_screen.dart';
 import 'prayers_screen.dart';
 
-/// The home of learning: today's practice and the songs being learned. Later
-/// features (prayers, stories, quiz) get their own cards here.
+/// The home of learning: today's practice, then cards for the songs being
+/// learned, the prayers and the quick round; settings behind a small button.
 class LearnScreen extends StatefulWidget {
   const LearnScreen({super.key});
 
@@ -55,12 +52,62 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _addSong() async {
-    final song = await Navigator.of(
-      context,
-    ).push<Song>(MaterialPageRoute(builder: (_) => const ChooseSongScreen()));
-    if (song != null && mounted) await showLearningSheet(context, song);
-  }
+  /// One card that opens a part of learning.
+  Widget _card({
+    required String key,
+    required IconData icon,
+    required String title,
+    String? subtitle,
+    required VoidCallback onTap,
+  }) => CardGroup(
+    children: [
+      ListTile(
+        key: ValueKey(key),
+        leading: Icon(icon),
+        title: Text(title),
+        subtitle: subtitle == null ? null : Text(subtitle),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
+      ),
+    ],
+  );
+
+  /// Learning settings: how many new verses a day.
+  Future<void> _openSettings() => showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    builder: (sheet) {
+      final l10n = AppLocalizations.of(sheet)!;
+      return SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          child: Consumer<LearningProvider>(
+            builder: (context, learning, _) => Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.learnSettings,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                SectionLabel(l10n.learnNewPerDay),
+                PillToggle<int>(
+                  key: const ValueKey('learn_new_per_day'),
+                  expand: true,
+                  options: [
+                    for (var n = 1; n <= LearningProvider.maxNewPerDay; n++)
+                      PillOption(n, '$n'),
+                  ],
+                  selected: learning.newVersesPerDay,
+                  onChanged: learning.setNewVersesPerDay,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
 
   void _practise() {
     // Over the whole window, so the bottom bar cannot pull the learner away.
@@ -135,6 +182,14 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.learn)),
+      floatingActionButton: learning.isLoaded && !learning.loadFailed
+          ? FloatingActionButton.small(
+              key: const ValueKey('learn_settings'),
+              tooltip: l10n.learnSettings,
+              onPressed: _openSettings,
+              child: const Icon(Icons.tune),
+            )
+          : null,
       body: !learning.isLoaded
           ? const Center(child: CircularProgressIndicator())
           : learning.loadFailed
@@ -143,7 +198,8 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
               onRetry: learning.reload,
             )
           : SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+              // Room at the end for the settings button.
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
               child: ContentWidth(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -151,63 +207,43 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
                     SectionLabel(l10n.practice),
                     _practiceCard(l10n, learning),
                     const SizedBox(height: 12),
-                    CardGroup(
-                      children: [
-                        ListTile(
-                          key: const ValueKey('learn_quick_round'),
-                          leading: const Icon(Icons.extension_outlined),
-                          title: Text(l10n.playQuickRound),
-                          subtitle: Text(l10n.playQuickRoundBody),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => _openQuickRound(l10n),
-                        ),
-                      ],
-                    ),
-                    SectionLabel(l10n.prayers),
-                    CardGroup(
-                      children: [
-                        ListTile(
-                          key: const ValueKey('learn_all_prayers'),
-                          leading: const Icon(Icons.self_improvement),
-                          title: Text(l10n.allPrayers),
-                          subtitle: Text(l10n.prayersCardBody),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => const PrayersScreen(),
+                    _card(
+                      key: 'learn_my_songs',
+                      icon: Icons.library_music_outlined,
+                      title: entries.isEmpty
+                          ? l10n.learnChooseSong
+                          : l10n.learnMySongs,
+                      subtitle: entries.isEmpty
+                          ? null
+                          : l10n.learnSongsCount(entries.length),
+                      onTap: entries.isEmpty
+                          ? () => addLearningSong(context)
+                          : () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const LearningSongsScreen(),
+                              ),
                             ),
-                          ),
-                        ),
-                      ],
                     ),
-                    if (entries.isNotEmpty) ...[
-                      SectionLabel(l10n.learnMySongs),
-                      CardGroup(
-                        children: [
-                          for (final entry in entries) _songRow(l10n, entry),
-                          ListTile(
-                            key: const ValueKey('learn_add_song'),
-                            leading: const Icon(Icons.add),
-                            title: Text(l10n.learnAddSong),
-                            onTap: _addSong,
-                          ),
-                        ],
+                    const SizedBox(height: 12),
+                    _card(
+                      key: 'learn_all_prayers',
+                      icon: Icons.self_improvement,
+                      title: l10n.prayers,
+                      subtitle: l10n.prayersCardBody,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const PrayersScreen(),
+                        ),
                       ),
-                      SectionLabel(l10n.learnNewPerDay),
-                      PillToggle<int>(
-                        expand: true,
-                        options: [
-                          for (
-                            var n = 1;
-                            n <= LearningProvider.maxNewPerDay;
-                            n++
-                          )
-                            PillOption(n, '$n'),
-                        ],
-                        selected: learning.newVersesPerDay,
-                        onChanged: learning.setNewVersesPerDay,
-                      ),
-                    ],
+                    ),
+                    const SizedBox(height: 12),
+                    _card(
+                      key: 'learn_quick_round',
+                      icon: Icons.extension_outlined,
+                      title: l10n.playQuickRound,
+                      subtitle: l10n.playQuickRoundBody,
+                      onTap: () => _openQuickRound(l10n),
+                    ),
                   ],
                 ),
               ),
@@ -236,7 +272,7 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
         const SizedBox(height: 12),
         FilledButton.icon(
           key: const ValueKey('learn_add_first'),
-          onPressed: _addSong,
+          onPressed: () => addLearningSong(context),
           icon: const Icon(Icons.add),
           label: Text(l10n.learnAddSong),
         ),
@@ -279,87 +315,5 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
         ),
       ],
     );
-  }
-
-  Widget _songRow(AppLocalizations l10n, LearningEntry entry) {
-    final english =
-        context.watch<LyricsLanguageProvider>().lyricsLanguage ==
-            LyricsLanguage.english &&
-        entry.song.hasEnglishContent;
-    final progress = l10n.learnProgress(
-      entry.started,
-      entry.chosen,
-      entry.known,
-    );
-    return ListTile(
-      key: ValueKey('learn_song_${entry.song.id}'),
-      title: Text(
-        english
-            ? (entry.song.englishTitle ?? entry.song.title)
-            : entry.song.title,
-      ),
-      subtitle: Text(
-        entry.learning.paused ? '${l10n.learnPaused} · $progress' : progress,
-      ),
-      trailing: Icon(Icons.more_vert, semanticLabel: l10n.learnOptions),
-      onTap: () => _songOptions(entry),
-    );
-  }
-
-  Future<void> _songOptions(LearningEntry entry) async {
-    final l10n = AppLocalizations.of(context)!;
-    final learning = context.read<LearningProvider>();
-    final paused = entry.learning.paused;
-    final choice = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (sheet) {
-        Widget item(String value, IconData icon, String label) => ListTile(
-          key: ValueKey('learn_option_$value'),
-          leading: Icon(icon),
-          title: Text(label),
-          onTap: () => Navigator.of(sheet).pop(value),
-        );
-        return SafeArea(
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                item('open', Icons.music_note_outlined, l10n.learnOpenSong),
-                item(
-                  'verses',
-                  Icons.format_list_numbered,
-                  l10n.learnChangeVerses,
-                ),
-                paused
-                    ? item('resume', Icons.play_arrow, l10n.learnResume)
-                    : item('pause', Icons.pause, l10n.learnPause),
-                item('remove', Icons.delete_outline, l10n.learnRemove),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-    if (!mounted || choice == null) return;
-    switch (choice) {
-      case 'open':
-        openSong(context, entry.song);
-      case 'verses':
-        await showLearningSheet(context, entry.song);
-      case 'pause':
-      case 'resume':
-        await learning.setPaused(entry.song.id, choice == 'pause');
-      case 'remove':
-        final confirmed = await showConfirmDialog(
-          context,
-          title: l10n.learnRemoveTitle,
-          message: l10n.learnRemoveMessage,
-          confirmLabel: l10n.learnRemove,
-          destructive: true,
-        );
-        if (confirmed) await learning.removeSong(entry.song.id);
-    }
   }
 }

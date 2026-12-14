@@ -436,6 +436,20 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String learnSongsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count பாடல்கள்',
+      one: '1 பாடல்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get learnSettings => 'கற்றல் அமைப்புகள்';
+
+  @override
   String get learnNewPerDay => 'நாளுக்குப் புதிய அடிகள்';
 
   @override

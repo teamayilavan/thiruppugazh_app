@@ -8,7 +8,9 @@ import 'package:thiruppugazh/data/models/search_filter.dart';
 import 'package:thiruppugazh/data/models/song_model.dart';
 import 'package:thiruppugazh/l10n/app_localizations.dart';
 import 'package:thiruppugazh/providers/learning_provider.dart';
+import 'package:thiruppugazh/ui/screens/choose_song_screen.dart';
 import 'package:thiruppugazh/ui/screens/learn_screen.dart';
+import 'package:thiruppugazh/ui/screens/learning_songs_screen.dart';
 import 'package:thiruppugazh/ui/screens/learning_session_screen.dart';
 import 'package:thiruppugazh/ui/screens/main_wrapper.dart';
 import 'package:thiruppugazh/ui/screens/temples_screen.dart';
@@ -158,14 +160,84 @@ void main() {
     await addSong(tester);
     final strings = l10n(tester);
 
+    await tapKey(tester, 'learn_my_songs');
+    expect(find.byType(LearningSongsScreen), findsOneWidget);
     await tapKey(tester, 'learn_song_1');
     await tapKey(tester, 'learn_option_pause');
+    expect(find.textContaining(strings.learnPaused), findsOneWidget);
+    await tester.pageBack();
+    await settleShell(tester);
     expect(find.text(strings.learnAllPaused), findsOneWidget);
 
+    await tapKey(tester, 'learn_my_songs');
     await tapKey(tester, 'learn_song_1');
     await tapKey(tester, 'learn_option_remove');
     await tapKey(tester, 'confirm_dialog_action');
     expect(find.text(strings.learnEmpty), findsOneWidget);
+    expect(find.byKey(const ValueKey('learn_add_song')), findsOneWidget);
+    await tester.pageBack();
+    await settleShell(tester);
+    expect(find.text(strings.learnEmpty), findsOneWidget);
+    expect(find.text(strings.learnChooseSong), findsOneWidget);
+  });
+
+  testWidgets('Learn shows practice, songs, prayers, then the quick round', (
+    tester,
+  ) async {
+    await openLearn(tester);
+    await addSong(tester);
+    double top(String key) => tester.getTopLeft(find.byKey(ValueKey(key))).dy;
+    expect(top('learn_start'), lessThan(top('learn_my_songs')));
+    expect(top('learn_my_songs'), lessThan(top('learn_all_prayers')));
+    expect(top('learn_all_prayers'), lessThan(top('learn_quick_round')));
+    expect(find.text(l10n(tester).learnSongsCount(1)), findsOneWidget);
+    expect(find.byKey(const ValueKey('learn_song_1')), findsNothing);
+    expect(find.byKey(const ValueKey('learn_new_per_day')), findsNothing);
+  });
+
+  testWidgets('with no songs the card chooses one', (tester) async {
+    await openLearn(tester);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('learn_my_songs')),
+        matching: find.text(l10n(tester).learnChooseSong),
+      ),
+      findsOneWidget,
+    );
+    await tapKey(tester, 'learn_my_songs');
+    expect(find.byType(ChooseSongScreen), findsOneWidget);
+  });
+
+  testWidgets('new verses a day is in the settings sheet', (tester) async {
+    await openLearn(tester);
+    await tapKey(tester, 'learn_settings');
+    await tap(
+      tester,
+      find.descendant(
+        of: find.byKey(const ValueKey('learn_new_per_day')),
+        matching: find.text('3'),
+      ),
+    );
+    expect(provider(tester).newVersesPerDay, 3);
+    await tester.tapAt(const Offset(10, 10));
+    await settleShell(tester);
+    expect(find.byKey(const ValueKey('learn_new_per_day')), findsNothing);
+  });
+
+  testWidgets('the last card scrolls clear of the settings button', (
+    tester,
+  ) async {
+    await openLearn(tester, size: const Size(320, 640), language: 'ta');
+    await addSong(tester);
+    final card = find.byKey(const ValueKey('learn_quick_round'));
+    await tester.ensureVisible(card);
+    await tester.pump();
+    final fab = tester.getRect(find.byKey(const ValueKey('learn_settings')));
+    // Scrolled to the end, the card sits above the button.
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -500));
+    await settleShell(tester);
+    expect(tester.getRect(card).bottom, lessThan(fab.top));
+    expect(tester.takeException(), isNull);
   });
 
   for (final mode in const [ThemeMode.light, ThemeMode.dark]) {

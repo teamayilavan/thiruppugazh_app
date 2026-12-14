@@ -843,6 +843,18 @@ abstract class AppLocalizations {
   /// **'{started} of {total} verses started · {known} by heart'**
   String learnProgress(int started, int total, int known);
 
+  /// No description provided for @learnSongsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 song} other{{count} songs}}'**
+  String learnSongsCount(int count);
+
+  /// No description provided for @learnSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning settings'**
+  String get learnSettings;
+
   /// No description provided for @learnNewPerDay.
   ///
   /// In en, this message translates to:

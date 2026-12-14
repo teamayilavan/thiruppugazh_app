@@ -240,6 +240,8 @@
   "learnRemoveTitle": "இப்பாடலைக் கற்பதை நீக்கவா?",
   "learnRemoveMessage": "இதன் பயிற்சி முன்னேற்றம் அழிக்கப்படும்.",
   "learnProgress": "{total} அடிகளில் {started} தொடங்கியது · {known} மனப்பாடம்",
+  "learnSongsCount": "{count, plural, =1{1 பாடல்} other{{count} பாடல்கள்}}",
+  "learnSettings": "கற்றல் அமைப்புகள்",
   "learnNewPerDay": "நாளுக்குப் புதிய அடிகள்",
   "learnVerseOf": "அடி {number} / {total}",
   "learnCardOf": "{number}/{total}",
