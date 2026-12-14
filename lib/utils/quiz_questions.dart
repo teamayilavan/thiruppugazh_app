@@ -1,0 +1,212 @@
+import 'dart:math';
+
+import '../data/models/song_model.dart';
+import 'learning_verses.dart';
+
+/// Choices offered for a tap-to-answer question.
+const int quizChoiceCount = 3;
+
+/// One quiz question, made from one place in one song.
+sealed class QuizQuestion {
+  const QuizQuestion({required this.songId, required this.verseIndex});
+
+  final int songId;
+
+  /// The verse the question comes from, for ordering and the end summary.
+  final int verseIndex;
+}
+
+/// "Which line comes next?"
+final class NextLineQuestion extends QuizQuestion {
+  const NextLineQuestion({
+    required super.songId,
+    required super.verseIndex,
+    required this.prompt,
+    required this.choices,
+    required this.answer,
+  });
+
+  final String prompt;
+  final List<String> choices;
+  final String answer;
+}
+
+/// "Put these lines in order."
+final class OrderQuestion extends QuizQuestion {
+  const OrderQuestion({
+    required super.songId,
+    required super.verseIndex,
+    required this.shuffled,
+    required this.answer,
+  });
+
+  final List<String> shuffled;
+  final List<String> answer;
+}
+
+/// "Which word is missing?", from the word-split form of a line.
+final class MissingWordQuestion extends QuizQuestion {
+  const MissingWordQuestion({
+    required super.songId,
+    required super.verseIndex,
+    required this.before,
+    required this.after,
+    required this.choices,
+    required this.answer,
+    required this.fullLine,
+  });
+
+  /// The line's text before and after the blank, spacing kept.
+  final String before;
+  final String after;
+  final List<String> choices;
+  final String answer;
+  final String fullLine;
+}
+
+/// "What does this phrase mean?"
+final class MeaningQuestion extends QuizQuestion {
+  const MeaningQuestion({
+    required super.songId,
+    required super.verseIndex,
+    required this.phrase,
+    required this.choices,
+    required this.answer,
+  });
+
+  final String phrase;
+  final List<String> choices;
+  final String answer;
+}
+
+/// Answers are judged by text, so a repeated line is never marked wrong.
+bool isCorrectChoice(String choice, String answer) =>
+    choice.trim() == answer.trim();
+
+/// Whether a song can be played: not damaged, and long enough to ask about.
+bool isPlayable(Song song) =>
+    !learningBlocklist.contains(song.id) && _lines(song).length >= 4;
+
+/// About [count] questions from [song], in song order, types taking turns.
+/// Fewer when the song is short or a type cannot be made; never a broken one.
+List<QuizQuestion> songRound(Song song, Random random, {int count = 10}) {
+  if (!isPlayable(song) || count <= 0) return const [];
+  final maker = _SongQuestions(song, random);
+  final lines = maker.lines;
+  final positions = <int>{
+    for (var i = 0; i < count; i++) (i * lines.length / count).floor(),
+  }.toList();
+  final maxPerType = (count * 0.4).ceil();
+  final perType = <_Kind, int>{};
+  final start = random.nextInt(_Kind.values.length);
+  final round = <QuizQuestion>[];
+  for (var i = 0; i < positions.length; i++) {
+    for (var k = 0; k < _Kind.values.length; k++) {
+      final kind = _Kind.values[(start + i + k) % _Kind.values.length];
+      if ((perType[kind] ?? 0) >= maxPerType) continue;
+      final question = maker.make(kind, positions[i]);
+      if (question != null) {
+        round.add(question);
+        perType[kind] = (perType[kind] ?? 0) + 1;
+        break;
+      }
+    }
+  }
+  return round;
+}
+
+enum _Kind { nextLine, missingWord, order, meaning }
+
+class _Line {
+  const _Line(this.text, this.verse);
+  final String text;
+  final int verse;
+}
+
+List<_Line> _lines(Song song) {
+  final verses = learningVerses(song);
+  return [
+    for (var v = 0; v < verses.length; v++)
+      for (final line in verses[v]) _Line(line.trim(), v),
+  ];
+}
+
+/// Makes questions for one song, never the same one twice.
+class _SongQuestions {
+  _SongQuestions(this.song, this.random) : lines = _lines(song);
+
+  final Song song;
+  final Random random;
+  final List<_Line> lines;
+  final Set<String> _used = {};
+
+  QuizQuestion? make(_Kind kind, int position) => switch (kind) {
+    _Kind.nextLine => _nextLine(position),
+    _Kind.order => _order(position),
+    _Kind.missingWord => null,
+    _Kind.meaning => null,
+  };
+
+  /// Picks [n] distinct texts from [pool], leaving out [exclude].
+  List<String>? _pick(Iterable<String> pool, int n, Set<String> exclude) {
+    final options = {
+      for (final t in pool)
+        if (!exclude.contains(t.trim())) t.trim(),
+    }.toList()..shuffle(random);
+    return options.length < n ? null : options.sublist(0, n);
+  }
+
+  List<String> _withAnswer(List<String> decoys, String answer) =>
+      [...decoys, answer]..shuffle(random);
+
+  QuizQuestion? _nextLine(int position) {
+    if (position >= lines.length - 1) return null;
+    final prompt = lines[position].text;
+    final answer = lines[position + 1].text;
+    if (!_used.add('next:$prompt')) return null;
+    // A prompt that is followed by different lines in different places (or
+    // ends the song somewhere) has no single right answer.
+    for (var i = 0; i < lines.length; i++) {
+      if (lines[i].text != prompt) continue;
+      if (i == lines.length - 1 || lines[i + 1].text != answer) return null;
+    }
+    final decoys = _pick(lines.map((l) => l.text), quizChoiceCount - 1, {
+      answer,
+      prompt,
+    });
+    if (decoys == null) return null;
+    return NextLineQuestion(
+      songId: song.id,
+      verseIndex: lines[position].verse,
+      prompt: prompt,
+      choices: _withAnswer(decoys, answer),
+      answer: answer,
+    );
+  }
+
+  QuizQuestion? _order(int position) {
+    const size = 4;
+    if (lines.length < size) return null;
+    final from = min(position, lines.length - size);
+    if (!_used.add('order:$from')) return null;
+    final answer = [for (var i = from; i < from + size; i++) lines[i].text];
+    if (answer.toSet().length != size) return null;
+    var shuffled = [...answer];
+    while (_sameOrder(shuffled, answer)) {
+      shuffled.shuffle(random);
+    }
+    return OrderQuestion(
+      songId: song.id,
+      verseIndex: lines[position].verse,
+      shuffled: shuffled,
+      answer: answer,
+    );
+  }
+
+  static bool _sameOrder(List<String> a, List<String> b) {
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+}
