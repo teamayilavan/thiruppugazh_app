@@ -85,3 +85,12 @@ write it in the **Decision** column; rows left empty stay as they are.
 | playThisSong | Play this song | இந்தப் பாடலில் விளையாடு | |
 | playDone | Done | முடிந்தது | |
 | playNoQuestions | No questions could be made. | கேள்விகளை உருவாக்க முடியவில்லை. | |
+
+## Learn layout, added 2026-12-14
+
+| Key | English | Tamil | Owner's note |
+|---|---|---|---|
+| learnSongsCount | 1 song / {count} songs | 1 பாடல் / {count} பாடல்கள் | |
+| learnSettings | Learning settings | கற்றல் அமைப்புகள் | |
+
+Removed: `prayersAll` (All), `prayersFeed` (Feed), with the old toggle.

@@ -65,6 +65,28 @@ See the top of `CLAUDE.md`.
 - Behaviour unchanged from 1.9: a file backup carries no settings, and importing replaces the
   notes and highlights of songs that are in the backup.
 
+## Prayer feed and Learn layout (built 14 December 2026)
+
+Owner's request: prayers as a full-screen feed, and the Learn tab as cards.
+
+- **Feed** (`prayers_screen.dart`): a vertical `PageView` of prayers in a new shuffle, each page a
+  two-page horizontal `PageView` (lines, meaning) with two dots that are also buttons. A prayer
+  that fits sits in the middle; a long one scrolls, and a swipe past its end moves the feed.
+  **Open song** and **Learn these verses** (`prayer_actions.dart`) act on the prayer on screen.
+  Home's prayer opens the feed at today's prayer (`startAt`). A list icon opens
+  `prayer_list_screen.dart` (song order); the prayer tapped comes up in the feed. The old
+  single-prayer page and `PrayerCard` are gone.
+- **Learn** (`learn_screen.dart`): Practice, Songs I'm learning (opens
+  `learning_songs_screen.dart`; with no songs it reads "Choose a song" and opens the chooser),
+  Prayers, Quick round. "New verses a day" is in a sheet behind a small settings button.
+- **Verified:** `flutter analyze` clean, `flutter test` passing (584). On the emulator in Tamil
+  dark: Home → feed at today's prayer, swipe up, swipe left to the meaning, list → prayer 11 in
+  the feed, the new Learn order, the songs page with its two songs, the settings sheet. No errors
+  in logcat; learning data on the emulator unchanged.
+- **Not verified:** English light on the device, TalkBack, a real tablet.
+- **Seen, not changed:** some stored meanings carry `**` footnote marks (e.g. song 305). The old
+  prayer page showed them too; the quiz already strips them with `cleanMeaning`.
+
 ## Quiz (built 14 December 2026)
 
 Phase 4. **Play** on the song page (a one-song round) and **Quick round** on the Learn tab
