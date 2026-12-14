@@ -131,8 +131,8 @@ const List<int> quizStarterSongIds = [
 /// Questions a quick round takes from any one song.
 const int _perSongInMix = 3;
 
-/// About [count] questions mixed from [songs]: at most 3 from a song, and
-/// never two in a row from the same song.
+/// About [count] questions mixed from [songs]: at most 3 from a song, never
+/// two in a row from the same song, and the question types taking turns.
 List<QuizQuestion> mixedRound(
   List<Song> songs,
   Random random, {
@@ -144,19 +144,35 @@ List<QuizQuestion> mixedRound(
           when qs.isNotEmpty)
         [...qs],
   ];
+  // Each turn takes the question whose type has been asked least so far,
+  // then from the song asked least, never the song just asked.
   final round = <QuizQuestion>[];
+  final perType = <Type, int>{};
+  final perSong = <int, int>{};
   int? last;
   while (round.length < count) {
-    var added = false;
+    List<QuizQuestion>? bestQueue;
+    QuizQuestion? best;
+    (int, int)? bestScore;
     for (final queue in queues) {
-      if (round.length >= count) break;
-      if (queue.isEmpty || queue.first.songId == last) continue;
-      final q = queue.removeAt(0);
-      round.add(q);
-      last = q.songId;
-      added = true;
+      for (final q in queue) {
+        if (q.songId == last) continue;
+        final score = (perType[q.runtimeType] ?? 0, perSong[q.songId] ?? 0);
+        if (bestScore == null ||
+            score.$1 < bestScore.$1 ||
+            (score.$1 == bestScore.$1 && score.$2 < bestScore.$2)) {
+          bestScore = score;
+          best = q;
+          bestQueue = queue;
+        }
+      }
     }
-    if (!added) break;
+    if (best == null) break;
+    bestQueue!.remove(best);
+    round.add(best);
+    perType[best.runtimeType] = (perType[best.runtimeType] ?? 0) + 1;
+    perSong[best.songId] = (perSong[best.songId] ?? 0) + 1;
+    last = best.songId;
   }
   return round;
 }

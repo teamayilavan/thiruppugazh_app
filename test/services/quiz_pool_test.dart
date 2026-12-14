@@ -86,6 +86,57 @@ void main() {
       }
     });
 
+    test('question types are mixed, never one type more than 4', () {
+      // Songs that can make every type: words, meanings and a trusted split.
+      Song rich(int id) {
+        final words = [
+          'முருகா',
+          'கந்தனே',
+          'வேலவா',
+          'குமரா',
+          'சரவணா',
+          'மயிலோனே',
+          'அழகனே',
+          'தலைவனே',
+          'குகனே',
+          'சேவலோனே',
+          'பாலனே',
+        ];
+        final lines = [
+          for (var i = 0; i < 8; i++)
+            '${words[i]} ${words[i + 1]} ${words[i + 2]} $id',
+        ];
+        final base = learningSong(id: id, lyrics: lines, split: lines);
+        return Song(
+          id: id,
+          title: base.title,
+          kaumaramId: base.kaumaramId,
+          lyrics: '',
+          place: '',
+          tune: '',
+          lyricsList: lines,
+          tuneList: base.tuneList,
+          words: [for (var i = 0; i < 6; i++) 'சொல் $id $i'],
+          meanings: [for (var i = 0; i < 6; i++) 'பொருள் $id $i'],
+          pathavurai: '',
+          patham: const [],
+          mayuragiriLyricsSeparatedList: lines,
+        );
+      }
+
+      final pool = [
+        for (final id in [41, 42, 43, 44, 45]) rich(id),
+      ];
+      for (var seed = 0; seed < 30; seed++) {
+        final counts = <Type, int>{};
+        for (final q in mixedRound(pool, Random(seed))) {
+          counts[q.runtimeType] = (counts[q.runtimeType] ?? 0) + 1;
+        }
+        expect(counts.values.every((n) => n <= 4), isTrue, reason: '$counts');
+        expect(counts.length, greaterThanOrEqualTo(3), reason: '$counts');
+      }
+    });
+
     test('one song gives at most 3, none gives nothing', () {
       expect(
         mixedRound([songs.first], Random(1)).length,
