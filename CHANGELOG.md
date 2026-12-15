@@ -18,7 +18,11 @@ Notable changes to this project. Format loosely follows [Keep a Changelog](https
 ### Fixed
 - Recovering from a damaged database no longer deletes the new copy. The old file was attached to the app's own connection, so Android, meeting the damage there, wiped the fresh database: no songs until a restart, and the automatic restore of favorites, notes and learning was lost. It is now read through a read-only connection of its own. Also in 1.8.0 and 1.9.0.
 
+- **Song text corrections** (data only). Songs 7, 8, 9, 70, 808, 1046 and 1048 no longer show another song's word-split (Tamil), and 7, 8, 9, 67, 808, 818, 962 and 1048 no longer show another song's romanised word-split: the section is hidden until the right text is found. English lyrics of 23 songs (311, 340, 444 and 20 more) no longer begin with the tune pattern and a "......... Song ........." line. The "to come" placeholder is gone from songs 1335 to 1340. Stray `*` marks and the stray text `call Giri` (786) and `.x` (1068) are removed from the word-split; invisible carriage returns are removed from word lists and meanings. Place names with a non-breaking space (13 temples) are normal text again, so searching with an ordinary space finds them, and the two spellings of Virinjipuram are one temple with five songs. Favorites, notes, highlights, links and learning are not touched. Still to fix, once a reliable source is found: broken words, the correct word-split for the hidden songs, missing meanings and English for some songs, and 1305.
+
 ### Data
+Database version 8 corrects song text (`UPDATE` only; see `docs/database.md`).
+
 For learning by heart: Database version 7 adds two learning tables; backups and Auto Backup include them (backup version unchanged, older backups import as before).
 
 ## [1.9.0+11] — 2026-12-04
