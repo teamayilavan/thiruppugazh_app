@@ -8,9 +8,11 @@ asked for a signed build while either is missing, say so and do not build it.
 
 The next release is v2 as a whole (learning, daily prayer and both fixes).
 
-1. **Song content fixes in the database. NOT DONE.** The errors and the proposed plan are in
-   `docs/data-audit-2026-12-12.md` on `next` (`git show next:docs/data-audit-2026-12-12.md`).
-   Learning took DB v7, so the data fixes are **v8**, not the v7 that document says.
+1. **Song content fixes in the database. DONE** on `feature/learn-and-play` (commits `f00f88f`,
+   `df49ec2`; DB **v8**), and only there. Still open and not part of this fix, awaiting a reliable
+   source: broken words, the correct word-split for the cleared songs, missing content, 1305
+   (`docs/data-audit-2026-12-12.md` on `next`; `docs/database.md`, Known Data Issues). Check the
+   build includes it.
 2. **Recovery from a damaged database. DONE** on `feature/learn-and-play` (commit `0ac4660`),
    and only there: `main` and `next` still have the bug. Check the build includes it.
 
