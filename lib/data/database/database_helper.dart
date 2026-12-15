@@ -163,6 +163,9 @@ class DatabaseHelper {
         if (oldVersion < 7) {
           await DatabaseSchema.migrateToV7(db);
         }
+        if (oldVersion < 8) {
+          await DatabaseSchema.migrateToV8(db);
+        }
       },
       onOpen: (db) async {
         // Safety net for the v6 migration, which is deliberately non-fatal:
@@ -531,6 +534,13 @@ class DatabaseHelper {
     loadPatch: loadPatch,
     loadRestore: loadRestore,
   );
+
+  /// Kept on the helper for tests; see [DatabaseSchema.migrateToV8].
+  @visibleForTesting
+  Future<void> migrateToV8(
+    Database db, {
+    Future<String> Function()? loadPatch,
+  }) => DatabaseSchema.migrateToV8(db, loadPatch: loadPatch);
 
   /// Kept on the helper for tests; see [DatabaseSchema.migrateToV6].
   @visibleForTesting

@@ -248,6 +248,127 @@ class DatabaseSchema {
     }
   }
 
+  /// Song text columns the v8 patch may correct. Never `is_favorite`.
+  static const List<String> _v8PatchableColumns = [
+    'place',
+    'words',
+    'meanings',
+    'pathavurai',
+    'patham',
+    'search_content',
+    'english_venue',
+    'english_lyrics_list',
+    'english_words',
+    'english_meanings_list',
+    'english_pathavurai',
+    'mayuragiri_lyrics_separated',
+    'mayuragiri_english_lyrics_separated',
+  ];
+
+  /// v8: corrects song text (docs/data-audit-2026-12-12.md): another song's
+  /// word-split, the tune pattern at the start of English lyrics, placeholder
+  /// "to come" text, stray marks, non-breaking spaces in place names, and the
+  /// two spellings of one temple. `UPDATE` only: no song row is deleted or
+  /// replaced, so favorites, notes, highlights, links and learning stay put.
+  /// Idempotent (the patch holds final values) and non-fatal.
+  static Future<void> migrateToV8(
+    Database db, {
+    Future<String> Function()? loadPatch,
+  }) async {
+    AppLogger.info('Running v8 migration: correcting song text');
+    try {
+      final jsonString = await (loadPatch ??
+          () => rootBundle.loadString(AppConstants.songFixesV8Asset))();
+      final Map<String, dynamic> patch = jsonDecode(jsonString);
+      final songs = (patch['songs'] as Map<String, dynamic>?) ?? {};
+      final temples = (patch['temples'] as List?) ?? const [];
+
+      final existing = {
+        for (final row in await db.rawQuery('PRAGMA table_info(songs)'))
+          row['name'] as String,
+      };
+
+      final batch = db.batch();
+      for (final entry in songs.entries) {
+        final id = int.tryParse(entry.key);
+        if (id == null) continue;
+        final fields = entry.value as Map<String, dynamic>;
+        final values = {
+          for (final col in _v8PatchableColumns)
+            if (fields.containsKey(col) && existing.contains(col))
+              col: fields[col],
+        };
+        if (values.isEmpty) continue;
+        batch.update('songs', values, where: 'id = ?', whereArgs: [id]);
+      }
+      await batch.commit(noResult: true);
+
+      for (final t in temples) {
+        final from = t['from'] as String?;
+        final to = t['to'] as String?;
+        if (from == null || to == null || from == to) continue;
+        await _renameTempleV8(db, from, to, t['english_name'] as String?);
+      }
+      AppLogger.info('v8 migration: corrected ${songs.length} songs');
+    } catch (e, st) {
+      AppLogger.error(
+        'v8 migration: failed to correct song text',
+        error: e,
+        stackTrace: st,
+      );
+      // Non-fatal: songs keep their previous content.
+    }
+  }
+
+  /// Moves a temple to its corrected name (or merges it into the one that
+  /// already has that name) and re-counts its songs. `temples` is bundled
+  /// reference data, not user data.
+  static Future<void> _renameTempleV8(
+    Database db,
+    String from,
+    String to,
+    String? englishName,
+  ) async {
+    final target = await db.query(
+      'temples',
+      where: 'name = ?',
+      whereArgs: [to],
+      limit: 1,
+    );
+    final source = await db.query(
+      'temples',
+      where: 'name = ?',
+      whereArgs: [from],
+      limit: 1,
+    );
+    if (target.isEmpty && source.isNotEmpty) {
+      await db.update(
+        'temples',
+        {'name': to},
+        where: 'name = ?',
+        whereArgs: [from],
+      );
+    } else {
+      if (target.isEmpty) {
+        await db.insert('temples', {'name': to});
+      }
+      await db.delete('temples', where: 'name = ?', whereArgs: [from]);
+    }
+    if (englishName != null) {
+      await db.update(
+        'temples',
+        {'english_name': englishName},
+        where: 'name = ?',
+        whereArgs: [to],
+      );
+    }
+    await db.rawUpdate(
+      'UPDATE temples SET song_count = '
+      '(SELECT COUNT(*) FROM songs WHERE place = ?) WHERE name = ?',
+      [to, to],
+    );
+  }
+
   static Future<void> createLinksTable(DatabaseExecutor db) async {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS links(

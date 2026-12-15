@@ -18,6 +18,7 @@ const _eras = <({int version, String commit, String label})>[
   (version: 4, commit: '62df613', label: 'Mayuragiri columns added'),
   (version: 5, commit: '4430bf3', label: '1.3-era DB (songs 1-6 absent)'),
   (version: 6, commit: '0c75b2a', label: '1.9 bundled DB'),
+  (version: 7, commit: '0c75b2a', label: 'v7 install, song text not yet corrected'),
 ];
 
 const _userTables = [

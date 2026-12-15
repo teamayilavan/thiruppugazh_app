@@ -4,11 +4,12 @@ class AppConstants {
   AppConstants._();
 
   // ==================== Database Constants ====================
-  static const int dbVersion = 7;
+  static const int dbVersion = 8;
   static const String dbName = 'thiruppugazh.db';
   static const String englishDataAsset = 'assets/english_data.json';
   static const String mayuragiriDataAsset = 'assets/mayuragiri_data.json';
   static const String songFixesV5Asset = 'assets/song_fixes_v5.json';
+  static const String songFixesV8Asset = 'assets/song_fixes_v8.json';
   static const String songRestoreV5Asset = 'assets/song_restore_v5.json';
   static const String prayersAsset = 'assets/prayers.json';
 
