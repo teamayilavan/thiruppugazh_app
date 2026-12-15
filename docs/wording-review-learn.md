@@ -120,3 +120,15 @@ Removed: `prayersAll` (All), `prayersFeed` (Feed), with the old toggle.
 | learnLevel | Level {n} | நிலை {n} | Levels are shown as numbers only. |
 | learnPathLoadFailed | The levels couldn't be read. | நிலைகளைப் படிக்க முடியவில்லை. | |
 | learnLevelAdded | Already in your songs | ஏற்கனவே உங்கள் பாடல்களில் உள்ளது | Spoken label of the tick on a song already being learned. |
+
+## Scriptures (planned, not in the app yet; from docs/scriptures.md, 2026-12-15)
+
+| Key | English | Tamil | Owner's note |
+|---|---|---|---|
+| learnScriptures | Scriptures | புராணக் கதைகள் | Replaces `நூல்கள்` (books). Decision 7 of the plan. |
+| learnScripturesBody | The stories the songs speak of | பாடல்கள் சொல்லும் கதைகள் | |
+| storyAiNote | These stories were written with the help of AI, from the sources named in them. They may contain mistakes. If you find one, please report it. | இந்தக் கதைகள் செயற்கை நுண்ணறிவின் (AI) உதவியுடன், அவற்றில் குறிப்பிடப்பட்ட மூலங்களிலிருந்து எழுதப்பட்டவை. பிழைகள் இருக்கலாம். கண்டால் தயவுசெய்து தெரிவியுங்கள். | Draft; the owner asked for this disclaimer. |
+| storyAiNoteShort | Written with the help of AI; they may contain mistakes. | AI உதவியுடன் எழுதப்பட்டவை; பிழைகள் இருக்கலாம். | Under the story list. |
+| storyReportError | Report an error | பிழையைத் தெரிவிக்க | Opens the Contact screen. |
+| storyTamilPending | This story is not in Tamil yet; it is shown in English. | இந்தக் கதை இன்னும் தமிழில் இல்லை; ஆங்கிலத்தில் தரப்படுகிறது. | Four held stories. |
+| songStories | Story in this song / Stories in this song | இந்தப் பாடலில் உள்ள கதை / கதைகள் | Draft Tamil. |

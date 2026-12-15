@@ -25,30 +25,10 @@ After it: daily prayer, more ways to learn, a quiz, then stories (same plan, Pha
 Nothing committed yet. Ideas are kept in `docs/superpowers/notes/` (local) until they are
 designed and approved.
 
-### Scripture stories in the app (idea, not designed, owner undecided)
+### Scripture stories in the app (planned 15 December 2026)
 
-Goal: let a devotee reading a song see which scripture story it alludes to. The research is
-in `scriptures/` (start with `scriptures/HANDOFF.md`); none of it is bundled in the app yet.
-
-Recommended shape (2026-11-15, not yet approved):
-
-- **Phase 1: a "Story" note on the song page.** A collapsed section for songs that allude to
-  a story: story title, a 2 to 3 sentence brief, the source references (for example Bhagavata
-  8.2-3), and "also told in" other songs. No new tab; same on phones, tablets and in Tamil.
-- **Phase 2: a Stories section to browse.** Grouped by deity, each story page lists its songs
-  and links back. Waits for more narratives to be written (14 of 142 exist today).
-- **Data:** a script turns `scriptures/*/master.json` into one bundled, read-only JSON asset.
-  No database, schema or backup change, so user data is not at risk.
-- **Opt-in and quiet:** collapsed by default, plus a Settings switch to hide it.
-- **Content shown:** our own briefs and verse references only, with no quoted third-party text.
-
-Open items before this can be designed or built:
-
-1. Owner review of the briefs (`scriptures/HANDOFF.md` lists it as open). Start with the
-   Vishnu and Shiva sets, whose songs were read one by one.
-2. The newer sets (Murugan, Devi, saints, Sambandar, Ganesha, Tamil lore) are matched by
-   keyword, so keep them out of the app until reviewed.
-3. Source licences (Project Madurai needs its header page) and the unconfirmed Kaumaram.com
-   credit wording. Showing only references and our own briefs avoids most of this.
-4. Decide Phase 1 only, or both phases, and where Phase 2 would live (Library tab or a
-   Discover card).
+Planned, not built: see [`scriptures.md`](scriptures.md). The Learn tab's **Scriptures** card opens the 142 stories
+by title; each story is read in the app, ends with the songs where it appears, and the song page links back to it.
+The stories carry a note that they were written with the help of AI and may contain errors. Content is bundled
+read-only (a separate content database, no change to the main song DB or user data). This replaces the earlier
+idea of a collapsed short "Story" note and the rule to keep keyword-matched sets out until reviewed.

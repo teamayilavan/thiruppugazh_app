@@ -3,12 +3,15 @@
 Start here to continue the work. Branch: `feature/learn-and-play`. Nothing is merged into
 `next` or `main`, and the app version is not bumped.
 
-**Last session: [`session-2026-12-14.md`](session-2026-12-14.md)** (quiz, prayer feed, Learn
+**Latest session: [`session-2026-12-15.md`](session-2026-12-15.md)** (song text fixes DB v8, the
+Learning path, the Scriptures plan; its "Next session" list replaces the one below).
+
+**Session before: [`session-2026-12-14.md`](session-2026-12-14.md)** (quiz, prayer feed, Learn
 layout, practice reminder, coming-soon cards; what was verified and what is left). Read the
 release blocker under "Left before release" first.
 
-**Next up:** the song data fixes as DB v8 (release blocker, not started), then the owner's
-wording review, then the Learning path (beginner to intermediate, 6 steps, 36 songs).
+**Next up (updated 15 December):** the song data fixes (DB v8) and the Learning path (12 levels)
+are done; see `session-2026-12-15.md` for what comes next (wording review, Scriptures Phase 0).
 
 Prayer lyrics stay on the Mayuragiri word split (owner, 14 December 2026); no fuller split
 exists in any of the projects.

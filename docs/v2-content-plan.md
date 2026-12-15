@@ -17,8 +17,10 @@ Stated by the owner on 2026-12-13:
 Version 2 is also meant to bring in the scripture stories, the quiz, the practice and the
 prayers prepared in the `thiruppugazh_venduthalgal` social media project.
 
-Because learning comes first, **stories move to a later release** (Claude's proposal from the
-goal above; not yet confirmed).
+Because learning comes first, stories were first proposed for a later release. **Update 15
+December 2026:** the owner chose to plan them properly ([`scriptures.md`](scriptures.md)) and to
+ship them in v2 after the content fixes there, without waiting for expert review; the pages carry
+an AI-written note. Which release they land in is still the owner's call.
 
 ## 2. Proposed shape
 
@@ -101,10 +103,11 @@ Source: `scriptures/` (start with `scriptures/HANDOFF.md`).
 | Songs linked to a story, Shiva | 238 of 309 (read song by song) |
 | Other six sets | Songs matched by keyword only |
 
-- No expert has reviewed the stories or the song links.
-- Keep the keyword-matched sets out of the app until they are reviewed.
-- See also "Scripture stories in the app" in [`roadmap.md`](roadmap.md): a collapsed story
-  note on the song page first, a browse section later.
+- No expert has reviewed the stories or the song links; the app says so (AI note).
+- Superseded 15 December 2026: the keyword-matched sets are no longer kept out; the song-link
+  rule is in [`scriptures.md`](scriptures.md), decision 1.
+- The plan (Scriptures card, 142 stories to read, songs at the end, a link from the song page)
+  is in [`scriptures.md`](scriptures.md).
 
 ### Practice and quiz
 
@@ -124,13 +127,13 @@ Each step can ship on its own, so story review does not hold up the rest.
 
 1. Daily prayer and practice with revision. (Which of the two ships first is open.)
 2. Quiz.
-3. Stories, once reviewed.
+3. Stories (planned in [`scriptures.md`](scriptures.md); no longer waits for review).
 
 ## 7. Open questions
 
 1. Approach 1, 2 or 3?
 2. Prayers without word-split lyrics: leave them out, or show the original?
-3. Which copy of `scriptures/` is the master? This repo and `thiruppugazh-multimedia` now
+3. ~~Which copy of `scriptures/` is the master?~~ Decided 15 December 2026: this repo; multimedia is a mirror. They
    differ: this one has the newer prayer files, the other has a theme study of all 1,340
    songs. The study could drive "by theme" browsing, but no scholar has checked it.
 4. The source credit wording for the meanings (Kaumaram.com) is not yet confirmed.
