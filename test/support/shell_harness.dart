@@ -22,11 +22,13 @@ import 'package:thiruppugazh/providers/practice_reminder_provider.dart';
 import 'package:thiruppugazh/providers/reminder_settings_provider.dart';
 import 'package:thiruppugazh/providers/song_list_provider.dart';
 import 'package:thiruppugazh/providers/theme_provider.dart';
+import 'package:thiruppugazh/services/learning_path_service.dart';
 import 'package:thiruppugazh/services/prayer_service.dart';
 import 'package:thiruppugazh/theme/app_theme.dart';
 import 'package:thiruppugazh/ui/screens/main_wrapper.dart';
 
 import 'fake_learning_store.dart';
+import 'fake_learning_path.dart';
 import 'fake_prayers.dart';
 import 'fake_song_repo.dart';
 
@@ -45,6 +47,7 @@ Future<void> pumpShell(
   SongRepository? repo,
   LearningStore? learningStore,
   PrayerService? prayers,
+  LearningPathService? learningPath,
   bool showDiscoverCard = false,
 }) async {
   tester.view.physicalSize = size;
@@ -93,6 +96,9 @@ Future<void> pumpShell(
       providers: [
         ChangeNotifierProvider<SongRepository>.value(value: songRepo),
         Provider<PrayerService>.value(value: prayers ?? fakePrayerService()),
+        Provider<LearningPathService>.value(
+          value: learningPath ?? fakeLearningPathService(),
+        ),
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
         ChangeNotifierProvider.value(value: language_),
         ChangeNotifierProvider(create: (_) => LyricsLanguageProvider()),

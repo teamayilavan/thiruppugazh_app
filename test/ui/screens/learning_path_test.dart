@@ -1,0 +1,127 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:thiruppugazh/data/models/song_model.dart';
+import 'package:thiruppugazh/l10n/app_localizations.dart';
+import 'package:thiruppugazh/services/learning_path_service.dart';
+import 'package:thiruppugazh/ui/screens/learning_path_screen.dart';
+import 'package:thiruppugazh/ui/screens/main_wrapper.dart';
+
+import '../../support/fake_learning_path.dart';
+import '../../support/fake_song_repo.dart';
+import '../../support/learning_fixtures.dart';
+import '../../support/shell_harness.dart';
+
+/// Answers in reverse, as a database may: the level's own order must win.
+class _Repo extends FakeSongRepo {
+  @override
+  Future<List<Song>> getSongsByIds(List<int> ids) async => [
+    for (final id in ids.reversed) learningSong(id: id),
+  ];
+}
+
+void main() {
+  AppLocalizations l10n(WidgetTester tester) => AppLocalizations.of(
+    tester.element(find.byType(MainWrapper, skipOffstage: false)),
+  )!;
+
+  Future<void> tapKey(WidgetTester tester, String key) async {
+    final finder = find.byKey(ValueKey(key));
+    await tester.ensureVisible(finder);
+    await tester.pump();
+    await tester.tap(finder);
+    await settleShell(tester);
+  }
+
+  Future<void> openPath(
+    WidgetTester tester, {
+    String language = 'en',
+    Size size = phonePortrait,
+    LearningPathService? service,
+  }) async {
+    await pumpShell(
+      tester,
+      size,
+      repo: _Repo(),
+      language: language,
+      learningPath: service,
+    );
+    await tester.tap(find.text(l10n(tester).learn).last);
+    await settleShell(tester);
+    await tapKey(tester, 'learn_path');
+  }
+
+  testWidgets('the levels are listed as numbers only', (tester) async {
+    await openPath(tester);
+    final strings = l10n(tester);
+    expect(find.byType(LearningPathScreen), findsOneWidget);
+    for (var n = 1; n <= 3; n++) {
+      final tile = tester.widget<ListTile>(
+        find.byKey(ValueKey('learn_level_$n')),
+      );
+      expect(tile.subtitle, isNull);
+      expect(find.text(strings.learnLevel(n)), findsOneWidget);
+    }
+    expect(find.byKey(const ValueKey('learn_level_4')), findsNothing);
+  });
+
+  testWidgets('a level lists its songs in order and a tap asks which verses', (
+    tester,
+  ) async {
+    await openPath(tester);
+    await tapKey(tester, 'learn_level_3');
+    expect(find.byType(LearningLevelScreen), findsOneWidget);
+    expect(find.text(l10n(tester).learnLevel(3)), findsOneWidget);
+    final five = tester.getTopLeft(
+      find.byKey(const ValueKey('learn_level_song_5')),
+    );
+    final six = tester.getTopLeft(
+      find.byKey(const ValueKey('learn_level_song_6')),
+    );
+    expect(five.dy, lessThan(six.dy));
+
+    await tapKey(tester, 'learn_level_song_5');
+    expect(find.byKey(const ValueKey('learn_save')), findsOneWidget);
+    await tapKey(tester, 'learn_save');
+    // Back on the level, the song shows as added.
+    expect(find.byType(LearningLevelScreen), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('learn_level_song_5')),
+        matching: find.byIcon(Icons.check_circle_outline),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('learn_level_song_6')),
+        matching: find.byIcon(Icons.check_circle_outline),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('an unreadable path says so and can be retried', (tester) async {
+    var fail = true;
+    final service = LearningPathService(
+      load: () async {
+        if (fail) throw StateError('no asset');
+        return testLearningPathJson;
+      },
+    );
+    await openPath(tester, service: service);
+    expect(find.text(l10n(tester).learnPathLoadFailed), findsOneWidget);
+    fail = false;
+    await tester.tap(find.byType(ElevatedButton));
+    await settleShell(tester);
+    expect(find.byKey(const ValueKey('learn_level_1')), findsOneWidget);
+  });
+
+  testWidgets('the levels fit a narrow phone in Tamil', (tester) async {
+    await openPath(tester, language: 'ta', size: const Size(320, 640));
+    expect(tester.takeException(), isNull);
+    expect(find.text(l10n(tester).learnLevel(1)), findsOneWidget);
+    await tapKey(tester, 'learn_level_1');
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const ValueKey('learn_level_song_1')), findsOneWidget);
+  });
+}

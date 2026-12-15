@@ -885,11 +885,23 @@ abstract class AppLocalizations {
   /// **'Learning path'**
   String get learnPath;
 
-  /// No description provided for @learnPathBody.
+  /// No description provided for @learnLevel.
   ///
   /// In en, this message translates to:
-  /// **'From beginner to intermediate in 6 steps, 36 songs'**
-  String get learnPathBody;
+  /// **'Level {n}'**
+  String learnLevel(int n);
+
+  /// No description provided for @learnPathLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The levels couldn\'t be read.'**
+  String get learnPathLoadFailed;
+
+  /// No description provided for @learnLevelAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in your songs'**
+  String get learnLevelAdded;
 
   /// No description provided for @learnScriptures.
   ///

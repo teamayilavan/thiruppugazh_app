@@ -19,6 +19,7 @@ import '../widgets/card_group.dart';
 import '../widgets/error_display_widget.dart';
 import '../widgets/pill_toggle.dart';
 import '../widgets/practice_reminder_card.dart';
+import 'learning_path_screen.dart';
 import 'learning_session_screen.dart';
 import 'learning_songs_screen.dart';
 import 'play_screen.dart';
@@ -268,14 +269,18 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
                       subtitle: l10n.playQuickRoundBody,
                       onTap: () => _openQuickRound(l10n),
                     ),
-                    SectionLabel(l10n.learnComingSoon),
-                    _soon(
-                      key: 'learn_path_soon',
+                    const SizedBox(height: 12),
+                    _card(
+                      key: 'learn_path',
                       icon: Icons.route_outlined,
                       title: l10n.learnPath,
-                      subtitle: l10n.learnPathBody,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const LearningPathScreen(),
+                        ),
+                      ),
                     ),
-                    const SizedBox(height: 12),
+                    SectionLabel(l10n.learnComingSoon),
                     _soon(
                       key: 'learn_scriptures_soon',
                       icon: Icons.menu_book_outlined,

@@ -11,6 +11,7 @@ class AppConstants {
   static const String songFixesV5Asset = 'assets/song_fixes_v5.json';
   static const String songFixesV8Asset = 'assets/song_fixes_v8.json';
   static const String songRestoreV5Asset = 'assets/song_restore_v5.json';
+  static const String learningPathAsset = 'assets/learning_path.json';
   static const String prayersAsset = 'assets/prayers.json';
 
   // ==================== Preferences Keys ====================

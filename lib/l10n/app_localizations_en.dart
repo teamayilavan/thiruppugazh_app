@@ -457,8 +457,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get learnPath => 'Learning path';
 
   @override
-  String get learnPathBody =>
-      'From beginner to intermediate in 6 steps, 36 songs';
+  String learnLevel(int n) {
+    return 'Level $n';
+  }
+
+  @override
+  String get learnPathLoadFailed => 'The levels couldn\'t be read.';
+
+  @override
+  String get learnLevelAdded => 'Already in your songs';
 
   @override
   String get learnScriptures => 'Scriptures';

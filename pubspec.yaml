@@ -102,6 +102,7 @@ flutter:
     - assets/song_restore_v5.json
     - assets/song_fixes_v8.json
     - assets/prayers.json
+    - assets/learning_path.json
     - assets/images/hero.webp
 
 

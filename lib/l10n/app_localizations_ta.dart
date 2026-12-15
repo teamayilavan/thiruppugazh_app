@@ -467,8 +467,15 @@ class AppLocalizationsTa extends AppLocalizations {
   String get learnPath => 'கற்றல் பாதை';
 
   @override
-  String get learnPathBody =>
-      'தொடக்கம் முதல் இடைநிலை வரை: 6 படிகள், 36 பாடல்கள்';
+  String learnLevel(int n) {
+    return 'நிலை $n';
+  }
+
+  @override
+  String get learnPathLoadFailed => 'நிலைகளைப் படிக்க முடியவில்லை.';
+
+  @override
+  String get learnLevelAdded => 'ஏற்கனவே உங்கள் பாடல்களில் உள்ளது';
 
   @override
   String get learnScriptures => 'நூல்கள்';
