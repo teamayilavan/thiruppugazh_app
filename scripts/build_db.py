@@ -142,6 +142,11 @@ INDEXES = [
     "CREATE INDEX IF NOT EXISTS idx_notes_song_id ON notes(song_id)",
 ]
 
+# Temple English names that differ from the first song's venue. The five
+# Virinjipuram songs are one temple (v8); some songs' venue also names the
+# neighbouring Karapuram.
+TEMPLE_ENGLISH_OVERRIDES = {'விரிஞ்சிபுரம்': 'virinjipuram'}
+
 SONG_COLUMNS = [
     'id', 'title', 'lyrics', 'tune', 'place', 'kaumaram_id',
     'tune_list', 'lyrics_list', 'words', 'meanings', 'pathavurai',
@@ -371,6 +376,7 @@ def build(songs_dir: Path, db_path: Path, patch_path: Path):
         GROUP BY place
     """)
 
+    temple_english.update(TEMPLE_ENGLISH_OVERRIDES)
     for tamil_name, english_name in temple_english.items():
         conn.execute(
             "UPDATE temples SET english_name = ? WHERE name = ?",
