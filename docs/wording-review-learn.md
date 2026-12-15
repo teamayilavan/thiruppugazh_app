@@ -109,6 +109,14 @@ Removed: `prayersAll` (All), `prayersFeed` (Feed), with the old toggle.
 |---|---|---|---|
 | learnComingSoon | Coming soon | விரைவில் | |
 | learnPath | Learning path | கற்றல் பாதை | |
-| learnPathBody | From beginner to intermediate in 6 steps, 36 songs | தொடக்கம் முதல் இடைநிலை வரை: 6 படிகள், 36 பாடல்கள் | |
+| learnPathBody | (removed 2026-12-15: the Learning path card has no subtext) | | |
 | learnScriptures | Scriptures | நூல்கள் | What "Scriptures" will hold is not decided; the Tamil may change with it. |
 | learnScripturesBody | Texts to read alongside the songs | பாடல்களுடன் படிக்க வேண்டிய நூல்கள் | |
+
+## Learning path, added 2026-12-15
+
+| Key | English | Tamil | Owner's note |
+|---|---|---|---|
+| learnLevel | Level {n} | நிலை {n} | Levels are shown as numbers only. |
+| learnPathLoadFailed | The levels couldn't be read. | நிலைகளைப் படிக்க முடியவில்லை. | |
+| learnLevelAdded | Already in your songs | ஏற்கனவே உங்கள் பாடல்களில் உள்ளது | Spoken label of the tick on a song already being learned. |
