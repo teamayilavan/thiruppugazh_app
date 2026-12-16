@@ -7,7 +7,10 @@ import '../../providers/mascot_provider.dart';
 enum Mascot {
   calm('calm'),
   starry('starry'),
-  laugh('laugh');
+  laugh('laugh'),
+
+  /// The open tail: his signature, used rarely and shown in full.
+  fan('fan');
 
   const Mascot(this.file);
   final String file;
@@ -21,13 +24,22 @@ enum Mascot {
 /// skip him. The picture's bottom edge fades out, because the artwork is cut
 /// off at the chest.
 class MascotFace extends StatelessWidget {
-  const MascotFace(this.face, {super.key, this.height = 120, this.fallback});
+  const MascotFace(
+    this.face, {
+    super.key,
+    this.height = 120,
+    this.fallback,
+    this.fadeBottom = true,
+  });
 
   final Mascot face;
   final double height;
 
   /// Shown instead when he is hidden (or his picture cannot load).
   final Widget? fallback;
+
+  /// Fade the bottom edge. Off for the full-body fan picture.
+  final bool fadeBottom;
 
   @override
   Widget build(BuildContext context) {
@@ -36,23 +48,26 @@ class MascotFace extends StatelessWidget {
     final other = fallback ?? const SizedBox.shrink();
     if (!enabled) return other;
     final dpr = MediaQuery.devicePixelRatioOf(context);
+    final picture = Image.asset(
+      face.asset,
+      height: height,
+      cacheHeight: (height * dpr).round(),
+      fit: BoxFit.contain,
+      errorBuilder: (context, error, stack) => other,
+    );
     return ExcludeSemantics(
-      child: ShaderMask(
-        blendMode: BlendMode.dstIn,
-        shaderCallback: (rect) => const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Colors.black, Colors.black, Colors.transparent],
-          stops: [0, 0.88, 1],
-        ).createShader(rect),
-        child: Image.asset(
-          face.asset,
-          height: height,
-          cacheHeight: (height * dpr).round(),
-          fit: BoxFit.contain,
-          errorBuilder: (context, error, stack) => other,
-        ),
-      ),
+      child: fadeBottom
+          ? ShaderMask(
+              blendMode: BlendMode.dstIn,
+              shaderCallback: (rect) => const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Colors.black, Colors.black, Colors.transparent],
+                stops: [0, 0.88, 1],
+              ).createShader(rect),
+              child: picture,
+            )
+          : picture,
     );
   }
 }

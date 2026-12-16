@@ -20,6 +20,7 @@ import '../../theme/app_theme.dart';
 import '../widgets/card_group.dart';
 import '../widgets/practice_reminder_card.dart';
 import '../widgets/link_actions.dart';
+import '../widgets/mascot_face.dart';
 import '../widgets/pill_toggle.dart';
 import 'contact_screen.dart';
 import 'credits_screen.dart';
@@ -247,6 +248,14 @@ class SettingsScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 24),
+            // The open tail, rare on purpose: only here, above the privacy
+            // line. Nothing (and no extra gap) when he is hidden.
+            if (mascot.enabled) ...[
+              const Center(
+                child: MascotFace(Mascot.fan, height: 160, fadeBottom: false),
+              ),
+              const SizedBox(height: 20),
+            ],
             // Centred, like the version line under it.
             Row(
               mainAxisAlignment: MainAxisAlignment.center,

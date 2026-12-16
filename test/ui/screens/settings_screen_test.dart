@@ -19,6 +19,7 @@ import 'package:thiruppugazh/ui/screens/contact_screen.dart';
 import 'package:thiruppugazh/ui/screens/credits_screen.dart';
 import 'package:thiruppugazh/ui/screens/discover_screen.dart';
 import 'package:thiruppugazh/ui/screens/settings_screen.dart';
+import 'package:thiruppugazh/ui/widgets/mascot_face.dart';
 
 Widget _wrapped() {
   return MultiProvider(
@@ -96,6 +97,29 @@ void main() {
     expect(tester.widget<SwitchListTile>(finder).value, isFalse);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getBool(AppConstants.showMascotPrefsKey), isFalse);
+  });
+
+  testWidgets('the open fan sits between the About links and the privacy line', (
+    tester,
+  ) async {
+    await _pumpTall(tester);
+    await tester.pumpAndSettle();
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(SettingsScreen)),
+    )!;
+    final fan = find.byType(MascotFace);
+    final lastLink = find.text(l10n.viewSourceCode);
+    final lock = find.text(l10n.dataStaysOnPhone);
+    expect(fan, findsOneWidget);
+    expect(
+      tester.getTopLeft(fan).dy,
+      greaterThan(tester.getBottomLeft(lastLink).dy),
+    );
+    expect(tester.getBottomLeft(fan).dy, lessThan(tester.getTopLeft(lock).dy));
+
+    await tester.tap(find.byKey(const ValueKey('show_mascot_switch')));
+    await tester.pumpAndSettle();
+    expect(find.byType(Image), findsNothing);
   });
 
   testWidgets('Credits opens its own page with the Mayuragiri credit', (
