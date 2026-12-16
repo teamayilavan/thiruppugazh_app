@@ -10,6 +10,7 @@ import 'package:thiruppugazh/providers/keep_screen_on_provider.dart';
 import 'package:thiruppugazh/providers/language_provider.dart';
 import 'package:thiruppugazh/providers/lyrics_font_size_provider.dart';
 import 'package:thiruppugazh/providers/lyrics_language_provider.dart';
+import 'package:thiruppugazh/providers/mascot_provider.dart';
 import 'package:thiruppugazh/providers/practice_reminder_provider.dart';
 import 'package:thiruppugazh/providers/reminder_settings_provider.dart';
 import 'package:thiruppugazh/providers/theme_provider.dart';
@@ -30,6 +31,7 @@ Widget _wrapped() {
       ChangeNotifierProvider(create: (_) => PracticeReminderProvider()),
       ChangeNotifierProvider(create: (_) => AutoBackupStatusProvider()),
       ChangeNotifierProvider(create: (_) => KeepScreenOnProvider()),
+      ChangeNotifierProvider(create: (_) => MascotProvider()),
     ],
     child: MaterialApp(
       theme: lightTheme,
@@ -78,6 +80,22 @@ void main() {
       find.byKey(const ValueKey('practice_reminder_time')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('the peacock switch is on by default and can be turned off', (
+    tester,
+  ) async {
+    await _pumpTall(tester);
+    await tester.pumpAndSettle();
+    final finder = find.byKey(const ValueKey('show_mascot_switch'));
+    expect(find.text('Show the peacock'), findsOneWidget);
+    expect(tester.widget<SwitchListTile>(finder).value, isTrue);
+
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(finder).value, isFalse);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool(AppConstants.showMascotPrefsKey), isFalse);
   });
 
   testWidgets('Credits opens its own page with the Mayuragiri credit', (
@@ -346,6 +364,7 @@ void main() {
           ChangeNotifierProvider(create: (_) => PracticeReminderProvider()),
           ChangeNotifierProvider(create: (_) => AutoBackupStatusProvider()),
           ChangeNotifierProvider(create: (_) => KeepScreenOnProvider()),
+          ChangeNotifierProvider(create: (_) => MascotProvider()),
         ],
         child: MaterialApp(
           theme: lightTheme,

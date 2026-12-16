@@ -13,6 +13,7 @@ import 'package:thiruppugazh/l10n/app_localizations.dart';
 import 'package:thiruppugazh/providers/auto_backup_status_provider.dart';
 import 'package:thiruppugazh/providers/discover_provider.dart';
 import 'package:thiruppugazh/providers/keep_screen_on_provider.dart';
+import 'package:thiruppugazh/providers/mascot_provider.dart';
 import 'package:thiruppugazh/providers/language_provider.dart';
 import 'package:thiruppugazh/providers/learning_provider.dart';
 import 'package:thiruppugazh/providers/lyrics_font_size_provider.dart';
@@ -105,6 +106,7 @@ Future<void> pumpShell(
         ChangeNotifierProvider(create: (_) => LyricsFontSizeProvider()),
         ChangeNotifierProvider(create: (_) => ReminderSettingsProvider()),
         ChangeNotifierProvider(create: (_) => KeepScreenOnProvider()),
+        ChangeNotifierProvider(create: (_) => MascotProvider()),
         ChangeNotifierProvider(create: (_) => DiscoverProvider()),
         ChangeNotifierProvider(
           create: (_) => LearningProvider(

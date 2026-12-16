@@ -943,6 +943,13 @@ class AppLocalizationsTa extends AppLocalizations {
       'பாடல் பக்கத்தில் திரை மங்காமல் இருக்கும். பாராயண முறையில் எப்போதும் இவ்வாறே இருக்கும்.';
 
   @override
+  String get showMascot => 'மயிலைக் காட்டு';
+
+  @override
+  String get showMascotHint =>
+      'அமைதியான தருணங்களில் ஒரு நட்பு முகம். அணைத்தால் எங்கும் தோன்றாது.';
+
+  @override
   String get recentSearches => 'சமீபத்திய தேடல்கள்';
 
   @override

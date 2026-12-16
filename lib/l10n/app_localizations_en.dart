@@ -922,6 +922,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Stops the screen from dimming on a song page. Chanting mode always does this.';
 
   @override
+  String get showMascot => 'Show the peacock';
+
+  @override
+  String get showMascotHint =>
+      'A friendly face in quiet moments. Turn off to hide him everywhere.';
+
+  @override
   String get recentSearches => 'Recent searches';
 
   @override

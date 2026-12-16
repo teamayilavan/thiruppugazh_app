@@ -1731,6 +1731,18 @@ abstract class AppLocalizations {
   /// **'Stops the screen from dimming on a song page. Chanting mode always does this.'**
   String get keepScreenOnReadingHint;
 
+  /// Switch on the More page. Turns the peacock mascot on or off everywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the peacock'**
+  String get showMascot;
+
+  /// No description provided for @showMascotHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A friendly face in quiet moments. Turn off to hide him everywhere.'**
+  String get showMascotHint;
+
   /// No description provided for @recentSearches.
   ///
   /// In en, this message translates to:
