@@ -82,10 +82,18 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
                         title: Text(l10n.learnLevel(i + 1)),
                         subtitle: _subtitle(
                           l10n,
-                          levelProgress(levels[i], learning.entryFor),
+                          levelProgress(
+                            levels[i],
+                            learning.entryFor,
+                            learning.learnedSongIds,
+                          ),
                         ),
                         leading:
-                            levelProgress(levels[i], learning.entryFor).complete
+                            levelProgress(
+                              levels[i],
+                              learning.entryFor,
+                              learning.learnedSongIds,
+                            ).complete
                             ? Icon(
                                 Icons.check_circle,
                                 semanticLabel: l10n.learnLevelByHeart,
@@ -195,6 +203,7 @@ class _LearningLevelScreenState extends State<LearningLevelScreen> {
                         ),
                         trailing: switch (songStatus(
                           learning.entryFor(song.id),
+                          learned: learning.learnedSongIds.contains(song.id),
                         )) {
                           PathSongStatus.notBegun => null,
                           PathSongStatus.learning => Icon(

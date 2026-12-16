@@ -313,7 +313,11 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
   String? _pathSummary(AppLocalizations l10n, LearningProvider learning) {
     final levels = _pathLevels;
     if (levels == null) return null;
-    final progress = pathProgress(levels, learning.entryFor);
+    final progress = pathProgress(
+      levels,
+      learning.entryFor,
+      learning.learnedSongIds,
+    );
     if (progress.begun == 0) return null;
     return l10n.learnPathSummary(progress.byHeart, progress.total);
   }

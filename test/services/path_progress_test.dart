@@ -38,12 +38,12 @@ void main() {
   );
 
   test('a song is by heart only when every verse of the whole song is', () {
-    expect(isByHeart(entry(1, boxes: [4, 5, 6, 4])), isTrue);
-    expect(isByHeart(entry(1, boxes: [4, 5, 6, 3])), isFalse);
+    expect(entry(1, boxes: [4, 5, 6, 4]).isByHeart, isTrue);
+    expect(entry(1, boxes: [4, 5, 6, 3]).isByHeart, isFalse);
     // A verse never started blocks it.
-    expect(isByHeart(entry(1, boxes: [4, 5, 6])), isFalse);
+    expect(entry(1, boxes: [4, 5, 6]).isByHeart, isFalse);
     // Half a song is not the song.
-    expect(isByHeart(entry(1, boxes: [4, 4], first: 0, last: 1)), isFalse);
+    expect(entry(1, boxes: [4, 4], first: 0, last: 1).isByHeart, isFalse);
   });
 
   test('status: not begun, learning, by heart', () {

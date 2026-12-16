@@ -168,4 +168,53 @@ void main() {
       expect(p.entryFor(1)!.learning.paused, isFalse);
     });
   });
+  group('learned songs', () {
+    Future<void> learnWholeSong(LearningProvider p, int box) async {
+      await p.setRange(1, 0, null);
+      for (var v = 0; v < 8; v++) {
+        store.rows[(1, v)] = VerseProgress(
+          songId: 1,
+          verseIndex: v,
+          verseHash: p.entryFor(1)!.state.verseHashes[v],
+          box: box,
+          dueOn: '2027-02-01',
+          introducedAt: DateTime(2027, 1, 1),
+          lastReviewedAt: DateTime(2027, 1, 8),
+          reviews: 3,
+        );
+      }
+      await p.reload();
+    }
+
+    test(
+      'a song held by heart is marked once, dated by its practice',
+      () async {
+        final p = await make();
+        await learnWholeSong(p, 4);
+        expect(p.learnedSongIds, {1});
+        expect(store.learned.values.single.reachedOn, '2027-01-08');
+        await p.reload();
+        expect(store.learned, hasLength(1));
+      },
+    );
+
+    test('a slipped verse or a removed song keeps its mark', () async {
+      final p = await make();
+      await learnWholeSong(p, 4);
+      store.rows[(1, 0)] = store.rows[(1, 0)]!.copyWith(box: 2);
+      await p.reload();
+      expect(p.entryFor(1)!.isByHeart, isFalse);
+      expect(p.learnedSongIds, {1});
+      await p.removeSong(1);
+      expect(p.entryFor(1), isNull);
+      expect(p.learnedSongIds, {1});
+    });
+
+    test('a song not yet by heart is not marked', () async {
+      final p = await make();
+      await learnWholeSong(p, 3);
+      expect(p.learnedSongIds, isEmpty);
+      expect(store.learned, isEmpty);
+    });
+  });
 }

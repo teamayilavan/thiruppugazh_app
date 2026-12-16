@@ -184,6 +184,7 @@ void main() {
             'temples',
             'learning_songs',
             'verse_progress',
+            'learned_marks',
           ]),
         );
         expect(await DatabaseHelper().getSongsCount(), greaterThan(1300));

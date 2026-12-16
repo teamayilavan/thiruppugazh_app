@@ -33,6 +33,11 @@ class LearningEntry {
   int get started =>
       state.progress.where((p) => state.includes(p.verseIndex)).length;
 
+  /// The whole song is on the list and every verse has survived a week. Half
+  /// a song, or a verse not yet started, is not the song.
+  bool get isByHeart =>
+      verseCount > 0 && chosen == verseCount && known == verseCount;
+
   /// Verses that have survived a week or more.
   int get known => state.progress
       .where((p) => state.includes(p.verseIndex) && p.box >= 4)
@@ -62,6 +67,7 @@ class LearningProvider with ChangeNotifier {
   late final Future<void> ready;
 
   List<LearningEntry> _entries = [];
+  Set<int> _learnedSongIds = {};
   int _introducedToday = 0;
   String? _introducedOn;
   bool _failed = false;
@@ -78,6 +84,11 @@ class LearningProvider with ChangeNotifier {
   /// The list could not be read and there is nothing to show from before.
   bool get loadFailed => _failed && _entries.isEmpty;
   List<LearningEntry> get entries => List.unmodifiable(_entries);
+
+  /// Songs that have ever been held by heart as a whole. Unlike
+  /// [LearningEntry.known] this never goes back: a slipped verse or a removed
+  /// song keeps its place on the Learning path.
+  Set<int> get learnedSongIds => _learnedSongIds;
   int get newVersesPerDay => _newPerDay;
   bool get showTune => _showTune;
 
@@ -103,6 +114,41 @@ class LearningProvider with ChangeNotifier {
       introducedToday: dateKey(now) == _introducedOn ? _introducedToday : 0,
       doneThisSession: done,
     );
+  }
+
+  /// Writes a mark for each song newly held by heart as a whole, dated by
+  /// its latest practice, and reads back every mark. A failure here must not
+  /// hide the learning list, so it is only logged.
+  Future<void> _recordLearned() async {
+    try {
+      final marks = await _store.marks();
+      final have = {
+        for (final m in marks)
+          if (m.firstVerse == 0) m.songId,
+      };
+      for (final e in _entries) {
+        if (have.contains(e.song.id) || !e.isByHeart) continue;
+        final last = e.state.progress
+            .map((p) => p.lastReviewedAt)
+            .whereType<DateTime>()
+            .fold<DateTime?>(null, (a, b) => a == null || b.isAfter(a) ? b : a);
+        final mark = LearnedMark(
+          songId: e.song.id,
+          firstVerse: 0,
+          lastVerse: e.verseCount - 1,
+          reachedOn: dateKey(last ?? _clock()),
+        );
+        await _store.saveMark(mark);
+        have.add(e.song.id);
+      }
+      _learnedSongIds = have;
+    } catch (e, st) {
+      AppLogger.error(
+        'Recording learned songs failed',
+        error: e,
+        stackTrace: st,
+      );
+    }
   }
 
   /// Reloads from storage. Calls made while loading are folded into one more
@@ -189,6 +235,7 @@ class LearningProvider with ChangeNotifier {
               ),
             ),
       ];
+      await _recordLearned();
       final today = dateKey(_clock());
       _introducedToday = await _store.countIntroducedOn(today);
       _introducedOn = today;

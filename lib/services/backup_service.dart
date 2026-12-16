@@ -193,6 +193,7 @@ class BackupService {
     final links = await _dbHelper.getAllLinks();
     final learningSongs = await _dbHelper.getLearningSongs();
     final verseProgress = await _dbHelper.getVerseProgress();
+    final learnedMarks = await _dbHelper.getLearnedMarks();
 
     final customCategories = categories.where((c) => c.id != 1).toList();
 
@@ -213,6 +214,7 @@ class BackupService {
       'links': links.map((l) => l.toMap()).toList(),
       'learning_songs': learningSongs.map((s) => s.toMap()).toList(),
       'verse_progress': verseProgress.map((p) => p.toMap()).toList(),
+      'learned_marks': learnedMarks.map((m) => m.toMap()).toList(),
     };
   }
 
@@ -587,6 +589,7 @@ class BackupService {
       );
 
       final learning = await _importLearning(map, validSongIds, txn);
+      await _importLearnedMarks(map, validSongIds, txn);
 
       return ImportResult(
         learningSongsImported: learning.songs,
@@ -662,6 +665,21 @@ class BackupService {
     );
   }
 
+  /// Merges the backup's `learned_marks`; the earlier day wins. Bad rows and
+  /// songs this install does not have are skipped. Not counted in the result:
+  /// a mark is a quiet record, not something the learner added by hand.
+  Future<void> _importLearnedMarks(
+    Map<String, dynamic> map,
+    Set<int> validSongIds,
+    DatabaseExecutor executor,
+  ) async {
+    for (final row in (map['learned_marks'] as List?) ?? const []) {
+      final mark = _tryParse(() => LearnedMark.fromMap(row as Map));
+      if (mark == null || !validSongIds.contains(mark.songId)) continue;
+      await _dbHelper.saveLearnedMarkIfEarlier(mark, executor: executor);
+    }
+  }
+
   /// Merges the backup's `links` into the database. Malformed rows, rows for
   /// songs this install doesn't have, and rows whose URL isn't http(s) are
   /// skipped (and counted) rather than aborting the import -- the URL is
@@ -715,7 +733,7 @@ const int maxBackupCategorySongs = 100000;
 void validateBackupMap(Map<String, dynamic> map) {
   validateBackupVersion(map);
 
-  for (final key in ['learning_songs', 'verse_progress']) {
+  for (final key in ['learning_songs', 'verse_progress', 'learned_marks']) {
     final list = map[key];
     if (list == null) continue;
     if (list is! List) throw FormatException('$key must be a list');

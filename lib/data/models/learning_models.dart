@@ -157,3 +157,40 @@ class VerseProgress {
     lapses: lapses ?? this.lapses,
   );
 }
+
+/// The day a range of a song's verses first came to be held by heart.
+class LearnedMark {
+  const LearnedMark({
+    required this.songId,
+    required this.firstVerse,
+    required this.lastVerse,
+    required this.reachedOn,
+  });
+
+  /// Throws [FormatException] on a row that cannot be trusted.
+  factory LearnedMark.fromMap(Map<dynamic, dynamic> map) {
+    final first = _int(map, 'first_verse');
+    final on = map['reached_on'];
+    if (!isValidDateKey(on)) throw FormatException('Bad reached_on', on);
+    return LearnedMark(
+      songId: _int(map, 'song_id', min: 1),
+      firstVerse: first,
+      lastVerse: _int(map, 'last_verse', min: first),
+      reachedOn: on as String,
+    );
+  }
+
+  final int songId;
+  final int firstVerse;
+  final int lastVerse;
+
+  /// A `yyyy-MM-dd` day.
+  final String reachedOn;
+
+  Map<String, Object?> toMap() => {
+    'song_id': songId,
+    'first_verse': firstVerse,
+    'last_verse': lastVerse,
+    'reached_on': reachedOn,
+  };
+}

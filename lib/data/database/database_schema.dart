@@ -232,6 +232,37 @@ class DatabaseSchema {
       CREATE INDEX IF NOT EXISTS idx_verse_progress_due
       ON verse_progress(due_on)
     ''');
+    await createLearnedMarksTable(db);
+  }
+
+  /// The day a song (or a range of its verses) first came to be held by
+  /// heart, kept so the Learning path never goes backwards when a verse
+  /// slips or the song is removed. Deliberately no foreign key to
+  /// `learning_songs`: removing a song must not remove its mark.
+  static Future<void> createLearnedMarksTable(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS learned_marks(
+        song_id     INTEGER NOT NULL,
+        first_verse INTEGER NOT NULL,
+        last_verse  INTEGER NOT NULL,
+        reached_on  TEXT    NOT NULL,
+        PRIMARY KEY(song_id, first_verse, last_verse)
+      )
+    ''');
+  }
+
+  /// v9: adds `learned_marks`. Purely additive, idempotent and non-fatal.
+  static Future<void> migrateToV9(Database db) async {
+    AppLogger.info('Running v9 migration: adding learned_marks');
+    try {
+      await createLearnedMarksTable(db);
+    } catch (e, st) {
+      AppLogger.error(
+        'v9 migration: failed to create learned_marks',
+        error: e,
+        stackTrace: st,
+      );
+    }
   }
 
   /// v7: adds the learning tables. Purely additive, idempotent and non-fatal.
@@ -277,8 +308,9 @@ class DatabaseSchema {
   }) async {
     AppLogger.info('Running v8 migration: correcting song text');
     try {
-      final jsonString = await (loadPatch ??
-          () => rootBundle.loadString(AppConstants.songFixesV8Asset))();
+      final jsonString =
+          await (loadPatch ??
+              () => rootBundle.loadString(AppConstants.songFixesV8Asset))();
       final Map<String, dynamic> patch = jsonDecode(jsonString);
       final songs = (patch['songs'] as Map<String, dynamic>?) ?? {};
       final temples = (patch['temples'] as List?) ?? const [];
@@ -407,16 +439,14 @@ class DatabaseSchema {
   /// schema setup runs first; without it opening such a database threw
   /// "no such column: is_favorite". Purely additive and non-fatal.
   static Future<void> migrateToV2(Database db) async {
-    AppLogger.info('Running v2 migration: completing the v1 schema, adding indexes');
+    AppLogger.info(
+      'Running v2 migration: completing the v1 schema, adding indexes',
+    );
     try {
       await initializeSchema(db);
       await addIndexes(db);
     } catch (e, st) {
-      AppLogger.error(
-        'v2 migration failed',
-        error: e,
-        stackTrace: st,
-      );
+      AppLogger.error('v2 migration failed', error: e, stackTrace: st);
     }
   }
 
@@ -536,8 +566,9 @@ class DatabaseSchema {
   ) async {
     AppLogger.info('Running v5 migration: correcting mis-parsed songs');
     try {
-      final jsonString = await (loadPatch ??
-          () => rootBundle.loadString(AppConstants.songFixesV5Asset))();
+      final jsonString =
+          await (loadPatch ??
+              () => rootBundle.loadString(AppConstants.songFixesV5Asset))();
       final Map<String, dynamic> patch = jsonDecode(jsonString);
 
       // Devices upgrading from very old releases may lack some columns
@@ -584,8 +615,9 @@ class DatabaseSchema {
   ) async {
     AppLogger.info('Running v5 migration: restoring songs dropped in 1.2.0');
     try {
-      final jsonString = await (loadRestore ??
-          () => rootBundle.loadString(AppConstants.songRestoreV5Asset))();
+      final jsonString =
+          await (loadRestore ??
+              () => rootBundle.loadString(AppConstants.songRestoreV5Asset))();
       final Map<String, dynamic> restore = jsonDecode(jsonString);
 
       final existing = {
@@ -617,18 +649,18 @@ class DatabaseSchema {
 
       // Keep the temples list in step with the songs table.
       for (final place in places) {
-        await db.insert(
-          'temples',
-          {'name': place},
-          conflictAlgorithm: ConflictAlgorithm.ignore,
-        );
+        await db.insert('temples', {
+          'name': place,
+        }, conflictAlgorithm: ConflictAlgorithm.ignore);
         await db.rawUpdate(
           'UPDATE temples SET song_count = '
           '(SELECT COUNT(*) FROM songs WHERE place = ?) WHERE name = ?',
           [place, place],
         );
       }
-      AppLogger.info('v5 migration: processed ${restore.length} restored songs');
+      AppLogger.info(
+        'v5 migration: processed ${restore.length} restored songs',
+      );
     } catch (e, st) {
       AppLogger.error(
         'v5 migration: failed to restore songs',

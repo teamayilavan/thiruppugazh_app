@@ -166,6 +166,9 @@ class DatabaseHelper {
         if (oldVersion < 8) {
           await DatabaseSchema.migrateToV8(db);
         }
+        if (oldVersion < 9) {
+          await DatabaseSchema.migrateToV9(db);
+        }
       },
       onOpen: (db) async {
         // Safety net for the v6 migration, which is deliberately non-fatal:
@@ -387,6 +390,12 @@ class DatabaseHelper {
         final learning = await idsIn('learning_songs', 'song_id');
         return (row) => learning.contains(row['song_id']);
       },
+      onConflict: ConflictAlgorithm.ignore,
+    );
+    await copyRows(
+      'learned_marks',
+      ['song_id', 'first_verse', 'last_verse', 'reached_on'],
+      keep: knownSong,
       onConflict: ConflictAlgorithm.ignore,
     );
     await rescue('favorites', 'songs', () async {
@@ -801,6 +810,47 @@ class DatabaseHelper {
       where: 'song_id = ?',
       whereArgs: [songId],
     );
+    DatabaseHelper.onMutation?.call();
+  }
+
+  Future<List<LearnedMark>> getLearnedMarks({
+    DatabaseExecutor? executor,
+  }) async {
+    final db = executor ?? await database;
+    final rows = await db.query(
+      'learned_marks',
+      orderBy: 'song_id, first_verse',
+    );
+    return _parsedRows(rows, LearnedMark.fromMap);
+  }
+
+  /// Keeps the earlier day when the mark is already there, so a backup or a
+  /// second device can never move it later.
+  Future<void> saveLearnedMarkIfEarlier(
+    LearnedMark mark, {
+    DatabaseExecutor? executor,
+  }) async {
+    final db = executor ?? await database;
+    final existing = await db.query(
+      'learned_marks',
+      where: 'song_id = ? AND first_verse = ? AND last_verse = ?',
+      whereArgs: [mark.songId, mark.firstVerse, mark.lastVerse],
+    );
+    if (existing.isEmpty) {
+      await db.insert('learned_marks', mark.toMap());
+    } else if (mark.reachedOn.compareTo(
+          existing.first['reached_on'] as String,
+        ) <
+        0) {
+      await db.update(
+        'learned_marks',
+        {'reached_on': mark.reachedOn},
+        where: 'song_id = ? AND first_verse = ? AND last_verse = ?',
+        whereArgs: [mark.songId, mark.firstVerse, mark.lastVerse],
+      );
+    } else {
+      return;
+    }
     DatabaseHelper.onMutation?.call();
   }
 
