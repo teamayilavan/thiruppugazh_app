@@ -32,6 +32,7 @@ class AppConstants {
   static const String chantAutoPrefsKey = 'chant_auto';
   static const String chantShowTunePrefsKey = 'chant_show_tune';
   static const String keepScreenOnReadingPrefsKey = 'keep_screen_on_reading';
+  static const String showMascotPrefsKey = 'show_mascot';
   static const String recentSearchesPrefsKey = 'recent_searches';
   static const String discoverCardDismissedPrefsKey = 'discover_card_dismissed';
 

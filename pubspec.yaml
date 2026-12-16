@@ -104,6 +104,7 @@ flutter:
     - assets/prayers.json
     - assets/learning_path.json
     - assets/images/hero.webp
+    - assets/mascot/
 
 
 

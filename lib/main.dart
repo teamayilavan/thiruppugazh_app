@@ -11,6 +11,7 @@ import 'providers/auto_backup_status_provider.dart';
 import 'providers/theme_provider.dart';
 import 'providers/discover_provider.dart';
 import 'providers/keep_screen_on_provider.dart';
+import 'providers/mascot_provider.dart';
 import 'providers/language_provider.dart';
 import 'providers/lyrics_language_provider.dart';
 import 'providers/lyrics_font_size_provider.dart';
@@ -46,6 +47,7 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (context) => ReminderSettingsProvider()),
         ChangeNotifierProvider(create: (context) => ReadingStateProvider()),
         ChangeNotifierProvider(create: (context) => KeepScreenOnProvider()),
+        ChangeNotifierProvider(create: (context) => MascotProvider()),
         ChangeNotifierProvider(create: (context) => DiscoverProvider()),
         ChangeNotifierProvider(
           create: (context) =>
