@@ -20,6 +20,20 @@ and what is left before release: [`docs/learn-by-heart-handoff.md`](learn-by-hea
 
 After it: daily prayer, more ways to learn, a quiz, then stories (same plan, Phases 2 to 5).
 
+### The peacock mascot (built on `feature/learn-and-play`, not released)
+
+A quiet companion in empty states, the quiz result, Credits, Contact and Settings, with one switch
+to hide him everywhere. Built 16 December 2026; see [`mascot-plan.md`](mascot-plan.md). Open: his
+name, the wing-hands decision, Tamil wording review, a pass on light mode, English, a tablet and
+TalkBack.
+
+### Next session: UI tweaks, then the Learning path as a self-paced programme
+
+More UI polish first. Then rethink the Learning path: today it is 12 fixed levels with nothing
+saved. It should become a structured, self-paced programme with calm progress tracking, so a
+learner feels they are moving on to the next level (no points, streaks or leaderboards). Design
+brief and the Opus pass: [`learning-path.md`](learning-path.md), "Revision planned".
+
 ## Exploring
 
 Nothing committed yet. Ideas are kept in `docs/superpowers/notes/` (local) until they are

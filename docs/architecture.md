@@ -8,7 +8,7 @@ The application follows a standard Flutter navigation pattern using a `BottomNav
 The root widget for the authenticated/main flow. It manages the bottom navigation state and switches between the following tabs:
 
 1.  **Home (`HomeScreen`)** (v2 Calm redesign, 1.9)
-    -   Top to bottom: the hero image (a `SliverAppBar`; once it scrolls away a slim bar with the title and a search button stays pinned), the title, `DiscoverCard`, a search field that opens `SearchScreen`, `TodayCard` (today's prayer and today's song), two rows of two equal buttons, icon beside label (**Favorites**, **Temples**; **Random song**, **Recent**), then "All songs (N)" (`SongListProvider.totalCount`) and the paginated song list in one grouped card. Pull-to-refresh. No floating buttons.
+    -   Top to bottom: the hero image (a `SliverAppBar`; once it scrolls away a slim bar with the title and a search button stays pinned), the title, `DiscoverCard`, a search field that opens `SearchScreen`, `TodayCard` (today's prayer, shown as its first two words and an ellipsis with a folded-hands emoji, and today's song), two rows of two equal buttons, icon beside label (**Favorites**, **Temples**; **Random song**, **Recent**), then "All songs (N)" (`SongListProvider.totalCount`) and the paginated song list in one grouped card. Pull-to-refresh. No floating buttons.
     -   **Today's Song card**: a deterministic, date-seeded pick — the same song for every install for the whole calendar day, changing at the next local date.
     -   **Random song** opens a uniformly random song chosen DB-wide (`DatabaseHelper.getRandomSong()`), not just from whatever page happens to be loaded.
     -   **Recent** opens a bottom sheet of `ReadingStateProvider.recentSongIds` (up to 6, newest first). A song with a saved chanting position (`chantIndexFor`) shows "Chanting: 3 of 8" and a play button that opens `ChantingScreen` at that verse. This replaced the Continue card (removed in 1.9).
@@ -28,10 +28,10 @@ The root widget for the authenticated/main flow. It manages the bottom navigatio
     -   **Navigation**: Tapping an item navigates to the respective `SongDetailScreen`.
 
 5.  **More (`SettingsScreen`, titled "More" since 1.9)**
-    -   Sections (`SectionLabel` + `CardGroup`): Language (app and lyrics language, `PillToggle`), Appearance (theme cards Light / Dark / System, lyric text size slider over the five steps), Reading (Keep the screen on: icon, title and switch on one line, the hint below, one `MergeSemantics` switch), Reminder, Your data, About.
+    -   Sections (`SectionLabel` + `CardGroup`): Language (app and lyrics language, `PillToggle`), Appearance (theme cards Light / Dark / System, lyric text size slider over the five steps, then **Show the peacock**, a switch with no leading icon), Reading (Keep the screen on: icon, title and switch on one line, the hint below, one `MergeSemantics` switch), Reminder, Your data, About.
     -   **Daily Reminder**: opt-in toggle + time picker scheduling a single recurring local notification (`ReminderNotificationService`, `flutter_local_notifications`) — fully offline, no server. Denying the OS permission leaves the toggle off with an explanation.
     -   **Your data**: Export and Import side by side, plus a read-only "Last automatic backup: …" line (`AutoBackupStatusProvider`; see `docs/automated-backup-plan.md`). **Export** opens `showExportSheet` (`lib/ui/widgets/export_sheet.dart`) with two choices: **Save to a file** (`BackupService.exportToFile`: Android's "Save to" screen through `FilePicker.saveFile`, ACTION_CREATE_DOCUMENT, no storage permission, nothing left in the cache; "Backup saved" only when a file was written) and **Send with another app** (`BackupService.exportBySharing`: the share sheet; no success message, because Android only reports which app was picked; the cache copy is swept by `deleteStaleExports`). Import: `pickAndPreviewBackup` → confirmation dialog with the real file contents → `applyImport`, transactional.
-    -   **About**, in this order: Discover features, Credits (`CreditsScreen`), Contact (`ContactScreen`), Privacy Policy, Check for updates, source code on GitHub. Under the card, centred: "Your data stays on your device." and the version line.
+    -   **About**, in this order: Discover features, Credits (`CreditsScreen`), Contact (`ContactScreen`), Privacy Policy, Check for updates, source code on GitHub. Under the card, centred: the open-tail peacock (only while the peacock is on), the lock icon with "Your data stays on your device." below it, and the version line.
 
 ### Temples (`TemplesScreen`)
 
@@ -47,7 +47,7 @@ Not a tab: it opens from the Temples button on Home. (Song lists from a temple, 
 The core view for reading a song (v2 Calm layout, 1.9). One scroll, nothing floating over the lyrics.
 -   **App bar**: Back, **Learn by heart** (cap icon, filled once the song is in Learn; `showLearningSheet` chooses the verses) and **Chanting mode** (play icon). The song title appears in the bar once the page title scrolls away.
 -   **Top of the page**: the lyrics script switch (`PillToggle`, `lib/ui/widgets/pill_toggle.dart`, changes the app-wide Lyrics Language setting) and the A− / A+ text-size buttons.
--   **Scroll**: title, temple and tune, lyrics (text selection creates Highlights), word-separated lyrics, meanings, saved links, then tiles: Add Link, Share Text / Share Link, Search on YouTube / Google, Kaumaram / Mayuragiri pages.
+-   **Scroll**: title, temple and tune, lyrics (text selection creates Highlights), word-separated lyrics, meanings (the words and their meanings use the lyrics text size, 1.75 line height, generous spacing), saved links, then tiles: Add Link, Share Text / Share Link, Search on YouTube / Google, Kaumaram / Mayuragiri pages.
 -   **Bottom bar**: **Favorites**, **Add to Categories**, **Song Note** (pencil; filled when the song has a note), each an icon above a label. Favorites and the note show a soft-green pill when on.
 -   The favorite state is read from the repository when the page opens (`getSongById`), not trusted from the `Song` passed in, which can be an older copy.
 -   On a wide tablet, lyrics and meanings sit side by side in two scroll views.
@@ -68,10 +68,10 @@ Shown from the **Add to Categories** button in `SongDetailScreen`'s bottom bar, 
 -   `showAddLinkSheet` names the song under its heading and has a full-width Add link button.
 
 #### `ContactScreen`
-The email (tap opens the mail app through `mailto:`, the owner's one exception to the https-only rule; a copy button copies it), the website ayilavan.org, and Follow us: Threads, Instagram, Facebook, YouTube, X (fixed https addresses in `ContactScreen.social`, checked against the links on ayilavan.org; a test pins them). Every page opens only after `confirmOpenSite` names the site.
+A winking peacock on top (hidden with the peacock switch). The email (tap opens the mail app through `mailto:`, the owner's one exception to the https-only rule; a copy button copies it), the website ayilavan.org, and Follow us: Threads, Instagram, Facebook, YouTube, X (fixed https addresses in `ContactScreen.social`, checked against the links on ayilavan.org; a test pins them). Every page opens only after `confirmOpenSite` names the site.
 
 #### `CreditsScreen`
-Heading and line pairs with soft dividers; the last credit thanks Muruga devotees worldwide.
+The folded-wings peacock on top (hidden with the peacock switch), then heading and line pairs with soft dividers; the last credit thanks Muruga devotees worldwide.
 
 #### `DiscoverScreen`
 -   A quiet page of short feature cards (`discoverFeatures()` lists them). Each card has an icon, a title, one line, and a **Try it** button that pushes an existing screen on the current navigator, so on tablets the navigation rail stays. Cards with no screen of their own (widget, share into the app, chanting) show a how-to line instead; the tablet reading-pane card is listed only on large screens.
@@ -100,6 +100,7 @@ Displays the privacy policy in Tamil and English.
 -   `SongRepository`: Interacts with `DatabaseHelper`.
 -   `SongListProvider`: Manages the list of songs and search filters.
 -   `LearningProvider`: The songs being learned and their verse progress, read through `LearningStore` (SQLite tables `learning_songs` and `verse_progress`, see `docs/database.md`), and three device preferences (new verses a day, show tune, practice script). The rules live in pure services: `learning_scheduler.dart` (revision intervals 1, 3, 7, 14, 30, 60 days), `learning_planner.dart` (today's cards: at most 10 revisions a session and the chosen number of new verses a day) and `verse_reconciler.dart` (keeps progress on the right verse after a lyric correction).
+-   `MascotProvider`: The "Show the peacock" choice (preference key `show_mascot`, on by default, not in the database or backup file). `MascotFace` (`lib/ui/widgets/mascot_face.dart`) draws one of the faces in `assets/mascot/` (WebP, cut from the approved sheets by `Ayilavan_Mascot/tools/cutout.py`) or its fallback when he is hidden; decorative, so screen readers skip him; the bottom edge fades except for the full-body fan. Placements: empty Highlights, Notes, Links, Favorites and category lists, Categories with none of your own, search, Songs I'm learning, the Learn done card, the quiz result, Credits, Contact and Settings. Never on the song page, chanting or a quiz question. Plan: `docs/mascot-plan.md`.
 -   `ThemeProvider`: Manages light/dark mode.
 -   `LanguageProvider`: Manages the app's UI localization (English/Tamil).
 -   `LyricsLanguageProvider`: Manages which language *song content* (lyrics, meanings, tune) displays in — independent of the UI language above; falls back to Tamil for the 7 songs without English content.

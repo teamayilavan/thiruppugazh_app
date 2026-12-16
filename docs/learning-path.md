@@ -49,3 +49,14 @@ question for them. Remove a song from this list when its text is fixed.
 | 1329 | 5 | no word list or meanings, no English |
 | 1333 | 3 | no word list or meanings, no English |
 | 1337 | 6 | no word-split |
+
+## Revision planned (16 December 2026)
+
+The owner wants the whole idea revised: the path should be a **structured, self-paced learning
+programme with progress tracking**, so learners feel the satisfaction of finishing a level and
+moving to the next. Today nothing is saved and a level is only a list of songs.
+
+Constraints that stay (`CLAUDE.md`): no points, streaks or leaderboards; opt-in and quiet; offline,
+no accounts; user data is sacred (additive schema, migration, backup export and import, docs, tests
+against every earlier DB version). The design pass is being done with an Opus agent; its proposal
+will be added here, then reviewed with the owner before any code.

@@ -1,14 +1,29 @@
 # Mascot in the app: plan
 
-Status: **first slice built, 16 December 2026, uncommitted on `feature/learn-and-play`** (owner's
-go-ahead given). Built: the switch and provider, `MascotFace`, 9 pictures in `assets/mascot/`,
-placements 1 to 3 (done-for-today, empty Highlights/Notes/Links, quiz result) and the Settings
-row. **Not built:** placement 4 (the practice reminder card is only a settings switch, so there is
-no text card to put a face beside) and placement 6 (the fan, there is no first-open or About
-moment to hang it on). Tests, analyze and the Tamil Settings row were checked; see the session
-notes for what was not checked on a device. The mascot's own repo is
-`D:\Dev\Projects\Ayilavan_Projects\Ayilavan_Mascot` (assets only; its `CLAUDE.md` and
-`brief/character-brief.md` are the source of truth for how he looks).
+Status: **built and pushed on `feature/learn-and-play`, 16 December 2026** (owner's go-ahead given).
+The switch and provider, `MascotFace`, 10 pictures in `assets/mascot/`, and the placements below are
+in. Not built: the practice reminder card (it is only a settings switch, no text card to put a face
+beside) and a first-open moment. Wing-hands: the owner asked for the namaskaram face, so that one
+panel is used; the other hand panels (thinking, yawn, happy tears, thumbs up, oops) are still held.
+
+## What is in the app (as built)
+
+| Place | Face |
+|---|---|
+| Empty Highlights, Notes, Links | calm |
+| Empty Favorites or a category list | wink |
+| Categories with none of your own | singing |
+| Search: nothing typed / no results | sparkle / worried |
+| Songs I'm learning, empty | starry |
+| Learn, Done for today | starry |
+| Quiz result: all right / half or more / fewer | starry / laugh / wink |
+| Credits (top) | namaskaram |
+| Contact (top) | wink |
+| Settings, between the About links and the lock line | open fan, 230 px, no bottom fade |
+
+The Settings row **Show the peacock** has no leading icon. Sizes: 170 to 190 px in empty states and
+the quiz result. Home's "Today's prayer" card is not the mascot but shipped alongside: two words and
+an ellipsis, with the folded-hands emoji.
 
 A clickable demo of the placements below was made as a private artifact, "Mascot in the app".
 
@@ -24,7 +39,7 @@ A young devotee peacock, a friend and fellow learner. A quiet companion, not a g
 - Iconography rules from the mascot repo hold: horizontal vibhuti, Vel always respected, no text
   inside images, no human hands.
 
-## Where he appears (v1 of the feature)
+## Where he appears (original plan; see "What is in the app" above for what was built)
 
 | # | Place | Image | Rule |
 |---|---|---|---|

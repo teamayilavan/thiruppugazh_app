@@ -77,6 +77,7 @@ An update must never lose a user's favorites, categories, notes, highlights, lin
 - **Text size:** fixed at 90% on purpose (`main.dart`). The app deliberately ignores the
   phone's font-size setting (owner's decision); do not change this without asking.
 - **Offline first:** no network features, no tracking, no accounts.
+- **Mascot:** the peacock is decorative and always hideable (`MascotProvider`, key `show_mascot`). Show him with `MascotFace`, never as the only carrier of meaning, never on the song page, chanting or a quiz question, and never to praise points or streaks. His look and rules are in `../Ayilavan_Mascot/brief/`; plan in `docs/mascot-plan.md`.
 - **Verses:** group lyric lines with `splitIntoVerses` (`lib/utils/verses.dart`), the same
   rule the song page uses.
 
