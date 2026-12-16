@@ -101,13 +101,12 @@ class SettingsScreen extends StatelessWidget {
                     children: [
                       SwitchListTile(
                         key: const ValueKey('show_mascot_switch'),
-                        secondary: const Icon(Icons.emoji_nature_outlined),
                         title: Text(l10n.showMascot),
                         value: mascot.enabled,
                         onChanged: mascot.setEnabled,
                       ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(56, 0, 16, 14),
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
                         child: Text(
                           l10n.showMascotHint,
                           style: theme.textTheme.bodyMedium?.copyWith(

@@ -441,7 +441,7 @@ class _PlayScreenState extends State<PlayScreen> {
                     : _right * 2 >= _questions.length
                     ? Mascot.laugh
                     : Mascot.calm,
-                height: 120,
+                height: 190,
               ),
             ),
             const SizedBox(height: 8),

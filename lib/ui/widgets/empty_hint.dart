@@ -35,7 +35,7 @@ class EmptyHint extends StatelessWidget {
             if (mascot case final face?)
               MascotFace(
                 face,
-                height: 112,
+                height: 190,
                 fallback: Icon(icon, size: 48, color: faint),
               )
             else
