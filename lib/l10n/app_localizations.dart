@@ -927,6 +927,24 @@ abstract class AppLocalizations {
   /// **'Begin'**
   String get learnPathBegin;
 
+  /// No description provided for @learnLevelQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz this level'**
+  String get learnLevelQuiz;
+
+  /// No description provided for @learnLevelQuizBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions from the songs you have begun'**
+  String get learnLevelQuizBody;
+
+  /// No description provided for @learnNowByHeart.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 song is now by heart} other{{count} songs are now by heart}}'**
+  String learnNowByHeart(int count);
+
   /// No description provided for @learnLevelComplete.
   ///
   /// In en, this message translates to:

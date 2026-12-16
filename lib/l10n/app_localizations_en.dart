@@ -482,6 +482,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get learnPathBegin => 'Begin';
 
   @override
+  String get learnLevelQuiz => 'Quiz this level';
+
+  @override
+  String get learnLevelQuizBody => 'Questions from the songs you have begun';
+
+  @override
+  String learnNowByHeart(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs are now by heart',
+      one: '1 song is now by heart',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String learnLevelComplete(int n) {
     return 'Level $n is complete. Every song in it is by heart.';
   }

@@ -6,6 +6,7 @@ import 'package:thiruppugazh/l10n/app_localizations.dart';
 import 'package:thiruppugazh/services/learning_path_service.dart';
 import 'package:thiruppugazh/ui/screens/learning_path_screen.dart';
 import 'package:thiruppugazh/ui/screens/main_wrapper.dart';
+import 'package:thiruppugazh/ui/screens/play_screen.dart';
 
 import '../../support/fake_learning_path.dart';
 import '../../support/fake_learning_store.dart';
@@ -152,6 +153,20 @@ void main() {
       expect(find.text(l10n(tester).learnLevelComplete(1)), findsOneWidget);
     },
   );
+
+  testWidgets('a level offers its quiz once a song in it is begun', (
+    tester,
+  ) async {
+    await openPath(tester);
+    await tapKey(tester, 'learn_level_1');
+    expect(find.byKey(const ValueKey('learn_level_quiz')), findsNothing);
+    await tapKey(tester, 'learn_level_song_1');
+    await tapKey(tester, 'learn_save');
+    expect(find.byKey(const ValueKey('learn_level_quiz')), findsOneWidget);
+    await tapKey(tester, 'learn_level_quiz');
+    expect(find.byType(PlayScreen), findsOneWidget);
+    expect(find.text(l10n(tester).learnLevel(1)), findsOneWidget);
+  });
 
   testWidgets('following can be stopped and started again', (tester) async {
     await openPath(tester);

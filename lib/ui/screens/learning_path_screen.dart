@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -12,7 +14,9 @@ import '../widgets/adaptive_layout.dart';
 import '../widgets/add_to_learning_sheet.dart';
 import '../widgets/card_group.dart';
 import '../widgets/error_display_widget.dart';
+import '../../utils/quiz_questions.dart';
 import '../widgets/mascot_face.dart';
+import 'play_screen.dart';
 
 /// The levels of the Learning path, shown as numbers only.
 class LearningPathScreen extends StatefulWidget {
@@ -278,6 +282,22 @@ class _LearningLevelScreenState extends State<LearningLevelScreen> {
 
   void _retry() => setState(() => _songs = _load());
 
+  /// A round of questions from this level's songs the learner has begun.
+  void _quiz(List<Song> pool, String title) {
+    final random = Random();
+    final titles = {for (final s in pool) s.id: s.title};
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PlayScreen(
+          title: title,
+          questions: mixedRound(pool, random),
+          newRound: () => mixedRound(pool, random),
+          songTitles: titles,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -326,6 +346,29 @@ class _LearningLevelScreenState extends State<LearningLevelScreen> {
                             Text(
                               l10n.learnLevelComplete(widget.level),
                               textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
+                      ),
+                    if ([
+                          for (final s in songs)
+                            if (learning.entryFor(s.id) != null ||
+                                learning.learnedSongIds.contains(s.id))
+                              s,
+                        ]
+                        case final begun when begun.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: CardGroup(
+                          children: [
+                            ListTile(
+                              key: const ValueKey('learn_level_quiz'),
+                              leading: const Icon(Icons.extension_outlined),
+                              title: Text(l10n.learnLevelQuiz),
+                              subtitle: Text(l10n.learnLevelQuizBody),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: () =>
+                                  _quiz(begun, l10n.learnLevel(widget.level)),
                             ),
                           ],
                         ),

@@ -492,6 +492,24 @@ class AppLocalizationsTa extends AppLocalizations {
   String get learnPathBegin => 'தொடங்கு';
 
   @override
+  String get learnLevelQuiz => 'இந்த நிலையின் வினாடி வினா';
+
+  @override
+  String get learnLevelQuizBody =>
+      'நீங்கள் தொடங்கிய பாடல்களிலிருந்து கேள்விகள்';
+
+  @override
+  String learnNowByHeart(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count பாடல்கள் இப்போது மனப்பாடம்',
+      one: '1 பாடல் இப்போது மனப்பாடம்',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String learnLevelComplete(int n) {
     return 'நிலை $n நிறைவு. இதிலுள்ள எல்லாப் பாடல்களும் மனப்பாடம்.';
   }

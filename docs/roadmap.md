@@ -29,7 +29,7 @@ TalkBack.
 
 ### Learning path as a self-paced programme (Stage 1 built on `feature/learn-and-play`)
 
-Built 16 December 2026, see [`learning-path.md`](learning-path.md). Still to decide or do: the level quiz round, a finish line in the practice session, Stage 2 (longer songs, learned by halves), a Tamil wording review, a check in light mode, English and on a tablet.
+Built 16 December 2026, see [`learning-path.md`](learning-path.md). Still to decide or do: Stage 2 (longer songs, learned by halves), a Tamil wording review, a check in light mode, English and on a tablet.
 
 ### Next session: UI tweaks (the part below was written before the path was built)
 

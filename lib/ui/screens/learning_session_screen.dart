@@ -62,6 +62,10 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
   int _reviewed = 0;
   int _learned = 0;
 
+  /// Songs already by heart when the session began, so the end can say which
+  /// ones this session brought in.
+  Set<int> _learnedAtStart = {};
+
   @override
   void initState() {
     super.initState();
@@ -79,6 +83,7 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
     final learning = context.read<LearningProvider>();
     await learning.ready;
     if (!mounted) return;
+    _learnedAtStart = {...learning.learnedSongIds};
     setState(() {
       _load(learning.plan(done: _done));
       _started = true;
@@ -534,6 +539,15 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
                 l10n.learnSummary(_reviewed, _learned),
                 textAlign: TextAlign.center,
               ),
+              if (learning.learnedSongIds.difference(_learnedAtStart).length
+                  case final count when count > 0) ...[
+                const SizedBox(height: 4),
+                Text(
+                  l10n.learnNowByHeart(count),
+                  key: const ValueKey('learn_now_by_heart'),
+                  textAlign: TextAlign.center,
+                ),
+              ],
               if (nextOn != null) ...[
                 const SizedBox(height: 4),
                 Text(

@@ -125,6 +125,37 @@ void main() {
     expect(find.text(strings.learnDoneForToday), findsOneWidget);
   });
 
+  testWidgets('the end of a session says when a song became by heart', (
+    tester,
+  ) async {
+    final store = FakeLearningStore();
+    await store.addSong(LearningSong(songId: 1, addedAt: DateTime(2026)));
+    final verses = learningVerses(_Repo().song);
+    expect(verses, hasLength(8));
+    for (var v = 0; v < verses.length; v++) {
+      await store.saveVerse(
+        VerseProgress(
+          songId: 1,
+          verseIndex: v,
+          verseHash: verseFingerprint(verses[v]),
+          // Seven verses held for a week, the last one a step short.
+          box: v == 7 ? 3 : 4,
+          dueOn: v == 7 ? '2026-01-01' : '2099-01-01',
+          introducedAt: DateTime(2026),
+          lastReviewedAt: DateTime(2026, 1, 1),
+          reviews: 3,
+        ),
+      );
+    }
+    await pumpShell(tester, phonePortrait, repo: _Repo(), learningStore: store);
+    await tap(tester, find.text(l10n(tester).learn).last);
+    await tapKey(tester, 'learn_start');
+    expect(find.byKey(const ValueKey('learn_now_by_heart')), findsNothing);
+    await tapKey(tester, 'learn_show');
+    await tapKey(tester, 'learn_good');
+    expect(find.text(l10n(tester).learnNowByHeart(1)), findsOneWidget);
+  });
+
   testWidgets('a verse rated Again comes back once, unsaved', (tester) async {
     final store = FakeLearningStore();
     await store.addSong(
