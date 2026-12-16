@@ -1,0 +1,119 @@
+# Mascot in the app: plan
+
+Status: **first slice built, 16 December 2026, uncommitted on `feature/learn-and-play`** (owner's
+go-ahead given). Built: the switch and provider, `MascotFace`, 9 pictures in `assets/mascot/`,
+placements 1 to 3 (done-for-today, empty Highlights/Notes/Links, quiz result) and the Settings
+row. **Not built:** placement 4 (the practice reminder card is only a settings switch, so there is
+no text card to put a face beside) and placement 6 (the fan, there is no first-open or About
+moment to hang it on). Tests, analyze and the Tamil Settings row were checked; see the session
+notes for what was not checked on a device. The mascot's own repo is
+`D:\Dev\Projects\Ayilavan_Projects\Ayilavan_Mascot` (assets only; its `CLAUDE.md` and
+`brief/character-brief.md` are the source of truth for how he looks).
+
+A clickable demo of the placements below was made as a private artifact, "Mascot in the app".
+
+## What he is, and what he is not
+
+A young devotee peacock, a friend and fellow learner. A quiet companion, not a game character.
+
+- **No points, streaks, counts or leaderboards.** The mascot brief mentions "streaks" and
+  "milestones"; the app drops streaks (`CLAUDE.md`, Product principles).
+- **Never scolds,** never blocks a screen, never interrupts reading or chanting.
+- **Opt-out for everyone.** One switch in Settings hides him everywhere.
+- **Never on the song page, the chanting screen or the quiz questions.** Those are for the text.
+- Iconography rules from the mascot repo hold: horizontal vibhuti, Vel always respected, no text
+  inside images, no human hands.
+
+## Where he appears (v1 of the feature)
+
+| # | Place | Image | Rule |
+|---|---|---|---|
+| 1 | Learn: "Done for today" (`learning_session_screen.dart`, `_finished`) | starry | once, when practice is finished |
+| 2 | Empty states (`EmptyHint`: favourites, notes, highlights and similar) | calm | replaces the faint icon only when the mascot is on |
+| 3 | Quiz result | laugh for a good score, a softer face for a low one | result screen only, never per answer |
+| 4 | Practice reminder card (`practice_reminder_card.dart`) | singing | small, beside the text; the notification stays plain text |
+| 5 | Settings: the switch row | wink | optional |
+| 6 | First open and About | fan (open tail) | rare on purpose; the signature move |
+
+Later, if wanted: Scriptures story pages, a Play Store listing and social posts (the last two
+need no app code).
+
+## The switch
+
+- **Setting:** "Show the peacock" in Settings, on by default. Hint: "A friendly face in quiet
+  moments. Turn off to hide him everywhere." (draft; Tamil to be written and reviewed.)
+- **Provider:** `MascotProvider` modelled on `KeepScreenOnProvider` (loads in the constructor,
+  saves on change, `notifyListeners()` never during build).
+- **New preference key only:** `show_mascot` (`AppConstants.showMascotPrefsKey`). No existing key
+  renamed or reused.
+- **Off means off:** the widget returns the plain icon the screen used before; no layout shift
+  beyond the icon's own size.
+- **Backup:** the app's settings are not part of backup export today (only user data), so this key
+  follows the other preferences and stays covered by Auto Backup. Confirm in
+  `backup_service.dart` before building; if settings are exported, add the key additively
+  (backup `version` stays 1).
+- **No schema change, no DB migration.**
+
+## How the pictures are made
+
+Source: the approved sheets in `Ayilavan_Mascot/approved/` (`expressions-everyday.png`,
+`expressions-devotion.png`, `fan-front.png`).
+
+1. Cut each panel out of the sheet, make the white background transparent (the white mask and
+   vibhuti stay, because only white connected to the border is removed), trim, export WebP or PNG.
+2. Sizes: about 256 px for faces (shown at 80 to 160 dp), 640 px for the fan. Keep the pack under
+   about 1 MB for 10 to 12 images.
+3. The sheet panels are cropped at the chest. The widget fades the bottom edge (a short gradient
+   mask) so the cut never shows.
+4. Script lives in the mascot repo (`tools/`) so the pictures can be rebuilt; the app repo only
+   holds the outputs in `assets/mascot/`.
+5. Remove the Gemini sparkle watermark if it shows on any chosen panel (the brief notes it).
+
+Image set, first slice: calm, starry, laugh, wink, singing, sparkle, surprised, worried, sad,
+fan. Panels where a wing is drawn as a hand (thinking, yawn, namaskaram, happy tears, thumbs
+up, oops) are **held until the owner decides** the wing-hands question, which is still open in
+the mascot repo.
+
+## Code sketch (for the go-ahead)
+
+- `lib/providers/mascot_provider.dart`: the switch (above).
+- `lib/ui/widgets/mascot_face.dart`: `MascotFace(face, size, fallbackIcon)`. Returns the image when
+  the switch is on, otherwise the fallback icon. Decorative: `excludeFromSemantics: true`, since
+  the screen's text carries the meaning. Uses `precacheImage` only for the Learn screen.
+- `lib/ui/widgets/empty_hint.dart`: optional `mascot` parameter; falls back to the icon.
+- `lib/ui/screens/settings_screen.dart`: the switch row (a `SwitchListTile` with a
+  `MergeSemantics` hint, like keep-screen-on).
+- `lib/main.dart`: register the provider.
+- `lib/l10n/app_en.arb` and `app_ta.arb`: switch title and hint, then `flutter gen-l10n`.
+- `assets/mascot/*.webp`, `pubspec.yaml` asset line.
+- `CHANGELOG.md` `[Unreleased]`.
+- No new package. No animation in this phase.
+
+## Tests
+
+- Provider: default on; saved and reloaded; off persists; no notify during build.
+- Widget: `MascotFace` shows the image when on and the icon when off; `EmptyHint` both ways.
+- Screens: Settings switch toggles the empty state in a favourites screen.
+- Layout in Tamil and at large text is fixed at 90% (by design); check the 300 dp phone width.
+- `flutter analyze` clean, `flutter test` passes; debug APK on `Medium_Phone_API_36`: light and
+  dark, English and Tamil, switch on and off, plus the empty states and the Learn finish card.
+  State plainly what was and was not checked.
+
+## Order of work
+
+1. Owner picks the first set of faces and decides the wing-hands question (or we use only
+   feather-wing faces).
+2. Cut and ship the pack in the mascot repo; review on a dark background.
+3. Provider, widget, switch, strings, then placements 2, 1, 4, 3, 6 in that order (simplest
+   first). Small commits.
+4. Pre-release pass together with the Learn pre-release checks (see `session-2026-12-15.md`).
+
+## Open questions for the owner
+
+1. **Name.** He is unnamed. Until then the UI never names him ("the peacock").
+2. **Wing-hands:** allow the cartoon wing-hand gestures, or use only strict feathered wings?
+3. **Tamil wording** for the switch and captions (the demo's Tamil is a draft).
+4. **Default:** on (proposed) or off until the user turns him on?
+5. **Phase 2 animation** (Rive or Lottie, redrawn as layered vector art): out of scope here.
+6. **Stickers and the pose sheet:** blocked on the Gemini credits in the mascot repo; not needed
+   for this plan.
