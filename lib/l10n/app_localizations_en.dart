@@ -468,6 +468,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get learnLevelAdded => 'Already in your songs';
 
   @override
+  String get learnLevelByHeart => 'By heart';
+
+  @override
+  String learnLevelCount(int byHeart, int total) {
+    return '$byHeart of $total by heart';
+  }
+
+  @override
+  String learnLevelLearning(int n) {
+    return '$n learning';
+  }
+
+  @override
+  String learnPathSummary(int byHeart, int total) {
+    return '$byHeart of $total songs by heart';
+  }
+
+  @override
   String get learnScriptures => 'Scriptures';
 
   @override

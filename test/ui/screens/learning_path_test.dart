@@ -64,6 +64,43 @@ void main() {
     expect(find.byKey(const ValueKey('learn_level_4')), findsNothing);
   });
 
+  testWidgets(
+    'a level shows its size, then quiet counts once a song is begun',
+    (tester) async {
+      await openPath(tester);
+      final strings = l10n(tester);
+      // Nothing begun: numbers only, no counts.
+      expect(find.text(strings.learnLevel(1)), findsOneWidget);
+      expect(find.textContaining('by heart'), findsNothing);
+
+      await tapKey(tester, 'learn_level_1');
+      await tapKey(tester, 'learn_level_song_1');
+      await tapKey(tester, 'learn_save');
+      await tester.pageBack();
+      await settleShell(tester);
+      expect(find.text('0 of 2 by heart · 1 learning'), findsOneWidget);
+      expect(find.byIcon(Icons.check_circle), findsNothing);
+    },
+  );
+
+  testWidgets('the Learn card says how many songs are by heart once begun', (
+    tester,
+  ) async {
+    await pumpShell(tester, phonePortrait, repo: _Repo());
+    await tester.tap(find.text(l10n(tester).learn).last);
+    await settleShell(tester);
+    expect(find.textContaining('songs by heart'), findsNothing);
+    await tapKey(tester, 'learn_path');
+    await tapKey(tester, 'learn_level_1');
+    await tapKey(tester, 'learn_level_song_1');
+    await tapKey(tester, 'learn_save');
+    await tester.pageBack();
+    await settleShell(tester);
+    await tester.pageBack();
+    await settleShell(tester);
+    expect(find.text('0 of 5 songs by heart'), findsOneWidget);
+  });
+
   testWidgets('a level lists its songs in order and a tap asks which verses', (
     tester,
   ) async {

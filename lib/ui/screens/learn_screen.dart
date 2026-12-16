@@ -9,6 +9,8 @@ import '../../data/repositories/song_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/learning_provider.dart';
 import '../../providers/reading_state_provider.dart';
+import '../../services/learning_path_service.dart';
+import '../../services/path_progress.dart';
 import '../../services/quiz_pool.dart';
 import '../../utils/quiz_questions.dart';
 import '../../theme/app_theme.dart';
@@ -35,10 +37,22 @@ class LearnScreen extends StatefulWidget {
 }
 
 class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
+  /// The path's levels, for the summary under its card. Stays null if they
+  /// cannot be read; the card then has no summary.
+  List<List<int>>? _pathLevels;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Optional: a page without the service simply has no summary.
+    context
+        .read<LearningPathService?>()
+        ?.levels()
+        .then((levels) {
+          if (mounted) setState(() => _pathLevels = levels);
+        })
+        .catchError((Object _) {});
   }
 
   @override
@@ -274,6 +288,7 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
                       key: 'learn_path',
                       icon: Icons.route_outlined,
                       title: l10n.learnPath,
+                      subtitle: _pathSummary(l10n, learning),
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) => const LearningPathScreen(),
@@ -292,6 +307,15 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
               ),
             ),
     );
+  }
+
+  /// "5 of 110 songs by heart", once a song of the path is begun.
+  String? _pathSummary(AppLocalizations l10n, LearningProvider learning) {
+    final levels = _pathLevels;
+    if (levels == null) return null;
+    final progress = pathProgress(levels, learning.entryFor);
+    if (progress.begun == 0) return null;
+    return l10n.learnPathSummary(progress.byHeart, progress.total);
   }
 
   String _nextDue(AppLocalizations l10n, String on, int count) =>

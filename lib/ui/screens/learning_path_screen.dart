@@ -7,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../../providers/learning_provider.dart';
 import '../../providers/lyrics_language_provider.dart';
 import '../../services/learning_path_service.dart';
+import '../../services/path_progress.dart';
 import '../widgets/adaptive_layout.dart';
 import '../widgets/add_to_learning_sheet.dart';
 import '../widgets/card_group.dart';
@@ -33,9 +34,26 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
     _levels = context.read<LearningPathService>().levels();
   });
 
+  static Widget? _subtitle(AppLocalizations l10n, PathProgress p) {
+    final text = _levelSubtitle(l10n, p);
+    return text == null ? null : Text(text);
+  }
+
+  /// Quiet counts under a level: just its size until a song is begun, then
+  /// how many are by heart and how many are being learned. A fresh path stays
+  /// numbers only.
+  static String? _levelSubtitle(AppLocalizations l10n, PathProgress p) {
+    if (p.begun == 0) return null;
+    final count = l10n.learnLevelCount(p.byHeart, p.total);
+    return p.learning == 0
+        ? count
+        : '$count · ${l10n.learnLevelLearning(p.learning)}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final learning = context.watch<LearningProvider>();
     return Scaffold(
       appBar: AppBar(title: Text(l10n.learnPath)),
       body: FutureBuilder<List<List<int>>>(
@@ -62,6 +80,17 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
                       ListTile(
                         key: ValueKey('learn_level_${i + 1}'),
                         title: Text(l10n.learnLevel(i + 1)),
+                        subtitle: _subtitle(
+                          l10n,
+                          levelProgress(levels[i], learning.entryFor),
+                        ),
+                        leading:
+                            levelProgress(levels[i], learning.entryFor).complete
+                            ? Icon(
+                                Icons.check_circle,
+                                semanticLabel: l10n.learnLevelByHeart,
+                              )
+                            : null,
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
@@ -164,12 +193,19 @@ class _LearningLevelScreenState extends State<LearningLevelScreen> {
                               ? (song.englishVenue ?? song.place)
                               : song.place,
                         ),
-                        trailing: learning.entryFor(song.id) == null
-                            ? null
-                            : Icon(
-                                Icons.check_circle_outline,
-                                semanticLabel: l10n.learnLevelAdded,
-                              ),
+                        trailing: switch (songStatus(
+                          learning.entryFor(song.id),
+                        )) {
+                          PathSongStatus.notBegun => null,
+                          PathSongStatus.learning => Icon(
+                            Icons.check_circle_outline,
+                            semanticLabel: l10n.learnLevelAdded,
+                          ),
+                          PathSongStatus.byHeart => Icon(
+                            Icons.check_circle,
+                            semanticLabel: l10n.learnLevelByHeart,
+                          ),
+                        },
                         onTap: () => showLearningSheet(context, song),
                       ),
                   ],

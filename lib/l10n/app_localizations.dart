@@ -903,6 +903,30 @@ abstract class AppLocalizations {
   /// **'Already in your songs'**
   String get learnLevelAdded;
 
+  /// No description provided for @learnLevelByHeart.
+  ///
+  /// In en, this message translates to:
+  /// **'By heart'**
+  String get learnLevelByHeart;
+
+  /// Under a level of the Learning path once a song in it is begun.
+  ///
+  /// In en, this message translates to:
+  /// **'{byHeart} of {total} by heart'**
+  String learnLevelCount(int byHeart, int total);
+
+  /// No description provided for @learnLevelLearning.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} learning'**
+  String learnLevelLearning(int n);
+
+  /// Under the Learning path card on the Learn tab once a song is begun.
+  ///
+  /// In en, this message translates to:
+  /// **'{byHeart} of {total} songs by heart'**
+  String learnPathSummary(int byHeart, int total);
+
   /// No description provided for @learnScriptures.
   ///
   /// In en, this message translates to:

@@ -478,6 +478,24 @@ class AppLocalizationsTa extends AppLocalizations {
   String get learnLevelAdded => 'ஏற்கனவே உங்கள் பாடல்களில் உள்ளது';
 
   @override
+  String get learnLevelByHeart => 'மனப்பாடம்';
+
+  @override
+  String learnLevelCount(int byHeart, int total) {
+    return '$total பாடல்களில் $byHeart மனப்பாடம்';
+  }
+
+  @override
+  String learnLevelLearning(int n) {
+    return '$n கற்கிறீர்கள்';
+  }
+
+  @override
+  String learnPathSummary(int byHeart, int total) {
+    return '$total பாடல்களில் $byHeart மனப்பாடம்';
+  }
+
+  @override
   String get learnScriptures => 'நூல்கள்';
 
   @override
