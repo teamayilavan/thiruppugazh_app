@@ -54,6 +54,46 @@ PathProgress levelProgress(
   );
 }
 
+/// The next song to begin: in the level the learner is working in (the one
+/// holding the song they added most recently that is not yet by heart), else
+/// the first level with a song not begun. Songs already on the learning list,
+/// paused ones too, are never offered. Null when every song is begun.
+({int level, int songId})? nextStep(
+  List<List<int>> levels,
+  LearningEntry? Function(int songId) entryFor,
+  Set<int> learned,
+) {
+  var start = 0;
+  DateTime? latest;
+  for (var l = 0; l < levels.length; l++) {
+    for (final id in levels[l]) {
+      final entry = entryFor(id);
+      if (entry == null || learned.contains(id) || entry.isByHeart) continue;
+      final added = entry.learning.addedAt;
+      if (latest == null || added.isAfter(latest)) {
+        latest = added;
+        start = l;
+      }
+    }
+  }
+  for (var l = start; l < levels.length; l++) {
+    for (final id in levels[l]) {
+      if (entryFor(id) == null && !learned.contains(id)) {
+        return (level: l + 1, songId: id);
+      }
+    }
+  }
+  // Nothing ahead: look back at what was skipped.
+  for (var l = 0; l < start; l++) {
+    for (final id in levels[l]) {
+      if (entryFor(id) == null && !learned.contains(id)) {
+        return (level: l + 1, songId: id);
+      }
+    }
+  }
+  return null;
+}
+
 /// The whole path, every level together. A song in two levels counts twice
 /// only if the asset lists it twice (it does not).
 PathProgress pathProgress(

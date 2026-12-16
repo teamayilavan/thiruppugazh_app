@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:thiruppugazh/data/models/learning_models.dart';
 import 'package:thiruppugazh/data/models/song_model.dart';
 import 'package:thiruppugazh/l10n/app_localizations.dart';
 import 'package:thiruppugazh/services/learning_path_service.dart';
@@ -7,6 +8,7 @@ import 'package:thiruppugazh/ui/screens/learning_path_screen.dart';
 import 'package:thiruppugazh/ui/screens/main_wrapper.dart';
 
 import '../../support/fake_learning_path.dart';
+import '../../support/fake_learning_store.dart';
 import '../../support/fake_song_repo.dart';
 import '../../support/learning_fixtures.dart';
 import '../../support/shell_harness.dart';
@@ -99,6 +101,66 @@ void main() {
     await tester.pageBack();
     await settleShell(tester);
     expect(find.text('0 of 5 songs by heart'), findsOneWidget);
+  });
+
+  testWidgets('Begin adds the whole next song and Undo takes it back', (
+    tester,
+  ) async {
+    await openPath(tester);
+    final strings = l10n(tester);
+    expect(find.text(strings.learnPathNext), findsOneWidget);
+    expect(find.text('Level 1 · பாடல் 1'), findsOneWidget);
+    await tapKey(tester, 'learn_path_begin');
+    expect(find.text(strings.learnPathBegun), findsOneWidget);
+    // The next step moves on to the following song.
+    expect(find.text('Level 1 · பாடல் 2'), findsOneWidget);
+    await tester.tap(find.text(strings.learnPathUndo));
+    await settleShell(tester);
+    expect(find.text('Level 1 · பாடல் 1'), findsOneWidget);
+  });
+
+  testWidgets(
+    'a finished level is ticked and says so, even if songs were removed',
+    (tester) async {
+      final store = FakeLearningStore();
+      for (final id in [1, 2]) {
+        await store.saveMark(
+          LearnedMark(
+            songId: id,
+            firstVerse: 0,
+            lastVerse: 7,
+            reachedOn: '2027-01-05',
+          ),
+        );
+      }
+      await pumpShell(
+        tester,
+        phonePortrait,
+        repo: _Repo(),
+        learningStore: store,
+      );
+      await tester.tap(find.text(l10n(tester).learn).last);
+      await settleShell(tester);
+      await tapKey(tester, 'learn_path');
+      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+      expect(find.text('2 of 2 by heart'), findsOneWidget);
+      await tapKey(tester, 'learn_level_1');
+      expect(
+        find.byKey(const ValueKey('learn_level_complete')),
+        findsOneWidget,
+      );
+      expect(find.text(l10n(tester).learnLevelComplete(1)), findsOneWidget);
+    },
+  );
+
+  testWidgets('following can be stopped and started again', (tester) async {
+    await openPath(tester);
+    final strings = l10n(tester);
+    expect(find.text(strings.learnPathFollow), findsOneWidget);
+    await tapKey(tester, 'learn_path_begin');
+    expect(find.text(strings.learnPathStop), findsOneWidget);
+    await tapKey(tester, 'learn_path_follow_toggle');
+    expect(find.text(strings.learnPathFollow), findsOneWidget);
   });
 
   testWidgets('a level lists its songs in order and a tap asks which verses', (

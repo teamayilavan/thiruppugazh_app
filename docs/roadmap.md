@@ -27,7 +27,11 @@ to hide him everywhere. Built 16 December 2026; see [`mascot-plan.md`](mascot-pl
 name, the wing-hands decision, Tamil wording review, a pass on light mode, English, a tablet and
 TalkBack.
 
-### Next session: UI tweaks, then the Learning path as a self-paced programme
+### Learning path as a self-paced programme (Stage 1 built on `feature/learn-and-play`)
+
+Built 16 December 2026, see [`learning-path.md`](learning-path.md). Still to decide or do: the level quiz round, a finish line in the practice session, Stage 2 (longer songs, learned by halves), a Tamil wording review, a check in light mode, English and on a tablet.
+
+### Next session: UI tweaks (the part below was written before the path was built)
 
 More UI polish first. Then rethink the Learning path: today it is 12 fixed levels with nothing
 saved. It should become a structured, self-paced programme with calm progress tracking, so a

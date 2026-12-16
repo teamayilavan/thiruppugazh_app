@@ -12,6 +12,7 @@ import '../widgets/adaptive_layout.dart';
 import '../widgets/add_to_learning_sheet.dart';
 import '../widgets/card_group.dart';
 import '../widgets/error_display_widget.dart';
+import '../widgets/mascot_face.dart';
 
 /// The levels of the Learning path, shown as numbers only.
 class LearningPathScreen extends StatefulWidget {
@@ -74,47 +75,165 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               child: ContentWidth(
-                child: CardGroup(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (var i = 0; i < levels.length; i++)
-                      ListTile(
-                        key: ValueKey('learn_level_${i + 1}'),
-                        title: Text(l10n.learnLevel(i + 1)),
-                        subtitle: _subtitle(
-                          l10n,
-                          levelProgress(
-                            levels[i],
-                            learning.entryFor,
-                            learning.learnedSongIds,
-                          ),
-                        ),
-                        leading:
-                            levelProgress(
-                              levels[i],
-                              learning.entryFor,
-                              learning.learnedSongIds,
-                            ).complete
-                            ? Icon(
-                                Icons.check_circle,
-                                semanticLabel: l10n.learnLevelByHeart,
-                              )
-                            : null,
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => LearningLevelScreen(
-                              level: i + 1,
-                              songIds: levels[i],
+                    _NextStepCard(levels: levels),
+                    CardGroup(
+                      children: [
+                        for (var i = 0; i < levels.length; i++)
+                          ListTile(
+                            key: ValueKey('learn_level_${i + 1}'),
+                            title: Text(l10n.learnLevel(i + 1)),
+                            subtitle: _subtitle(
+                              l10n,
+                              levelProgress(
+                                levels[i],
+                                learning.entryFor,
+                                learning.learnedSongIds,
+                              ),
+                            ),
+                            leading:
+                                levelProgress(
+                                  levels[i],
+                                  learning.entryFor,
+                                  learning.learnedSongIds,
+                                ).complete
+                                ? Icon(
+                                    Icons.check_circle,
+                                    semanticLabel: l10n.learnLevelByHeart,
+                                  )
+                                : null,
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => LearningLevelScreen(
+                                  level: i + 1,
+                                  songIds: levels[i],
+                                ),
+                              ),
                             ),
                           ),
+                      ],
+                    ),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton(
+                        key: const ValueKey('learn_path_follow_toggle'),
+                        onPressed: () =>
+                            learning.setFollowingPath(!learning.followingPath),
+                        child: Text(
+                          learning.followingPath
+                              ? l10n.learnPathStop
+                              : l10n.learnPathFollow,
                         ),
                       ),
+                    ),
                   ],
                 ),
               ),
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+/// "Next in your path": the next song to begin, with one button that adds the
+/// whole song (and offers Undo). Nothing is added unless it is pressed.
+class _NextStepCard extends StatefulWidget {
+  const _NextStepCard({required this.levels});
+
+  final List<List<int>> levels;
+
+  @override
+  State<_NextStepCard> createState() => _NextStepCardState();
+}
+
+class _NextStepCardState extends State<_NextStepCard> {
+  int? _loadedId;
+  Song? _song;
+
+  Future<void> _load(int id) async {
+    _loadedId = id;
+    final found = await context.read<SongRepository>().getSongsByIds([id]);
+    if (!mounted || _loadedId != id) return;
+    setState(() => _song = found.isEmpty ? null : found.first);
+  }
+
+  Future<void> _begin(int songId) async {
+    final learning = context.read<LearningProvider>();
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    await learning.setRange(songId, 0, null);
+    await learning.setFollowingPath(true);
+    messenger
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(l10n.learnPathBegun),
+          action: SnackBarAction(
+            label: l10n.learnPathUndo,
+            onPressed: () => learning.removeSong(songId),
+          ),
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final learning = context.watch<LearningProvider>();
+    final step = nextStep(
+      widget.levels,
+      learning.entryFor,
+      learning.learnedSongIds,
+    );
+    if (step == null) {
+      final any = pathProgress(
+        widget.levels,
+        learning.entryFor,
+        learning.learnedSongIds,
+      ).begun;
+      return any == 0
+          ? const SizedBox.shrink()
+          : Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(l10n.learnPathDone),
+            );
+    }
+    if (_loadedId != step.songId) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _load(step.songId);
+      });
+    }
+    final song = _loadedId == step.songId ? _song : null;
+    final english =
+        context.watch<LyricsLanguageProvider>().lyricsLanguage ==
+        LyricsLanguage.english;
+    final title = song == null
+        ? ''
+        : english && song.hasEnglishContent
+        ? (song.englishTitle ?? song.title)
+        : song.title;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: CardGroup(
+        children: [
+          ListTile(
+            key: const ValueKey('learn_path_next'),
+            title: Text(l10n.learnPathNext),
+            subtitle: song == null
+                ? null
+                : Text(l10n.learnPathNextBody(step.level, title)),
+            trailing: FilledButton(
+              key: const ValueKey('learn_path_begin'),
+              onPressed: song == null ? null : () => _begin(step.songId),
+              child: Text(l10n.learnPathBegin),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -186,37 +305,66 @@ class _LearningLevelScreenState extends State<LearningLevelScreen> {
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               child: ContentWidth(
-                child: CardGroup(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (final song in songs)
-                      ListTile(
-                        key: ValueKey('learn_level_song_${song.id}'),
-                        title: Text(
-                          english && song.hasEnglishContent
-                              ? (song.englishTitle ?? song.title)
-                              : song.title,
+                    if (levelProgress(
+                      widget.songIds,
+                      learning.entryFor,
+                      learning.learnedSongIds,
+                    ).complete)
+                      Padding(
+                        key: const ValueKey('learn_level_complete'),
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: Column(
+                          children: [
+                            const MascotFace(
+                              Mascot.starry,
+                              height: 150,
+                              fallback: SizedBox.shrink(),
+                            ),
+                            Text(
+                              l10n.learnLevelComplete(widget.level),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
                         ),
-                        subtitle: Text(
-                          english && song.hasEnglishContent
-                              ? (song.englishVenue ?? song.place)
-                              : song.place,
-                        ),
-                        trailing: switch (songStatus(
-                          learning.entryFor(song.id),
-                          learned: learning.learnedSongIds.contains(song.id),
-                        )) {
-                          PathSongStatus.notBegun => null,
-                          PathSongStatus.learning => Icon(
-                            Icons.check_circle_outline,
-                            semanticLabel: l10n.learnLevelAdded,
-                          ),
-                          PathSongStatus.byHeart => Icon(
-                            Icons.check_circle,
-                            semanticLabel: l10n.learnLevelByHeart,
-                          ),
-                        },
-                        onTap: () => showLearningSheet(context, song),
                       ),
+                    CardGroup(
+                      children: [
+                        for (final song in songs)
+                          ListTile(
+                            key: ValueKey('learn_level_song_${song.id}'),
+                            title: Text(
+                              english && song.hasEnglishContent
+                                  ? (song.englishTitle ?? song.title)
+                                  : song.title,
+                            ),
+                            subtitle: Text(
+                              english && song.hasEnglishContent
+                                  ? (song.englishVenue ?? song.place)
+                                  : song.place,
+                            ),
+                            trailing: switch (songStatus(
+                              learning.entryFor(song.id),
+                              learned: learning.learnedSongIds.contains(
+                                song.id,
+                              ),
+                            )) {
+                              PathSongStatus.notBegun => null,
+                              PathSongStatus.learning => Icon(
+                                Icons.check_circle_outline,
+                                semanticLabel: l10n.learnLevelAdded,
+                              ),
+                              PathSongStatus.byHeart => Icon(
+                                Icons.check_circle,
+                                semanticLabel: l10n.learnLevelByHeart,
+                              ),
+                            },
+                            onTap: () => showLearningSheet(context, song),
+                          ),
+                      ],
+                    ),
                   ],
                 ),
               ),

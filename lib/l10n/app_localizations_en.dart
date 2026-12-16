@@ -471,6 +471,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get learnLevelByHeart => 'By heart';
 
   @override
+  String get learnPathNext => 'Next in your path';
+
+  @override
+  String learnPathNextBody(int n, String title) {
+    return 'Level $n · $title';
+  }
+
+  @override
+  String get learnPathBegin => 'Begin';
+
+  @override
+  String learnLevelComplete(int n) {
+    return 'Level $n is complete. Every song in it is by heart.';
+  }
+
+  @override
+  String get learnPathBegun => 'Added to your songs';
+
+  @override
+  String get learnPathUndo => 'Undo';
+
+  @override
+  String get learnPathStop => 'Stop following the path';
+
+  @override
+  String get learnPathFollow => 'Follow the path';
+
+  @override
+  String get learnPathDone => 'You have been through every song of the path.';
+
+  @override
+  String learnPathNextLine(int n) {
+    return 'Next: Level $n';
+  }
+
+  @override
   String learnLevelCount(int byHeart, int total) {
     return '$byHeart of $total by heart';
   }

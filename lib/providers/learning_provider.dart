@@ -73,6 +73,7 @@ class LearningProvider with ChangeNotifier {
   bool _failed = false;
   int _newPerDay = defaultNewPerDay;
   bool _showTune = true;
+  bool _followingPath = false;
   bool? _inEnglish;
   bool _loaded = false;
   bool _disposed = false;
@@ -91,6 +92,10 @@ class LearningProvider with ChangeNotifier {
   Set<int> get learnedSongIds => _learnedSongIds;
   int get newVersesPerDay => _newPerDay;
   bool get showTune => _showTune;
+
+  /// Whether the learner chose to follow the Learning path: it shows the
+  /// next step on the Learn tab. Only a choice; nothing is added by itself.
+  bool get followingPath => _followingPath;
 
   /// The script chosen for practice, or null to follow the lyrics setting.
   bool? get practiseInEnglish => _inEnglish;
@@ -176,6 +181,8 @@ class LearningProvider with ChangeNotifier {
           : defaultNewPerDay;
       final tune = prefs.get(AppConstants.learnShowTunePrefsKey);
       _showTune = tune is bool ? tune : true;
+      final following = prefs.get(AppConstants.learnPathFollowingPrefsKey);
+      _followingPath = following is bool && following;
       final script = prefs.get(AppConstants.learnScriptPrefsKey);
       _inEnglish = script == 'en'
           ? true
@@ -358,6 +365,13 @@ class LearningProvider with ChangeNotifier {
     _notify();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(AppConstants.learnNewVersesPerDayPrefsKey, _newPerDay);
+  }
+
+  Future<void> setFollowingPath(bool value) async {
+    _followingPath = value;
+    _notify();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(AppConstants.learnPathFollowingPrefsKey, value);
   }
 
   Future<void> setShowTune(bool value) async {

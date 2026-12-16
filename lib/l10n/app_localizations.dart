@@ -909,6 +909,66 @@ abstract class AppLocalizations {
   /// **'By heart'**
   String get learnLevelByHeart;
 
+  /// No description provided for @learnPathNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next in your path'**
+  String get learnPathNext;
+
+  /// No description provided for @learnPathNextBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {n} · {title}'**
+  String learnPathNextBody(int n, String title);
+
+  /// No description provided for @learnPathBegin.
+  ///
+  /// In en, this message translates to:
+  /// **'Begin'**
+  String get learnPathBegin;
+
+  /// No description provided for @learnLevelComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {n} is complete. Every song in it is by heart.'**
+  String learnLevelComplete(int n);
+
+  /// No description provided for @learnPathBegun.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to your songs'**
+  String get learnPathBegun;
+
+  /// No description provided for @learnPathUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get learnPathUndo;
+
+  /// No description provided for @learnPathStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop following the path'**
+  String get learnPathStop;
+
+  /// No description provided for @learnPathFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the path'**
+  String get learnPathFollow;
+
+  /// No description provided for @learnPathDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You have been through every song of the path.'**
+  String get learnPathDone;
+
+  /// No description provided for @learnPathNextLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: Level {n}'**
+  String learnPathNextLine(int n);
+
   /// Under a level of the Learning path once a song in it is begun.
   ///
   /// In en, this message translates to:

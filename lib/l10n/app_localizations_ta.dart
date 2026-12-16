@@ -481,6 +481,43 @@ class AppLocalizationsTa extends AppLocalizations {
   String get learnLevelByHeart => 'மனப்பாடம்';
 
   @override
+  String get learnPathNext => 'பாதையில் அடுத்தது';
+
+  @override
+  String learnPathNextBody(int n, String title) {
+    return 'நிலை $n · $title';
+  }
+
+  @override
+  String get learnPathBegin => 'தொடங்கு';
+
+  @override
+  String learnLevelComplete(int n) {
+    return 'நிலை $n நிறைவு. இதிலுள்ள எல்லாப் பாடல்களும் மனப்பாடம்.';
+  }
+
+  @override
+  String get learnPathBegun => 'உங்கள் பாடல்களில் சேர்க்கப்பட்டது';
+
+  @override
+  String get learnPathUndo => 'மீட்டெடு';
+
+  @override
+  String get learnPathStop => 'பாதையைப் பின்தொடர்வதை நிறுத்து';
+
+  @override
+  String get learnPathFollow => 'பாதையைப் பின்தொடர்';
+
+  @override
+  String get learnPathDone =>
+      'பாதையின் எல்லாப் பாடல்களையும் கடந்துவிட்டீர்கள்.';
+
+  @override
+  String learnPathNextLine(int n) {
+    return 'அடுத்தது: நிலை $n';
+  }
+
+  @override
   String learnLevelCount(int byHeart, int total) {
     return '$total பாடல்களில் $byHeart மனப்பாடம்';
   }
