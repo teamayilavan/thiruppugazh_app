@@ -440,7 +440,7 @@ class _PlayScreenState extends State<PlayScreen> {
                     ? Mascot.starry
                     : _right * 2 >= _questions.length
                     ? Mascot.laugh
-                    : Mascot.calm,
+                    : Mascot.wink,
                 height: 190,
               ),
             ),

@@ -12,6 +12,7 @@ import '../../services/recent_searches.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/search_snippet.dart';
 import '../widgets/card_group.dart';
+import '../widgets/mascot_face.dart';
 import '../widgets/song_row.dart';
 import '../../../constants/app_constants.dart';
 
@@ -249,11 +250,24 @@ class _SearchScreenState extends State<SearchScreen> {
                     ? _recentSearches(l10n)
                     : _results.isEmpty
                     ? Center(
-                        child: Text(
-                          _searchController.text.trim().isEmpty
-                              ? l10n.startTypingToSearch
-                              : l10n.noResultsFound,
-                          style: Theme.of(context).textTheme.bodyLarge,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            MascotFace(
+                              // Curious before typing; sorry when nothing matched.
+                              _searchController.text.trim().isEmpty
+                                  ? Mascot.sparkle
+                                  : Mascot.worried,
+                              height: 170,
+                              padding: const EdgeInsets.only(bottom: 12),
+                            ),
+                            Text(
+                              _searchController.text.trim().isEmpty
+                                  ? l10n.startTypingToSearch
+                                  : l10n.noResultsFound,
+                              style: Theme.of(context).textTheme.bodyLarge,
+                            ),
+                          ],
                         ),
                       )
                     : Scrollbar(

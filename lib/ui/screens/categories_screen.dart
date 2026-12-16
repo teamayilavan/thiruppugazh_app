@@ -7,6 +7,7 @@ import '../../data/repositories/song_repository.dart';
 import 'song_list_screen.dart';
 import '../widgets/card_group.dart';
 import '../widgets/error_display_widget.dart';
+import '../widgets/mascot_face.dart';
 import '../../l10n/app_localizations.dart';
 import '../../constants/app_constants.dart';
 import '../../utils/app_logger.dart';
@@ -491,10 +492,14 @@ class _NoCategoriesYet extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
           child: Column(
             children: [
-              Icon(
-                Icons.create_new_folder_outlined,
-                size: 40,
-                color: theme.colorScheme.primary,
+              MascotFace(
+                Mascot.singing,
+                height: 170,
+                fallback: Icon(
+                  Icons.create_new_folder_outlined,
+                  size: 40,
+                  color: theme.colorScheme.primary,
+                ),
               ),
               const SizedBox(height: 12),
               Text(

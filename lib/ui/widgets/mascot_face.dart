@@ -8,6 +8,13 @@ enum Mascot {
   calm('calm'),
   starry('starry'),
   laugh('laugh'),
+  worried('worried'),
+  wink('wink'),
+  singing('singing'),
+  sparkle('sparkle'),
+
+  /// Folded wings, a greeting or thanks. The sheet draws the wingtips as hands.
+  namaskaram('namaskaram'),
 
   /// The open tail: his signature, used rarely and shown in full.
   fan('fan');
@@ -30,6 +37,7 @@ class MascotFace extends StatelessWidget {
     this.height = 120,
     this.fallback,
     this.fadeBottom = true,
+    this.padding,
   });
 
   final Mascot face;
@@ -40,6 +48,10 @@ class MascotFace extends StatelessWidget {
 
   /// Fade the bottom edge. Off for the full-body fan picture.
   final bool fadeBottom;
+
+  /// Space around him, added only while he is shown (so a hidden peacock
+  /// leaves no gap).
+  final EdgeInsetsGeometry? padding;
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +67,7 @@ class MascotFace extends StatelessWidget {
       fit: BoxFit.contain,
       errorBuilder: (context, error, stack) => other,
     );
-    return ExcludeSemantics(
+    final shown = ExcludeSemantics(
       child: fadeBottom
           ? ShaderMask(
               blendMode: BlendMode.dstIn,
@@ -69,5 +81,6 @@ class MascotFace extends StatelessWidget {
             )
           : picture,
     );
+    return padding == null ? shown : Padding(padding: padding!, child: shown);
   }
 }

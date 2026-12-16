@@ -251,26 +251,17 @@ class SettingsScreen extends StatelessWidget {
             // line. Nothing (and no extra gap) when he is hidden.
             if (mascot.enabled) ...[
               const Center(
-                child: MascotFace(Mascot.fan, height: 160, fadeBottom: false),
+                child: MascotFace(Mascot.fan, height: 230, fadeBottom: false),
               ),
               const SizedBox(height: 20),
             ],
             // Centred, like the version line under it.
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.lock_outline, size: 20, color: ext.textMuted),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    l10n.dataStaysOnPhone,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: ext.textMuted,
-                    ),
-                  ),
-                ),
-              ],
+            Icon(Icons.lock_outline, size: 22, color: ext.textMuted),
+            const SizedBox(height: 6),
+            Text(
+              l10n.dataStaysOnPhone,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(color: ext.textMuted),
             ),
             const _VersionLine(),
           ],

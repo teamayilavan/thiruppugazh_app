@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/adaptive_layout.dart';
+import '../widgets/mascot_face.dart';
 
 /// The people behind the songs and the app, opened from the More page.
 class CreditsScreen extends StatelessWidget {
@@ -29,6 +30,14 @@ class CreditsScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
           children: [
+            // A folded-wings thank-you, before the names.
+            const Center(
+              child: MascotFace(
+                Mascot.namaskaram,
+                height: 190,
+                padding: EdgeInsets.only(bottom: 24),
+              ),
+            ),
             for (var i = 0; i < entries.length; i++) ...[
               // A soft line between credits.
               if (i > 0) Divider(height: 40, thickness: 1, color: ext.line),
@@ -41,6 +50,7 @@ class CreditsScreen extends StatelessWidget {
               const SizedBox(height: 8),
               Text(entries[i].$2, style: textTheme.bodyLarge),
             ],
+
           ],
         ),
       ),

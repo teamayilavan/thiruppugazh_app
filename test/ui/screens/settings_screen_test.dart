@@ -122,6 +122,24 @@ void main() {
     expect(find.byType(Image), findsNothing);
   });
 
+  testWidgets('the lock icon is centred above the privacy line', (
+    tester,
+  ) async {
+    await _pumpTall(tester);
+    await tester.pumpAndSettle();
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(SettingsScreen)),
+    )!;
+    final lock = find.byIcon(Icons.lock_outline);
+    final text = find.text(l10n.dataStaysOnPhone);
+    expect(lock, findsOneWidget);
+    expect(
+      tester.getBottomLeft(lock).dy,
+      lessThanOrEqualTo(tester.getTopLeft(text).dy),
+    );
+    expect(tester.getCenter(lock).dx, closeTo(200, 1));
+  });
+
   testWidgets('Credits opens its own page with the Mayuragiri credit', (
     tester,
   ) async {

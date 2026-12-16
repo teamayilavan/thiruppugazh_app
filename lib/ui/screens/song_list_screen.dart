@@ -10,6 +10,7 @@ import '../../data/repositories/song_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../widgets/card_group.dart';
 import '../widgets/error_display_widget.dart';
+import '../widgets/mascot_face.dart';
 import '../widgets/song_row.dart';
 
 class SongListScreen extends StatefulWidget {
@@ -76,9 +77,25 @@ class _SongListScreenState extends State<SongListScreen> {
                   children: [
                     ListView(), // Enable pull to refresh on empty
                     Center(
-                      child: Text(
-                        AppLocalizations.of(context)!.noSongsInCategory(title),
-                        style: Theme.of(context).textTheme.bodyLarge,
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const MascotFace(
+                              Mascot.wink,
+                              height: 190,
+                              padding: EdgeInsets.only(bottom: 12),
+                            ),
+                            Text(
+                              AppLocalizations.of(
+                                context,
+                              )!.noSongsInCategory(title),
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.bodyLarge,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],

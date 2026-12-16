@@ -8,6 +8,7 @@ import '../../providers/lyrics_language_provider.dart';
 import '../widgets/adaptive_layout.dart';
 import '../widgets/add_to_learning_sheet.dart';
 import '../widgets/card_group.dart';
+import '../widgets/mascot_face.dart';
 import '../widgets/confirm_dialog.dart';
 import 'choose_song_screen.dart';
 
@@ -42,7 +43,14 @@ class _LearningSongsScreenState extends State<LearningSongsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (entries.isEmpty)
+                if (entries.isEmpty) ...[
+                  const Center(
+                    child: MascotFace(
+                      Mascot.starry,
+                      height: 170,
+                      padding: EdgeInsets.only(top: 8),
+                    ),
+                  ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(4, 8, 4, 16),
                     child: Text(
@@ -50,6 +58,7 @@ class _LearningSongsScreenState extends State<LearningSongsScreen> {
                       style: Theme.of(context).textTheme.bodyLarge,
                     ),
                   ),
+                ],
                 CardGroup(
                   children: [
                     for (final entry in entries) _songRow(l10n, entry),
