@@ -7,8 +7,10 @@ import '../../l10n/app_localizations.dart';
 import '../../providers/learning_provider.dart';
 import '../../providers/lyrics_font_size_provider.dart';
 import '../../providers/lyrics_language_provider.dart';
+import '../../services/learning_path_service.dart';
 import '../../services/learning_planner.dart';
 import '../../services/learning_scheduler.dart';
+import '../../services/path_progress.dart';
 import '../../services/screen_awake_service.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/app_logger.dart';
@@ -71,6 +73,9 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
   /// ones this session brought in.
   Set<int> _learnedAtStart = {};
 
+  /// The Learning path, so the end can say a level was completed.
+  List<List<int>> _levels = const [];
+
   @override
   void initState() {
     super.initState();
@@ -86,6 +91,14 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
 
   Future<void> _start() async {
     final learning = context.read<LearningProvider>();
+    // Optional: without the path there is simply nothing to say about levels.
+    context
+        .read<LearningPathService?>()
+        ?.levels()
+        .then((levels) {
+          if (mounted) setState(() => _levels = levels);
+        })
+        .catchError((Object _) {});
     await learning.ready;
     if (!mounted) return;
     _learnedAtStart = {...learning.learnedSongIds};
@@ -686,6 +699,17 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
                 Text(
                   l10n.learnNowByHeart(count),
                   key: const ValueKey('learn_now_by_heart'),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+              for (final level in levelsCompletedBetween(
+                _levels,
+                _learnedAtStart,
+                learning.learnedSongIds,
+              )) ...[
+                const SizedBox(height: 4),
+                Text(
+                  l10n.learnLevelComplete(level),
                   textAlign: TextAlign.center,
                 ),
               ],

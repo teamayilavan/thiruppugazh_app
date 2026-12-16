@@ -482,6 +482,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get learnPathBegin => 'Begin';
 
   @override
+  String get learnPathWait => 'Your current songs come first.';
+
+  @override
+  String get learnPathBeginAnyway => 'Begin anyway';
+
+  @override
   String get learnLevelQuiz => 'Quiz this level';
 
   @override

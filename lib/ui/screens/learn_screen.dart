@@ -320,7 +320,7 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
     );
     if (progress.begun == 0) return null;
     final summary = l10n.learnPathSummary(progress.byHeart, progress.total);
-    final next = learning.followingPath
+    final next = learning.followingPath && !hasUnstartedVerses(learning.entries)
         ? nextStep(levels, learning.entryFor, learning.learnedSongIds)
         : null;
     return next == null

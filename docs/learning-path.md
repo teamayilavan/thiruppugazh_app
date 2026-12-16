@@ -65,5 +65,10 @@ approved Stage 1 only (the 110 songs of 8 lines or fewer); Stage 2 and longer so
 **By heart, since 16 December 2026** (`learning-review-2026-12-16.md`): the whole song recited
 correctly and every verse in box 4 or more.
 
+**Added the same day, from the proposal (4.2, 4.4, 4.5):** while an active song has verses not yet
+begun (`hasUnstartedVerses`) the next-step card says current songs come first and offers **Begin
+anyway**, and the Learn tab leaves out "Next: Level n"; the end of a session says which level was
+completed in it (`levelsCompletedBetween`).
+
 Not built: a note in the
 remove confirmation that a path song keeps its mark, Stage 2.

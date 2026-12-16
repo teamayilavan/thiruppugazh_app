@@ -141,4 +141,36 @@ void main() {
       expect(nextStep(levels, (id) => entries[id], {}), (level: 1, songId: 2));
     });
   });
+
+  test('unstarted verses of an active song are work still waiting', () {
+    expect(
+      hasUnstartedVerses([
+        entry(1, boxes: [1, 1, 1, 1]),
+      ]),
+      isFalse,
+    );
+    expect(
+      hasUnstartedVerses([
+        entry(1, boxes: [1]),
+      ]),
+      isTrue,
+    );
+    expect(
+      hasUnstartedVerses([
+        entry(1, boxes: [1], paused: true),
+      ]),
+      isFalse,
+    );
+    expect(hasUnstartedVerses([]), isFalse);
+  });
+
+  test('a level is reported when its last song becomes by heart', () {
+    const levels = [
+      [1, 2],
+      [3],
+      [4],
+    ];
+    expect(levelsCompletedBetween(levels, {1, 4}, {1, 2, 3, 4}), [1, 2]);
+    expect(levelsCompletedBetween(levels, {4}, {4, 1}), isEmpty);
+  });
 }

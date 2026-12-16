@@ -125,8 +125,11 @@ void main() {
     expect(find.text(strings.learnDoneForToday), findsOneWidget);
   });
 
-  Future<FakeLearningStore> readyToRecite(WidgetTester tester) async {
-    final store = FakeLearningStore();
+  Future<FakeLearningStore> readyToRecite(
+    WidgetTester tester, {
+    FakeLearningStore? store,
+  }) async {
+    store ??= FakeLearningStore();
     await store.addSong(LearningSong(songId: 1, addedAt: DateTime(2026)));
     final verses = learningVerses(_Repo().song);
     expect(verses, hasLength(8));
@@ -161,6 +164,27 @@ void main() {
     await tapKey(tester, 'learn_good');
     expect(find.text(strings.learnNowByHeart(1)), findsOneWidget);
     expect(store.recited[1]!.box, 4);
+  });
+
+  testWidgets('the end of a session says when a level is complete', (
+    tester,
+  ) async {
+    // Level 1 of the test path is songs 1 and 2; the second is already known.
+    final store = FakeLearningStore();
+    await store.saveMark(
+      const LearnedMark(
+        songId: 2,
+        firstVerse: 0,
+        lastVerse: 7,
+        reachedOn: '2026-01-01',
+      ),
+    );
+    await readyToRecite(tester, store: store);
+    expect(find.text(l10n(tester).learnLevelComplete(1)), findsNothing);
+    await tapKey(tester, 'learn_show');
+    await tapKey(tester, 'learn_good');
+    expect(find.text(l10n(tester).learnLevelComplete(1)), findsOneWidget);
+    expect(find.text(l10n(tester).learnLevelComplete(2)), findsNothing);
   });
 
   testWidgets('a verse tapped as stumbled is due again', (tester) async {

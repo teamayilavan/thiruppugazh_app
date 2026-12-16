@@ -492,6 +492,12 @@ class AppLocalizationsTa extends AppLocalizations {
   String get learnPathBegin => 'தொடங்கு';
 
   @override
+  String get learnPathWait => 'முதலில் இப்போது கற்கும் பாடல்கள்.';
+
+  @override
+  String get learnPathBeginAnyway => 'இருந்தாலும் தொடங்கு';
+
+  @override
   String get learnLevelQuiz => 'இந்த நிலையின் வினாடி வினா';
 
   @override

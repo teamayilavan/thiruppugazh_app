@@ -94,6 +94,25 @@ PathProgress levelProgress(
   return null;
 }
 
+/// Whether a song being learned still has verses not begun, so another song
+/// would only join the queue behind it.
+bool hasUnstartedVerses(Iterable<LearningEntry> entries) =>
+    entries.any((e) => !e.learning.paused && e.started < e.chosen);
+
+/// The numbers (from 1) of the levels whose songs were not all by heart in
+/// [before] and are in [after].
+List<int> levelsCompletedBetween(
+  List<List<int>> levels,
+  Set<int> before,
+  Set<int> after,
+) => [
+  for (var l = 0; l < levels.length; l++)
+    if (levels[l].isNotEmpty &&
+        levels[l].every(after.contains) &&
+        !levels[l].every(before.contains))
+      l + 1,
+];
+
 /// The whole path, every level together. A song in two levels counts twice
 /// only if the asset lists it twice (it does not).
 PathProgress pathProgress(

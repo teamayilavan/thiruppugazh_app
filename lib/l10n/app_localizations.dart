@@ -927,6 +927,18 @@ abstract class AppLocalizations {
   /// **'Begin'**
   String get learnPathBegin;
 
+  /// No description provided for @learnPathWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current songs come first.'**
+  String get learnPathWait;
+
+  /// No description provided for @learnPathBeginAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Begin anyway'**
+  String get learnPathBeginAnyway;
+
   /// No description provided for @learnLevelQuiz.
   ///
   /// In en, this message translates to:

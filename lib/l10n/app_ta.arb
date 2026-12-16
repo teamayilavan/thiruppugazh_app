@@ -254,6 +254,8 @@
   "learnPathNext": "பாதையில் அடுத்தது",
   "learnPathNextBody": "நிலை {n} · {title}",
   "learnPathBegin": "தொடங்கு",
+  "learnPathWait": "முதலில் இப்போது கற்கும் பாடல்கள்.",
+  "learnPathBeginAnyway": "இருந்தாலும் தொடங்கு",
   "learnLevelQuiz": "இந்த நிலையின் வினாடி வினா",
   "learnLevelQuizBody": "நீங்கள் கற்ற அடிகளிலிருந்து கேள்விகள்",
   "learnNowByHeart": "{count, plural, =1{1 பாடல் இப்போது மனப்பாடம்} other{{count} பாடல்கள் இப்போது மனப்பாடம்}}",

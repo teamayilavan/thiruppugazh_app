@@ -52,7 +52,7 @@ The load stays manageable and late reviews do little harm.
 | 4 | Medium | **The reminder could ring on days with nothing to do.** Only today was checked, then 7 days in a row were scheduled. (`practice_reminder_provider.dart`) | Fixed |
 | 5 | Low–medium | **The day started at midnight:** a verse learned at 23:55 could be promoted at 00:05. | Fixed |
 | 6 | Low | **"Quiz this level" with one begun song asked 1 question,** and asked about verses not yet learned. (`quiz_questions.dart`) | Fixed |
-| 7 | Low | The path differs from its proposal: no "current songs come first / Begin anyway" gate; "Next: Level n" shows whenever following is on; no end-of-session "Level n complete". | Open |
+| 7 | Low | The path differs from its proposal: no "current songs come first / Begin anyway" gate; "Next: Level n" shows whenever following is on; no end-of-session "Level n complete". | Fixed later the same day |
 | 8 | Low | The backup import count includes verses that were not taken (`backup_service.dart`, `_importLearning`). | Open |
 | 9 | Low, not confirmed | A Learn card left open across the day change shows yesterday's plan until resume. A corrected verse keeps its box before it has been checked again. | Open |
 

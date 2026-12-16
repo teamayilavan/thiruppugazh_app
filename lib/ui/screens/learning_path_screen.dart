@@ -231,21 +231,44 @@ class _NextStepCardState extends State<_NextStepCard> {
         : english && song.hasEnglishContent
         ? (song.englishTitle ?? song.title)
         : song.title;
+    final waiting = hasUnstartedVerses(learning.entries);
+    final begin = FilledButton(
+      key: const ValueKey('learn_path_begin'),
+      onPressed: song == null ? null : () => _begin(step.songId),
+      child: Text(waiting ? l10n.learnPathBeginAnyway : l10n.learnPathBegin),
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: CardGroup(
         children: [
-          ListTile(
-            key: const ValueKey('learn_path_next'),
-            title: Text(l10n.learnPathNext),
-            subtitle: song == null
-                ? null
-                : Text(l10n.learnPathNextBody(step.level, title)),
-            trailing: FilledButton(
-              key: const ValueKey('learn_path_begin'),
-              onPressed: song == null ? null : () => _begin(step.songId),
-              child: Text(l10n.learnPathBegin),
-            ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ListTile(
+                key: const ValueKey('learn_path_next'),
+                title: Text(l10n.learnPathNext),
+                subtitle: song == null
+                    ? null
+                    : Text(l10n.learnPathNextBody(step.level, title)),
+                trailing: waiting ? null : begin,
+              ),
+              // The longer button goes under the text, so Tamil can wrap.
+              if (waiting)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(l10n.learnPathWait),
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: begin,
+                      ),
+                    ],
+                  ),
+                ),
+            ],
           ),
         ],
       ),

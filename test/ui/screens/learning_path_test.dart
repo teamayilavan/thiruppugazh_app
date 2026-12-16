@@ -126,6 +126,51 @@ void main() {
     expect(find.text(strings.learnPathFollow), findsOneWidget);
   });
 
+  testWidgets('the next step says current songs come first', (tester) async {
+    final store = FakeLearningStore();
+    await openPath(tester, store: store);
+    final strings = l10n(tester);
+    expect(find.text(strings.learnPathWait), findsNothing);
+    await tapKey(tester, 'learn_path_begin');
+    expect(find.text(strings.learnPathWait), findsOneWidget);
+    expect(find.text(strings.learnPathBeginAnyway), findsOneWidget);
+    // A paused song is not waiting.
+    await tester
+        .element(find.byType(LearningPathScreen))
+        .read<LearningProvider>()
+        .setPaused(1, true);
+    await settleShell(tester);
+    expect(find.text(strings.learnPathWait), findsNothing);
+    expect(find.text(strings.learnPathBegin), findsOneWidget);
+  });
+
+  testWidgets('the Learn card waits to point at the next song', (tester) async {
+    await openPath(tester);
+    final strings = l10n(tester);
+    await tapKey(tester, 'learn_path_begin');
+    final learning = tester
+        .element(find.byType(LearningPathScreen))
+        .read<LearningProvider>();
+    await tester.pageBack();
+    await settleShell(tester);
+    final next = find.textContaining(strings.learnPathNextLine(1));
+    expect(next, findsNothing);
+    for (var v = 0; v < 8; v++) {
+      await learning.saveNewVerse(1, v);
+    }
+    await settleShell(tester);
+    expect(next, findsOneWidget);
+  });
+
+  testWidgets('a current song waiting fits a narrow phone in Tamil', (
+    tester,
+  ) async {
+    await openPath(tester, language: 'ta', size: const Size(320, 640));
+    await tapKey(tester, 'learn_path_begin');
+    expect(find.text(l10n(tester).learnPathWait), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Undo goes away by itself', (tester) async {
     await openPath(tester);
     await tapKey(tester, 'learn_path_begin');
