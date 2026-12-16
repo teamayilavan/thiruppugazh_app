@@ -9,6 +9,7 @@ import 'package:thiruppugazh/services/learning_path_service.dart';
 import 'package:thiruppugazh/ui/screens/learning_path_screen.dart';
 import 'package:thiruppugazh/ui/screens/main_wrapper.dart';
 import 'package:thiruppugazh/ui/screens/play_screen.dart';
+import 'package:thiruppugazh/ui/widgets/mascot_face.dart';
 
 import '../../support/fake_learning_path.dart';
 import '../../support/fake_learning_store.dart';
@@ -171,6 +172,31 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  Mascot faceOn(WidgetTester tester, Type screen) => tester
+      .widget<MascotFace>(
+        find.descendant(
+          of: find.byType(screen),
+          matching: find.byType(MascotFace),
+        ),
+      )
+      .face;
+
+  testWidgets('the first visit greets, until a song is begun', (tester) async {
+    await openPath(tester);
+    final intro = find.text(l10n(tester).learnPathIntro(3));
+    expect(intro, findsOneWidget);
+    expect(faceOn(tester, LearningPathScreen), Mascot.singing);
+    await tapKey(tester, 'learn_path_begin');
+    expect(intro, findsNothing);
+    expect(find.byType(MascotFace), findsNothing);
+  });
+
+  testWidgets('the first visit fits a narrow phone in Tamil', (tester) async {
+    await openPath(tester, language: 'ta', size: const Size(320, 640));
+    expect(find.text(l10n(tester).learnPathIntro(3)), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Undo goes away by itself', (tester) async {
     await openPath(tester);
     await tapKey(tester, 'learn_path_begin');
@@ -237,6 +263,8 @@ void main() {
         findsOneWidget,
       );
       expect(find.text(l10n(tester).learnLevelComplete(1)), findsOneWidget);
+      // A finished level is where the tail opens.
+      expect(faceOn(tester, LearningLevelScreen), Mascot.fan);
     },
   );
 

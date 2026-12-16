@@ -921,6 +921,12 @@ abstract class AppLocalizations {
   /// **'Level {n} · {title}'**
   String learnPathNextBody(int n, String title);
 
+  /// No description provided for @learnPathIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Short songs in {levels} levels. Go at your own pace, and begin any song at any time.'**
+  String learnPathIntro(int levels);
+
   /// No description provided for @learnPathBegin.
   ///
   /// In en, this message translates to:

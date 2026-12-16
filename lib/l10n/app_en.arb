@@ -181,6 +181,8 @@
   "learnPathNext": "Next in your path",
   "learnPathNextBody": "Level {n} · {title}",
   "@learnPathNextBody": {"placeholders": {"n": {"type": "int"}, "title": {"type": "String"}}},
+  "learnPathIntro": "Short songs in {levels} levels. Go at your own pace, and begin any song at any time.",
+  "@learnPathIntro": {"placeholders": {"levels": {"type": "int"}}},
   "learnPathBegin": "Begin",
   "learnPathWait": "Your current songs come first.",
   "learnPathBeginAnyway": "Begin anyway",

@@ -82,6 +82,26 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // A first visit: nothing begun or known yet.
+                    if (pathProgress(
+                          levels,
+                          learning.entryFor,
+                          learning.learnedSongIds,
+                        ).begun ==
+                        0) ...[
+                      const MascotFace(
+                        Mascot.singing,
+                        height: 150,
+                        fallback: SizedBox.shrink(),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: Text(
+                          l10n.learnPathIntro(levels.length),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ],
                     _NextStepCard(levels: levels),
                     CardGroup(
                       children: [
@@ -372,8 +392,10 @@ class _LearningLevelScreenState extends State<LearningLevelScreen> {
                         child: Column(
                           children: [
                             const MascotFace(
-                              Mascot.starry,
-                              height: 150,
+                              Mascot.fan,
+                              height: 200,
+                              fadeBottom: false,
+                              padding: EdgeInsets.only(bottom: 8),
                               fallback: SizedBox.shrink(),
                             ),
                             Text(

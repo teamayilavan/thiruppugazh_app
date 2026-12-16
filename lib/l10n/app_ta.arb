@@ -253,6 +253,7 @@
   "learnLevelByHeart": "மனப்பாடம்",
   "learnPathNext": "பாதையில் அடுத்தது",
   "learnPathNextBody": "நிலை {n} · {title}",
+  "learnPathIntro": "{levels} நிலைகளில் சிறிய பாடல்கள். உங்கள் வேகத்தில் கற்கலாம்; எந்தப் பாடலையும் எப்போதும் தொடங்கலாம்.",
   "learnPathBegin": "தொடங்கு",
   "learnPathWait": "முதலில் இப்போது கற்கும் பாடல்கள்.",
   "learnPathBeginAnyway": "இருந்தாலும் தொடங்கு",

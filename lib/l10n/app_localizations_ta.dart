@@ -489,6 +489,11 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String learnPathIntro(int levels) {
+    return '$levels நிலைகளில் சிறிய பாடல்கள். உங்கள் வேகத்தில் கற்கலாம்; எந்தப் பாடலையும் எப்போதும் தொடங்கலாம்.';
+  }
+
+  @override
   String get learnPathBegin => 'தொடங்கு';
 
   @override

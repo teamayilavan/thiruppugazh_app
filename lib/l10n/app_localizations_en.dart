@@ -479,6 +479,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String learnPathIntro(int levels) {
+    return 'Short songs in $levels levels. Go at your own pace, and begin any song at any time.';
+  }
+
+  @override
   String get learnPathBegin => 'Begin';
 
   @override

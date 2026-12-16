@@ -665,6 +665,18 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
     final theme = Theme.of(context);
     final plan = learning.plan(done: _done);
     final nextOn = plan.nextDueOn;
+    final byHeart = learning.learnedSongIds.difference(_learnedAtStart).length;
+    final completed = levelsCompletedBetween(
+      _levels,
+      _learnedAtStart,
+      learning.learnedSongIds,
+    );
+    // The rarer the moment, the more he makes of it.
+    final face = completed.isNotEmpty
+        ? Mascot.fan
+        : byHeart > 0
+        ? Mascot.namaskaram
+        : Mascot.starry;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -674,8 +686,9 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               MascotFace(
-                Mascot.starry,
-                height: 128,
+                face,
+                height: face == Mascot.fan ? 200 : 128,
+                fadeBottom: face != Mascot.fan,
                 fallback: Icon(
                   Icons.check_circle_outline,
                   size: 56,
@@ -693,20 +706,15 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
                 l10n.learnSummary(_reviewed, _learned),
                 textAlign: TextAlign.center,
               ),
-              if (learning.learnedSongIds.difference(_learnedAtStart).length
-                  case final count when count > 0) ...[
+              if (byHeart > 0) ...[
                 const SizedBox(height: 4),
                 Text(
-                  l10n.learnNowByHeart(count),
+                  l10n.learnNowByHeart(byHeart),
                   key: const ValueKey('learn_now_by_heart'),
                   textAlign: TextAlign.center,
                 ),
               ],
-              for (final level in levelsCompletedBetween(
-                _levels,
-                _learnedAtStart,
-                learning.learnedSongIds,
-              )) ...[
+              for (final level in completed) ...[
                 const SizedBox(height: 4),
                 Text(
                   l10n.learnLevelComplete(level),

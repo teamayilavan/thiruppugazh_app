@@ -15,6 +15,7 @@ import 'package:thiruppugazh/ui/screens/learning_session_screen.dart';
 import 'package:thiruppugazh/ui/screens/main_wrapper.dart';
 import 'package:thiruppugazh/ui/screens/temples_screen.dart';
 import 'package:thiruppugazh/ui/widgets/adaptive_layout.dart';
+import 'package:thiruppugazh/ui/widgets/mascot_face.dart';
 import 'package:thiruppugazh/utils/learning_verses.dart';
 import 'package:thiruppugazh/utils/verse_fingerprint.dart';
 
@@ -76,6 +77,15 @@ void main() {
   Future<void> tapKey(WidgetTester tester, String key) =>
       tap(tester, find.byKey(ValueKey(key)));
 
+  Mascot doneFace(WidgetTester tester) => tester
+      .widget<MascotFace>(
+        find.descendant(
+          of: find.byType(LearningSessionScreen),
+          matching: find.byType(MascotFace),
+        ),
+      )
+      .face;
+
   Future<void> openLearn(
     WidgetTester tester, {
     Size size = phonePortrait,
@@ -121,6 +131,8 @@ void main() {
       await tapKey(tester, 'learn_good');
     }
     expect(find.text(strings.learnSummary(0, 2)), findsOneWidget);
+    // An ordinary day keeps the everyday face.
+    expect(doneFace(tester), Mascot.starry);
     await tapKey(tester, 'learn_done');
     expect(find.text(strings.learnDoneForToday), findsOneWidget);
   });
@@ -164,6 +176,7 @@ void main() {
     await tapKey(tester, 'learn_good');
     expect(find.text(strings.learnNowByHeart(1)), findsOneWidget);
     expect(store.recited[1]!.box, 4);
+    expect(doneFace(tester), Mascot.namaskaram);
   });
 
   testWidgets('the end of a session says when a level is complete', (
@@ -185,6 +198,7 @@ void main() {
     await tapKey(tester, 'learn_good');
     expect(find.text(l10n(tester).learnLevelComplete(1)), findsOneWidget);
     expect(find.text(l10n(tester).learnLevelComplete(2)), findsNothing);
+    expect(doneFace(tester), Mascot.fan);
   });
 
   testWidgets('a verse tapped as stumbled is due again', (tester) async {

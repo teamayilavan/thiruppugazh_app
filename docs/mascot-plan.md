@@ -15,11 +15,18 @@ panel is used; the other hand panels (thinking, yawn, happy tears, thumbs up, oo
 | Categories with none of your own | singing |
 | Search: nothing typed / no results | sparkle / worried |
 | Songs I'm learning, empty | starry |
-| Learn, Done for today | starry |
+| Learn, Done for today | starry; namaskaram when a song became by heart; open fan when a level was completed |
+| Learning path, first visit (nothing begun) | singing, above one line about the path |
+| A completed level's page | open fan |
 | Quiz result: all right / half or more / fewer | starry / laugh / wink |
 | Credits (top) | namaskaram |
 | Contact (top) | wink |
 | Settings, between the About links and the lock line | open fan, 230 px, no bottom fade |
+
+**In the course (16 December 2026, owner approved):** the rarer the moment, the more he makes of it.
+The open fan is no longer only in Settings: it also marks a completed level (12 times at most).
+He stays off practice and recitation cards, the Learn tab, level rows and the "Your current songs
+come first" line.
 
 The Settings row **Show the peacock** has no leading icon. Sizes: 170 to 190 px in empty states and
 the quiz result. Home's "Today's prayer" card is not the mascot but shipped alongside: two words and
