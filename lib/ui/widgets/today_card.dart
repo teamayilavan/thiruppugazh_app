@@ -10,6 +10,7 @@ import '../../services/daily_song_service.dart';
 import '../../services/prayer_service.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/app_logger.dart';
+import '../screens/prayer_list_screen.dart';
 import '../screens/prayers_screen.dart';
 import 'adaptive_layout.dart';
 
@@ -112,25 +113,26 @@ class _TodayCardState extends State<TodayCard> {
 
   Widget _prayerRow(Prayer prayer) {
     final l10n = AppLocalizations.of(context)!;
-    final lines = prayer.lines.take(2).toList();
+    // Its first two words, as the prayer list names it: a hint, not the prayer.
+    final teaser = '${prayerOpening(prayer)}\u2026';
     return _row(
       key: const ValueKey('home_todays_prayer'),
-      icon: Icons.self_improvement,
+      // Folded hands, in the phone's emoji font; it keeps its own colours.
+      leading: const Text('\u{1F64F}', style: TextStyle(fontSize: 24)),
       label: l10n.todaysPrayer,
-      semantics: '${l10n.todaysPrayer}. ${lines.join(' ')}',
+      semantics: '${l10n.todaysPrayer}. $teaser',
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => PrayersScreen(startAt: prayer.key),
         ),
       ),
       content: [
-        for (final line in lines)
-          Text(
-            line,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
+        Text(
+          teaser,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: Theme.of(context).colorScheme.onSurface,
           ),
+        ),
       ],
     );
   }
@@ -148,7 +150,11 @@ class _TodayCardState extends State<TodayCard> {
 
     return _row(
       key: const ValueKey('home_todays_song'),
-      icon: Icons.calendar_today_outlined,
+      leading: Icon(
+        Icons.calendar_today_outlined,
+        color: Theme.of(context).colorScheme.onSurface,
+        size: 26,
+      ),
       label: l10n.todaysSong,
       semantics: '${l10n.todaysSong}. $title. $place',
       hint: l10n.tapToViewTodaysSong,
@@ -177,7 +183,7 @@ class _TodayCardState extends State<TodayCard> {
   /// One tappable row of the card: icon, small label, then [content].
   Widget _row({
     Key? key,
-    required IconData icon,
+    required Widget leading,
     required String label,
     required String semantics,
     String? hint,
@@ -198,7 +204,7 @@ class _TodayCardState extends State<TodayCard> {
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              Icon(icon, color: onCard, size: 26),
+              SizedBox(width: 26, child: Center(child: leading)),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(

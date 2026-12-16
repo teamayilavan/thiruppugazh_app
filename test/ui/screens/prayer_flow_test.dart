@@ -86,6 +86,23 @@ void main() {
     expect(_line('grant me $_todaysWord').hitTestable(), findsOneWidget);
   });
 
+  testWidgets("Home's prayer card shows only two words and folded hands", (
+    tester,
+  ) async {
+    await pumpShell(tester, phonePortrait);
+    final card = find.byKey(const ValueKey('home_todays_prayer'));
+    expect(
+      find.descendant(of: card, matching: find.text('\u{1F64F}')),
+      findsOneWidget,
+    );
+    // Two words and an ellipsis, not the prayer's lines.
+    expect(
+      find.descendant(of: card, matching: find.textContaining('\u2026')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('grant me $_todaysWord'), findsNothing);
+  });
+
   testWidgets("today's prayer and today's song are two cards", (tester) async {
     await pumpShell(tester, phonePortrait);
     Finder cardOf(String key) => find.ancestor(
