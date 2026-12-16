@@ -20,4 +20,10 @@ void main() {
     }
     expect(() => parseDateKey('nope'), throwsFormatException);
   });
+
+  test('the learning day turns at 3 in the morning', () {
+    expect(learningDay(DateTime(2027, 1, 11, 2, 59)), '2027-01-10');
+    expect(learningDay(DateTime(2027, 1, 11, 3)), '2027-01-11');
+    expect(learningDay(DateTime(2027, 3, 1, 0, 30)), '2027-02-28');
+  });
 }

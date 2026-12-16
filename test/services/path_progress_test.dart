@@ -15,6 +15,7 @@ void main() {
     int? last,
     DateTime? added,
     bool paused = false,
+    bool recited = true,
   }) => LearningEntry(
     song: learningSong(id: id),
     state: LearningSongState(
@@ -37,6 +38,14 @@ void main() {
             introducedAt: DateTime(2027, 1, 1),
           ),
       ],
+      recitation: recited
+          ? SongRecitation(
+              songId: id,
+              box: 4,
+              dueOn: '2027-02-01',
+              passedOn: '2027-01-02',
+            )
+          : null,
     ),
   );
 
@@ -47,6 +56,10 @@ void main() {
     expect(entry(1, boxes: [4, 5, 6]).isByHeart, isFalse);
     // Half a song is not the song.
     expect(entry(1, boxes: [4, 4], first: 0, last: 1).isByHeart, isFalse);
+  });
+
+  test('verses alone do not make a song by heart without a recitation', () {
+    expect(entry(1, boxes: [6, 6, 6, 6], recited: false).isByHeart, isFalse);
   });
 
   test('status: not begun, learning, by heart', () {

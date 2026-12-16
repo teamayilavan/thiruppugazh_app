@@ -495,8 +495,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get learnLevelQuiz => 'இந்த நிலையின் வினாடி வினா';
 
   @override
-  String get learnLevelQuizBody =>
-      'நீங்கள் தொடங்கிய பாடல்களிலிருந்து கேள்விகள்';
+  String get learnLevelQuizBody => 'நீங்கள் கற்ற அடிகளிலிருந்து கேள்விகள்';
 
   @override
   String learnNowByHeart(int count) {
@@ -601,6 +600,18 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get learnGotIt => 'சரியாக';
+
+  @override
+  String get learnRecite => 'முழுப் பாடல்';
+
+  @override
+  String get learnReciteAll => 'முழுப் பாடலையும் சொல்லிப் பாருங்கள்.';
+
+  @override
+  String get learnReciteStumbled => 'தடுமாறிய அடியைத் தொடுங்கள்.';
+
+  @override
+  String get learnStumbled => 'தடுமாறியது';
 
   @override
   String get learnCorrected =>

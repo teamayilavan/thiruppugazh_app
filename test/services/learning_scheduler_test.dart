@@ -36,13 +36,19 @@ void main() {
     expect(rate(at(6), Rating.good).box, 6);
   });
 
-  test('hard keeps the box and halves the wait', () {
+  test('hard keeps the box and repeats its full wait', () {
     expect(
-      [for (var box = 1; box <= 6; box++) hardIntervalForBox(box)],
-      [1, 2, 4, 7, 15, 30],
+      [for (var box = 1; box <= 6; box++) rate(at(box), Rating.hard).dueOn],
+      [
+        '2027-01-11',
+        '2027-01-13',
+        '2027-01-17',
+        '2027-01-24',
+        '2027-02-09',
+        '2027-03-11',
+      ],
     );
-    final p = rate(at(3), Rating.hard);
-    expect((p.box, p.dueOn), (3, '2027-01-14'));
+    expect(rate(at(3), Rating.hard).box, 3);
   });
 
   test('again drops two boxes, is due tomorrow and counts a lapse', () {
@@ -64,5 +70,14 @@ void main() {
   test('the wait counts from the review day, not the old due date', () {
     final p = rate(at(1, due: '2026-11-01'), Rating.good);
     expect(p.dueOn, '2027-01-13');
+  });
+
+  test('practice after midnight still belongs to the evening before', () {
+    final late = DateTime(2027, 1, 11, 0, 5);
+    expect(
+      introduceVerse(songId: 1, verseIndex: 0, hash: 'h', now: late).dueOn,
+      '2027-01-11',
+    );
+    expect(rate(at(1), Rating.good, when: late).dueOn, '2027-01-13');
   });
 }

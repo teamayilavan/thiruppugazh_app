@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:thiruppugazh/constants/app_constants.dart';
 import 'package:thiruppugazh/data/database/database_helper.dart';
 import 'package:thiruppugazh/data/database/database_schema.dart';
 import 'package:thiruppugazh/data/models/learning_models.dart';
@@ -70,7 +71,7 @@ void main() {
 
     test('v8 to v9 adds the table and keeps the learning data', () async {
       final db = await openAsV8(withTable: false);
-      expect(await db.getVersion(), 9);
+      expect(await db.getVersion(), AppConstants.dbVersion);
       expect(await db.query('learned_marks'), isEmpty);
       expect(await db.query('learning_songs'), hasLength(1));
       expect(await db.query('verse_progress'), hasLength(1));
@@ -86,7 +87,7 @@ void main() {
 
     test('a database that already has the table opens as before', () async {
       final db = await openAsV8(withTable: true);
-      expect(await db.getVersion(), 9);
+      expect(await db.getVersion(), AppConstants.dbVersion);
     });
   });
 

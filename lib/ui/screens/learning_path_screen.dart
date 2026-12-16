@@ -170,6 +170,7 @@ class _NextStepCardState extends State<_NextStepCard> {
     final learning = context.read<LearningProvider>();
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
+    final wasFollowing = learning.followingPath;
     await learning.setRange(songId, 0, null);
     await learning.setFollowingPath(true);
     messenger
@@ -177,9 +178,18 @@ class _NextStepCardState extends State<_NextStepCard> {
       ..showSnackBar(
         SnackBar(
           content: Text(l10n.learnPathBegun),
+          // A SnackBar with an action stays until dismissed unless told not to.
+          persist: false,
+          duration: const Duration(seconds: 6),
           action: SnackBarAction(
             label: l10n.learnPathUndo,
-            onPressed: () => learning.removeSong(songId),
+            onPressed: () {
+              // Never delete practice: removing a song deletes its progress.
+              final entry = learning.entryFor(songId);
+              if (entry == null || entry.state.progress.isNotEmpty) return;
+              learning.removeSong(songId);
+              learning.setFollowingPath(wasFollowing);
+            },
           ),
         ),
       );
@@ -282,16 +292,16 @@ class _LearningLevelScreenState extends State<LearningLevelScreen> {
 
   void _retry() => setState(() => _songs = _load());
 
-  /// A round of questions from this level's songs the learner has begun.
-  void _quiz(List<Song> pool, String title) {
+  /// A round of questions from the verses the learner knows in this level.
+  void _quiz(List<Song> pool, Map<int, Set<int>> verses, String title) {
     final random = Random();
     final titles = {for (final s in pool) s.id: s.title};
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => PlayScreen(
           title: title,
-          questions: mixedRound(pool, random),
-          newRound: () => mixedRound(pool, random),
+          questions: mixedRound(pool, random, verses: verses),
+          newRound: () => mixedRound(pool, random, verses: verses),
           songTitles: titles,
         ),
       ),
@@ -352,8 +362,13 @@ class _LearningLevelScreenState extends State<LearningLevelScreen> {
                       ),
                     if ([
                           for (final s in songs)
-                            if (learning.entryFor(s.id) != null ||
-                                learning.learnedSongIds.contains(s.id))
+                            if (learning.learnedSongIds.contains(s.id) ||
+                                (learning
+                                        .entryFor(s.id)
+                                        ?.state
+                                        .progress
+                                        .isNotEmpty ??
+                                    false))
                               s,
                         ]
                         case final begun when begun.isNotEmpty)
@@ -367,8 +382,18 @@ class _LearningLevelScreenState extends State<LearningLevelScreen> {
                               title: Text(l10n.learnLevelQuiz),
                               subtitle: Text(l10n.learnLevelQuizBody),
                               trailing: const Icon(Icons.chevron_right),
-                              onTap: () =>
-                                  _quiz(begun, l10n.learnLevel(widget.level)),
+                              onTap: () => _quiz(begun, {
+                                for (final s in begun)
+                                  if (!learning.learnedSongIds.contains(s.id))
+                                    s.id: {
+                                      for (final p
+                                          in learning
+                                              .entryFor(s.id)!
+                                              .state
+                                              .progress)
+                                        p.verseIndex,
+                                    },
+                              }, l10n.learnLevel(widget.level)),
                             ),
                           ],
                         ),

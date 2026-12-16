@@ -60,7 +60,10 @@ approved Stage 1 only (the 110 songs of 8 lines or fewer); Stage 2 and longer so
 | 1 Progress, derived | `lib/services/path_progress.dart`; level rows read "3 of 11 by heart · 2 learning" once a song is begun (a fresh path stays numbers only); a tick on a finished level and song; the Learn card reads "5 of 110 songs by heart" |
 | 2 Lasting marks | DB v9 `learned_marks` (`docs/database.md`); `LearningProvider.learnedSongIds`; in backup, recovery |
 | 3 Following | "Next in your path" card with **Begin** (adds the whole song, Undo); `nextStep` picks the next song in the level you are working in, never a song already on your list; "Follow / Stop following" and the Learn-tab "Next: Level n" line (`learn_path_following`) |
-| 4 Moments | a quiet note with the peacock on a finished level's page; "Quiz this level" on a level page once a song in it is begun (`mixedRound` over the level's begun songs; results never count); the end of a practice session says "N songs are now by heart" when a song became by heart in it |
+| 4 Moments | a quiet note with the peacock on a finished level's page; "Quiz this level" on a level page once a verse in it is learned (`mixedRound` over the learned verses; results never count); the end of a practice session says "N songs are now by heart" when a song became by heart in it |
+
+**By heart, since 16 December 2026** (`learning-review-2026-12-16.md`): the whole song recited
+correctly and every verse in box 4 or more.
 
 Not built: a note in the
 remove confirmation that a path song keeps its mark, Stage 2.

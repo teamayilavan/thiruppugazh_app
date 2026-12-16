@@ -33,10 +33,10 @@ class LearningEntry {
   int get started =>
       state.progress.where((p) => state.includes(p.verseIndex)).length;
 
-  /// The whole song is on the list and every verse has survived a week. Half
-  /// a song, or a verse not yet started, is not the song.
-  bool get isByHeart =>
-      verseCount > 0 && chosen == verseCount && known == verseCount;
+  /// The whole song has been recited from memory and every verse of it has
+  /// survived a week. Half a song, or a verse not yet started, is not the
+  /// song.
+  bool get isByHeart => state.isRecited && known == verseCount;
 
   /// Verses that have survived a week or more.
   int get known => state.progress
@@ -109,20 +109,21 @@ class LearningProvider with ChangeNotifier {
   }
 
   /// Today's session, leaving out what [done] (`songId:verse`) has covered.
-  SessionPlan plan({Set<String> done = const {}}) {
-    final now = _clock();
+  /// [at] asks what a later time would bring, for the reminder.
+  SessionPlan plan({Set<String> done = const {}, DateTime? at}) {
+    final now = at ?? _clock();
     return planSession(
       songs: [for (final e in _entries) e.state],
       now: now,
       newPerDay: _newPerDay,
       // Yesterday's count does not hold back a new day.
-      introducedToday: dateKey(now) == _introducedOn ? _introducedToday : 0,
+      introducedToday: learningDay(now) == _introducedOn ? _introducedToday : 0,
       doneThisSession: done,
     );
   }
 
   /// Writes a mark for each song newly held by heart as a whole, dated by
-  /// its latest practice, and reads back every mark. A failure here must not
+  /// the day it was first recited, and reads back every mark. A failure here must not
   /// hide the learning list, so it is only logged.
   Future<void> _recordLearned() async {
     try {
@@ -133,15 +134,11 @@ class LearningProvider with ChangeNotifier {
       };
       for (final e in _entries) {
         if (have.contains(e.song.id) || !e.isByHeart) continue;
-        final last = e.state.progress
-            .map((p) => p.lastReviewedAt)
-            .whereType<DateTime>()
-            .fold<DateTime?>(null, (a, b) => a == null || b.isAfter(a) ? b : a);
         final mark = LearnedMark(
           songId: e.song.id,
           firstVerse: 0,
           lastVerse: e.verseCount - 1,
-          reachedOn: dateKey(last ?? _clock()),
+          reachedOn: e.state.recitation!.passedOn!,
         );
         await _store.saveMark(mark);
         have.add(e.song.id);
@@ -198,6 +195,9 @@ class LearningProvider with ChangeNotifier {
           s.id: s,
       };
       var progress = await _store.progress();
+      final recitations = {
+        for (final r in await _store.recitations()) r.songId: r,
+      };
       final results = <int, ReconcileResult>{};
       var moved = false;
       for (final l in learning) {
@@ -239,11 +239,12 @@ class LearningProvider with ChangeNotifier {
                     if (p.songId == l.songId) p,
                 ],
                 corrected: results[l.songId]?.corrected ?? const {},
+                recitation: recitations[l.songId],
               ),
             ),
       ];
       await _recordLearned();
-      final today = dateKey(_clock());
+      final today = learningDay(_clock());
       _introducedToday = await _store.countIntroducedOn(today);
       _introducedOn = today;
       _failed = false;
@@ -351,6 +352,27 @@ class LearningProvider with ChangeNotifier {
       await reload();
       return;
     }
+  }
+
+  /// Records a recitation of the whole song. The verses in [stumbled] go back
+  /// to being practised on their own.
+  Future<void> saveRecitation(
+    int songId,
+    Rating rating, {
+    Set<int> stumbled = const {},
+  }) async {
+    final entry = entryFor(songId);
+    if (entry == null) return;
+    final now = _clock();
+    for (final row in entry.state.progress) {
+      final hash = _hashAt(songId, row.verseIndex);
+      if (hash == null || !stumbled.contains(row.verseIndex)) continue;
+      await _store.saveVerse(slipVerse(row, now: now, currentHash: hash));
+    }
+    await _store.saveRecitation(
+      applyRecitation(entry.state.recitation, rating, songId: songId, now: now),
+    );
+    await reload();
   }
 
   String? _hashAt(int songId, int verseIndex) {

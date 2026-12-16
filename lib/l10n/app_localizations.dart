@@ -936,7 +936,7 @@ abstract class AppLocalizations {
   /// No description provided for @learnLevelQuizBody.
   ///
   /// In en, this message translates to:
-  /// **'Questions from the songs you have begun'**
+  /// **'Questions from the verses you have learned'**
   String get learnLevelQuizBody;
 
   /// No description provided for @learnNowByHeart.
@@ -1100,6 +1100,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Got it'**
   String get learnGotIt;
+
+  /// No description provided for @learnRecite.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole song'**
+  String get learnRecite;
+
+  /// No description provided for @learnReciteAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Say the whole song aloud.'**
+  String get learnReciteAll;
+
+  /// No description provided for @learnReciteStumbled.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap any verse you stumbled on.'**
+  String get learnReciteStumbled;
+
+  /// No description provided for @learnStumbled.
+  ///
+  /// In en, this message translates to:
+  /// **'Stumbled'**
+  String get learnStumbled;
 
   /// No description provided for @learnCorrected.
   ///

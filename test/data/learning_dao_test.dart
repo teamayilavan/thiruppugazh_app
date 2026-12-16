@@ -135,5 +135,18 @@ void main() {
     expect(changes, 3);
     expect(await helper.countVersesIntroducedOn('2027-01-01'), 2);
     expect(await helper.countVersesIntroducedOn('2027-01-02'), 0);
+    // Past midnight is still the same learning day, up to 3.
+    await helper.saveVerseProgress(
+      VerseProgress(
+        songId: 1,
+        verseIndex: 2,
+        verseHash: 'h2',
+        box: 1,
+        dueOn: '2027-01-03',
+        introducedAt: DateTime(2027, 1, 2, 2, 30),
+      ),
+    );
+    expect(await helper.countVersesIntroducedOn('2027-01-01'), 3);
+    expect(await helper.countVersesIntroducedOn('2027-01-02'), 0);
   });
 }

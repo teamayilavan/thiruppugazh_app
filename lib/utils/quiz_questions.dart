@@ -95,12 +95,22 @@ bool isPlayable(Song song) =>
 
 /// About [count] questions from [song], in song order, types taking turns.
 /// Fewer when the song is short or a type cannot be made; never a broken one.
-List<QuizQuestion> songRound(Song song, Random random, {int count = 10}) {
+/// With [verses], only those verses are asked about.
+List<QuizQuestion> songRound(
+  Song song,
+  Random random, {
+  int count = 10,
+  Set<int>? verses,
+}) {
   if (!isPlayable(song) || count <= 0) return const [];
-  final maker = _SongQuestions(song, random);
-  final lines = maker.lines;
+  final maker = _SongQuestions(song, random, verses);
+  final asked = [
+    for (var i = 0; i < maker.lines.length; i++)
+      if (maker.asks(i)) i,
+  ];
+  if (asked.isEmpty) return const [];
   final positions = <int>{
-    for (var i = 0; i < count; i++) (i * lines.length / count).floor(),
+    for (var i = 0; i < count; i++) asked[(i * asked.length / count).floor()],
   }.toList();
   final maxPerType = (count * 0.4).ceil();
   final perType = <_Kind, int>{};
@@ -137,15 +147,24 @@ const int _perSongInMix = 3;
 
 /// About [count] questions mixed from [songs]: at most 3 from a song, never
 /// two in a row from the same song, and the question types taking turns.
+/// [verses] is for a level quiz: it limits a song, by id, to the verses it
+/// names, and lets a round of a single song be a full round of it.
 List<QuizQuestion> mixedRound(
   List<Song> songs,
   Random random, {
   int count = 10,
+  Map<int, Set<int>>? verses,
 }) {
+  final alone = verses != null && songs.length == 1;
   final queues = <List<QuizQuestion>>[
     for (final song in ([...songs]..shuffle(random)).take(quickRoundMaxSongs))
-      if (songRound(song, random, count: _perSongInMix) case final qs
-          when qs.isNotEmpty)
+      if (songRound(
+            song,
+            random,
+            count: alone ? count : _perSongInMix,
+            verses: verses?[song.id],
+          )
+          case final qs when qs.isNotEmpty)
         [...qs],
   ];
   // Each turn takes the question whose type has been asked least so far,
@@ -160,7 +179,7 @@ List<QuizQuestion> mixedRound(
     (int, int)? bestScore;
     for (final queue in queues) {
       for (final q in queue) {
-        if (q.songId == last) continue;
+        if (!alone && q.songId == last) continue;
         final score = (perType[q.runtimeType] ?? 0, perSong[q.songId] ?? 0);
         if (bestScore == null ||
             score.$1 < bestScore.$1 ||
@@ -199,7 +218,12 @@ List<_Line> _lines(Song song) {
 
 /// Makes questions for one song, never the same one twice.
 class _SongQuestions {
-  _SongQuestions(this.song, this.random) : lines = _lines(song);
+  _SongQuestions(this.song, this.random, this.verses) : lines = _lines(song);
+
+  /// The verses to ask about, or null for all of them.
+  final Set<int>? verses;
+
+  bool asks(int line) => verses?.contains(lines[line].verse) ?? true;
 
   final Song song;
   final Random random;
@@ -247,7 +271,7 @@ class _SongQuestions {
       [...decoys, answer]..shuffle(random);
 
   QuizQuestion? _nextLine(int position) {
-    if (position >= lines.length - 1) return null;
+    if (position >= lines.length - 1 || !asks(position + 1)) return null;
     final prompt = lines[position].text;
     final answer = lines[position + 1].text;
     if (!_used.add('next:$prompt')) return null;
@@ -276,6 +300,9 @@ class _SongQuestions {
     if (lines.length < size) return null;
     final from = min(position, lines.length - size);
     if (!_used.add('order:$from')) return null;
+    for (var i = from; i < from + size; i++) {
+      if (!asks(i)) return null;
+    }
     final answer = [for (var i = from; i < from + size; i++) lines[i].text];
     if (answer.toSet().length != size) return null;
     var shuffled = [...answer];

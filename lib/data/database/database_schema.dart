@@ -233,6 +233,39 @@ class DatabaseSchema {
       ON verse_progress(due_on)
     ''');
     await createLearnedMarksTable(db);
+    await createRecitationsTable(db);
+  }
+
+  /// Recitations of a whole song from memory. They belong to the song on the
+  /// learning list and go with it.
+  static Future<void> createRecitationsTable(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS song_recitations(
+        song_id          INTEGER PRIMARY KEY,
+        box              INTEGER NOT NULL,
+        due_on           TEXT    NOT NULL,
+        passed_on        TEXT,
+        last_reviewed_at TEXT,
+        reviews          INTEGER NOT NULL DEFAULT 0,
+        lapses           INTEGER NOT NULL DEFAULT 0,
+        FOREIGN KEY(song_id) REFERENCES learning_songs(song_id)
+          ON DELETE CASCADE
+      )
+    ''');
+  }
+
+  /// v10: adds `song_recitations`. Purely additive, idempotent and non-fatal.
+  static Future<void> migrateToV10(Database db) async {
+    AppLogger.info('Running v10 migration: adding song_recitations');
+    try {
+      await createRecitationsTable(db);
+    } catch (e, st) {
+      AppLogger.error(
+        'v10 migration: failed to create song_recitations',
+        error: e,
+        stackTrace: st,
+      );
+    }
   }
 
   /// The day a song (or a range of its verses) first came to be held by

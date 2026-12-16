@@ -184,6 +184,10 @@ Three, not four: "Easy" adds a decision without changing much for verses this sh
 
 ### 6.6 Revision schedule (Leitner boxes, exact)
 
+**Changed 16 December 2026** (`learning-review-2026-12-16.md`): Hard now repeats the box's full
+wait (the "Hard" column below is historical), the day turns at 3 in the morning, and a whole-song
+recitation decides "by heart".
+
 | Box | Interval after landing here | Hard: next review in |
 |---|---|---|
 | 1 | 1 day | 1 day |

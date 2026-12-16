@@ -10,13 +10,15 @@ void main() {
   final kolkata = tz.getLocation('Asia/Kolkata');
   const seven = TimeOfDay(hour: 19, minute: 0);
 
-  List<tz.TZDateTime> times(tz.TZDateTime now, {bool skipToday = false}) =>
-      ReminderNotificationService.practiceFireTimes(
-        kolkata,
-        seven,
-        now,
-        skipToday: skipToday,
-      );
+  List<tz.TZDateTime> times(
+    tz.TZDateTime now, {
+    bool Function(DateTime)? hasPractice,
+  }) => ReminderNotificationService.practiceFireTimes(
+    kolkata,
+    seven,
+    now,
+    hasPractice: hasPractice ?? (_) => true,
+  );
 
   test('a week of practice reminders, starting today', () {
     final now = tz.TZDateTime(kolkata, 2027, 1, 10, 9);
@@ -32,9 +34,20 @@ void main() {
     expect(fire.length, ReminderNotificationService.practiceDays);
   });
 
-  test('practised today: no reminder today', () {
-    final fire = times(tz.TZDateTime(kolkata, 2027, 1, 10, 9), skipToday: true);
-    expect(fire.first, tz.TZDateTime(kolkata, 2027, 1, 11, 19));
+  test('days with nothing to practise get no reminder', () {
+    final fire = times(
+      tz.TZDateTime(kolkata, 2027, 1, 10, 9),
+      hasPractice: (at) => !at.isBefore(DateTime(2027, 2, 3)),
+    );
+    expect(fire.first, tz.TZDateTime(kolkata, 2027, 2, 3, 19));
+    expect(fire.length, ReminderNotificationService.practiceDays);
+  });
+
+  test('nothing to practise for months: nothing is scheduled', () {
+    expect(
+      times(tz.TZDateTime(kolkata, 2027, 1, 10, 9), hasPractice: (_) => false),
+      isEmpty,
+    );
   });
 
   test('a practice reminder is told apart from the daily one', () {

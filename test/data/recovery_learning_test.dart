@@ -38,6 +38,12 @@ void main() {
       'last_verse': 7,
       'reached_on': '2027-02-01',
     });
+    await seed.insert('song_recitations', {
+      'song_id': 7,
+      'box': 5,
+      'due_on': '2027-03-01',
+      'passed_on': '2027-02-01',
+    });
     await seed.execute('PRAGMA user_version = 7');
     await seed.close();
 
@@ -53,5 +59,6 @@ void main() {
     expect((await helper.getLearningSongs()).single.songId, 7);
     expect((await helper.getVerseProgress()).single.box, 4);
     expect((await helper.getLearnedMarks()).single.reachedOn, '2027-02-01');
+    expect((await helper.getSongRecitations()).single.box, 5);
   });
 }

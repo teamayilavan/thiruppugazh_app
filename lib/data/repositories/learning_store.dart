@@ -14,6 +14,8 @@ abstract class LearningStore {
   Future<int> countIntroducedOn(String dateKey);
   Future<List<LearnedMark>> marks();
   Future<void> saveMark(LearnedMark mark);
+  Future<List<SongRecitation>> recitations();
+  Future<void> saveRecitation(SongRecitation recitation);
 }
 
 class SqliteLearningStore implements LearningStore {
@@ -52,4 +54,11 @@ class SqliteLearningStore implements LearningStore {
 
   @override
   Future<void> saveMark(LearnedMark mark) => _db.saveLearnedMarkIfEarlier(mark);
+
+  @override
+  Future<List<SongRecitation>> recitations() => _db.getSongRecitations();
+
+  @override
+  Future<void> saveRecitation(SongRecitation recitation) =>
+      _db.saveSongRecitation(recitation);
 }

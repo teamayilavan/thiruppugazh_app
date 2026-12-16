@@ -11,8 +11,6 @@ const List<int> boxIntervalDays = [1, 3, 7, 14, 30, 60];
 
 int intervalForBox(int box) => boxIntervalDays[box - 1];
 
-int hardIntervalForBox(int box) => (intervalForBox(box) + 1) ~/ 2;
-
 /// A verse just learned: box 1, due tomorrow.
 VerseProgress introduceVerse({
   required int songId,
@@ -24,7 +22,7 @@ VerseProgress introduceVerse({
   verseIndex: verseIndex,
   verseHash: hash,
   box: firstBox,
-  dueOn: addDays(dateKey(now), intervalForBox(firstBox)),
+  dueOn: addDays(learningDay(now), intervalForBox(firstBox)),
   introducedAt: now,
 );
 
@@ -43,15 +41,61 @@ VerseProgress applyRating(
   };
   final wait = switch (rating) {
     Rating.good => intervalForBox(box),
-    Rating.hard => hardIntervalForBox(box),
+    // Recalled, so the wait is never shorter than the one it just lasted.
+    Rating.hard => intervalForBox(box),
     Rating.again => 1,
   };
   return progress.copyWith(
     box: box,
-    dueOn: addDays(dateKey(now), wait),
+    dueOn: addDays(learningDay(now), wait),
     lastReviewedAt: now,
     reviews: progress.reviews + 1,
     lapses: progress.lapses + (rating == Rating.again ? 1 : 0),
     verseHash: currentHash,
   );
 }
+
+/// The box a verse must reach before its song can be recited whole, and the
+/// most a verse can keep after being stumbled on in a recitation.
+const int reciteBox = 3;
+
+/// The song after a recitation. Only Got it passes, and a pass is never
+/// taken back.
+SongRecitation applyRecitation(
+  SongRecitation? current,
+  Rating rating, {
+  required int songId,
+  required DateTime now,
+}) {
+  final from = current?.box ?? reciteBox;
+  final box = switch (rating) {
+    Rating.good => min(from + 1, lastBox),
+    Rating.hard => from,
+    Rating.again => max(from - 2, firstBox),
+  };
+  final today = learningDay(now);
+  return SongRecitation(
+    songId: songId,
+    box: box,
+    dueOn: addDays(today, rating == Rating.again ? 1 : intervalForBox(box)),
+    passedOn: current?.passedOn ?? (rating == Rating.good ? today : null),
+    lastReviewedAt: now,
+    reviews: (current?.reviews ?? 0) + 1,
+    lapses: (current?.lapses ?? 0) + (rating == Rating.again ? 1 : 0),
+  );
+}
+
+/// A verse stumbled on in a recitation: practised on its own again from
+/// tomorrow.
+VerseProgress slipVerse(
+  VerseProgress progress, {
+  required DateTime now,
+  required String currentHash,
+}) => progress.copyWith(
+  box: min(max(progress.box - 2, firstBox), reciteBox),
+  dueOn: addDays(learningDay(now), 1),
+  lastReviewedAt: now,
+  reviews: progress.reviews + 1,
+  lapses: progress.lapses + 1,
+  verseHash: currentHash,
+);

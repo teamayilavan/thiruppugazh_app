@@ -12,6 +12,7 @@ import '../models/note_model.dart';
 import '../models/link_model.dart';
 import '../models/learning_models.dart';
 import '../../utils/app_logger.dart';
+import '../../utils/local_date.dart';
 import '../../constants/app_constants.dart';
 import 'database_schema.dart';
 import 'search_text.dart';
@@ -168,6 +169,9 @@ class DatabaseHelper {
         }
         if (oldVersion < 9) {
           await DatabaseSchema.migrateToV9(db);
+        }
+        if (oldVersion < 10) {
+          await DatabaseSchema.migrateToV10(db);
         }
       },
       onOpen: (db) async {
@@ -382,6 +386,23 @@ class DatabaseHelper {
         'box',
         'due_on',
         'introduced_at',
+        'last_reviewed_at',
+        'reviews',
+        'lapses',
+      ],
+      keep: () async {
+        final learning = await idsIn('learning_songs', 'song_id');
+        return (row) => learning.contains(row['song_id']);
+      },
+      onConflict: ConflictAlgorithm.ignore,
+    );
+    await copyRows(
+      'song_recitations',
+      [
+        'song_id',
+        'box',
+        'due_on',
+        'passed_on',
         'last_reviewed_at',
         'reviews',
         'lapses',
@@ -854,6 +875,59 @@ class DatabaseHelper {
     DatabaseHelper.onMutation?.call();
   }
 
+  Future<List<SongRecitation>> getSongRecitations({
+    DatabaseExecutor? executor,
+  }) async {
+    final db = executor ?? await database;
+    final rows = await db.query('song_recitations', orderBy: 'song_id');
+    return _parsedRows(rows, SongRecitation.fromMap);
+  }
+
+  Future<void> saveSongRecitation(
+    SongRecitation recitation, {
+    DatabaseExecutor? executor,
+  }) async {
+    final db = executor ?? await database;
+    await db.insert(
+      'song_recitations',
+      recitation.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+    DatabaseHelper.onMutation?.call();
+  }
+
+  /// Merges a recitation from a backup: the later practice wins, and the
+  /// earlier day it was passed is kept from either side.
+  Future<void> importSongRecitation(
+    SongRecitation incoming, {
+    required DatabaseExecutor executor,
+  }) async {
+    final here = (await getSongRecitations(
+      executor: executor,
+    )).where((r) => r.songId == incoming.songId).firstOrNull;
+    if (here == null) {
+      return saveSongRecitation(incoming, executor: executor);
+    }
+    final at = incoming.lastReviewedAt;
+    final newer =
+        at != null &&
+        (here.lastReviewedAt == null || at.isAfter(here.lastReviewedAt!));
+    final passed = [here.passedOn, incoming.passedOn].nonNulls.toList()..sort();
+    final kept = newer ? incoming : here;
+    await saveSongRecitation(
+      SongRecitation(
+        songId: kept.songId,
+        box: kept.box,
+        dueOn: kept.dueOn,
+        passedOn: passed.firstOrNull,
+        lastReviewedAt: kept.lastReviewedAt,
+        reviews: kept.reviews,
+        lapses: kept.lapses,
+      ),
+      executor: executor,
+    );
+  }
+
   Future<List<VerseProgress>> getVerseProgress({
     int? songId,
     DatabaseExecutor? executor,
@@ -950,13 +1024,15 @@ class DatabaseHelper {
     DatabaseHelper.onMutation?.call();
   }
 
-  /// How many verses were first learned on the local day [dateKey].
+  /// How many verses were first learned on the learning day [dateKey].
   Future<int> countVersesIntroducedOn(String dateKey) async {
     final db = await database;
+    final hour = 'T${learningDayStartHour.toString().padLeft(2, '0')}';
     return Sqflite.firstIntValue(
           await db.rawQuery(
-            'SELECT COUNT(*) FROM verse_progress WHERE introduced_at LIKE ?',
-            ['$dateKey%'],
+            'SELECT COUNT(*) FROM verse_progress '
+            'WHERE introduced_at >= ? AND introduced_at < ?',
+            ['$dateKey$hour', '${addDays(dateKey, 1)}$hour'],
           ),
         ) ??
         0;

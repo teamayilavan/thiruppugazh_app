@@ -13,9 +13,10 @@ import '../utils/local_date.dart';
 import 'learning_provider.dart';
 
 /// The opt-in practice reminder. It reminds only on days with practice
-/// still to do, and never when no song is being learned. Notifications
-/// cannot check anything when they fire, so a week of them is scheduled
-/// ahead and re-planned whenever the learning changes or the app opens.
+/// due, and never when no song is being learned. Notifications cannot check
+/// anything when they fire, so a week of them is scheduled ahead, from the
+/// first day something is due, and re-planned whenever the learning changes
+/// or the app opens.
 class PracticeReminderProvider with ChangeNotifier {
   PracticeReminderProvider({
     ReminderNotificationService? notificationService,
@@ -113,15 +114,19 @@ class PracticeReminderProvider with ChangeNotifier {
           learning.isLoaded &&
           !learning.loadFailed &&
           learning.entries.any((e) => !e.learning.paused);
-      final skipToday = active && learning.plan().cards.isEmpty;
-      final want = active ? '$_minutes|$skipToday|${dateKey(_clock())}' : 'off';
+      bool hasPractice(DateTime at) => learning!.plan(at: at).cards.isNotEmpty;
+      // Once something is due it stays due, so the first such day settles the
+      // whole schedule.
+      final want = active
+          ? '$_minutes|${_firstPracticeDay(hasPractice)}|${dateKey(_clock())}'
+          : 'off';
       if (want == _scheduled) return;
       _scheduled = want;
       if (!active) return _notifications.cancelPractice();
       final l10n = await _localizations();
       await _notifications.schedulePractice(
         time,
-        skipToday: skipToday,
+        hasPractice: hasPractice,
         title: l10n.reminderNotificationTitle,
         body: l10n.practiceReminderBody,
       );
@@ -132,6 +137,21 @@ class PracticeReminderProvider with ChangeNotifier {
         stackTrace: st,
       );
     }
+  }
+
+  String? _firstPracticeDay(bool Function(DateTime) hasPractice) {
+    final now = _clock();
+    for (var i = 0; i < ReminderNotificationService.practiceHorizonDays; i++) {
+      final at = DateTime(
+        now.year,
+        now.month,
+        now.day + i,
+        time.hour,
+        time.minute,
+      );
+      if (at.isAfter(now) && hasPractice(at)) return dateKey(at);
+    }
+    return null;
   }
 
   /// The notification's text in the app's language, read without a

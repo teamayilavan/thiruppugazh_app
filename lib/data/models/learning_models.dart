@@ -194,3 +194,59 @@ class LearnedMark {
     'reached_on': reachedOn,
   };
 }
+
+/// What the learner has done with reciting a whole song from memory.
+class SongRecitation {
+  const SongRecitation({
+    required this.songId,
+    required this.box,
+    required this.dueOn,
+    this.passedOn,
+    this.lastReviewedAt,
+    this.reviews = 0,
+    this.lapses = 0,
+  });
+
+  /// Throws [FormatException] on a row that cannot be trusted.
+  factory SongRecitation.fromMap(Map<dynamic, dynamic> map) {
+    final due = map['due_on'];
+    final passed = map['passed_on'];
+    if (!isValidDateKey(due)) throw FormatException('Bad due_on', due);
+    if (passed != null && !isValidDateKey(passed)) {
+      throw FormatException('Bad passed_on', passed);
+    }
+    return SongRecitation(
+      songId: _int(map, 'song_id', min: 1),
+      box: _int(map, 'box', min: firstBox, max: lastBox),
+      dueOn: due as String,
+      passedOn: passed as String?,
+      lastReviewedAt: map['last_reviewed_at'] == null
+          ? null
+          : _time(map, 'last_reviewed_at'),
+      reviews: map['reviews'] == null ? 0 : _int(map, 'reviews'),
+      lapses: map['lapses'] == null ? 0 : _int(map, 'lapses'),
+    );
+  }
+
+  final int songId;
+  final int box;
+
+  /// `YYYY-MM-DD`, local.
+  final String dueOn;
+
+  /// The day the whole song was first recited correctly, or null.
+  final String? passedOn;
+  final DateTime? lastReviewedAt;
+  final int reviews;
+  final int lapses;
+
+  Map<String, Object?> toMap() => {
+    'song_id': songId,
+    'box': box,
+    'due_on': dueOn,
+    'passed_on': passedOn,
+    'last_reviewed_at': lastReviewedAt?.toIso8601String(),
+    'reviews': reviews,
+    'lapses': lapses,
+  };
+}

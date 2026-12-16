@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:thiruppugazh/data/models/learning_models.dart';
 import 'package:thiruppugazh/data/models/song_model.dart';
 import 'package:thiruppugazh/l10n/app_localizations.dart';
+import 'package:thiruppugazh/providers/learning_provider.dart';
 import 'package:thiruppugazh/services/learning_path_service.dart';
 import 'package:thiruppugazh/ui/screens/learning_path_screen.dart';
 import 'package:thiruppugazh/ui/screens/main_wrapper.dart';
@@ -40,6 +42,7 @@ void main() {
     String language = 'en',
     Size size = phonePortrait,
     LearningPathService? service,
+    FakeLearningStore? store,
   }) async {
     await pumpShell(
       tester,
@@ -47,6 +50,7 @@ void main() {
       repo: _Repo(),
       language: language,
       learningPath: service,
+      learningStore: store,
     );
     await tester.tap(find.text(l10n(tester).learn).last);
     await settleShell(tester);
@@ -118,6 +122,43 @@ void main() {
     await tester.tap(find.text(strings.learnPathUndo));
     await settleShell(tester);
     expect(find.text('Level 1 · பாடல் 1'), findsOneWidget);
+    // And following the path is off again, as before Begin.
+    expect(find.text(strings.learnPathFollow), findsOneWidget);
+  });
+
+  testWidgets('Undo goes away by itself', (tester) async {
+    await openPath(tester);
+    await tapKey(tester, 'learn_path_begin');
+    await tester.pump(const Duration(seconds: 7));
+    await settleShell(tester);
+    expect(find.text(l10n(tester).learnPathUndo), findsNothing);
+  });
+
+  testWidgets('Undo never deletes a song that has been practised', (
+    tester,
+  ) async {
+    final store = FakeLearningStore();
+    await openPath(tester, store: store);
+    await tapKey(tester, 'learn_path_begin');
+    await store.saveVerse(
+      VerseProgress(
+        songId: 1,
+        verseIndex: 0,
+        verseHash: 'h',
+        box: 1,
+        dueOn: '2027-01-11',
+        introducedAt: DateTime(2027, 1, 10),
+      ),
+    );
+    await tester
+        .element(find.byType(LearningPathScreen))
+        .read<LearningProvider>()
+        .reload();
+    await tester.pump();
+    await tester.tap(find.text(l10n(tester).learnPathUndo));
+    await settleShell(tester);
+    expect(store.learning.keys, [1]);
+    expect(store.rows, isNotEmpty);
   });
 
   testWidgets(
@@ -154,15 +195,22 @@ void main() {
     },
   );
 
-  testWidgets('a level offers its quiz once a song in it is begun', (
+  testWidgets('a level offers its quiz once a verse in it is learned', (
     tester,
   ) async {
-    await openPath(tester);
+    final store = FakeLearningStore();
+    await openPath(tester, store: store);
     await tapKey(tester, 'learn_level_1');
     expect(find.byKey(const ValueKey('learn_level_quiz')), findsNothing);
     await tapKey(tester, 'learn_level_song_1');
     await tapKey(tester, 'learn_save');
-    expect(find.byKey(const ValueKey('learn_level_quiz')), findsOneWidget);
+    // Only added so far: there is nothing to ask about.
+    expect(find.byKey(const ValueKey('learn_level_quiz')), findsNothing);
+    final learning = tester
+        .element(find.byType(LearningLevelScreen))
+        .read<LearningProvider>();
+    await learning.saveNewVerse(1, 0);
+    await settleShell(tester);
     await tapKey(tester, 'learn_level_quiz');
     expect(find.byType(PlayScreen), findsOneWidget);
     expect(find.text(l10n(tester).learnLevel(1)), findsOneWidget);

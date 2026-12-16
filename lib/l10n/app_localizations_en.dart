@@ -485,7 +485,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get learnLevelQuiz => 'Quiz this level';
 
   @override
-  String get learnLevelQuizBody => 'Questions from the songs you have begun';
+  String get learnLevelQuizBody => 'Questions from the verses you have learned';
 
   @override
   String learnNowByHeart(int count) {
@@ -589,6 +589,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get learnGotIt => 'Got it';
+
+  @override
+  String get learnRecite => 'Whole song';
+
+  @override
+  String get learnReciteAll => 'Say the whole song aloud.';
+
+  @override
+  String get learnReciteStumbled => 'Tap any verse you stumbled on.';
+
+  @override
+  String get learnStumbled => 'Stumbled';
 
   @override
   String get learnCorrected =>

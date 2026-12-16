@@ -194,6 +194,7 @@ class BackupService {
     final learningSongs = await _dbHelper.getLearningSongs();
     final verseProgress = await _dbHelper.getVerseProgress();
     final learnedMarks = await _dbHelper.getLearnedMarks();
+    final recitations = await _dbHelper.getSongRecitations();
 
     final customCategories = categories.where((c) => c.id != 1).toList();
 
@@ -215,6 +216,7 @@ class BackupService {
       'learning_songs': learningSongs.map((s) => s.toMap()).toList(),
       'verse_progress': verseProgress.map((p) => p.toMap()).toList(),
       'learned_marks': learnedMarks.map((m) => m.toMap()).toList(),
+      'song_recitations': recitations.map((r) => r.toMap()).toList(),
     };
   }
 
@@ -590,6 +592,7 @@ class BackupService {
 
       final learning = await _importLearning(map, validSongIds, txn);
       await _importLearnedMarks(map, validSongIds, txn);
+      await _importRecitations(map, txn);
 
       return ImportResult(
         learningSongsImported: learning.songs,
@@ -680,6 +683,23 @@ class BackupService {
     }
   }
 
+  /// Merges the backup's `song_recitations` for songs being learned; bad rows
+  /// are skipped.
+  Future<void> _importRecitations(
+    Map<String, dynamic> map,
+    DatabaseExecutor executor,
+  ) async {
+    final learning = {
+      for (final s in await _dbHelper.getLearningSongs(executor: executor))
+        s.songId,
+    };
+    for (final row in (map['song_recitations'] as List?) ?? const []) {
+      final recitation = _tryParse(() => SongRecitation.fromMap(row as Map));
+      if (recitation == null || !learning.contains(recitation.songId)) continue;
+      await _dbHelper.importSongRecitation(recitation, executor: executor);
+    }
+  }
+
   /// Merges the backup's `links` into the database. Malformed rows, rows for
   /// songs this install doesn't have, and rows whose URL isn't http(s) are
   /// skipped (and counted) rather than aborting the import -- the URL is
@@ -733,7 +753,12 @@ const int maxBackupCategorySongs = 100000;
 void validateBackupMap(Map<String, dynamic> map) {
   validateBackupVersion(map);
 
-  for (final key in ['learning_songs', 'verse_progress', 'learned_marks']) {
+  for (final key in [
+    'learning_songs',
+    'verse_progress',
+    'learned_marks',
+    'song_recitations',
+  ]) {
     final list = map[key];
     if (list == null) continue;
     if (list is! List) throw FormatException('$key must be a list');

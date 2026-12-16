@@ -36,7 +36,9 @@ class _Card {
   /// A second go at a verse just rated Again: practice only, not saved.
   final bool retry;
 
-  String get key => '$songId:$verse';
+  bool get isRecital => kind == CardKind.recite;
+
+  String get key => isRecital ? '$songId:song' : '$songId:$verse';
 }
 
 /// Today's practice: the verses due for revision, then any new ones.
@@ -57,6 +59,9 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
   bool _saving = false;
   bool _saveFailed = false;
   bool _started = false;
+
+  /// Verses tapped as stumbled on in the recitation being rated.
+  final Set<int> _stumbled = {};
 
   final Set<String> _done = {};
   int _reviewed = 0;
@@ -103,6 +108,7 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
     _revealed = false;
     _newRetried = false;
     _saveFailed = false;
+    _stumbled.clear();
     // A verse coming back after Again starts with the hint.
     _hinted = _index < _cards.length && _cards[_index].retry;
   }
@@ -130,6 +136,13 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
       if (card.kind == CardKind.newVerse) {
         await learning.saveNewVerse(card.songId, card.verse);
         _learned++;
+      } else if (card.isRecital) {
+        await learning.saveRecitation(
+          card.songId,
+          rating,
+          stumbled: {..._stumbled},
+        );
+        _reviewed++;
       } else if (!card.retry) {
         await learning.saveRating(card.songId, card.verse, rating);
         _reviewed++;
@@ -217,6 +230,7 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
         : learningVerses(song);
     // The song changed under us (an import).
     if (card.verse >= verses.length) return _finished(l10n, learning);
+    if (card.isRecital) return _recitalBody(l10n, learning, song, english);
     final verse = verses[card.verse];
     final title = english ? (song.englishTitle ?? song.title) : song.title;
     final place = english ? (song.englishVenue ?? song.place) : song.place;
@@ -227,24 +241,8 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
     final size = context.watch<LyricsFontSizeProvider>().fontSize * _verseScale;
 
     final muted = theme.textTheme.labelLarge?.copyWith(color: ext.textMuted);
-    Widget lines(List<String> text, {double scale = 1}) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final line in text)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Text(
-              line,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                fontSize: size * scale,
-                height: 1.6,
-                color: theme.colorScheme.onSurface,
-              ),
-            ),
-          ),
-      ],
-    );
+    Widget lines(List<String> text, {double scale = 1}) =>
+        _lines(text, size * scale);
 
     final split = reading && !english ? trustedWordSplit(song) : null;
     final tune = english && song.englishTuneList.isNotEmpty
@@ -253,118 +251,89 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
     final showVerse = reading || _revealed;
     final showHint = !showVerse && (hinting || (recalling && _hinted));
 
+    return _frame(
+      l10n,
+      scrollKey: ValueKey('card_${card.key}_${_stage.name}'),
+      reading: reading,
+      hinting: hinting,
+      children: [
+        Text(
+          '$title · '
+          '${l10n.learnVerseOf(card.verse + 1, verses.length)}',
+          textAlign: TextAlign.center,
+          style: theme.textTheme.titleMedium,
+        ),
+        if (matchingEnglishVerses(song) != null)
+          _scriptToggle(l10n, learning, english),
+        if (card.kind == CardKind.corrected)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Text(
+              l10n.learnCorrected,
+              textAlign: TextAlign.center,
+              style: muted,
+            ),
+          ),
+        const SizedBox(height: 16),
+        if (recalling) ...[
+          if (card.verse > 0) ...[
+            Text(
+              l10n.learnPreviousEnding,
+              textAlign: TextAlign.center,
+              style: muted,
+            ),
+            lines([verses[card.verse - 1].last], scale: 0.85),
+          ] else
+            lines(['$title · $place'], scale: 0.85),
+          const SizedBox(height: 12),
+        ],
+        if (learning.showTune && tune.isNotEmpty) _tuneBox(l10n, tune),
+        Text(
+          reading
+              ? l10n.learnReadAloud
+              : hinting
+              ? l10n.learnSayWithHints
+              : card.verse > 0
+              ? l10n.learnSayNext
+              : l10n.learnSayFirst,
+          textAlign: TextAlign.center,
+          style: muted,
+        ),
+        const SizedBox(height: 8),
+        if (showVerse)
+          KeyedSubtree(key: const ValueKey('learn_verse'), child: lines(verse)),
+        if (showHint) lines([for (final line in verse) firstLettersHint(line)]),
+        if (split != null) ...[
+          const SizedBox(height: 16),
+          Text(l10n.learnWordsSplit, textAlign: TextAlign.center, style: muted),
+          lines(split[card.verse], scale: 0.85),
+        ],
+        if (reading) _meaningButton(l10n, song, english),
+      ],
+    );
+  }
+
+  /// The card's scrolling content above its buttons.
+  Widget _frame(
+    AppLocalizations l10n, {
+    required Key scrollKey,
+    required List<Widget> children,
+    bool reading = false,
+    bool hinting = false,
+  }) {
+    final theme = Theme.of(context);
     return Column(
       children: [
         LinearProgressIndicator(value: _index / _cards.length),
         Expanded(
           child: SingleChildScrollView(
-            key: ValueKey('card_${card.key}_${_stage.name}'),
+            key: scrollKey,
             padding: const EdgeInsets.all(16),
             child: ContentWidth(
               maxWidth: _sessionMaxWidth,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    '$title · '
-                    '${l10n.learnVerseOf(card.verse + 1, verses.length)}',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                  if (matchingEnglishVerses(song) != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Center(
-                        child: Semantics(
-                          label: l10n.learnPractiseIn,
-                          child: PillToggle<bool>(
-                            options: [
-                              PillOption(false, l10n.tamil),
-                              PillOption(true, l10n.english),
-                            ],
-                            selected: english,
-                            onChanged: learning.setPractiseInEnglish,
-                          ),
-                        ),
-                      ),
-                    ),
-                  if (card.kind == CardKind.corrected)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: Text(
-                        l10n.learnCorrected,
-                        textAlign: TextAlign.center,
-                        style: muted,
-                      ),
-                    ),
-                  const SizedBox(height: 16),
-                  if (recalling) ...[
-                    if (card.verse > 0) ...[
-                      Text(
-                        l10n.learnPreviousEnding,
-                        textAlign: TextAlign.center,
-                        style: muted,
-                      ),
-                      lines([verses[card.verse - 1].last], scale: 0.85),
-                    ] else
-                      lines(['$title · $place'], scale: 0.85),
-                    const SizedBox(height: 12),
-                  ],
-                  if (learning.showTune && tune.isNotEmpty) ...[
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: ext.container,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Text(l10n.tune, style: muted),
-                            for (final line in tune)
-                              Text(
-                                line,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: theme.colorScheme.onSurface,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                  Text(
-                    reading
-                        ? l10n.learnReadAloud
-                        : hinting
-                        ? l10n.learnSayWithHints
-                        : card.verse > 0
-                        ? l10n.learnSayNext
-                        : l10n.learnSayFirst,
-                    textAlign: TextAlign.center,
-                    style: muted,
-                  ),
-                  const SizedBox(height: 8),
-                  if (showVerse)
-                    KeyedSubtree(
-                      key: const ValueKey('learn_verse'),
-                      child: lines(verse),
-                    ),
-                  if (showHint)
-                    lines([for (final line in verse) firstLettersHint(line)]),
-                  if (split != null) ...[
-                    const SizedBox(height: 16),
-                    Text(
-                      l10n.learnWordsSplit,
-                      textAlign: TextAlign.center,
-                      style: muted,
-                    ),
-                    lines(split[card.verse], scale: 0.85),
-                  ],
-                  if (reading) _meaningButton(l10n, song, english),
-                ],
+                children: children,
               ),
             ),
           ),
@@ -394,6 +363,178 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
             ),
           ),
         ),
+      ],
+    );
+  }
+
+  Widget _lines(List<String> text, double size) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final line in text)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Text(
+              line,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                fontSize: size,
+                height: 1.6,
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _scriptToggle(
+    AppLocalizations l10n,
+    LearningProvider learning,
+    bool english,
+  ) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: Center(
+      child: Semantics(
+        label: l10n.learnPractiseIn,
+        child: PillToggle<bool>(
+          options: [
+            PillOption(false, l10n.tamil),
+            PillOption(true, l10n.english),
+          ],
+          selected: english,
+          onChanged: learning.setPractiseInEnglish,
+        ),
+      ),
+    ),
+  );
+
+  Widget _tuneBox(AppLocalizations l10n, List<String> tune) {
+    final theme = Theme.of(context);
+    final ext = theme.extension<AppColorExtension>()!;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: ext.container,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.tune,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: ext.textMuted,
+                ),
+              ),
+              for (final line in tune)
+                Text(
+                  line,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurface,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The whole song from its title alone. After Show, a tap on a verse marks
+  /// it as one the learner stumbled on.
+  Widget _recitalBody(
+    AppLocalizations l10n,
+    LearningProvider learning,
+    Song song,
+    bool english,
+  ) {
+    final theme = Theme.of(context);
+    final ext = theme.extension<AppColorExtension>()!;
+    final muted = theme.textTheme.labelLarge?.copyWith(color: ext.textMuted);
+    final verses = english
+        ? matchingEnglishVerses(song)!
+        : learningVerses(song);
+    final title = english ? (song.englishTitle ?? song.title) : song.title;
+    final place = english ? (song.englishVenue ?? song.place) : song.place;
+    final tune = english && song.englishTuneList.isNotEmpty
+        ? song.englishTuneList
+        : song.tuneList;
+    final size = context.watch<LyricsFontSizeProvider>().fontSize * _verseScale;
+
+    Widget verse(int v) {
+      final marked = _stumbled.contains(v);
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Semantics(
+          button: true,
+          selected: marked,
+          child: Material(
+            color: marked ? ext.container : Colors.transparent,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(
+                color: marked ? theme.colorScheme.error : theme.dividerColor,
+              ),
+            ),
+            child: InkWell(
+              key: ValueKey('learn_recite_verse_$v'),
+              borderRadius: BorderRadius.circular(12),
+              onTap: () => setState(() {
+                if (!_stumbled.remove(v)) _stumbled.add(v);
+              }),
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _lines(verses[v], size),
+                    if (marked)
+                      Text(
+                        l10n.learnStumbled,
+                        textAlign: TextAlign.center,
+                        style: muted,
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return _frame(
+      l10n,
+      scrollKey: ValueKey('card_${_cards[_index].key}'),
+      children: [
+        Text(
+          '$title · ${l10n.learnRecite}',
+          textAlign: TextAlign.center,
+          style: theme.textTheme.titleMedium,
+        ),
+        if (matchingEnglishVerses(song) != null)
+          _scriptToggle(l10n, learning, english),
+        const SizedBox(height: 16),
+        _lines(['$title · $place'], size * 0.85),
+        const SizedBox(height: 12),
+        if (learning.showTune && tune.isNotEmpty) _tuneBox(l10n, tune),
+        Text(
+          _revealed ? l10n.learnReciteStumbled : l10n.learnReciteAll,
+          textAlign: TextAlign.center,
+          style: muted,
+        ),
+        const SizedBox(height: 8),
+        if (_revealed)
+          for (var v = 0; v < verses.length; v++) verse(v)
+        else if (_hinted)
+          _lines([
+            for (final lines in verses) firstLettersHint(lines.first),
+          ], size),
       ],
     );
   }

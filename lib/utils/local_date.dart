@@ -23,6 +23,20 @@ DateTime parseDateKey(String key) {
   throw FormatException('Not a date', key);
 }
 
+/// Practice before this hour still belongs to the day before, so a verse
+/// learned late at night is not due again a few minutes later.
+const int learningDayStartHour = 3;
+
+/// The day practice done at [local] counts towards.
+String learningDay(DateTime local) => dateKey(
+  DateTime(
+    local.year,
+    local.month,
+    local.day,
+    local.hour - learningDayStartHour,
+  ),
+);
+
 /// Adds calendar days, so a clock change never shifts the date.
 String addDays(String key, int days) {
   final date = parseDateKey(key);

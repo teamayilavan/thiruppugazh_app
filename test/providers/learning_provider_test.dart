@@ -117,8 +117,11 @@ void main() {
     await p.saveNewVerse(1, 0);
     await p.saveNewVerse(1, 1);
     expect(p.plan().newOffered, 0);
-    // Past midnight with the app left open: nothing has been reloaded.
+    // Just past midnight is still the same evening.
     now = DateTime(2027, 1, 11, 0, 5);
+    expect(p.plan().newOffered, 0);
+    // A new day with the app left open: nothing has been reloaded.
+    now = DateTime(2027, 1, 11, 3, 5);
     expect(p.plan().newOffered, 2);
   });
 
@@ -179,28 +182,49 @@ void main() {
           box: box,
           dueOn: '2027-02-01',
           introducedAt: DateTime(2027, 1, 1),
-          lastReviewedAt: DateTime(2027, 1, 8),
+          lastReviewedAt: DateTime(2027, 1, 8, 7),
           reviews: 3,
         );
       }
       await p.reload();
     }
 
+    Future<void> recite(LearningProvider p) async {
+      now = DateTime(2027, 1, 12, 7);
+      await p.saveRecitation(1, Rating.good);
+    }
+
     test(
-      'a song held by heart is marked once, dated by its practice',
+      'a song held by heart is marked once, dated by its recitation',
       () async {
         final p = await make();
         await learnWholeSong(p, 4);
+        // Every verse known, but never recited as a whole.
+        expect(p.learnedSongIds, isEmpty);
+        await recite(p);
         expect(p.learnedSongIds, {1});
-        expect(store.learned.values.single.reachedOn, '2027-01-08');
+        expect(store.learned.values.single.reachedOn, '2027-01-12');
         await p.reload();
         expect(store.learned, hasLength(1));
       },
     );
 
+    test('stumbled verses go back to being practised one by one', () async {
+      final p = await make();
+      await learnWholeSong(p, 5);
+      await p.saveRecitation(1, Rating.good, stumbled: {2, 5});
+      expect(
+        [for (var v = 0; v < 8; v++) store.rows[(1, v)]!.box],
+        [5, 5, 3, 5, 5, 3, 5, 5],
+      );
+      expect(store.recited[1]!.passedOn, isNotNull);
+      expect(p.entryFor(1)!.isByHeart, isFalse);
+    });
+
     test('a slipped verse or a removed song keeps its mark', () async {
       final p = await make();
       await learnWholeSong(p, 4);
+      await recite(p);
       store.rows[(1, 0)] = store.rows[(1, 0)]!.copyWith(box: 2);
       await p.reload();
       expect(p.entryFor(1)!.isByHeart, isFalse);

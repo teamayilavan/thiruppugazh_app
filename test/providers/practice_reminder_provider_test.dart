@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thiruppugazh/data/models/song_model.dart';
 import 'package:thiruppugazh/providers/learning_provider.dart';
 import 'package:thiruppugazh/providers/practice_reminder_provider.dart';
+import 'package:thiruppugazh/services/learning_scheduler.dart';
 import 'package:thiruppugazh/services/reminder_notification_service.dart';
 
 import '../support/fake_learning_store.dart';
@@ -15,7 +16,7 @@ class _FakeService extends ReminderNotificationService {
 
   final bool granted;
   final List<String> calls = [];
-  bool? lastSkipToday;
+  bool Function(DateTime)? lastHasPractice;
   TimeOfDay? lastTime;
   String? lastBody;
 
@@ -25,12 +26,12 @@ class _FakeService extends ReminderNotificationService {
   @override
   Future<void> schedulePractice(
     TimeOfDay time, {
-    required bool skipToday,
+    required bool Function(DateTime at) hasPractice,
     required String title,
     required String body,
   }) async {
     calls.add('schedule');
-    lastSkipToday = skipToday;
+    lastHasPractice = hasPractice;
     lastTime = time;
     lastBody = body;
   }
@@ -101,7 +102,7 @@ void main() {
     await learning.setRange(1, 0, null);
     await learningChanged(p);
     expect(service.calls, ['schedule']);
-    expect(service.lastSkipToday, isFalse);
+    expect(service.lastHasPractice!(DateTime(2027, 1, 10, 19)), isTrue);
     expect(service.lastBody, isNotEmpty);
   });
 
@@ -114,7 +115,20 @@ void main() {
     await learning.saveNewVerse(1, 1);
     await learningChanged(p);
     expect(service.calls, ['schedule', 'schedule']);
-    expect(service.lastSkipToday, isTrue);
+    expect(service.lastHasPractice!(DateTime(2027, 1, 10, 19)), isFalse);
+    expect(service.lastHasPractice!(DateTime(2027, 1, 11, 19)), isTrue);
+  });
+
+  test('days before the next verse comes due are not reminded', () async {
+    final p = await make();
+    await p.enable();
+    await learning.setRange(1, 0, 0);
+    await learning.saveNewVerse(1, 0);
+    await learning.saveRating(1, 0, Rating.good);
+    await learningChanged(p);
+    // Box 2: due on the 13th.
+    expect(service.lastHasPractice!(DateTime(2027, 1, 12, 19)), isFalse);
+    expect(service.lastHasPractice!(DateTime(2027, 1, 13, 19)), isTrue);
   });
 
   test('the same state does not schedule again', () async {

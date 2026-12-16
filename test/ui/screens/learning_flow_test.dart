@@ -125,9 +125,7 @@ void main() {
     expect(find.text(strings.learnDoneForToday), findsOneWidget);
   });
 
-  testWidgets('the end of a session says when a song became by heart', (
-    tester,
-  ) async {
+  Future<FakeLearningStore> readyToRecite(WidgetTester tester) async {
     final store = FakeLearningStore();
     await store.addSong(LearningSong(songId: 1, addedAt: DateTime(2026)));
     final verses = learningVerses(_Repo().song);
@@ -138,9 +136,8 @@ void main() {
           songId: 1,
           verseIndex: v,
           verseHash: verseFingerprint(verses[v]),
-          // Seven verses held for a week, the last one a step short.
-          box: v == 7 ? 3 : 4,
-          dueOn: v == 7 ? '2026-01-01' : '2099-01-01',
+          box: 4,
+          dueOn: '2099-01-01',
           introducedAt: DateTime(2026),
           lastReviewedAt: DateTime(2026, 1, 1),
           reviews: 3,
@@ -150,10 +147,31 @@ void main() {
     await pumpShell(tester, phonePortrait, repo: _Repo(), learningStore: store);
     await tap(tester, find.text(l10n(tester).learn).last);
     await tapKey(tester, 'learn_start');
-    expect(find.byKey(const ValueKey('learn_now_by_heart')), findsNothing);
+    return store;
+  }
+
+  testWidgets('reciting the whole song makes it by heart', (tester) async {
+    final store = await readyToRecite(tester);
+    final strings = l10n(tester);
+    expect(find.text(strings.learnReciteAll), findsOneWidget);
+    expect(find.byKey(const ValueKey('learn_recite_verse_0')), findsNothing);
     await tapKey(tester, 'learn_show');
+    expect(find.byKey(const ValueKey('learn_recite_verse_7')), findsOneWidget);
+    expect(store.learned, isEmpty);
     await tapKey(tester, 'learn_good');
-    expect(find.text(l10n(tester).learnNowByHeart(1)), findsOneWidget);
+    expect(find.text(strings.learnNowByHeart(1)), findsOneWidget);
+    expect(store.recited[1]!.box, 4);
+  });
+
+  testWidgets('a verse tapped as stumbled is due again', (tester) async {
+    final store = await readyToRecite(tester);
+    await tapKey(tester, 'learn_show');
+    await tapKey(tester, 'learn_recite_verse_2');
+    await tapKey(tester, 'learn_hard');
+    expect(store.rows[(1, 2)]!.box, 2);
+    expect(store.rows[(1, 3)]!.box, 4);
+    expect(store.recited[1]!.passedOn, isNull);
+    expect(store.learned, isEmpty);
   });
 
   testWidgets('a verse rated Again comes back once, unsaved', (tester) async {

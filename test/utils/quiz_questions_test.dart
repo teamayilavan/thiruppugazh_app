@@ -338,4 +338,33 @@ void main() {
       expect(cleanMeaning('... விழியை* காகம்  '), 'விழியை காகம்');
     });
   });
+
+  group('a quiz of one song', () {
+    final song = learningSong(lyrics: distinctLines());
+
+    test('is a full round, not one question', () {
+      expect(mixedRound([song], Random(3), verses: {}).length, greaterThan(5));
+    });
+
+    test('asks only about the verses learned', () {
+      for (var seed = 0; seed < 20; seed++) {
+        final round = mixedRound(
+          [song],
+          Random(seed),
+          verses: {
+            song.id: {0, 1},
+          },
+        );
+        expect(round, isNotEmpty);
+        final learned = distinctLines().take(4).toList();
+        for (final q in round) {
+          expect(q.verseIndex, lessThan(2));
+          if (q is NextLineQuestion) expect(learned, contains(q.answer));
+          if (q is OrderQuestion) {
+            expect(learned, containsAll(q.answer));
+          }
+        }
+      }
+    });
+  });
 }

@@ -7,6 +7,7 @@ class FakeLearningStore implements LearningStore {
   final Map<int, LearningSong> learning = {};
   final Map<(int, int), VerseProgress> rows = {};
   final Map<(int, int, int), LearnedMark> learned = {};
+  final Map<int, SongRecitation> recited = {};
 
   @override
   Future<List<LearningSong>> songs() async =>
@@ -29,7 +30,14 @@ class FakeLearningStore implements LearningStore {
   Future<void> removeSong(int songId) async {
     learning.remove(songId);
     rows.removeWhere((key, _) => key.$1 == songId);
+    recited.remove(songId);
   }
+
+  @override
+  Future<List<SongRecitation>> recitations() async => recited.values.toList();
+
+  @override
+  Future<void> saveRecitation(SongRecitation r) async => recited[r.songId] = r;
 
   @override
   Future<void> saveVerse(VerseProgress p) async =>
@@ -52,5 +60,5 @@ class FakeLearningStore implements LearningStore {
 
   @override
   Future<int> countIntroducedOn(String key) async =>
-      rows.values.where((p) => dateKey(p.introducedAt) == key).length;
+      rows.values.where((p) => learningDay(p.introducedAt) == key).length;
 }

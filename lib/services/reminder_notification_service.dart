@@ -306,39 +306,43 @@ class ReminderNotificationService {
     }
   }
 
-  /// When the practice reminders of the coming week fire: [time] on each of
-  /// [practiceDays] days, from today if [time] is still ahead and today is
-  /// not to be skipped, else from tomorrow.
+  /// How far ahead a day with practice is looked for.
+  static const int practiceHorizonDays = 70;
+
+  /// When the practice reminders fire: [time] on the next [practiceDays] days
+  /// for which [hasPractice] holds, from today if [time] is still ahead.
   @visibleForTesting
   static List<tz.TZDateTime> practiceFireTimes(
     tz.Location location,
     TimeOfDay time,
     tz.TZDateTime now, {
-    required bool skipToday,
+    required bool Function(DateTime at) hasPractice,
   }) {
-    var first = nextFireTime(location, time, now);
-    if (skipToday && first.day == now.day && first.month == now.month) {
-      first = nextFireTime(location, time, first);
+    final first = nextFireTime(location, time, now);
+    final fire = <tz.TZDateTime>[];
+    for (
+      var i = 0;
+      i < practiceHorizonDays && fire.length < practiceDays;
+      i++
+    ) {
+      final at = tz.TZDateTime(
+        location,
+        first.year,
+        first.month,
+        first.day + i,
+        time.hour,
+        time.minute,
+      );
+      if (hasPractice(at)) fire.add(at);
     }
-    return [
-      for (var i = 0; i < practiceDays; i++)
-        tz.TZDateTime(
-          location,
-          first.year,
-          first.month,
-          first.day + i,
-          time.hour,
-          time.minute,
-        ),
-    ];
+    return fire;
   }
 
-  /// Schedules the practice reminders for the coming week, replacing any
-  /// scheduled before. The app calls this again whenever it opens or the
-  /// learning changes, so the week keeps rolling while the app is used.
+  /// Schedules the practice reminders, replacing any scheduled before. The
+  /// app calls this again whenever it opens or the learning changes.
   Future<void> schedulePractice(
     TimeOfDay time, {
-    required bool skipToday,
+    required bool Function(DateTime at) hasPractice,
     required String title,
     required String body,
   }) async {
@@ -349,7 +353,7 @@ class ReminderNotificationService {
         location,
         time,
         tz.TZDateTime.now(location),
-        skipToday: skipToday,
+        hasPractice: hasPractice,
       );
       for (var i = 0; i < fireAt.length; i++) {
         await _plugin.zonedSchedule(
