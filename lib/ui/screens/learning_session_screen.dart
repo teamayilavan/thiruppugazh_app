@@ -16,6 +16,7 @@ import '../../utils/learning_verses.dart';
 import '../../utils/local_date.dart';
 import '../../utils/verse_hints.dart';
 import '../widgets/adaptive_layout.dart';
+import '../widgets/mascot_face.dart';
 import '../widgets/pill_toggle.dart';
 import '../widgets/song_sections.dart';
 
@@ -513,10 +514,14 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.check_circle_outline,
-                size: 56,
-                color: theme.colorScheme.primary,
+              MascotFace(
+                Mascot.starry,
+                height: 128,
+                fallback: Icon(
+                  Icons.check_circle_outline,
+                  size: 56,
+                  color: theme.colorScheme.primary,
+                ),
               ),
               const SizedBox(height: 16),
               Text(

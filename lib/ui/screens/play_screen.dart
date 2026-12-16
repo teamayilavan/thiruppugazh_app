@@ -5,6 +5,7 @@ import '../../theme/app_theme.dart';
 import '../../utils/quiz_questions.dart';
 import '../widgets/adaptive_layout.dart';
 import '../widgets/card_group.dart';
+import '../widgets/mascot_face.dart';
 
 const double _playMaxWidth = 640;
 
@@ -432,6 +433,18 @@ class _PlayScreenState extends State<PlayScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: 16),
+            // A friendly face for any score; the gentlest one when most were missed.
+            Center(
+              child: MascotFace(
+                _missed.isEmpty
+                    ? Mascot.starry
+                    : _right * 2 >= _questions.length
+                    ? Mascot.laugh
+                    : Mascot.calm,
+                height: 120,
+              ),
+            ),
+            const SizedBox(height: 8),
             Semantics(
               liveRegion: true,
               child: Text(

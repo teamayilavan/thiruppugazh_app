@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'mascot_face.dart';
+
 /// A quiet empty state: what is missing, and how it fills up. Used where a
 /// list is empty because the user simply has not started yet.
 class EmptyHint extends StatelessWidget {
@@ -8,11 +10,15 @@ class EmptyHint extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.hint,
+    this.mascot,
   });
 
   final IconData icon;
   final String title;
   final String hint;
+
+  /// The peacock shown in place of [icon], unless the user has hidden him.
+  final Mascot? mascot;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +32,14 @@ class EmptyHint extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: faint),
+            if (mascot case final face?)
+              MascotFace(
+                face,
+                height: 112,
+                fallback: Icon(icon, size: 48, color: faint),
+              )
+            else
+              Icon(icon, size: 48, color: faint),
             const SizedBox(height: 16),
             Text(
               title,
