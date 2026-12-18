@@ -99,3 +99,31 @@ VerseProgress slipVerse(
   lapses: progress.lapses + 1,
   verseHash: currentHash,
 );
+
+/// A rating given while practising freely, or null to save nothing. A verse
+/// that was due ([isDue]) has its review, as in the daily session. Any other
+/// verse is never pushed later: only Again changes it, by bringing it back
+/// tomorrow. A verse kept up by reciting its song ([covered]) is then asked
+/// on its own again.
+VerseProgress? applyPractice(
+  VerseProgress progress,
+  Rating rating, {
+  required bool isDue,
+  required bool covered,
+  required DateTime now,
+  required String currentHash,
+}) {
+  if (isDue) {
+    return applyRating(progress, rating, now: now, currentHash: currentHash);
+  }
+  if (rating != Rating.again) return null;
+  final tomorrow = addDays(learningDay(now), 1);
+  return progress.copyWith(
+    box: covered ? min(progress.box, reciteBox) : progress.box,
+    dueOn: !covered && progress.dueOn.compareTo(tomorrow) < 0
+        ? progress.dueOn
+        : tomorrow,
+    lastReviewedAt: now,
+    verseHash: currentHash,
+  );
+}

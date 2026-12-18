@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -73,7 +75,7 @@ class LearningProvider with ChangeNotifier {
   bool _failed = false;
   int _newPerDay = defaultNewPerDay;
   bool _showTune = true;
-  bool _followingPath = false;
+  bool _dailyNewOff = false;
   bool? _inEnglish;
   bool _loaded = false;
   bool _disposed = false;
@@ -93,9 +95,8 @@ class LearningProvider with ChangeNotifier {
   int get newVersesPerDay => _newPerDay;
   bool get showTune => _showTune;
 
-  /// Whether the learner chose to follow the Learning path: it shows the
-  /// next step on the Learn tab. Only a choice; nothing is added by itself.
-  bool get followingPath => _followingPath;
+  /// The daily review holds no new verses: they are started only in practice.
+  bool get dailyNewOff => _dailyNewOff;
 
   /// The script chosen for practice, or null to follow the lyrics setting.
   bool? get practiseInEnglish => _inEnglish;
@@ -115,7 +116,7 @@ class LearningProvider with ChangeNotifier {
     return planSession(
       songs: [for (final e in _entries) e.state],
       now: now,
-      newPerDay: _newPerDay,
+      newPerDay: _dailyNewOff ? 0 : _newPerDay,
       // Yesterday's count does not hold back a new day.
       introducedToday: learningDay(now) == _introducedOn ? _introducedToday : 0,
       doneThisSession: done,
@@ -178,8 +179,8 @@ class LearningProvider with ChangeNotifier {
           : defaultNewPerDay;
       final tune = prefs.get(AppConstants.learnShowTunePrefsKey);
       _showTune = tune is bool ? tune : true;
-      final following = prefs.get(AppConstants.learnPathFollowingPrefsKey);
-      _followingPath = following is bool && following;
+      final newOff = prefs.get(AppConstants.learnDailyNewOffPrefsKey);
+      _dailyNewOff = newOff is bool && newOff;
       final script = prefs.get(AppConstants.learnScriptPrefsKey);
       _inEnglish = script == 'en'
           ? true
@@ -375,6 +376,81 @@ class LearningProvider with ChangeNotifier {
     await reload();
   }
 
+  VerseProgress? _rowAt(int songId, int verseIndex) {
+    for (final row in entryFor(songId)?.state.progress ?? const []) {
+      if (row.verseIndex == verseIndex) return row;
+    }
+    return null;
+  }
+
+  /// A rating given in practice (see [applyPractice]).
+  Future<void> savePractice(int songId, int verseIndex, Rating rating) async {
+    final hash = _hashAt(songId, verseIndex);
+    final entry = entryFor(songId);
+    final row = _rowAt(songId, verseIndex);
+    if (hash == null || entry == null || row == null) return;
+    final now = _clock();
+    final covered = entry.state.covers(row);
+    final after = applyPractice(
+      row,
+      rating,
+      isDue:
+          !covered &&
+          (entry.state.corrected.contains(verseIndex) ||
+              row.dueOn.compareTo(learningDay(now)) <= 0),
+      covered: covered,
+      now: now,
+      currentHash: hash,
+    );
+    if (after == null) return;
+    await _store.saveVerse(after);
+    await reload();
+  }
+
+  /// A verse learned in practice. It joins the learning range, so the daily
+  /// review asks for it later; a paused song stays paused.
+  Future<void> savePracticeNewVerse(int songId, int verseIndex) async {
+    final current = entryFor(songId)?.learning;
+    if (current == null || _rowAt(songId, verseIndex) != null) return;
+    final end = current.lastVerse;
+    if (verseIndex < current.firstVerse || (end != null && verseIndex > end)) {
+      final first = min(current.firstVerse, verseIndex);
+      final last = end == null ? null : max(end, verseIndex);
+      await _store.updateSong(
+        current.copyWith(
+          firstVerse: first,
+          lastVerse: last,
+          clearLastVerse: last == null,
+        ),
+      );
+    }
+    await saveNewVerse(songId, verseIndex);
+  }
+
+  /// Verses [first] to [last] recited in practice. It counts as the song's
+  /// recitation only when the daily review would ask for it now; otherwise
+  /// only the verses stumbled on come back tomorrow.
+  Future<void> savePracticeRecitation(
+    int songId,
+    int first,
+    int last,
+    Rating rating, {
+    Set<int> stumbled = const {},
+  }) async {
+    final entry = entryFor(songId);
+    if (entry == null) return;
+    final due = entry.state.recitation?.dueOn;
+    if (first == 0 &&
+        last >= entry.verseCount - 1 &&
+        entry.state.canRecite &&
+        (due == null || due.compareTo(learningDay(_clock())) <= 0)) {
+      return saveRecitation(songId, rating, stumbled: stumbled);
+    }
+    for (final verse in stumbled) {
+      await savePractice(songId, verse, Rating.again);
+    }
+  }
+
   String? _hashAt(int songId, int verseIndex) {
     final hashes = entryFor(songId)?.state.verseHashes;
     return hashes != null && verseIndex < hashes.length
@@ -389,11 +465,11 @@ class LearningProvider with ChangeNotifier {
     await prefs.setInt(AppConstants.learnNewVersesPerDayPrefsKey, _newPerDay);
   }
 
-  Future<void> setFollowingPath(bool value) async {
-    _followingPath = value;
+  Future<void> setDailyNewOff(bool value) async {
+    _dailyNewOff = value;
     _notify();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(AppConstants.learnPathFollowingPrefsKey, value);
+    await prefs.setBool(AppConstants.learnDailyNewOffPrefsKey, value);
   }
 
   Future<void> setShowTune(bool value) async {

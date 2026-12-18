@@ -329,7 +329,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your learning list couldn\'t be read. Nothing has been removed.';
 
   @override
-  String get learnAdded => 'Added. Practise it from the Learn tab.';
+  String get learnAdded => 'Added. Practise it from Songs I\'m learning.';
 
   @override
   String get learnByHeart => 'Learn by heart';
@@ -354,9 +354,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String learnNextDue(String date, int count) {
     return 'Next: $date, $count to revise';
   }
-
-  @override
-  String get learnNewWait => 'Revise first. New verses wait.';
 
   @override
   String get learnAllPaused => 'All your songs are paused.';
@@ -462,6 +459,29 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get learnGroupVinayagar => 'Vinayagar Thuthi';
+
+  @override
+  String get learnGroupFourLines => '4 Lines Thiruppugazh';
+
+  @override
+  String get learnGroupArupadai => 'Arupadai Thiruppugazh';
+
+  @override
+  String get learnGroupPanchaBootha => 'Pancha Bootha Sthalam';
+
+  @override
+  String get learnGroupSthalam => 'Thiruppugazh Sthalams';
+
+  @override
+  String get learnGroupPothu => 'Pothu Paadalgal';
+
+  @override
+  String learnGroupPart(String name, int n) {
+    return '$name - Part $n';
+  }
+
+  @override
   String get learnPathLoadFailed => 'The levels couldn\'t be read.';
 
   @override
@@ -471,26 +491,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get learnLevelByHeart => 'By heart';
 
   @override
-  String get learnPathNext => 'Next in your path';
-
-  @override
-  String learnPathNextBody(int n, String title) {
-    return 'Level $n · $title';
+  String learnPathNextBody(int n, String name, String title) {
+    return 'Level $n · $name\n$title';
   }
 
   @override
   String learnPathIntro(int levels) {
     return 'Short songs in $levels levels. Go at your own pace, and begin any song at any time.';
   }
-
-  @override
-  String get learnPathBegin => 'Begin';
-
-  @override
-  String get learnPathWait => 'Your current songs come first.';
-
-  @override
-  String get learnPathBeginAnyway => 'Begin anyway';
 
   @override
   String get learnLevelQuiz => 'Quiz this level';
@@ -515,23 +523,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get learnPathBegun => 'Added to your songs';
-
-  @override
-  String get learnPathUndo => 'Undo';
-
-  @override
-  String get learnPathStop => 'Stop following the path';
-
-  @override
-  String get learnPathFollow => 'Follow the path';
-
-  @override
   String get learnPathDone => 'You have been through every song of the path.';
 
   @override
-  String learnPathNextLine(int n) {
-    return 'Next: Level $n';
+  String learnPathNextLine(int n, String name) {
+    return 'Next: Level $n · $name';
   }
 
   @override
@@ -1319,4 +1315,103 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playNoQuestions => 'No questions could be made.';
+
+  @override
+  String get learnPractise => 'Practise';
+
+  @override
+  String get learnPractiseNow => 'Practise now';
+
+  @override
+  String get learnAddForLater => 'Add for later';
+
+  @override
+  String get learnPractiseMore => 'Practise more';
+
+  @override
+  String get learnReviewDone => 'Today\'s review is done';
+
+  @override
+  String get learnPractiseNewVerses => 'Learn the new verses';
+
+  @override
+  String get learnPractiseVerses => 'Verse by verse';
+
+  @override
+  String get learnPractiseWhole => 'Recite from memory';
+
+  @override
+  String get learnPractiseWholeHint =>
+      'After every chosen verse has been learned';
+
+  @override
+  String get learnRoundDone => 'Round complete';
+
+  @override
+  String learnRoundSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count verses',
+      one: '1 verse',
+    );
+    return '$_temp0 practised';
+  }
+
+  @override
+  String learnToGoOver(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count to go over again',
+      one: '1 to go over again',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get learnRecitedClean => 'Recited without a stumble';
+
+  @override
+  String get learnOnceMore => 'Once more';
+
+  @override
+  String learnMissedOnes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The $count I missed',
+      one: 'The one I missed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String learnDueTomorrow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count verses come back for review tomorrow',
+      one: '1 verse comes back for review tomorrow',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get learnDailyNew => 'New verses in the daily review';
+
+  @override
+  String get learnDailyNewOffBody =>
+      'Off: you start new verses yourself, in practice.';
+
+  @override
+  String get learnNewWaitBacklog =>
+      'More than 20 verses are due, so new verses wait.';
+
+  @override
+  String get learnNewWaitHard =>
+      'New verses wait until a hard verse settles. You can still practise any song.';
+
+  @override
+  String get learnPathContinue => 'Continue your path';
 }

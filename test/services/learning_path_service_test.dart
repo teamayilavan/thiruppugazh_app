@@ -14,12 +14,19 @@ void main() {
     final service = LearningPathService(
       load: () async {
         loads++;
-        return '{"levels": [[1, 2], [3]]}';
+        return '{"levels": ['
+            '{"group": "pothu", "part": 1, "songs": [1, 2]},'
+            '{"group": "pothu", "part": 2, "songs": [3]}]}';
       },
     );
-    expect(await service.levels(), [
+    final levels = await service.levels();
+    expect(levelSongs(levels), [
       [1, 2],
       [3],
+    ]);
+    expect(levels.map((l) => (l.group, l.part, l.parts)), [
+      (PathGroup.pothu, 1, 2),
+      (PathGroup.pothu, 2, 2),
     ]);
     await service.levels();
     expect(loads, 1);
@@ -30,28 +37,26 @@ void main() {
     final service = LearningPathService(
       load: () async {
         if (fail) throw StateError('no asset');
-        return '{"levels": [[1]]}';
+        return '{"levels": [{"group": "pothu", "part": 1, "songs": [1]}]}';
       },
     );
     await expectLater(service.levels(), throwsStateError);
     fail = false;
-    expect(await service.levels(), [
+    expect(levelSongs(await service.levels()), [
       [1],
     ]);
   });
 
   group('the bundled levels (assets/learning_path.json)', () {
+    late List<PathLevel> named;
     late List<List<int>> levels;
     late Database db;
 
     setUpAll(() async {
-      final map =
-          jsonDecode(File('assets/learning_path.json').readAsStringSync())
-              as Map<String, dynamic>;
-      levels = [
-        for (final l in map['levels'] as List)
-          [for (final i in l as List) i as int],
-      ];
+      named = await LearningPathService(
+        load: () async => File('assets/learning_path.json').readAsStringSync(),
+      ).levels();
+      levels = levelSongs(named);
       db = await databaseFactoryFfi.openDatabase(
         File('assets/thiruppugazh.db').absolute.path,
         options: OpenDatabaseOptions(readOnly: true),
@@ -59,11 +64,23 @@ void main() {
     });
     tearDownAll(() => db.close());
 
-    test('are 12 levels of 8 to 11 songs, 110 in all, none twice', () {
-      expect(levels, hasLength(12));
-      for (final level in levels) {
-        expect(level.length, inInclusiveRange(8, 11));
-      }
+    test('are 14 levels of at most 10 songs, 110 in all, none twice', () {
+      expect(named.map((l) => (l.group, l.songs.length)), [
+        (PathGroup.vinayagar, 1),
+        (PathGroup.fourLines, 8),
+        (PathGroup.arupadai, 9),
+        (PathGroup.arupadai, 9),
+        (PathGroup.panchaBootha, 6),
+        (PathGroup.panchaBootha, 6),
+        (PathGroup.sthalam, 10),
+        (PathGroup.sthalam, 9),
+        (PathGroup.sthalam, 9),
+        (PathGroup.sthalam, 9),
+        (PathGroup.pothu, 9),
+        (PathGroup.pothu, 9),
+        (PathGroup.pothu, 8),
+        (PathGroup.pothu, 8),
+      ]);
       final all = levels.expand((l) => l).toList();
       expect(all, hasLength(110));
       expect(all.toSet(), hasLength(110));
@@ -79,7 +96,7 @@ void main() {
       expect(levels.expand((l) => l).toSet(), short);
     });
 
-    test('begin with the 4-line songs, then 8-line songs', () async {
+    test('begin with Vinayagar, then the 4-line songs, then 8 lines', () async {
       Future<int> lines(int id) async =>
           (jsonDecode(
                     (await db.query(
@@ -92,10 +109,11 @@ void main() {
                   )
                   as List)
               .length;
-      for (final id in levels.first) {
+      expect(levels.first, [3]);
+      for (final id in levels[1]) {
         expect(await lines(id), 4);
       }
-      for (final id in levels.skip(1).expand((l) => l)) {
+      for (final id in levels.skip(2).expand((l) => l)) {
         expect(await lines(id), 8);
       }
     });

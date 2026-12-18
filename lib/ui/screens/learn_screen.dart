@@ -12,6 +12,7 @@ import '../../providers/reading_state_provider.dart';
 import '../../services/learning_path_service.dart';
 import '../../services/path_progress.dart';
 import '../../services/quiz_pool.dart';
+import '../../utils/path_level_name.dart';
 import '../../utils/quiz_questions.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/app_logger.dart';
@@ -39,7 +40,7 @@ class LearnScreen extends StatefulWidget {
 class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
   /// The path's levels, for the summary under its card. Stays null if they
   /// cannot be read; the card then has no summary.
-  List<List<int>>? _pathLevels;
+  List<PathLevel>? _pathLevels;
 
   @override
   void initState() {
@@ -113,10 +114,11 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
   Future<void> _openSettings() => showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
+    isScrollControlled: true,
     builder: (sheet) {
       final l10n = AppLocalizations.of(sheet)!;
       return SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
           child: Consumer<LearningProvider>(
             builder: (context, learning, _) => Column(
@@ -127,17 +129,27 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
                   l10n.learnSettings,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
-                SectionLabel(l10n.learnNewPerDay),
-                PillToggle<int>(
-                  key: const ValueKey('learn_new_per_day'),
-                  expand: true,
-                  options: [
-                    for (var n = 1; n <= LearningProvider.maxNewPerDay; n++)
-                      PillOption(n, '$n'),
-                  ],
-                  selected: learning.newVersesPerDay,
-                  onChanged: learning.setNewVersesPerDay,
+                SwitchListTile(
+                  key: const ValueKey('learn_daily_new'),
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.learnDailyNew),
+                  subtitle: Text(l10n.learnDailyNewOffBody),
+                  value: !learning.dailyNewOff,
+                  onChanged: (on) => learning.setDailyNewOff(!on),
                 ),
+                if (!learning.dailyNewOff) ...[
+                  SectionLabel(l10n.learnNewPerDay),
+                  PillToggle<int>(
+                    key: const ValueKey('learn_new_per_day'),
+                    expand: true,
+                    options: [
+                      for (var n = 1; n <= LearningProvider.maxNewPerDay; n++)
+                        PillOption(n, '$n'),
+                    ],
+                    selected: learning.newVersesPerDay,
+                    onChanged: learning.setNewVersesPerDay,
+                  ),
+                ],
                 const SizedBox(height: 16),
                 const PracticeReminderCard(),
               ],
@@ -152,6 +164,13 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
     // Over the whole window, so the bottom bar cannot pull the learner away.
     Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute<void>(builder: (_) => const LearningSessionScreen()),
+    );
+  }
+
+  /// Any song on the list, as often as the learner likes.
+  void _practiseMore() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const LearningSongsScreen()),
     );
   }
 
@@ -313,19 +332,22 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
   String? _pathSummary(AppLocalizations l10n, LearningProvider learning) {
     final levels = _pathLevels;
     if (levels == null) return null;
+    final songs = levelSongs(levels);
     final progress = pathProgress(
-      levels,
+      songs,
       learning.entryFor,
       learning.learnedSongIds,
     );
     if (progress.begun == 0) return null;
     final summary = l10n.learnPathSummary(progress.byHeart, progress.total);
-    final next = learning.followingPath && !hasUnstartedVerses(learning.entries)
-        ? nextStep(levels, learning.entryFor, learning.learnedSongIds)
-        : null;
+    final next = continueStep(
+      songs,
+      learning.entryFor,
+      learning.learnedSongIds,
+    );
     return next == null
         ? summary
-        : '$summary\n${l10n.learnPathNextLine(next.level)}';
+        : '$summary\n${l10n.learnPathNextLine(next.level, pathLevelName(l10n, levels[next.level - 1]))}';
   }
 
   String _nextDue(AppLocalizations l10n, String on, int count) =>
@@ -366,7 +388,8 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
           style: theme.textTheme.titleMedium,
         ),
         Text(l10n.learnAboutMinutes(plan.estimatedMinutes)),
-        if (plan.newHeldBack) Text(l10n.learnNewWait),
+        if (plan.newHeldBack) Text(l10n.learnNewWaitBacklog),
+        if (plan.newWaitsForHard) Text(l10n.learnNewWaitHard),
         const SizedBox(height: 12),
         FilledButton(
           key: const ValueKey('learn_start'),
@@ -376,8 +399,15 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
       ];
     } else {
       content = [
-        Text(l10n.learnDoneForToday, style: theme.textTheme.titleMedium),
+        Text(l10n.learnReviewDone, style: theme.textTheme.titleMedium),
         if (nextOn != null) Text(_nextDue(l10n, nextOn, plan.nextDueCount)),
+        if (plan.newWaitsForHard) Text(l10n.learnNewWaitHard),
+        const SizedBox(height: 12),
+        OutlinedButton(
+          key: const ValueKey('learn_practise_more'),
+          onPressed: _practiseMore,
+          child: Text(l10n.learnPractiseMore),
+        ),
       ];
     }
 

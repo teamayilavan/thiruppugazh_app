@@ -134,7 +134,7 @@ void main() {
     // An ordinary day keeps the everyday face.
     expect(doneFace(tester), Mascot.starry);
     await tapKey(tester, 'learn_done');
-    expect(find.text(strings.learnDoneForToday), findsOneWidget);
+    expect(find.text(strings.learnReviewDone), findsOneWidget);
   });
 
   Future<FakeLearningStore> readyToRecite(
@@ -451,5 +451,96 @@ void main() {
     await pumpShell(tester, phonePortrait);
     await tapKey(tester, 'home_temples');
     expect(find.byType(TemplesScreen), findsOneWidget);
+  });
+
+  Future<void> rateRecall(WidgetTester tester, String rating) async {
+    await tapKey(tester, 'learn_show');
+    await tapKey(tester, rating);
+  }
+
+  testWidgets('after the review, a song can still be practised and repeated', (
+    tester,
+  ) async {
+    await openLearn(tester);
+    await addSong(tester);
+    final learning = provider(tester);
+    await learning.saveNewVerse(1, 0);
+    await learning.saveNewVerse(1, 1);
+    await settleShell(tester);
+    expect(find.text(l10n(tester).learnReviewDone), findsOneWidget);
+
+    await tapKey(tester, 'learn_practise_more');
+    await tapKey(tester, 'learn_practise_1');
+    // Just the first two verses.
+    await tap(tester, find.text('8').last);
+    await tap(tester, find.text('2').last);
+    await tapKey(tester, 'practise_verses');
+    final strings = l10n(tester);
+
+    await rateRecall(tester, 'learn_again');
+    await rateRecall(tester, 'learn_good');
+    // The missed verse comes back in the same round.
+    await rateRecall(tester, 'learn_good');
+    expect(find.text(strings.learnRoundDone), findsOneWidget);
+    expect(find.text(strings.learnRoundSummary(2)), findsOneWidget);
+    expect(find.text(strings.learnToGoOver(1)), findsOneWidget);
+
+    await tapKey(tester, 'practise_missed');
+    await rateRecall(tester, 'learn_good');
+    expect(find.text(strings.learnRoundSummary(1)), findsOneWidget);
+
+    await tapKey(tester, 'practise_again');
+    await rateRecall(tester, 'learn_good');
+    await rateRecall(tester, 'learn_good');
+    await tapKey(tester, 'practise_recite');
+    await rateRecall(tester, 'learn_good');
+    expect(find.text(strings.learnRecitedClean), findsOneWidget);
+    // Nothing moved later for all that practice.
+    expect(learning.entryFor(1)!.state.progress.map((p) => p.box), [1, 1]);
+  });
+
+  testWidgets('the whole song waits until every verse is learned', (
+    tester,
+  ) async {
+    await openLearn(tester);
+    await addSong(tester);
+    await tapKey(tester, 'learn_my_songs');
+    await tapKey(tester, 'learn_practise_1');
+    expect(
+      find.text(l10n(tester).learnPractiseWholeHint),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('practise_newVerses')), findsOneWidget);
+  });
+
+  testWidgets('new verses can be left out of the daily review', (tester) async {
+    await openLearn(tester);
+    await addSong(tester);
+    await tapKey(tester, 'learn_settings');
+    await tapKey(tester, 'learn_daily_new');
+    expect(find.byKey(const ValueKey('learn_new_per_day')), findsNothing);
+    expect(provider(tester).plan().cards, isEmpty);
+  });
+
+  testWidgets('practice fits a narrow phone in Tamil, dark', (tester) async {
+    await openLearn(
+      tester,
+      size: const Size(320, 640),
+      language: 'ta',
+      themeMode: ThemeMode.dark,
+    );
+    await addSong(tester);
+    await tapKey(tester, 'learn_my_songs');
+    await tapKey(tester, 'learn_practise_1');
+    expect(tester.takeException(), isNull);
+    await tapKey(tester, 'practise_newVerses');
+    for (var v = 0; v < 8; v++) {
+      await tapKey(tester, 'learn_next');
+      await tapKey(tester, 'learn_next');
+      await rateRecall(tester, 'learn_good');
+      expect(tester.takeException(), isNull);
+    }
+    expect(find.byKey(const ValueKey('practise_again')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

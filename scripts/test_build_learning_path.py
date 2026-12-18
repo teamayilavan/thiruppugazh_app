@@ -11,32 +11,41 @@ def song(sid, place, lines, words):
     return (sid, place, [' '.join(['w'] * words)] * lines)
 
 
-def test_four_line_songs_come_first_and_long_or_blocked_songs_are_left_out():
+def ids(levels, group):
+    return [i for x in levels if x['group'] == group for i in x['songs']]
+
+
+def test_long_and_blocked_songs_are_left_out():
     songs = [
         song(1, 'x', 8, 3), song(2, 'x', 4, 4), song(3, 'x', 16, 3),
         song(179, 'x', 8, 3),
     ]
     levels = p.build_levels(songs)
-    assert levels[0] == [2]
-    ids = [i for level in levels for i in level]
-    assert sorted(ids) == [1, 2]
+    assert sorted(i for x in levels for i in x['songs']) == [1, 2]
 
 
-def test_eight_line_songs_group_by_words_then_temple():
-    songs = (
-        [song(i, 'பொதுப்பாடல்கள்', 8, 3) for i in range(100, 110)]
-        + [song(i, 'பழநி', 8, 3) for i in range(200, 210)]
-        + [song(i, 'அவிநாசி', 8, 3) for i in range(300, 310)]
-        + [song(i, 'பழநி', 8, 5) for i in range(400, 403)]
-    )
+def test_groups_come_in_the_owners_order():
+    songs = [
+        song(1, p.COMMON, 8, 3), song(2, 'x', 8, 3), song(3, 'சிதம்பரம்', 8, 3),
+        song(4, 'பழநி', 8, 3), song(5, 'பழநி', 4, 3), song(6, p.VINAYAGAR, 8, 3),
+    ]
     levels = p.build_levels(songs)
-    assert len(levels) == 1 + sum(p.LEVELS_PER_BAND)
-    flat3 = [i for level in levels[1:6] for i in level]
-    assert flat3[:10] == list(range(200, 210))        # Arupadai first
-    assert flat3[10:20] == list(range(300, 310))      # other temples
-    assert flat3[20:] == list(range(100, 110))        # common last
+    assert [x['group'] for x in levels] == p.GROUPS
+    assert [x['songs'] for x in levels] == [[6], [5], [4], [3], [2], [1]]
 
 
-def test_split_evenly_differs_by_at_most_one():
-    parts = p.split_evenly(list(range(52)), 5)
-    assert [len(x) for x in parts] == [11, 11, 10, 10, 10]
+def test_temples_keep_their_order_then_easiest_first():
+    songs = [
+        song(1, 'பழநி', 8, 3), song(2, 'திருச்செந்தூர்', 8, 5),
+        song(3, 'திருச்செந்தூர்', 8, 4), song(4, 'x', 8, 5), song(5, 'y', 8, 3),
+    ]
+    levels = p.build_levels(songs)
+    assert ids(levels, 'arupadai') == [3, 2, 1]
+    assert ids(levels, 'sthalam') == [5, 4]
+
+
+def test_a_group_over_ten_songs_is_split_evenly_into_parts():
+    songs = [song(i, p.COMMON, 8, 3) for i in range(100, 134)]
+    levels = p.build_levels(songs)
+    assert [x['part'] for x in levels] == [1, 2, 3, 4]
+    assert [len(x['songs']) for x in levels] == [9, 9, 8, 8]

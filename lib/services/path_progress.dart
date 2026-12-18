@@ -94,10 +94,31 @@ PathProgress levelProgress(
   return null;
 }
 
-/// Whether a song being learned still has verses not begun, so another song
-/// would only join the queue behind it.
-bool hasUnstartedVerses(Iterable<LearningEntry> entries) =>
-    entries.any((e) => !e.learning.paused && e.started < e.chosen);
+/// Where the path carries on: the song added most recently that still has
+/// verses to start, else the next one not begun.
+({int level, int songId})? continueStep(
+  List<List<int>> levels,
+  LearningEntry? Function(int songId) entryFor,
+  Set<int> learned,
+) {
+  ({int level, int songId})? current;
+  DateTime? latest;
+  for (var l = 0; l < levels.length; l++) {
+    for (final id in levels[l]) {
+      final entry = entryFor(id);
+      if (entry == null || entry.learning.paused || learned.contains(id)) {
+        continue;
+      }
+      if (entry.started >= entry.chosen) continue;
+      final added = entry.learning.addedAt;
+      if (latest == null || added.isAfter(latest)) {
+        latest = added;
+        current = (level: l + 1, songId: id);
+      }
+    }
+  }
+  return current ?? nextStep(levels, entryFor, learned);
+}
 
 /// The numbers (from 1) of the levels whose songs were not all by heart in
 /// [before] and are in [after].

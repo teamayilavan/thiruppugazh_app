@@ -332,7 +332,8 @@ class AppLocalizationsTa extends AppLocalizations {
       'கற்கும் பட்டியலைப் படிக்க முடியவில்லை. எதுவும் நீக்கப்படவில்லை.';
 
   @override
-  String get learnAdded => 'சேர்க்கப்பட்டது. ‘கற்க’ பகுதியில் பயிலலாம்.';
+  String get learnAdded =>
+      'சேர்க்கப்பட்டது. ‘நான் கற்கும் பாடல்கள்’ பகுதியில் பயிலலாம்.';
 
   @override
   String get learnByHeart => 'மனப்பாடம்';
@@ -363,9 +364,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String learnNextDue(String date, int count) {
     return 'அடுத்தது: $date, $count மீள்பார்வை';
   }
-
-  @override
-  String get learnNewWait => 'முதலில் மீள்பார்வை. புதிய அடிகள் பிறகு.';
 
   @override
   String get learnAllPaused => 'எல்லாப் பாடல்களும் நிறுத்தத்தில் உள்ளன.';
@@ -472,6 +470,29 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String get learnGroupVinayagar => 'விநாயகர் துதி';
+
+  @override
+  String get learnGroupFourLines => '4 அடித் திருப்புகழ்';
+
+  @override
+  String get learnGroupArupadai => 'அறுபடைவீட்டுத் திருப்புகழ்';
+
+  @override
+  String get learnGroupPanchaBootha => 'பஞ்சபூதத் தலங்கள்';
+
+  @override
+  String get learnGroupSthalam => 'திருப்புகழ்த் தலங்கள்';
+
+  @override
+  String get learnGroupPothu => 'பொதுப்பாடல்கள்';
+
+  @override
+  String learnGroupPart(String name, int n) {
+    return '$name - பகுதி $n';
+  }
+
+  @override
   String get learnPathLoadFailed => 'நிலைகளைப் படிக்க முடியவில்லை.';
 
   @override
@@ -481,26 +502,14 @@ class AppLocalizationsTa extends AppLocalizations {
   String get learnLevelByHeart => 'மனப்பாடம்';
 
   @override
-  String get learnPathNext => 'பாதையில் அடுத்தது';
-
-  @override
-  String learnPathNextBody(int n, String title) {
-    return 'நிலை $n · $title';
+  String learnPathNextBody(int n, String name, String title) {
+    return 'நிலை $n · $name\n$title';
   }
 
   @override
   String learnPathIntro(int levels) {
     return '$levels நிலைகளில் சிறிய பாடல்கள். உங்கள் வேகத்தில் கற்கலாம்; எந்தப் பாடலையும் எப்போதும் தொடங்கலாம்.';
   }
-
-  @override
-  String get learnPathBegin => 'தொடங்கு';
-
-  @override
-  String get learnPathWait => 'முதலில் இப்போது கற்கும் பாடல்கள்.';
-
-  @override
-  String get learnPathBeginAnyway => 'இருந்தாலும் தொடங்கு';
 
   @override
   String get learnLevelQuiz => 'இந்த நிலையின் வினாடி வினா';
@@ -525,24 +534,12 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get learnPathBegun => 'உங்கள் பாடல்களில் சேர்க்கப்பட்டது';
-
-  @override
-  String get learnPathUndo => 'மீட்டெடு';
-
-  @override
-  String get learnPathStop => 'பாதையைப் பின்தொடர்வதை நிறுத்து';
-
-  @override
-  String get learnPathFollow => 'பாதையைப் பின்தொடர்';
-
-  @override
   String get learnPathDone =>
       'பாதையின் எல்லாப் பாடல்களையும் கடந்துவிட்டீர்கள்.';
 
   @override
-  String learnPathNextLine(int n) {
-    return 'அடுத்தது: நிலை $n';
+  String learnPathNextLine(int n, String name) {
+    return 'அடுத்தது: நிலை $n · $name';
   }
 
   @override
@@ -1343,4 +1340,102 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get playNoQuestions => 'கேள்விகளை உருவாக்க முடியவில்லை.';
+
+  @override
+  String get learnPractise => 'பயிற்சி செய்';
+
+  @override
+  String get learnPractiseNow => 'இப்போதே பயிற்சி செய்';
+
+  @override
+  String get learnAddForLater => 'பிறகு பயில, சேர்';
+
+  @override
+  String get learnPractiseMore => 'மேலும் பயிற்சி';
+
+  @override
+  String get learnReviewDone => 'இன்றைய மீள்பார்வை முடிந்தது';
+
+  @override
+  String get learnPractiseNewVerses => 'புதிய அடிகளைப் பயில்';
+
+  @override
+  String get learnPractiseVerses => 'அடி அடியாக';
+
+  @override
+  String get learnPractiseWhole => 'மனப்பாடமாகச் சொல்';
+
+  @override
+  String get learnPractiseWholeHint => 'தேர்ந்த எல்லா அடிகளையும் பயின்ற பிறகு';
+
+  @override
+  String get learnRoundDone => 'ஒரு சுற்று முடிந்தது';
+
+  @override
+  String learnRoundSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count அடிகள்',
+      one: '1 அடி',
+    );
+    return '$_temp0 பயிற்சி செய்தீர்கள்';
+  }
+
+  @override
+  String learnToGoOver(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count அடிகளை மீண்டும் பார்க்கலாம்',
+      one: '1 அடியை மீண்டும் பார்க்கலாம்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get learnRecitedClean => 'தடுமாறாமல் சொன்னீர்கள்';
+
+  @override
+  String get learnOnceMore => 'இன்னொரு முறை';
+
+  @override
+  String learnMissedOnes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'தவறிய $count அடிகள்',
+      one: 'தவறிய அடி',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String learnDueTomorrow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count அடிகள் நாளை மீள்பார்வைக்கு வரும்',
+      one: '1 அடி நாளை மீள்பார்வைக்கு வரும்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get learnDailyNew => 'அன்றாட மீள்பார்வையில் புதிய அடிகள்';
+
+  @override
+  String get learnDailyNewOffBody =>
+      'நிறுத்தினால், பயிற்சியில் நீங்களே புதிய அடிகளைத் தொடங்கலாம்.';
+
+  @override
+  String get learnNewWaitBacklog =>
+      '20-க்கு மேற்பட்ட அடிகள் நிலுவையில் உள்ளதால், புதிய அடிகள் காத்திருக்கின்றன.';
+
+  @override
+  String get learnNewWaitHard =>
+      'கடினமான அடி மனதில் நிற்கும் வரை புதிய அடிகள் காத்திருக்கும். எந்தப் பாடலையும் பயிற்சி செய்யலாம்.';
+
+  @override
+  String get learnPathContinue => 'பாதையைத் தொடருங்கள்';
 }

@@ -241,4 +241,81 @@ void main() {
       expect(store.learned, isEmpty);
     });
   });
+
+  group('practice', () {
+    test('a song is practised at once, past the daily limit', () async {
+      final p = await make();
+      await p.setRange(1, 0, null);
+      for (var v = 0; v < 8; v++) {
+        await p.savePracticeNewVerse(1, v);
+      }
+      expect(p.entryFor(1)!.started, 8);
+      // Ten times over changes nothing.
+      for (var i = 0; i < 10; i++) {
+        await p.savePractice(1, 0, Rating.good);
+      }
+      final row = store.rows[(1, 0)]!;
+      expect((row.box, row.dueOn, row.reviews), (1, '2027-01-11', 0));
+    });
+
+    test('a due verse counts once, then is out of the daily review', () async {
+      final p = await make();
+      await p.setRange(1, 0, null);
+      await p.saveNewVerse(1, 0);
+      now = DateTime(2027, 1, 11, 7);
+      await p.reload();
+      await p.savePractice(1, 0, Rating.good);
+      await p.savePractice(1, 0, Rating.good);
+      expect((store.rows[(1, 0)]!.box, store.rows[(1, 0)]!.reviews), (2, 1));
+      expect(p.plan().dueTotal, 0);
+    });
+
+    test('a new verse outside the range widens it, and stays paused', () async {
+      final p = await make();
+      await p.setRange(1, 0, 1);
+      await p.setPaused(1, true);
+      await p.savePracticeNewVerse(1, 3);
+      final song = store.learning[1]!;
+      expect((song.firstVerse, song.lastVerse, song.paused), (0, 3, true));
+    });
+
+    test('a recitation in practice does not make a song by heart early', () async {
+      final p = await make();
+      await p.setRange(1, 0, null);
+      for (var v = 0; v < 8; v++) {
+        await p.savePracticeNewVerse(1, v);
+      }
+      await p.savePracticeRecitation(1, 0, 7, Rating.good);
+      expect(store.recited, isEmpty);
+      await p.savePracticeRecitation(1, 0, 7, Rating.again, stumbled: {2});
+      expect((store.rows[(1, 2)]!.box, store.rows[(1, 2)]!.lapses), (1, 0));
+    });
+
+    test('a recitation the schedule asks for counts in practice', () async {
+      final p = await make();
+      await p.setRange(1, 0, null);
+      for (var v = 0; v < 8; v++) {
+        await store.saveVerse(
+          introduceVerse(
+            songId: 1,
+            verseIndex: v,
+            hash: p.entryFor(1)!.state.verseHashes[v],
+            now: now,
+          ).copyWith(box: 3),
+        );
+      }
+      await p.reload();
+      await p.savePracticeRecitation(1, 0, 7, Rating.good);
+      expect(store.recited[1]!.passedOn, '2027-01-10');
+    });
+
+    test('new verses can be left out of the daily review', () async {
+      var p = await make();
+      await p.setRange(1, 0, null);
+      await p.setDailyNewOff(true);
+      expect(p.plan().cards, isEmpty);
+      p = await make();
+      expect((p.dailyNewOff, p.newVersesPerDay), (true, 2));
+    });
+  });
 }

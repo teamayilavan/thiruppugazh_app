@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -21,6 +23,7 @@ import '../widgets/adaptive_layout.dart';
 import '../widgets/mascot_face.dart';
 import '../widgets/pill_toggle.dart';
 import '../widgets/song_sections.dart';
+import 'learning_songs_screen.dart';
 
 const double _sessionMaxWidth = 640;
 const double _verseScale = 1.2;
@@ -43,9 +46,27 @@ class _Card {
   String get key => isRecital ? '$songId:song' : '$songId:$verse';
 }
 
-/// Today's practice: the verses due for revision, then any new ones.
+/// Practice the learner chose: some verses of one song, and how.
+class PracticeRequest {
+  const PracticeRequest({
+    required this.songId,
+    required this.first,
+    required this.last,
+    required this.mode,
+  });
+
+  final int songId;
+  final int first;
+  final int last;
+  final PracticeMode mode;
+}
+
+/// Today's review (the verses due, then any new ones), or with [practice] a
+/// round the learner chose, as many times as they like.
 class LearningSessionScreen extends StatefulWidget {
-  const LearningSessionScreen({super.key});
+  const LearningSessionScreen({super.key, this.practice});
+
+  final PracticeRequest? practice;
 
   @override
   State<LearningSessionScreen> createState() => _LearningSessionScreenState();
@@ -69,12 +90,20 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
   int _reviewed = 0;
   int _learned = 0;
 
+  /// In practice: the verses handled in this round, and those to go over.
+  final Set<int> _practised = {};
+  final Set<int> _missed = {};
+
+  /// How this round was chosen, and whether its recitation had no stumble.
+  late PracticeMode _mode = widget.practice?.mode ?? PracticeMode.verses;
+  bool _recitedClean = false;
+
   /// Songs already by heart when the session began, so the end can say which
   /// ones this session brought in.
   Set<int> _learnedAtStart = {};
 
   /// The Learning path, so the end can say a level was completed.
-  List<List<int>> _levels = const [];
+  List<PathLevel> _levels = const [];
 
   @override
   void initState() {
@@ -103,17 +132,43 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
     if (!mounted) return;
     _learnedAtStart = {...learning.learnedSongIds};
     setState(() {
-      _load(learning.plan(done: _done));
+      if (widget.practice == null) {
+        _load(learning.plan(done: _done).cards);
+      } else {
+        _startRound(_mode);
+      }
       _started = true;
     });
   }
 
-  void _load(SessionPlan plan) {
-    _cards = [
-      for (final c in plan.cards) _Card(c.songId, c.verseIndex, c.kind),
-    ];
+  void _load(List<PlannedCard> cards) {
+    _cards = [for (final c in cards) _Card(c.songId, c.verseIndex, c.kind)];
     _index = 0;
     _resetCard();
+  }
+
+  /// A round of practice, planned from where the learner stands now.
+  void _startRound(PracticeMode mode, {Set<int>? only}) {
+    final request = widget.practice!;
+    final state = context
+        .read<LearningProvider>()
+        .entryFor(request.songId)
+        ?.state;
+    _mode = mode;
+    _recitedClean = false;
+    _load(
+      state == null
+          ? const []
+          : planPractice(
+              state,
+              first: request.first,
+              last: request.last,
+              mode: mode,
+              only: only,
+            ),
+    );
+    _practised.clear();
+    _missed.clear();
   }
 
   void _resetCard() {
@@ -146,7 +201,9 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
     _saving = true;
     if (_saveFailed) setState(() => _saveFailed = false);
     try {
-      if (card.kind == CardKind.newVerse) {
+      if (widget.practice != null) {
+        await _savePractice(learning, card, rating);
+      } else if (card.kind == CardKind.newVerse) {
         await learning.saveNewVerse(card.songId, card.verse);
         _learned++;
       } else if (card.isRecital) {
@@ -159,12 +216,7 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
       } else if (!card.retry) {
         await learning.saveRating(card.songId, card.verse, rating);
         _reviewed++;
-        if (rating == Rating.again) {
-          _cards.insert(
-            (_index + 4).clamp(0, _cards.length),
-            _Card(card.songId, card.verse, CardKind.review, retry: true),
-          );
-        }
+        if (rating == Rating.again) _askAgain(card);
       }
     } catch (e, st) {
       AppLogger.error('Saving practice failed', error: e, stackTrace: st);
@@ -180,6 +232,44 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
       _index++;
       _resetCard();
     });
+  }
+
+  /// The verse comes back a few cards later.
+  void _askAgain(_Card card) => _cards.insert(
+    (_index + 4).clamp(0, _cards.length),
+    _Card(card.songId, card.verse, CardKind.review, retry: true),
+  );
+
+  Future<void> _savePractice(
+    LearningProvider learning,
+    _Card card,
+    Rating rating,
+  ) async {
+    final request = widget.practice!;
+    if (card.isRecital) {
+      final stumbled = {..._stumbled};
+      await learning.savePracticeRecitation(
+        card.songId,
+        request.first,
+        request.last,
+        rating,
+        stumbled: stumbled,
+      );
+      _missed.addAll(stumbled);
+      _recitedClean = rating == Rating.good && stumbled.isEmpty;
+      return;
+    }
+    if (card.kind == CardKind.newVerse) {
+      await learning.savePracticeNewVerse(card.songId, card.verse);
+    } else {
+      await learning.savePractice(card.songId, card.verse, rating);
+    }
+    _practised.add(card.verse);
+    // Every time, until the learner has it.
+    if (rating == Rating.again) {
+      _missed.add(card.verse);
+      _askAgain(card);
+    }
   }
 
   /// Whether this song is practised in English letters.
@@ -201,7 +291,9 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: const CloseButton(),
-        title: Text(l10n.learnByHeart),
+        title: Text(
+          widget.practice == null ? l10n.learnByHeart : l10n.learnPractise,
+        ),
         actions: [
           if (onCard) ...[
             IconButton(
@@ -223,7 +315,7 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
       body: !_started
           ? const Center(child: CircularProgressIndicator())
           : entry == null
-          ? _finished(l10n, learning)
+          ? _end(l10n, learning)
           : _cardBody(l10n, learning, entry),
     );
   }
@@ -242,7 +334,7 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
         ? matchingEnglishVerses(song)!
         : learningVerses(song);
     // The song changed under us (an import).
-    if (card.verse >= verses.length) return _finished(l10n, learning);
+    if (card.verse >= verses.length) return _end(l10n, learning);
     if (card.isRecital) return _recitalBody(l10n, learning, song, english);
     final verse = verses[card.verse];
     final title = english ? (song.englishTitle ?? song.title) : song.title;
@@ -479,6 +571,14 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
         : song.tuneList;
     final size = context.watch<LyricsFontSizeProvider>().fontSize * _verseScale;
 
+    // Practice may be over part of the song.
+    final request = widget.practice;
+    final first = request == null ? 0 : min(request.first, verses.length - 1);
+    final last = request == null
+        ? verses.length - 1
+        : min(request.last, verses.length - 1);
+    final part = first > 0 || last < verses.length - 1;
+
     Widget verse(int v) {
       final marked = _stumbled.contains(v);
       return Padding(
@@ -526,7 +626,7 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
       scrollKey: ValueKey('card_${_cards[_index].key}'),
       children: [
         Text(
-          '$title · ${l10n.learnRecite}',
+          '$title · ${part ? l10n.learnChosenVerses : l10n.learnRecite}',
           textAlign: TextAlign.center,
           style: theme.textTheme.titleMedium,
         ),
@@ -543,10 +643,11 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
         ),
         const SizedBox(height: 8),
         if (_revealed)
-          for (var v = 0; v < verses.length; v++) verse(v)
+          for (var v = first; v <= last; v++) verse(v)
         else if (_hinted)
           _lines([
-            for (final lines in verses) firstLettersHint(lines.first),
+            for (var v = first; v <= last; v++)
+              firstLettersHint(verses[v].first),
           ], size),
       ],
     );
@@ -661,13 +762,133 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
     );
   }
 
+  Widget _end(AppLocalizations l10n, LearningProvider learning) =>
+      widget.practice == null
+      ? _finished(l10n, learning)
+      : _roundDone(l10n, learning);
+
+  /// The end of a round of practice: no score, just what to do next.
+  Widget _roundDone(AppLocalizations l10n, LearningProvider learning) {
+    final theme = Theme.of(context);
+    final request = widget.practice!;
+    final entry = learning.entryFor(request.songId);
+    final canRecite =
+        entry != null &&
+        planPractice(
+          entry.state,
+          first: request.first,
+          last: request.last,
+          mode: PracticeMode.wholeSong,
+        ).isNotEmpty;
+    final tomorrow = addDays(learningDay(learning.now), 1);
+    var due = 0;
+    for (final e in learning.entries) {
+      if (e.learning.paused) continue;
+      due += e.state.progress
+          .where(
+            (p) =>
+                p.dueOn == tomorrow &&
+                e.state.includes(p.verseIndex) &&
+                !e.state.covers(p),
+          )
+          .length;
+    }
+    final missed = {..._missed};
+
+    Widget line(String text) => Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Text(text, textAlign: TextAlign.center),
+    );
+    Widget button(String key, String text, VoidCallback onPressed) =>
+        OutlinedButton(
+          key: ValueKey(key),
+          onPressed: onPressed,
+          child: Text(text, textAlign: TextAlign.center),
+        );
+
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: ContentWidth(
+          maxWidth: _sessionMaxWidth,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              MascotFace(
+                Mascot.starry,
+                height: 128,
+                fallback: Icon(
+                  Icons.check_circle_outline,
+                  size: 56,
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                l10n.learnRoundDone,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleLarge,
+              ),
+              const SizedBox(height: 4),
+              if (_practised.isNotEmpty)
+                line(l10n.learnRoundSummary(_practised.length)),
+              if (missed.isNotEmpty) line(l10n.learnToGoOver(missed.length)),
+              if (_recitedClean) line(l10n.learnRecitedClean),
+              if (due > 0) line(l10n.learnDueTomorrow(due)),
+              const SizedBox(height: 24),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 12,
+                runSpacing: 8,
+                children: [
+                  button(
+                    'practise_again',
+                    l10n.learnOnceMore,
+                    // New verses are no longer new: go through them all.
+                    () => setState(
+                      () => _startRound(
+                        _mode == PracticeMode.newVerses
+                            ? PracticeMode.verses
+                            : _mode,
+                      ),
+                    ),
+                  ),
+                  if (missed.isNotEmpty)
+                    button(
+                      'practise_missed',
+                      l10n.learnMissedOnes(missed.length),
+                      () => setState(
+                        () => _startRound(PracticeMode.verses, only: missed),
+                      ),
+                    ),
+                  if (canRecite && _mode != PracticeMode.wholeSong)
+                    button(
+                      'practise_recite',
+                      l10n.learnPractiseWhole,
+                      () =>
+                          setState(() => _startRound(PracticeMode.wholeSong)),
+                    ),
+                  FilledButton(
+                    key: const ValueKey('learn_done'),
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text(l10n.chantDone),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _finished(AppLocalizations l10n, LearningProvider learning) {
     final theme = Theme.of(context);
     final plan = learning.plan(done: _done);
     final nextOn = plan.nextDueOn;
     final byHeart = learning.learnedSongIds.difference(_learnedAtStart).length;
     final completed = levelsCompletedBetween(
-      _levels,
+      levelSongs(_levels),
       _learnedAtStart,
       learning.learnedSongIds,
     );
@@ -697,7 +918,7 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                l10n.learnDoneForToday,
+                l10n.learnReviewDone,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleLarge,
               ),
@@ -742,9 +963,18 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
                   if (plan.cards.isNotEmpty)
                     OutlinedButton(
                       key: const ValueKey('learn_more'),
-                      onPressed: () => setState(() => _load(plan)),
+                      onPressed: () => setState(() => _load(plan.cards)),
                       child: Text(l10n.learnReviseMore),
                     ),
+                  OutlinedButton(
+                    key: const ValueKey('learn_practise_more'),
+                    onPressed: () => Navigator.of(context).pushReplacement(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const LearningSongsScreen(),
+                      ),
+                    ),
+                    child: Text(l10n.learnPractiseMore),
+                  ),
                   FilledButton(
                     key: const ValueKey('learn_done'),
                     onPressed: () => Navigator.of(context).pop(),

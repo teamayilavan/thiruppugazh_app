@@ -38,7 +38,9 @@ class AppConstants {
 
   static const String learnNewVersesPerDayPrefsKey = 'learn_new_verses_per_day';
   static const String learnShowTunePrefsKey = 'learn_show_tune';
+  /// No longer read: the Learning path's Continue card replaced following.
   static const String learnPathFollowingPrefsKey = 'learn_path_following';
+  static const String learnDailyNewOffPrefsKey = 'learn_daily_new_off';
   static const String learnScriptPrefsKey = 'learn_script';
 
   // ==================== Store ====================

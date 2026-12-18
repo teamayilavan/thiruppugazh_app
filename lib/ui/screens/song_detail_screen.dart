@@ -10,6 +10,7 @@ import '../../data/models/note_model.dart';
 import '../../data/models/link_model.dart';
 import '../../data/repositories/song_repository.dart';
 import '../widgets/add_to_learning_sheet.dart';
+import '../widgets/practice_sheet.dart';
 import '../widgets/adaptive_layout.dart';
 import '../widgets/add_to_category_dialog.dart';
 import '../widgets/add_link_sheet.dart';
@@ -464,9 +465,11 @@ ${_displayLyricsList.join('\n')}''';
     final learning = context.read<LearningProvider>();
     await learning.ready;
     if (!mounted) return;
-    final isNew = learning.entryFor(widget.song.id) == null;
+    if (learning.entryFor(widget.song.id) != null) {
+      return showSongLearningOptions(context, widget.song);
+    }
     final saved = await showLearningSheet(context, widget.song);
-    if (saved && isNew && mounted) {
+    if (saved && mounted) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.learnAdded)));
     }
   }

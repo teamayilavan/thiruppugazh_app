@@ -7,10 +7,14 @@ import '../../providers/learning_provider.dart';
 import '../../providers/lyrics_language_provider.dart';
 import '../../utils/app_logger.dart';
 import '../../utils/learning_verses.dart';
+import '../../services/learning_planner.dart';
+import '../screens/learning_session_screen.dart';
+import 'practice_sheet.dart';
 
 /// Which verses of [song] to learn: the whole song, a half, or a range. Adds
 /// the song to the learning list, or changes its verses if already there.
-/// True if the learner saved a choice.
+/// A new song can be practised straight away. True if the learner saved a
+/// choice and stayed.
 Future<bool> showLearningSheet(BuildContext context, Song song) async {
   if (!isLearnable(song)) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -18,13 +22,68 @@ Future<bool> showLearningSheet(BuildContext context, Song song) async {
     );
     return false;
   }
-  final saved = await showModalBottomSheet<bool>(
+  final navigator = Navigator.of(context, rootNavigator: true);
+  // True for a plain save, or what to practise now.
+  final result = await showModalBottomSheet<Object>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
     builder: (_) => _LearningSheet(song: song),
   );
-  return saved ?? false;
+  if (result is PracticeRequest) {
+    await openPractice(navigator, result);
+    return false;
+  }
+  return result == true;
+}
+
+/// "From verse" and "To verse", kept in order.
+class VerseRangeRow extends StatelessWidget {
+  const VerseRangeRow({
+    super.key,
+    required this.count,
+    required this.from,
+    required this.to,
+    required this.onChanged,
+  });
+
+  final int count;
+  final int from;
+  final int to;
+  final void Function(int from, int to) onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    Widget verse(
+      String label,
+      int value,
+      int min,
+      ValueChanged<int> onPicked,
+    ) => Expanded(
+      child: DropdownButtonFormField<int>(
+        // Rebuilt when the choices or the value change.
+        key: ValueKey('$label:$min:$value'),
+        initialValue: value,
+        decoration: InputDecoration(labelText: label),
+        items: [
+          for (var i = min; i < count; i++)
+            DropdownMenuItem(value: i, child: Text('${i + 1}')),
+        ],
+        onChanged: (v) {
+          if (v != null) onPicked(v);
+        },
+      ),
+    );
+
+    return Row(
+      children: [
+        verse(l10n.learnFrom, from, 0, (v) => onChanged(v, to < v ? v : to)),
+        const SizedBox(width: 12),
+        verse(l10n.learnTo, to, from, (v) => onChanged(from, v)),
+      ],
+    );
+  }
 }
 
 enum _Choice { whole, firstHalf, secondHalf, custom }
@@ -68,7 +127,7 @@ class _LearningSheetState extends State<_LearningSheet> {
         : _Choice.custom;
   }
 
-  Future<void> _save() async {
+  Future<void> _save({bool practise = false}) async {
     if (_saving) return;
     setState(() => _saving = true);
     final half = _count ~/ 2;
@@ -98,7 +157,17 @@ class _LearningSheetState extends State<_LearningSheet> {
     }
     // The sheet may have been closed meanwhile; popping then would close
     // the page under it.
-    if (route?.isCurrent ?? false) navigator.pop(true);
+    if (!(route?.isCurrent ?? false)) return;
+    navigator.pop(
+      practise
+          ? PracticeRequest(
+              songId: widget.song.id,
+              first: first,
+              last: last ?? _count - 1,
+              mode: PracticeMode.verses,
+            )
+          : true,
+    );
   }
 
   @override
@@ -126,27 +195,6 @@ class _LearningSheetState extends State<_LearningSheet> {
       onTap: () => setState(() => _choice = choice),
     );
 
-    Widget verse(
-      String label,
-      int value,
-      int min,
-      ValueChanged<int> onChanged,
-    ) => Expanded(
-      child: DropdownButtonFormField<int>(
-        // Rebuilt when the choices or the value change.
-        key: ValueKey('$label:$min:$value'),
-        initialValue: value,
-        decoration: InputDecoration(labelText: label),
-        items: [
-          for (var i = min; i < _count; i++)
-            DropdownMenuItem(value: i, child: Text('${i + 1}')),
-        ],
-        onChanged: (v) {
-          if (v != null) setState(() => onChanged(v));
-        },
-      ),
-    );
-
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -169,15 +217,14 @@ class _LearningSheetState extends State<_LearningSheet> {
             if (_choice == _Choice.custom)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
-                  children: [
-                    verse(l10n.learnFrom, _from, 0, (v) {
-                      _from = v;
-                      if (_to < v) _to = v;
-                    }),
-                    const SizedBox(width: 12),
-                    verse(l10n.learnTo, _to, _from, (v) => _to = v),
-                  ],
+                child: VerseRangeRow(
+                  count: _count,
+                  from: _from,
+                  to: _to,
+                  onChanged: (from, to) => setState(() {
+                    _from = from;
+                    _to = to;
+                  }),
                 ),
               ),
             const SizedBox(height: 16),
@@ -190,11 +237,25 @@ class _LearningSheetState extends State<_LearningSheet> {
                   style: TextStyle(color: theme.colorScheme.error),
                 ),
               ),
-            FilledButton(
-              key: const ValueKey('learn_save'),
-              onPressed: _saving ? null : _save,
-              child: Text(_editing ? l10n.save : l10n.learnStartLearning),
-            ),
+            if (_editing)
+              FilledButton(
+                key: const ValueKey('learn_save'),
+                onPressed: _saving ? null : _save,
+                child: Text(l10n.save),
+              )
+            else ...[
+              FilledButton(
+                key: const ValueKey('learn_practise_now'),
+                onPressed: _saving ? null : () => _save(practise: true),
+                child: Text(l10n.learnPractiseNow),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                key: const ValueKey('learn_save'),
+                onPressed: _saving ? null : _save,
+                child: Text(l10n.learnAddForLater),
+              ),
+            ],
           ],
         ),
       ),

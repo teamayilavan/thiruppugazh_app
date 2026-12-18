@@ -678,7 +678,7 @@ abstract class AppLocalizations {
   /// No description provided for @learnAdded.
   ///
   /// In en, this message translates to:
-  /// **'Added. Practise it from the Learn tab.'**
+  /// **'Added. Practise it from Songs I\'m learning.'**
   String get learnAdded;
 
   /// No description provided for @learnByHeart.
@@ -716,12 +716,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next: {date}, {count} to revise'**
   String learnNextDue(String date, int count);
-
-  /// No description provided for @learnNewWait.
-  ///
-  /// In en, this message translates to:
-  /// **'Revise first. New verses wait.'**
-  String get learnNewWait;
 
   /// No description provided for @learnAllPaused.
   ///
@@ -891,6 +885,48 @@ abstract class AppLocalizations {
   /// **'Level {n}'**
   String learnLevel(int n);
 
+  /// No description provided for @learnGroupVinayagar.
+  ///
+  /// In en, this message translates to:
+  /// **'Vinayagar Thuthi'**
+  String get learnGroupVinayagar;
+
+  /// No description provided for @learnGroupFourLines.
+  ///
+  /// In en, this message translates to:
+  /// **'4 Lines Thiruppugazh'**
+  String get learnGroupFourLines;
+
+  /// No description provided for @learnGroupArupadai.
+  ///
+  /// In en, this message translates to:
+  /// **'Arupadai Thiruppugazh'**
+  String get learnGroupArupadai;
+
+  /// No description provided for @learnGroupPanchaBootha.
+  ///
+  /// In en, this message translates to:
+  /// **'Pancha Bootha Sthalam'**
+  String get learnGroupPanchaBootha;
+
+  /// No description provided for @learnGroupSthalam.
+  ///
+  /// In en, this message translates to:
+  /// **'Thiruppugazh Sthalams'**
+  String get learnGroupSthalam;
+
+  /// No description provided for @learnGroupPothu.
+  ///
+  /// In en, this message translates to:
+  /// **'Pothu Paadalgal'**
+  String get learnGroupPothu;
+
+  /// No description provided for @learnGroupPart.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} - Part {n}'**
+  String learnGroupPart(String name, int n);
+
   /// No description provided for @learnPathLoadFailed.
   ///
   /// In en, this message translates to:
@@ -909,41 +945,17 @@ abstract class AppLocalizations {
   /// **'By heart'**
   String get learnLevelByHeart;
 
-  /// No description provided for @learnPathNext.
-  ///
-  /// In en, this message translates to:
-  /// **'Next in your path'**
-  String get learnPathNext;
-
   /// No description provided for @learnPathNextBody.
   ///
   /// In en, this message translates to:
-  /// **'Level {n} · {title}'**
-  String learnPathNextBody(int n, String title);
+  /// **'Level {n} · {name}\n{title}'**
+  String learnPathNextBody(int n, String name, String title);
 
   /// No description provided for @learnPathIntro.
   ///
   /// In en, this message translates to:
   /// **'Short songs in {levels} levels. Go at your own pace, and begin any song at any time.'**
   String learnPathIntro(int levels);
-
-  /// No description provided for @learnPathBegin.
-  ///
-  /// In en, this message translates to:
-  /// **'Begin'**
-  String get learnPathBegin;
-
-  /// No description provided for @learnPathWait.
-  ///
-  /// In en, this message translates to:
-  /// **'Your current songs come first.'**
-  String get learnPathWait;
-
-  /// No description provided for @learnPathBeginAnyway.
-  ///
-  /// In en, this message translates to:
-  /// **'Begin anyway'**
-  String get learnPathBeginAnyway;
 
   /// No description provided for @learnLevelQuiz.
   ///
@@ -969,30 +981,6 @@ abstract class AppLocalizations {
   /// **'Level {n} is complete. Every song in it is by heart.'**
   String learnLevelComplete(int n);
 
-  /// No description provided for @learnPathBegun.
-  ///
-  /// In en, this message translates to:
-  /// **'Added to your songs'**
-  String get learnPathBegun;
-
-  /// No description provided for @learnPathUndo.
-  ///
-  /// In en, this message translates to:
-  /// **'Undo'**
-  String get learnPathUndo;
-
-  /// No description provided for @learnPathStop.
-  ///
-  /// In en, this message translates to:
-  /// **'Stop following the path'**
-  String get learnPathStop;
-
-  /// No description provided for @learnPathFollow.
-  ///
-  /// In en, this message translates to:
-  /// **'Follow the path'**
-  String get learnPathFollow;
-
   /// No description provided for @learnPathDone.
   ///
   /// In en, this message translates to:
@@ -1002,8 +990,8 @@ abstract class AppLocalizations {
   /// No description provided for @learnPathNextLine.
   ///
   /// In en, this message translates to:
-  /// **'Next: Level {n}'**
-  String learnPathNextLine(int n);
+  /// **'Next: Level {n} · {name}'**
+  String learnPathNextLine(int n, String name);
 
   /// Under a level of the Learning path once a song in it is begun.
   ///
@@ -2390,6 +2378,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No questions could be made.'**
   String get playNoQuestions;
+
+  /// No description provided for @learnPractise.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise'**
+  String get learnPractise;
+
+  /// No description provided for @learnPractiseNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise now'**
+  String get learnPractiseNow;
+
+  /// No description provided for @learnAddForLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Add for later'**
+  String get learnAddForLater;
+
+  /// No description provided for @learnPractiseMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise more'**
+  String get learnPractiseMore;
+
+  /// No description provided for @learnReviewDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s review is done'**
+  String get learnReviewDone;
+
+  /// No description provided for @learnPractiseNewVerses.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn the new verses'**
+  String get learnPractiseNewVerses;
+
+  /// No description provided for @learnPractiseVerses.
+  ///
+  /// In en, this message translates to:
+  /// **'Verse by verse'**
+  String get learnPractiseVerses;
+
+  /// No description provided for @learnPractiseWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'Recite from memory'**
+  String get learnPractiseWhole;
+
+  /// No description provided for @learnPractiseWholeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'After every chosen verse has been learned'**
+  String get learnPractiseWholeHint;
+
+  /// No description provided for @learnRoundDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Round complete'**
+  String get learnRoundDone;
+
+  /// No description provided for @learnRoundSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 verse} other{{count} verses}} practised'**
+  String learnRoundSummary(int count);
+
+  /// No description provided for @learnToGoOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 to go over again} other{{count} to go over again}}'**
+  String learnToGoOver(int count);
+
+  /// No description provided for @learnRecitedClean.
+  ///
+  /// In en, this message translates to:
+  /// **'Recited without a stumble'**
+  String get learnRecitedClean;
+
+  /// No description provided for @learnOnceMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Once more'**
+  String get learnOnceMore;
+
+  /// No description provided for @learnMissedOnes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The one I missed} other{The {count} I missed}}'**
+  String learnMissedOnes(int count);
+
+  /// No description provided for @learnDueTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 verse comes back for review tomorrow} other{{count} verses come back for review tomorrow}}'**
+  String learnDueTomorrow(int count);
+
+  /// No description provided for @learnDailyNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New verses in the daily review'**
+  String get learnDailyNew;
+
+  /// No description provided for @learnDailyNewOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: you start new verses yourself, in practice.'**
+  String get learnDailyNewOffBody;
+
+  /// No description provided for @learnNewWaitBacklog.
+  ///
+  /// In en, this message translates to:
+  /// **'More than 20 verses are due, so new verses wait.'**
+  String get learnNewWaitBacklog;
+
+  /// No description provided for @learnNewWaitHard.
+  ///
+  /// In en, this message translates to:
+  /// **'New verses wait until a hard verse settles. You can still practise any song.'**
+  String get learnNewWaitHard;
+
+  /// No description provided for @learnPathContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue your path'**
+  String get learnPathContinue;
 }
 
 class _AppLocalizationsDelegate

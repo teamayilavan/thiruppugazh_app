@@ -10,6 +10,7 @@ import '../widgets/add_to_learning_sheet.dart';
 import '../widgets/card_group.dart';
 import '../widgets/mascot_face.dart';
 import '../widgets/confirm_dialog.dart';
+import '../widgets/practice_sheet.dart';
 import 'choose_song_screen.dart';
 
 /// Chooses a song and asks which verses to learn.
@@ -98,7 +99,19 @@ class _LearningSongsScreenState extends State<LearningSongsScreen> {
       subtitle: Text(
         entry.learning.paused ? '${l10n.learnPaused} · $progress' : progress,
       ),
-      trailing: Icon(Icons.more_vert, semanticLabel: l10n.learnOptions),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (entry.verseCount > 0)
+            IconButton(
+              key: ValueKey('learn_practise_${entry.song.id}'),
+              tooltip: l10n.learnPractise,
+              icon: const Icon(Icons.play_circle_outline),
+              onPressed: () => showPracticeSheet(context, entry.song),
+            ),
+          Icon(Icons.more_vert, semanticLabel: l10n.learnOptions),
+        ],
+      ),
       onTap: () => _songOptions(entry),
     );
   }
@@ -123,6 +136,12 @@ class _LearningSongsScreenState extends State<LearningSongsScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                if (entry.verseCount > 0)
+                  item(
+                    'practise',
+                    Icons.play_circle_outline,
+                    l10n.learnPractise,
+                  ),
                 item('open', Icons.music_note_outlined, l10n.learnOpenSong),
                 item(
                   'verses',
@@ -141,6 +160,8 @@ class _LearningSongsScreenState extends State<LearningSongsScreen> {
     );
     if (!mounted || choice == null) return;
     switch (choice) {
+      case 'practise':
+        await showPracticeSheet(context, entry.song);
       case 'open':
         openSong(context, entry.song);
       case 'verses':

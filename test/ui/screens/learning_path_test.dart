@@ -7,6 +7,7 @@ import 'package:thiruppugazh/l10n/app_localizations.dart';
 import 'package:thiruppugazh/providers/learning_provider.dart';
 import 'package:thiruppugazh/services/learning_path_service.dart';
 import 'package:thiruppugazh/ui/screens/learning_path_screen.dart';
+import 'package:thiruppugazh/ui/screens/learning_session_screen.dart';
 import 'package:thiruppugazh/ui/screens/main_wrapper.dart';
 import 'package:thiruppugazh/ui/screens/play_screen.dart';
 import 'package:thiruppugazh/ui/widgets/mascot_face.dart';
@@ -58,16 +59,18 @@ void main() {
     await tapKey(tester, 'learn_path');
   }
 
-  testWidgets('the levels are listed as numbers only', (tester) async {
+  testWidgets('each level is listed with its number and name', (tester) async {
     await openPath(tester);
     final strings = l10n(tester);
     expect(find.byType(LearningPathScreen), findsOneWidget);
     for (var n = 1; n <= 3; n++) {
-      final tile = tester.widget<ListTile>(
-        find.byKey(ValueKey('learn_level_$n')),
-      );
-      expect(tile.subtitle, isNull);
       expect(find.text(strings.learnLevel(n)), findsOneWidget);
+    }
+    // "Part n" only where a group has more than one level.
+    expect(find.text(strings.learnGroupVinayagar), findsOneWidget);
+    for (var part = 1; part <= 2; part++) {
+      final name = strings.learnGroupPart(strings.learnGroupPothu, part);
+      expect(find.text(name), findsOneWidget);
     }
     expect(find.byKey(const ValueKey('learn_level_4')), findsNothing);
   });
@@ -77,7 +80,7 @@ void main() {
     (tester) async {
       await openPath(tester);
       final strings = l10n(tester);
-      // Nothing begun: numbers only, no counts.
+      // Nothing begun: names only, no counts.
       expect(find.text(strings.learnLevel(1)), findsOneWidget);
       expect(find.textContaining('by heart'), findsNothing);
 
@@ -86,7 +89,10 @@ void main() {
       await tapKey(tester, 'learn_save');
       await tester.pageBack();
       await settleShell(tester);
-      expect(find.text('0 of 2 by heart · 1 learning'), findsOneWidget);
+      expect(
+        find.textContaining('0 of 2 by heart · 1 learning'),
+        findsOneWidget,
+      );
       expect(find.byIcon(Icons.check_circle), findsNothing);
     },
   );
@@ -106,69 +112,58 @@ void main() {
     await settleShell(tester);
     await tester.pageBack();
     await settleShell(tester);
-    expect(find.text('0 of 5 songs by heart'), findsOneWidget);
+    expect(find.textContaining('0 of 5 songs by heart'), findsOneWidget);
   });
 
-  testWidgets('Begin adds the whole next song and Undo takes it back', (
+  String nextBody(AppLocalizations strings, String title) =>
+      strings.learnPathNextBody(1, strings.learnGroupVinayagar, title);
+
+  testWidgets('Practise asks the verses of a new song and starts at once', (
     tester,
   ) async {
     await openPath(tester);
     final strings = l10n(tester);
-    expect(find.text(strings.learnPathNext), findsOneWidget);
-    expect(find.text('Level 1 · பாடல் 1'), findsOneWidget);
-    await tapKey(tester, 'learn_path_begin');
-    expect(find.text(strings.learnPathBegun), findsOneWidget);
-    // The next step moves on to the following song.
-    expect(find.text('Level 1 · பாடல் 2'), findsOneWidget);
-    await tester.tap(find.text(strings.learnPathUndo));
-    await settleShell(tester);
-    expect(find.text('Level 1 · பாடல் 1'), findsOneWidget);
-    // And following the path is off again, as before Begin.
-    expect(find.text(strings.learnPathFollow), findsOneWidget);
+    expect(find.text(strings.learnPathContinue), findsOneWidget);
+    expect(find.text(nextBody(strings, 'பாடல் 1')), findsOneWidget);
+    await tapKey(tester, 'learn_path_practise');
+    await tapKey(tester, 'learn_practise_now');
+    expect(find.byType(LearningSessionScreen), findsOneWidget);
+    expect(find.byKey(const ValueKey('learn_verse')), findsOneWidget);
   });
 
-  testWidgets('the next step says current songs come first', (tester) async {
-    final store = FakeLearningStore();
-    await openPath(tester, store: store);
-    final strings = l10n(tester);
-    expect(find.text(strings.learnPathWait), findsNothing);
-    await tapKey(tester, 'learn_path_begin');
-    expect(find.text(strings.learnPathWait), findsOneWidget);
-    expect(find.text(strings.learnPathBeginAnyway), findsOneWidget);
-    // A paused song is not waiting.
-    await tester
-        .element(find.byType(LearningPathScreen))
-        .read<LearningProvider>()
-        .setPaused(1, true);
-    await settleShell(tester);
-    expect(find.text(strings.learnPathWait), findsNothing);
-    expect(find.text(strings.learnPathBegin), findsOneWidget);
-  });
-
-  testWidgets('the Learn card waits to point at the next song', (tester) async {
+  testWidgets('Continue stays on a song until its verses are started', (
+    tester,
+  ) async {
     await openPath(tester);
     final strings = l10n(tester);
-    await tapKey(tester, 'learn_path_begin');
+    await tapKey(tester, 'learn_path_practise');
+    await tapKey(tester, 'learn_save');
     final learning = tester
         .element(find.byType(LearningPathScreen))
         .read<LearningProvider>();
-    await tester.pageBack();
-    await settleShell(tester);
-    final next = find.textContaining(strings.learnPathNextLine(1));
-    expect(next, findsNothing);
+    expect(find.text(nextBody(strings, 'பாடல் 1')), findsOneWidget);
     for (var v = 0; v < 8; v++) {
       await learning.saveNewVerse(1, v);
     }
     await settleShell(tester);
-    expect(next, findsOneWidget);
+    // Nothing waits: the next song is offered at once.
+    expect(find.text(nextBody(strings, 'பாடல் 2')), findsOneWidget);
   });
 
-  testWidgets('a current song waiting fits a narrow phone in Tamil', (
+  testWidgets('a level song already added opens the ways to practise it', (
     tester,
   ) async {
+    await openPath(tester);
+    await tapKey(tester, 'learn_level_1');
+    await tapKey(tester, 'learn_level_song_1');
+    await tapKey(tester, 'learn_save');
+    await tapKey(tester, 'learn_level_song_1');
+    expect(find.byKey(const ValueKey('practise_verses')), findsOneWidget);
+  });
+
+  testWidgets('the Continue card fits a narrow phone in Tamil', (tester) async {
     await openPath(tester, language: 'ta', size: const Size(320, 640));
-    await tapKey(tester, 'learn_path_begin');
-    expect(find.text(l10n(tester).learnPathWait), findsOneWidget);
+    await tapKey(tester, 'learn_path_practise');
     expect(tester.takeException(), isNull);
   });
 
@@ -186,7 +181,8 @@ void main() {
     final intro = find.text(l10n(tester).learnPathIntro(3));
     expect(intro, findsOneWidget);
     expect(faceOn(tester, LearningPathScreen), Mascot.singing);
-    await tapKey(tester, 'learn_path_begin');
+    await tapKey(tester, 'learn_path_practise');
+    await tapKey(tester, 'learn_save');
     expect(intro, findsNothing);
     expect(find.byType(MascotFace), findsNothing);
   });
@@ -195,41 +191,6 @@ void main() {
     await openPath(tester, language: 'ta', size: const Size(320, 640));
     expect(find.text(l10n(tester).learnPathIntro(3)), findsOneWidget);
     expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('Undo goes away by itself', (tester) async {
-    await openPath(tester);
-    await tapKey(tester, 'learn_path_begin');
-    await tester.pump(const Duration(seconds: 7));
-    await settleShell(tester);
-    expect(find.text(l10n(tester).learnPathUndo), findsNothing);
-  });
-
-  testWidgets('Undo never deletes a song that has been practised', (
-    tester,
-  ) async {
-    final store = FakeLearningStore();
-    await openPath(tester, store: store);
-    await tapKey(tester, 'learn_path_begin');
-    await store.saveVerse(
-      VerseProgress(
-        songId: 1,
-        verseIndex: 0,
-        verseHash: 'h',
-        box: 1,
-        dueOn: '2027-01-11',
-        introducedAt: DateTime(2027, 1, 10),
-      ),
-    );
-    await tester
-        .element(find.byType(LearningPathScreen))
-        .read<LearningProvider>()
-        .reload();
-    await tester.pump();
-    await tester.tap(find.text(l10n(tester).learnPathUndo));
-    await settleShell(tester);
-    expect(store.learning.keys, [1]);
-    expect(store.rows, isNotEmpty);
   });
 
   testWidgets(
@@ -256,7 +217,7 @@ void main() {
       await settleShell(tester);
       await tapKey(tester, 'learn_path');
       expect(find.byIcon(Icons.check_circle), findsOneWidget);
-      expect(find.text('2 of 2 by heart'), findsOneWidget);
+      expect(find.textContaining('2 of 2 by heart'), findsOneWidget);
       await tapKey(tester, 'learn_level_1');
       expect(
         find.byKey(const ValueKey('learn_level_complete')),
@@ -287,16 +248,6 @@ void main() {
     await tapKey(tester, 'learn_level_quiz');
     expect(find.byType(PlayScreen), findsOneWidget);
     expect(find.text(l10n(tester).learnLevel(1)), findsOneWidget);
-  });
-
-  testWidgets('following can be stopped and started again', (tester) async {
-    await openPath(tester);
-    final strings = l10n(tester);
-    expect(find.text(strings.learnPathFollow), findsOneWidget);
-    await tapKey(tester, 'learn_path_begin');
-    expect(find.text(strings.learnPathStop), findsOneWidget);
-    await tapKey(tester, 'learn_path_follow_toggle');
-    expect(find.text(strings.learnPathFollow), findsOneWidget);
   });
 
   testWidgets('a level lists its songs in order and a tap asks which verses', (

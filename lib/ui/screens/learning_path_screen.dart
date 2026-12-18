@@ -14,11 +14,13 @@ import '../widgets/adaptive_layout.dart';
 import '../widgets/add_to_learning_sheet.dart';
 import '../widgets/card_group.dart';
 import '../widgets/error_display_widget.dart';
+import '../../utils/path_level_name.dart';
 import '../../utils/quiz_questions.dart';
 import '../widgets/mascot_face.dart';
+import '../widgets/practice_sheet.dart';
 import 'play_screen.dart';
 
-/// The levels of the Learning path, shown as numbers only.
+/// The levels of the Learning path, each with its number and name.
 class LearningPathScreen extends StatefulWidget {
   const LearningPathScreen({super.key});
 
@@ -27,7 +29,7 @@ class LearningPathScreen extends StatefulWidget {
 }
 
 class _LearningPathScreenState extends State<LearningPathScreen> {
-  late Future<List<List<int>>> _levels;
+  late Future<List<PathLevel>> _levels;
 
   @override
   void initState() {
@@ -39,14 +41,18 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
     _levels = context.read<LearningPathService>().levels();
   });
 
-  static Widget? _subtitle(AppLocalizations l10n, PathProgress p) {
-    final text = _levelSubtitle(l10n, p);
-    return text == null ? null : Text(text);
+  static Widget _subtitle(
+    AppLocalizations l10n,
+    PathLevel level,
+    PathProgress p,
+  ) {
+    final name = pathLevelName(l10n, level);
+    final counts = _levelSubtitle(l10n, p);
+    return Text(counts == null ? name : '$name\n$counts');
   }
 
-  /// Quiet counts under a level: just its size until a song is begun, then
-  /// how many are by heart and how many are being learned. A fresh path stays
-  /// numbers only.
+  /// Quiet counts under a level's name: nothing until a song is begun, then
+  /// how many are by heart and how many are being learned.
   static String? _levelSubtitle(AppLocalizations l10n, PathProgress p) {
     if (p.begun == 0) return null;
     final count = l10n.learnLevelCount(p.byHeart, p.total);
@@ -61,7 +67,7 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
     final learning = context.watch<LearningProvider>();
     return Scaffold(
       appBar: AppBar(title: Text(l10n.learnPath)),
-      body: FutureBuilder<List<List<int>>>(
+      body: FutureBuilder<List<PathLevel>>(
         future: _levels,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
@@ -74,6 +80,7 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
           if (levels == null) {
             return const Center(child: CircularProgressIndicator());
           }
+          final songs = levelSongs(levels);
           return SafeArea(
             top: false,
             child: SingleChildScrollView(
@@ -84,7 +91,7 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
                   children: [
                     // A first visit: nothing begun or known yet.
                     if (pathProgress(
-                          levels,
+                          songs,
                           learning.entryFor,
                           learning.learnedSongIds,
                         ).begun ==
@@ -111,15 +118,16 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
                             title: Text(l10n.learnLevel(i + 1)),
                             subtitle: _subtitle(
                               l10n,
+                              levels[i],
                               levelProgress(
-                                levels[i],
+                                songs[i],
                                 learning.entryFor,
                                 learning.learnedSongIds,
                               ),
                             ),
                             leading:
                                 levelProgress(
-                                  levels[i],
+                                  songs[i],
                                   learning.entryFor,
                                   learning.learnedSongIds,
                                 ).complete
@@ -132,26 +140,13 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
                             onTap: () => Navigator.of(context).push(
                               MaterialPageRoute<void>(
                                 builder: (_) => LearningLevelScreen(
-                                  level: i + 1,
-                                  songIds: levels[i],
+                                  number: i + 1,
+                                  level: levels[i],
                                 ),
                               ),
                             ),
                           ),
                       ],
-                    ),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: TextButton(
-                        key: const ValueKey('learn_path_follow_toggle'),
-                        onPressed: () =>
-                            learning.setFollowingPath(!learning.followingPath),
-                        child: Text(
-                          learning.followingPath
-                              ? l10n.learnPathStop
-                              : l10n.learnPathFollow,
-                        ),
-                      ),
                     ),
                   ],
                 ),
@@ -164,12 +159,12 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
   }
 }
 
-/// "Next in your path": the next song to begin, with one button that adds the
-/// whole song (and offers Undo). Nothing is added unless it is pressed.
+/// Where the path carries on, with one button to practise that song. A song
+/// not yet on the list is first asked which verses.
 class _NextStepCard extends StatefulWidget {
   const _NextStepCard({required this.levels});
 
-  final List<List<int>> levels;
+  final List<PathLevel> levels;
 
   @override
   State<_NextStepCard> createState() => _NextStepCardState();
@@ -186,47 +181,19 @@ class _NextStepCardState extends State<_NextStepCard> {
     setState(() => _song = found.isEmpty ? null : found.first);
   }
 
-  Future<void> _begin(int songId) async {
-    final learning = context.read<LearningProvider>();
-    final l10n = AppLocalizations.of(context)!;
-    final messenger = ScaffoldMessenger.of(context);
-    final wasFollowing = learning.followingPath;
-    await learning.setRange(songId, 0, null);
-    await learning.setFollowingPath(true);
-    messenger
-      ..clearSnackBars()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(l10n.learnPathBegun),
-          // A SnackBar with an action stays until dismissed unless told not to.
-          persist: false,
-          duration: const Duration(seconds: 6),
-          action: SnackBarAction(
-            label: l10n.learnPathUndo,
-            onPressed: () {
-              // Never delete practice: removing a song deletes its progress.
-              final entry = learning.entryFor(songId);
-              if (entry == null || entry.state.progress.isNotEmpty) return;
-              learning.removeSong(songId);
-              learning.setFollowingPath(wasFollowing);
-            },
-          ),
-        ),
-      );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final learning = context.watch<LearningProvider>();
-    final step = nextStep(
-      widget.levels,
+    final songs = levelSongs(widget.levels);
+    final step = continueStep(
+      songs,
       learning.entryFor,
       learning.learnedSongIds,
     );
     if (step == null) {
       final any = pathProgress(
-        widget.levels,
+        songs,
         learning.entryFor,
         learning.learnedSongIds,
       ).begun;
@@ -251,12 +218,6 @@ class _NextStepCardState extends State<_NextStepCard> {
         : english && song.hasEnglishContent
         ? (song.englishTitle ?? song.title)
         : song.title;
-    final waiting = hasUnstartedVerses(learning.entries);
-    final begin = FilledButton(
-      key: const ValueKey('learn_path_begin'),
-      onPressed: song == null ? null : () => _begin(step.songId),
-      child: Text(waiting ? l10n.learnPathBeginAnyway : l10n.learnPathBegin),
-    );
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: CardGroup(
@@ -266,28 +227,31 @@ class _NextStepCardState extends State<_NextStepCard> {
             children: [
               ListTile(
                 key: const ValueKey('learn_path_next'),
-                title: Text(l10n.learnPathNext),
+                title: Text(l10n.learnPathContinue),
                 subtitle: song == null
                     ? null
-                    : Text(l10n.learnPathNextBody(step.level, title)),
-                trailing: waiting ? null : begin,
-              ),
-              // The longer button goes under the text, so Tamil can wrap.
-              if (waiting)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(l10n.learnPathWait),
-                      const SizedBox(height: 8),
-                      Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: begin,
+                    : Text(
+                        l10n.learnPathNextBody(
+                          step.level,
+                          pathLevelName(l10n, widget.levels[step.level - 1]),
+                          title,
+                        ),
                       ),
-                    ],
+              ),
+              // Under the text, so Tamil can wrap.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: FilledButton(
+                    key: const ValueKey('learn_path_practise'),
+                    onPressed: song == null
+                        ? null
+                        : () => _openSong(context, song),
+                    child: Text(l10n.learnPractise),
                   ),
                 ),
+              ),
             ],
           ),
         ],
@@ -296,17 +260,27 @@ class _NextStepCardState extends State<_NextStepCard> {
   }
 }
 
-/// The songs of one level. A tap asks which verses to learn, as anywhere
-/// else a song is added to learning.
+/// A song of the path: how to practise it, or which verses to learn first.
+Future<void> _openSong(BuildContext context, Song song) async {
+  if (context.read<LearningProvider>().entryFor(song.id) == null) {
+    await showLearningSheet(context, song);
+  } else {
+    await showPracticeSheet(context, song);
+  }
+}
+
+/// The songs of one level. A tap practises a song, or asks which verses to
+/// learn if it is new.
 class LearningLevelScreen extends StatefulWidget {
   const LearningLevelScreen({
     super.key,
+    required this.number,
     required this.level,
-    required this.songIds,
   });
 
-  final int level;
-  final List<int> songIds;
+  /// Its place in the path, from 1.
+  final int number;
+  final PathLevel level;
 
   @override
   State<LearningLevelScreen> createState() => _LearningLevelScreenState();
@@ -324,11 +298,11 @@ class _LearningLevelScreenState extends State<LearningLevelScreen> {
   /// The songs, in the level's order (the database may answer in any order).
   Future<List<Song>> _load() async {
     final found = await context.read<SongRepository>().getSongsByIds(
-      widget.songIds,
+      widget.level.songs,
     );
     final byId = {for (final s in found) s.id: s};
     return [
-      for (final id in widget.songIds)
+      for (final id in widget.level.songs)
         if (byId[id] != null) byId[id]!,
     ];
   }
@@ -359,7 +333,7 @@ class _LearningLevelScreenState extends State<LearningLevelScreen> {
         context.watch<LyricsLanguageProvider>().lyricsLanguage ==
         LyricsLanguage.english;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.learnLevel(widget.level))),
+      appBar: AppBar(title: Text(l10n.learnLevel(widget.number))),
       body: FutureBuilder<List<Song>>(
         future: _songs,
         builder: (context, snapshot) {
@@ -381,8 +355,17 @@ class _LearningLevelScreenState extends State<LearningLevelScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Text(
+                        pathLevelName(l10n, widget.level),
+                        key: const ValueKey('learn_level_name'),
+                        style: Theme.of(context).textTheme.titleMedium,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                     if (levelProgress(
-                      widget.songIds,
+                      widget.level.songs,
                       learning.entryFor,
                       learning.learnedSongIds,
                     ).complete)
@@ -399,7 +382,7 @@ class _LearningLevelScreenState extends State<LearningLevelScreen> {
                               fallback: SizedBox.shrink(),
                             ),
                             Text(
-                              l10n.learnLevelComplete(widget.level),
+                              l10n.learnLevelComplete(widget.number),
                               textAlign: TextAlign.center,
                             ),
                           ],
@@ -438,7 +421,7 @@ class _LearningLevelScreenState extends State<LearningLevelScreen> {
                                               .progress)
                                         p.verseIndex,
                                     },
-                              }, l10n.learnLevel(widget.level)),
+                              }, l10n.learnLevel(widget.number)),
                             ),
                           ],
                         ),
@@ -474,7 +457,7 @@ class _LearningLevelScreenState extends State<LearningLevelScreen> {
                                 semanticLabel: l10n.learnLevelByHeart,
                               ),
                             },
-                            onTap: () => showLearningSheet(context, song),
+                            onTap: () => _openSong(context, song),
                           ),
                       ],
                     ),

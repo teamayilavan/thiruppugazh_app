@@ -142,26 +142,17 @@ void main() {
     });
   });
 
-  test('unstarted verses of an active song are work still waiting', () {
-    expect(
-      hasUnstartedVerses([
-        entry(1, boxes: [1, 1, 1, 1]),
-      ]),
-      isFalse,
-    );
-    expect(
-      hasUnstartedVerses([
-        entry(1, boxes: [1]),
-      ]),
-      isTrue,
-    );
-    expect(
-      hasUnstartedVerses([
-        entry(1, boxes: [1], paused: true),
-      ]),
-      isFalse,
-    );
-    expect(hasUnstartedVerses([]), isFalse);
+  test('the path carries on with a song that has verses to start', () {
+    const levels = [
+      [1, 2],
+      [3],
+    ];
+    ({int level, int songId})? at(Map<int, LearningEntry> entries) =>
+        continueStep(levels, (id) => entries[id], {});
+    expect(at({3: entry(3, boxes: [1])}), (level: 2, songId: 3));
+    // All its verses are started: on to the next one not begun.
+    expect(at({1: entry(1, boxes: [1, 1, 1, 1])}), (level: 1, songId: 2));
+    expect(at({1: entry(1, boxes: [1], paused: true)}), (level: 1, songId: 2));
   });
 
   test('a level is reported when its last song becomes by heart', () {

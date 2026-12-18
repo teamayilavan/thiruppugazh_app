@@ -83,6 +83,7 @@ class SessionPlan {
     required this.dueTotal,
     required this.newOffered,
     required this.newHeldBack,
+    required this.newWaitsForHard,
     required this.estimatedMinutes,
     required this.nextDueOn,
     required this.nextDueCount,
@@ -96,6 +97,9 @@ class SessionPlan {
 
   /// Too many are due, so no new verses are offered.
   final bool newHeldBack;
+
+  /// A song with verses still to start is waiting for a hard one to settle.
+  final bool newWaitsForHard;
   final int estimatedMinutes;
 
   /// The next day something comes due after today, and how many verses.
@@ -211,6 +215,7 @@ SessionPlan planSession({
 
   final heldBack = due.length > backlogLimit;
   var room = heldBack ? 0 : max(newPerDay - introducedToday, 0);
+  var waitsForHard = false;
   for (final state in active) {
     if (room == 0) break;
     // A verse that has been reviewed and is still in the first box needs to
@@ -218,8 +223,13 @@ SessionPlan planSession({
     final shaky = state.progress.any(
       (p) => state.includes(p.verseIndex) && p.box == firstBox && p.reviews > 0,
     );
-    if (shaky) continue;
     final started = {for (final p in state.progress) p.verseIndex};
+    if (shaky) {
+      for (var v = state.firstVerse; v <= state.lastVerse; v++) {
+        if (!started.contains(v)) waitsForHard = true;
+      }
+      continue;
+    }
     for (var v = state.firstVerse; v <= state.lastVerse && room > 0; v++) {
       if (started.contains(v)) continue;
       cards.add(PlannedCard(state.song.songId, v, CardKind.newVerse));
@@ -235,6 +245,7 @@ SessionPlan planSession({
     dueTotal: due.length,
     newOffered: newOffered,
     newHeldBack: heldBack,
+    newWaitsForHard: waitsForHard && newOffered == 0,
     estimatedMinutes:
         ((reviews - recitals) * _minutesPerReview +
                 recitals * _minutesPerRecital +
@@ -243,4 +254,51 @@ SessionPlan planSession({
     nextDueOn: next,
     nextDueCount: later.where((d) => d == next).length,
   );
+}
+
+/// What to go over when the learner chooses to practise.
+enum PracticeMode {
+  /// The verses not yet started.
+  newVerses,
+
+  /// Every verse in turn, learning any not yet started.
+  verses,
+
+  /// From the title alone.
+  wholeSong,
+}
+
+/// Cards for verses [first] to [last] of one song. Nothing is held back: not
+/// by due dates, the daily limit, a backlog or a paused song. [only] keeps
+/// just those verses, for going over the ones missed.
+List<PlannedCard> planPractice(
+  LearningSongState state, {
+  required int first,
+  required int last,
+  required PracticeMode mode,
+  Set<int>? only,
+}) {
+  final id = state.song.songId;
+  final end = min(last, state.verseHashes.length - 1);
+  final started = {for (final p in state.progress) p.verseIndex};
+  final range = [for (var v = first; v <= end; v++) v];
+  if (mode == PracticeMode.wholeSong) {
+    return range.isNotEmpty && range.every(started.contains)
+        ? [PlannedCard(id, -1, CardKind.recite)]
+        : const [];
+  }
+  return [
+    for (final v in range)
+      if ((only == null || only.contains(v)) &&
+          (mode == PracticeMode.verses || !started.contains(v)))
+        PlannedCard(
+          id,
+          v,
+          !started.contains(v)
+              ? CardKind.newVerse
+              : state.corrected.contains(v)
+              ? CardKind.corrected
+              : CardKind.review,
+        ),
+  ];
 }

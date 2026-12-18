@@ -1,10 +1,10 @@
-"""Builds assets/learning_path.json: the 12 levels of the Learning path.
+"""Builds assets/learning_path.json: the named levels of the Learning path.
 
-Owner's rule (15 December 2026): every song of 8 lines or fewer (110 songs),
-shortest first, in 12 levels. Level 1 is the 4-line songs. The 8-line songs
-are grouped by average words per line (2-3, then 4, then 5 or more) and,
-within each group, ordered Arupadai Veedu first, then other temples, then
-common songs, and cut into levels of about 8 to 11 songs (5, 3 and 3 levels).
+Owner's rule (18 December 2026): every song of 8 lines or fewer (110 songs),
+in these groups, in this order: Vinayagar Thuthi (the Vinayagar song), the
+4-line songs, then the other 8-line songs as Arupadai Veedu, the Pancha Bootha
+Sthalams of Shiva, other temples and common songs. A group of more than 10
+songs is split into parts of nearly equal size.
 
 Songs with a weak spot are included on purpose, to be fixed later: no word
 list or meanings (1328, 1329, 1330, 1332, 1333) or no clean word-split
@@ -23,25 +23,37 @@ DB = ROOT / 'assets' / 'thiruppugazh.db'
 OUT = ROOT / 'assets' / 'learning_path.json'
 
 MAX_LINES = 8
-# Levels for the 8-line songs, per words-per-line band (2-3, 4, 5+).
-LEVELS_PER_BAND = [5, 3, 3]
+# A group with more songs than this is split into parts.
+MAX_PART = 10
+# Both lists are in their traditional order, which is the order of the songs.
 ARUPADAI = [
     'திருப்பரங்குன்றம்', 'திருச்செந்தூர்', 'பழநி', 'சுவாமிமலை',
     'திருத்தணிகை', 'பழமுதிர்ச்சோலை',
 ]
+# Earth, water, fire, air, ether.
+PANCHA_BOOTHA = [
+    'காஞ்சீபுரம்', 'திருவானைக்கா', 'திருவருணை', 'திருக்காளத்தி', 'சிதம்பரம்',
+]
+VINAYAGAR = 'விநாயகர்'
 COMMON = 'பொதுப்பாடல்கள்'
+# The order of the levels. The app names each group (lib/l10n).
+GROUPS = [
+    'vinayagar', 'fourLines', 'arupadai', 'panchaBootha', 'sthalam', 'pothu',
+]
 # Damaged text; the app does not let these be learned.
 BLOCKLIST = {179, 834, 985, 1305}
 
 
-def group(place: str) -> int:
+def group_of(place: str, line_count: int) -> str:
+    if place == VINAYAGAR:
+        return 'vinayagar'
+    if line_count <= 4:
+        return 'fourLines'
     if place in ARUPADAI:
-        return 0
-    return 2 if place == COMMON else 1
-
-
-def band(avg_words: float) -> int:
-    return 0 if avg_words <= 3.5 else (1 if avg_words <= 4.5 else 2)
+        return 'arupadai'
+    if place in PANCHA_BOOTHA:
+        return 'panchaBootha'
+    return 'pothu' if place == COMMON else 'sthalam'
 
 
 def words_per_line(lines: list) -> float:
@@ -60,22 +72,26 @@ def split_evenly(items: list, parts: int) -> list:
 
 
 def build_levels(songs: list) -> list:
-    """songs: (id, place, lyric lines). Returns the song ids of each level."""
-    short = [
-        (sid, place, lines, words_per_line(lines))
-        for sid, place, lines in songs
-        if 0 < len(lines) <= MAX_LINES and sid not in BLOCKLIST
-    ]
-    four = [s for s in short if len(s[2]) <= 4]
-    eight = [s for s in short if len(s[2]) > 4]
+    """songs: (id, place, lyric lines). Returns the levels in order."""
+    grouped = {name: [] for name in GROUPS}
+    for sid, place, lines in songs:
+        if 0 < len(lines) <= MAX_LINES and sid not in BLOCKLIST:
+            # Temple by temple where the temples have an order of their own,
+            # else easiest (fewest words per line) first.
+            temple = next((order.index(place)
+                           for order in (ARUPADAI, PANCHA_BOOTHA)
+                           if place in order), 0)
+            grouped[group_of(place, len(lines))].append(
+                ((temple, words_per_line(lines), sid), sid))
 
-    def order(s):
-        return (group(s[1]), s[3], s[0])
-
-    levels = [[s[0] for s in sorted(four, key=order)]]
-    for i, count in enumerate(LEVELS_PER_BAND):
-        in_band = sorted((s for s in eight if band(s[3]) == i), key=order)
-        levels += [[s[0] for s in part] for part in split_evenly(in_band, count)]
+    levels = []
+    for name in GROUPS:
+        ids = [sid for _, sid in sorted(grouped[name])]
+        if not ids:
+            continue
+        parts = split_evenly(ids, -(-len(ids) // MAX_PART))
+        levels += [{'group': name, 'part': n, 'songs': part}
+                   for n, part in enumerate(parts, 1)]
     return levels
 
 
@@ -92,9 +108,10 @@ def main() -> None:
         json.dumps({'levels': levels}, ensure_ascii=False, indent=1) + '\n',
         encoding='utf-8',
     )
-    print(f'{len(levels)} levels, {sum(map(len, levels))} songs -> {OUT}')
+    total = sum(len(level['songs']) for level in levels)
+    print(f'{len(levels)} levels, {total} songs -> {OUT}')
     for n, level in enumerate(levels, 1):
-        print(n, len(level), level)
+        print(n, level['group'], level['part'], len(level['songs']), level['songs'])
 
 
 if __name__ == '__main__':
