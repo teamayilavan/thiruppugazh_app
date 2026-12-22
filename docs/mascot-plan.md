@@ -139,3 +139,15 @@ the mascot repo.
 5. **Phase 2 animation** (Rive or Lottie, redrawn as layered vector art): out of scope here.
 6. **Stickers and the pose sheet:** blocked on the Gemini credits in the mascot repo; not needed
    for this plan.
+
+## Whole-body pictures and stickers (22 December 2026)
+
+- Quiz result: `well-done` (half or more right), `dont-worry` (most missed); `winning` stays for all right.
+- End of practice: `om-saravanabava` on an ordinary day, `arogara` when a song becomes by heart.
+- Credits: `vanakkam`. Couldn't-load pages: `sorry`. Contact keeps the wink (owner's choice).
+- `laugh` and `namaskaram` were removed.
+- The app pictures are 600 px cuts from `Ayilavan_Mascot/inbox/06-stickers/sheet-*.png`
+  (`key` and `split` from that folder's `tools/stickers.py`); `approved/app/full` is only 360 px.
+- Stickers: Settings → Stickers (Android, hidden with the peacock). Pack in `assets/stickers/`.
+  If the drawings change, bump `image_data_version` in `contents.json`.
+  The owner tried it on a phone on 22 December: working as expected.
