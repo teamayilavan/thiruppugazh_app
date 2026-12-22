@@ -7,14 +7,10 @@ import '../../providers/mascot_provider.dart';
 enum Mascot {
   calm('calm'),
   starry('starry'),
-  laugh('laugh'),
   worried('worried'),
   wink('wink'),
   singing('singing'),
   sparkle('sparkle'),
-
-  /// Folded wings, a greeting or thanks. The sheet draws the wingtips as hands.
-  namaskaram('namaskaram'),
 
   // These hold or show something near the bottom edge, so it is not faded.
   searching('searching', fadesOut: false),
@@ -23,6 +19,14 @@ enum Mascot {
   writing('writing', fadesOut: false),
   listening('listening', fadesOut: false),
   winning('winning', fadesOut: false),
+
+  // Whole-body pictures; they need more height for the face to read.
+  arogara('arogara', fadesOut: false),
+  meditating('om-saravanabava', fadesOut: false),
+  vanakkam('vanakkam', fadesOut: false),
+  dontWorry('dont-worry', fadesOut: false),
+  wellDone('well-done', fadesOut: false),
+  sorry('sorry', fadesOut: false),
 
   /// The open tail: his signature, used rarely and shown in full.
   fan('fan', fadesOut: false);

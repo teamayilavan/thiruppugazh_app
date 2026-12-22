@@ -11,6 +11,9 @@ import 'package:thiruppugazh/providers/lyrics_language_provider.dart';
 import 'package:thiruppugazh/providers/mascot_provider.dart';
 import 'package:thiruppugazh/theme/app_theme.dart';
 import 'package:thiruppugazh/ui/screens/categories_screen.dart';
+import 'package:thiruppugazh/ui/screens/contact_screen.dart';
+import 'package:thiruppugazh/ui/screens/credits_screen.dart';
+import 'package:thiruppugazh/ui/widgets/error_display_widget.dart';
 import 'package:thiruppugazh/ui/screens/highlights_notes_screen.dart';
 import 'package:thiruppugazh/ui/screens/search_screen.dart';
 import 'package:thiruppugazh/ui/screens/song_list_screen.dart';
@@ -102,6 +105,26 @@ void main() {
       SongListScreen(category: Category(id: 1, name: 'Favorites')),
     );
     expect(_face(tester), Mascot.waiting);
+  });
+
+  testWidgets('Credits: vanakkam; Contact: wink', (tester) async {
+    await _pump(tester, const CreditsScreen());
+    expect(_face(tester), Mascot.vanakkam);
+    await _pump(tester, const ContactScreen());
+    expect(_face(tester), Mascot.wink);
+  });
+
+  testWidgets('a page that could not load: sorry, fitting a short screen', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      Scaffold(body: ErrorDisplayWidget(errorMessage: 'x', onRetry: () {})),
+    );
+    expect(_face(tester), Mascot.sorry);
+    tester.view.physicalSize = const Size(800, 320);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('empty Library tabs: calm, writing, listening', (tester) async {

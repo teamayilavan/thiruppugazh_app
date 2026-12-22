@@ -895,8 +895,8 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
     final face = completed.isNotEmpty
         ? Mascot.fan
         : byHeart > 0
-        ? Mascot.namaskaram
-        : Mascot.starry;
+        ? Mascot.arogara
+        : Mascot.meditating;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -907,7 +907,7 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
             children: [
               MascotFace(
                 face,
-                height: face == Mascot.fan ? 200 : 128,
+                height: face == Mascot.fan ? 200 : 170,
                 fallback: Icon(
                   Icons.check_circle_outline,
                   size: 56,

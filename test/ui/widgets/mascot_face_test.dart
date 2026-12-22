@@ -64,7 +64,7 @@ void main() {
 
   testWidgets('is hidden from screen readers', (tester) async {
     final p = await _provider(on: true);
-    await tester.pumpWidget(_host(p, const MascotFace(Mascot.laugh)));
+    await tester.pumpWidget(_host(p, const MascotFace(Mascot.starry)));
     expect(
       find.descendant(
         of: find.byType(MascotFace),

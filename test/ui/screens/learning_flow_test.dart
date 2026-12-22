@@ -131,8 +131,8 @@ void main() {
       await tapKey(tester, 'learn_good');
     }
     expect(find.text(strings.learnSummary(0, 2)), findsOneWidget);
-    // An ordinary day keeps the everyday face.
-    expect(doneFace(tester), Mascot.starry);
+    // An ordinary day: he sits in prayer.
+    expect(doneFace(tester), Mascot.meditating);
     await tapKey(tester, 'learn_done');
     expect(find.text(strings.learnReviewDone), findsOneWidget);
   });
@@ -176,7 +176,7 @@ void main() {
     await tapKey(tester, 'learn_good');
     expect(find.text(strings.learnNowByHeart(1)), findsOneWidget);
     expect(store.recited[1]!.box, 4);
-    expect(doneFace(tester), Mascot.namaskaram);
+    expect(doneFace(tester), Mascot.arogara);
   });
 
   testWidgets('the end of a session says when a level is complete', (

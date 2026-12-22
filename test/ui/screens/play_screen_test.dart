@@ -177,6 +177,27 @@ void main() {
     );
   });
 
+  testWidgets('half right: well done; mostly missed: do not worry', (
+    tester,
+  ) async {
+    Mascot face() =>
+        tester.widget<MascotFace>(find.byType(MascotFace)).face;
+    for (final (answers, expected) in [
+      (['இரண்டாம் வரி', 'மூன்றாம் வரி'], Mascot.wellDone),
+      (['மூன்றாம் வரி', 'மூன்றாம் வரி'], Mascot.dontWorry),
+    ]) {
+      await _pump(tester, [_next, _next]);
+      for (final answer in answers) {
+        await tester.tap(find.text(answer));
+        await tester.pump();
+        await tester.tap(find.text(_l10n.playNext));
+        await tester.pump();
+      }
+      expect(face(), expected);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets('a quick round offers each missed song its own round', (
     tester,
   ) async {

@@ -30,10 +30,10 @@ class CreditsScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
           children: [
-            // A folded-wings thank-you, before the names.
+            // A folded-wings greeting, before the names.
             const Center(
               child: MascotFace(
-                Mascot.namaskaram,
+                Mascot.vanakkam,
                 height: 190,
                 padding: EdgeInsets.only(bottom: 24),
               ),

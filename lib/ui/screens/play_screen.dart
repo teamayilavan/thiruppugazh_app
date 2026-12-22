@@ -439,8 +439,8 @@ class _PlayScreenState extends State<PlayScreen> {
                 _missed.isEmpty
                     ? Mascot.winning
                     : _right * 2 >= _questions.length
-                    ? Mascot.laugh
-                    : Mascot.wink,
+                    ? Mascot.wellDone
+                    : Mascot.dontWorry,
                 height: 190,
               ),
             ),
