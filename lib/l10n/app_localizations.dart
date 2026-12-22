@@ -2516,6 +2516,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue your path'**
   String get learnPathContinue;
+
+  /// No description provided for @stickers.
+  ///
+  /// In en, this message translates to:
+  /// **'Stickers'**
+  String get stickers;
+
+  /// No description provided for @addToWhatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to WhatsApp'**
+  String get addToWhatsApp;
+
+  /// No description provided for @stickersAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to WhatsApp'**
+  String get stickersAdded;
+
+  /// No description provided for @stickersNoWhatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp is not installed on this phone.'**
+  String get stickersNoWhatsApp;
+
+  /// No description provided for @stickersFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The stickers could not be added. Please try again.'**
+  String get stickersFailed;
 }
 
 class _AppLocalizationsDelegate

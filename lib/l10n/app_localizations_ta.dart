@@ -1444,4 +1444,20 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get learnPathContinue => 'பாதையைத் தொடருங்கள்';
+
+  @override
+  String get stickers => 'ஸ்டிக்கர்கள்';
+
+  @override
+  String get addToWhatsApp => 'WhatsApp-இல் சேர்';
+
+  @override
+  String get stickersAdded => 'WhatsApp-இல் சேர்க்கப்பட்டது';
+
+  @override
+  String get stickersNoWhatsApp => 'இந்தத் தொலைபேசியில் WhatsApp இல்லை.';
+
+  @override
+  String get stickersFailed =>
+      'ஸ்டிக்கர்களைச் சேர்க்க முடியவில்லை. மீண்டும் முயலவும்.';
 }

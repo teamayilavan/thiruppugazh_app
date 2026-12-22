@@ -56,6 +56,29 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
+  final row = find.byKey(const ValueKey('stickers_tile'));
+
+  testWidgets('a Stickers row on Android, while the peacock is shown', (
+    tester,
+  ) async {
+    await _pumpTall(tester);
+    await tester.pumpAndSettle();
+    expect(row, findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  testWidgets('no Stickers row with the peacock hidden', (tester) async {
+    SharedPreferences.setMockInitialValues({'show_mascot': false});
+    await _pumpTall(tester);
+    await tester.pumpAndSettle();
+    expect(row, findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  testWidgets('no Stickers row on iOS', (tester) async {
+    await _pumpTall(tester);
+    await tester.pumpAndSettle();
+    expect(row, findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   testWidgets('the practice reminder sits under the daily one', (tester) async {
     SharedPreferences.setMockInitialValues({
       AppConstants.practiceReminderEnabledPrefsKey: true,

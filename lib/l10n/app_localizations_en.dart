@@ -1420,4 +1420,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get learnPathContinue => 'Continue your path';
+
+  @override
+  String get stickers => 'Stickers';
+
+  @override
+  String get addToWhatsApp => 'Add to WhatsApp';
+
+  @override
+  String get stickersAdded => 'Added to WhatsApp';
+
+  @override
+  String get stickersNoWhatsApp => 'WhatsApp is not installed on this phone.';
+
+  @override
+  String get stickersFailed =>
+      'The stickers could not be added. Please try again.';
 }
