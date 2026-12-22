@@ -37,6 +37,14 @@ String learningDay(DateTime local) => dateKey(
   ),
 );
 
+/// How long after [local] the next learning day begins.
+Duration untilNextLearningDay(DateTime local) => DateTime(
+  local.year,
+  local.month,
+  local.hour < learningDayStartHour ? local.day : local.day + 1,
+  learningDayStartHour,
+).difference(local);
+
 /// Adds calendar days, so a clock change never shifts the date.
 String addDays(String key, int days) {
   final date = parseDateKey(key);

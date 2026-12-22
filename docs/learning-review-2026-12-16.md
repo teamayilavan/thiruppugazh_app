@@ -53,8 +53,8 @@ The load stays manageable and late reviews do little harm.
 | 5 | Low–medium | **The day started at midnight:** a verse learned at 23:55 could be promoted at 00:05. | Fixed |
 | 6 | Low | **"Quiz this level" with one begun song asked 1 question,** and asked about verses not yet learned. (`quiz_questions.dart`) | Fixed |
 | 7 | Low | The path differs from its proposal: no "current songs come first / Begin anyway" gate; "Next: Level n" shows whenever following is on; no end-of-session "Level n complete". | Fixed later the same day |
-| 8 | Low | The backup import count includes verses that were not taken (`backup_service.dart`, `_importLearning`). | Open |
-| 9 | Low, not confirmed | A Learn card left open across the day change shows yesterday's plan until resume. A corrected verse keeps its box before it has been checked again. | Open |
+| 8 | Low | The backup import count includes verses that were not taken (`backup_service.dart`, `_importLearning`). | Fixed 22 December |
+| 9 | Low, not confirmed | A Learn card left open across the day change shows yesterday's plan until resume. A corrected verse keeps its box before it has been checked again. | Learn card fixed 22 December; the corrected verse is open |
 
 **Checked and sound:** date arithmetic across daylight saving; double taps; app killed mid-session
 (each rating saves at once); progress moving when verses shift; Remove asks first; narrowing the

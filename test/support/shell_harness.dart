@@ -50,6 +50,7 @@ Future<void> pumpShell(
   PrayerService? prayers,
   LearningPathService? learningPath,
   bool showDiscoverCard = false,
+  DateTime Function()? clock,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -112,6 +113,7 @@ Future<void> pumpShell(
           create: (_) => LearningProvider(
             store: learningStore ?? FakeLearningStore(),
             songs: songRepo,
+            clock: clock,
           ),
         ),
         ChangeNotifierProxyProvider<LearningProvider, PracticeReminderProvider>(

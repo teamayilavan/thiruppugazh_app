@@ -656,12 +656,13 @@ class BackupService {
       );
     }
     for (final progress in incoming) {
-      await _dbHelper.importVerseProgressIfNewer(
+      final taken = await _dbHelper.importVerseProgressIfNewer(
         progress,
         executor: executor,
         matchByText: texts[(progress.songId, progress.verseHash)] == 1,
       );
-      verses++;
+      // One already as recent here is neither taken nor skipped.
+      if (taken) verses++;
     }
     return (
       songs: songs,

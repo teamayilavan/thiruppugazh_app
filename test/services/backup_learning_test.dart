@@ -54,8 +54,10 @@ void main() {
     expect(await rows(), before);
     expect((result.learningSongsImported, result.versesImported), (1, 1));
 
-    await service.applyImport(backup);
+    final again = await service.applyImport(backup);
     expect(await rows(), before);
+    // The verse is already as recent here, so none was taken, nor lost.
+    expect((again.versesImported, again.versesSkipped), (0, 0));
   });
 
   test('a 1.9 backup leaves local learning alone', () async {

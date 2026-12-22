@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -42,10 +44,14 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
   /// cannot be read; the card then has no summary.
   List<PathLevel>? _pathLevels;
 
+  /// Fires when the next learning day begins, so a page left open moves on.
+  Timer? _dayTurn;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _awaitNextDay();
     // Optional: a page without the service simply has no summary.
     context
         .read<LearningPathService?>()
@@ -59,6 +65,7 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _dayTurn?.cancel();
     super.dispose();
   }
 
@@ -67,7 +74,18 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       context.read<LearningProvider>().reload();
+      // A timer does not count the time the phone slept.
+      _awaitNextDay();
     }
+  }
+
+  void _awaitNextDay() {
+    _dayTurn?.cancel();
+    final wait = untilNextLearningDay(context.read<LearningProvider>().now);
+    _dayTurn = Timer(wait + const Duration(seconds: 1), () {
+      context.read<LearningProvider>().reload();
+      _awaitNextDay();
+    });
   }
 
   /// One card that opens a part of learning.
