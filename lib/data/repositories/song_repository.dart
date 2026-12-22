@@ -172,10 +172,7 @@ class SongRepository extends ChangeNotifier {
 
     final deeper = await dbHelper.searchSongsWithFilter(filter);
     final seen = {for (final song in top) song.id};
-    return [
-      ...top,
-      ...deeper.where((song) => !seen.contains(song.id)),
-    ];
+    return [...top, ...deeper.where((song) => !seen.contains(song.id))];
   }
 
   // --- Category Management ---
@@ -225,7 +222,8 @@ class SongRepository extends ChangeNotifier {
   }
 
   /// Fetches all temples (rows from the `temples` table).
-  Future<List<Map<String, dynamic>>> getAllTemples() => dbHelper.getAllTemples();
+  Future<List<Map<String, dynamic>>> getAllTemples() =>
+      dbHelper.getAllTemples();
 
   /// Fetches all songs sung at a temple (by its Tamil name).
   Future<List<Song>> getSongsByTemple(String templeName) async {
@@ -247,6 +245,14 @@ class SongRepository extends ChangeNotifier {
   /// Toggles a song's favorite status.
   Future<void> toggleFavorite(int songId, bool isFavorite) async {
     await dbHelper.toggleFavorite(songId, isFavorite);
+    notifyListeners();
+  }
+
+  Future<Set<String>> getPrayerFavoriteKeys() =>
+      dbHelper.getPrayerFavoriteKeys();
+
+  Future<void> setPrayerFavorite(String key, bool favorite) async {
+    await dbHelper.setPrayerFavorite(key, favorite);
     notifyListeners();
   }
 

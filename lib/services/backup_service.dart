@@ -195,6 +195,7 @@ class BackupService {
     final verseProgress = await _dbHelper.getVerseProgress();
     final learnedMarks = await _dbHelper.getLearnedMarks();
     final recitations = await _dbHelper.getSongRecitations();
+    final prayerFavorites = await _dbHelper.getPrayerFavorites();
 
     final customCategories = categories.where((c) => c.id != 1).toList();
 
@@ -217,6 +218,7 @@ class BackupService {
       'verse_progress': verseProgress.map((p) => p.toMap()).toList(),
       'learned_marks': learnedMarks.map((m) => m.toMap()).toList(),
       'song_recitations': recitations.map((r) => r.toMap()).toList(),
+      'prayer_favorites': prayerFavorites,
     };
   }
 
@@ -593,6 +595,7 @@ class BackupService {
       final learning = await _importLearning(map, validSongIds, txn);
       await _importLearnedMarks(map, validSongIds, txn);
       await _importRecitations(map, txn);
+      await _importPrayerFavorites(map, txn);
 
       return ImportResult(
         learningSongsImported: learning.songs,
@@ -700,6 +703,25 @@ class BackupService {
     }
   }
 
+  /// Adds the backup's `prayer_favorites`; bad rows are skipped.
+  Future<void> _importPrayerFavorites(
+    Map<String, dynamic> map,
+    DatabaseExecutor executor,
+  ) async {
+    for (final row in (map['prayer_favorites'] as List?) ?? const []) {
+      if (row is! Map) continue;
+      final key = row['prayer_key'];
+      final createdAt = row['created_at'];
+      if (key is! String || key.isEmpty) continue;
+      await _dbHelper.setPrayerFavorite(
+        key,
+        true,
+        createdAt: createdAt is String ? createdAt : null,
+        executor: executor,
+      );
+    }
+  }
+
   /// Merges the backup's `links` into the database. Malformed rows, rows for
   /// songs this install doesn't have, and rows whose URL isn't http(s) are
   /// skipped (and counted) rather than aborting the import -- the URL is
@@ -758,6 +780,7 @@ void validateBackupMap(Map<String, dynamic> map) {
     'verse_progress',
     'learned_marks',
     'song_recitations',
+    'prayer_favorites',
   ]) {
     final list = map[key];
     if (list == null) continue;

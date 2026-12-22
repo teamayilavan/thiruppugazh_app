@@ -106,6 +106,7 @@ class DatabaseSchema {
     // 6b. Create Links table
     await createLinksTable(db);
     await createLearningTables(db);
+    await createPrayerFavoritesTable(db);
 
     // 7. Populate Temples Table
     // We only want to populate if it's empty to avoid re-calculating on every open/upgrade unnecessarily,
@@ -254,14 +255,26 @@ class DatabaseSchema {
     ''');
   }
 
-  /// v10: adds `song_recitations`. Purely additive, idempotent and non-fatal.
+  /// The prayers the user marked as favorites, by the bundled prayer's key.
+  static Future<void> createPrayerFavoritesTable(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS prayer_favorites(
+        prayer_key TEXT PRIMARY KEY,
+        created_at TEXT NOT NULL
+      )
+    ''');
+  }
+
+  /// v10: adds `song_recitations` and `prayer_favorites`. Purely additive,
+  /// idempotent and non-fatal.
   static Future<void> migrateToV10(Database db) async {
     AppLogger.info('Running v10 migration: adding song_recitations');
     try {
       await createRecitationsTable(db);
+      await createPrayerFavoritesTable(db);
     } catch (e, st) {
       AppLogger.error(
-        'v10 migration: failed to create song_recitations',
+        'v10 migration: failed to create its tables',
         error: e,
         stackTrace: st,
       );

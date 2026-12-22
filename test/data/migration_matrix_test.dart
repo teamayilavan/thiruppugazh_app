@@ -31,6 +31,7 @@ const _userTables = [
   'notes',
   'highlights',
   'links',
+  'prayer_favorites',
 ];
 
 Future<List<int>?> _assetAt(String commit) async {
@@ -190,6 +191,7 @@ void main() {
             'verse_progress',
             'learned_marks',
             'song_recitations',
+            'prayer_favorites',
           ]),
         );
         expect(await DatabaseHelper().getSongsCount(), greaterThan(1300));

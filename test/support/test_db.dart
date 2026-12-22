@@ -24,6 +24,7 @@ Future<Database> openTestDatabase({
   await DatabaseSchema.initializeSchema(seed);
   await seed.execute('DROP TABLE verse_progress');
   await seed.execute('DROP TABLE learning_songs');
+  await seed.execute('DROP TABLE IF EXISTS prayer_favorites');
   for (final id in songIds) {
     await seed.insert('songs', {'id': id, 'title': 'song $id'});
   }

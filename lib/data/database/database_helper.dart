@@ -199,6 +199,17 @@ class DatabaseHelper {
             stackTrace: st,
           );
         }
+        // Added to the unreleased v10, so a database already at v10 gets it
+        // here.
+        try {
+          await DatabaseSchema.createPrayerFavoritesTable(db);
+        } catch (e, st) {
+          AppLogger.error(
+            'Could not ensure the prayer favorites table on open',
+            error: e,
+            stackTrace: st,
+          );
+        }
       },
     );
 
@@ -419,6 +430,10 @@ class DatabaseHelper {
       keep: knownSong,
       onConflict: ConflictAlgorithm.ignore,
     );
+    await copyRows('prayer_favorites', [
+      'prayer_key',
+      'created_at',
+    ], onConflict: ConflictAlgorithm.ignore);
     await rescue('favorites', 'songs', () async {
       final rows = await old.query(
         'songs',
@@ -693,6 +708,41 @@ class DatabaseHelper {
   Future<void> deleteNote(int songId) async {
     final db = await database;
     await db.delete('notes', where: 'song_id = ?', whereArgs: [songId]);
+    DatabaseHelper.onMutation?.call();
+  }
+
+  // --- Prayer Favorites ---
+
+  /// Rows as stored (and as a backup carries them), oldest first.
+  Future<List<Map<String, Object?>>> getPrayerFavorites() async {
+    final db = await database;
+    return db.query('prayer_favorites', orderBy: 'created_at, prayer_key');
+  }
+
+  Future<Set<String>> getPrayerFavoriteKeys() async => {
+    for (final row in await getPrayerFavorites()) row['prayer_key'] as String,
+  };
+
+  /// Marks or unmarks a prayer. Marking one already marked changes nothing.
+  Future<void> setPrayerFavorite(
+    String key,
+    bool favorite, {
+    String? createdAt,
+    DatabaseExecutor? executor,
+  }) async {
+    final DatabaseExecutor db = executor ?? await database;
+    if (favorite) {
+      await db.insert('prayer_favorites', {
+        'prayer_key': key,
+        'created_at': createdAt ?? DateTime.now().toIso8601String(),
+      }, conflictAlgorithm: ConflictAlgorithm.ignore);
+    } else {
+      await db.delete(
+        'prayer_favorites',
+        where: 'prayer_key = ?',
+        whereArgs: [key],
+      );
+    }
     DatabaseHelper.onMutation?.call();
   }
 
