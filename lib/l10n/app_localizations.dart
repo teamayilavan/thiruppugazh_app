@@ -2385,6 +2385,18 @@ abstract class AppLocalizations {
   /// **'Practise'**
   String get learnPractise;
 
+  /// No description provided for @learnRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get learnRead;
+
+  /// No description provided for @sharePrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Share prayer'**
+  String get sharePrayer;
+
   /// No description provided for @learnPractiseNow.
   ///
   /// In en, this message translates to:

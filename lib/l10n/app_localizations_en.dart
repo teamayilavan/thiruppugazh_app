@@ -1320,6 +1320,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get learnPractise => 'Practise';
 
   @override
+  String get learnRead => 'Read';
+
+  @override
+  String get sharePrayer => 'Share prayer';
+
+  @override
   String get learnPractiseNow => 'Practise now';
 
   @override

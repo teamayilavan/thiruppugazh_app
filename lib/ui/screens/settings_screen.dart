@@ -250,9 +250,7 @@ class SettingsScreen extends StatelessWidget {
             // The open tail, rare on purpose: only here, above the privacy
             // line. Nothing (and no extra gap) when he is hidden.
             if (mascot.enabled) ...[
-              const Center(
-                child: MascotFace(Mascot.fan, height: 230, fadeBottom: false),
-              ),
+              const Center(child: MascotFace(Mascot.fan, height: 230)),
               const SizedBox(height: 20),
             ],
             // Centred, like the version line under it.

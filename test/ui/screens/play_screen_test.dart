@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:thiruppugazh/l10n/app_localizations.dart';
 import 'package:thiruppugazh/theme/app_theme.dart';
 import 'package:thiruppugazh/ui/screens/play_screen.dart';
+import 'package:thiruppugazh/ui/widgets/mascot_face.dart';
 import 'package:thiruppugazh/utils/quiz_questions.dart';
 
 const _next = NextLineQuestion(
@@ -162,6 +163,18 @@ void main() {
     await tester.tap(find.text(_l10n.playAgain));
     await tester.pump();
     expect(find.text(_l10n.learnCardOf(1, 2)), findsOneWidget);
+  });
+
+  testWidgets('all right: he celebrates', (tester) async {
+    await _pump(tester, [_next]);
+    await tester.tap(find.text('இரண்டாம் வரி'));
+    await tester.pump();
+    await tester.tap(find.text(_l10n.playNext));
+    await tester.pump();
+    expect(
+      tester.widget<MascotFace>(find.byType(MascotFace)).face,
+      Mascot.winning,
+    );
   });
 
   testWidgets('a quick round offers each missed song its own round', (

@@ -241,15 +241,25 @@ class _NextStepCardState extends State<_NextStepCard> {
               // Under the text, so Tamil can wrap.
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                child: Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: FilledButton(
-                    key: const ValueKey('learn_path_practise'),
-                    onPressed: song == null
-                        ? null
-                        : () => _openSong(context, song),
-                    child: Text(l10n.learnPractise),
-                  ),
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 8,
+                  children: [
+                    OutlinedButton(
+                      key: const ValueKey('learn_path_read'),
+                      onPressed: song == null
+                          ? null
+                          : () => openSong(context, song),
+                      child: Text(l10n.learnRead),
+                    ),
+                    FilledButton(
+                      key: const ValueKey('learn_path_practise'),
+                      onPressed: song == null
+                          ? null
+                          : () => _learnSong(context, song),
+                      child: Text(l10n.learnPractise),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -261,7 +271,7 @@ class _NextStepCardState extends State<_NextStepCard> {
 }
 
 /// A song of the path: how to practise it, or which verses to learn first.
-Future<void> _openSong(BuildContext context, Song song) async {
+Future<void> _learnSong(BuildContext context, Song song) async {
   if (context.read<LearningProvider>().entryFor(song.id) == null) {
     await showLearningSheet(context, song);
   } else {
@@ -269,8 +279,8 @@ Future<void> _openSong(BuildContext context, Song song) async {
   }
 }
 
-/// The songs of one level. A tap practises a song, or asks which verses to
-/// learn if it is new.
+/// The songs of one level. A tap opens a song to read; its button practises
+/// it, or asks which verses to learn if it is new.
 class LearningLevelScreen extends StatefulWidget {
   const LearningLevelScreen({
     super.key,
@@ -377,7 +387,6 @@ class _LearningLevelScreenState extends State<LearningLevelScreen> {
                             const MascotFace(
                               Mascot.fan,
                               height: 200,
-                              fadeBottom: false,
                               padding: EdgeInsets.only(bottom: 8),
                               fallback: SizedBox.shrink(),
                             ),
@@ -441,23 +450,16 @@ class _LearningLevelScreenState extends State<LearningLevelScreen> {
                                   ? (song.englishVenue ?? song.place)
                                   : song.place,
                             ),
-                            trailing: switch (songStatus(
-                              learning.entryFor(song.id),
-                              learned: learning.learnedSongIds.contains(
-                                song.id,
+                            trailing: _SongTrailing(
+                              song: song,
+                              status: songStatus(
+                                learning.entryFor(song.id),
+                                learned: learning.learnedSongIds.contains(
+                                  song.id,
+                                ),
                               ),
-                            )) {
-                              PathSongStatus.notBegun => null,
-                              PathSongStatus.learning => Icon(
-                                Icons.check_circle_outline,
-                                semanticLabel: l10n.learnLevelAdded,
-                              ),
-                              PathSongStatus.byHeart => Icon(
-                                Icons.check_circle,
-                                semanticLabel: l10n.learnLevelByHeart,
-                              ),
-                            },
-                            onTap: () => _openSong(context, song),
+                            ),
+                            onTap: () => openSong(context, song),
                           ),
                       ],
                     ),
@@ -468,6 +470,36 @@ class _LearningLevelScreenState extends State<LearningLevelScreen> {
           );
         },
       ),
+    );
+  }
+}
+
+/// How far a level song has come, and the button that practises it (or, for a
+/// song not on the list, asks which verses to learn).
+class _SongTrailing extends StatelessWidget {
+  const _SongTrailing({required this.song, required this.status});
+
+  final Song song;
+  final PathSongStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final added = context.watch<LearningProvider>().entryFor(song.id) != null;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (status == PathSongStatus.learning)
+          Icon(Icons.check_circle_outline, semanticLabel: l10n.learnLevelAdded),
+        if (status == PathSongStatus.byHeart)
+          Icon(Icons.check_circle, semanticLabel: l10n.learnLevelByHeart),
+        IconButton(
+          key: ValueKey('learn_level_practise_${song.id}'),
+          tooltip: added ? l10n.learnPractise : l10n.prayerLearn,
+          icon: Icon(added ? Icons.play_circle_outline : Icons.school_outlined),
+          onPressed: () => _learnSong(context, song),
+        ),
+      ],
     );
   }
 }

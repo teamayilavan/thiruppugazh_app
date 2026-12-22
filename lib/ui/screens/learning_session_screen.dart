@@ -865,8 +865,7 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
                     button(
                       'practise_recite',
                       l10n.learnPractiseWhole,
-                      () =>
-                          setState(() => _startRound(PracticeMode.wholeSong)),
+                      () => setState(() => _startRound(PracticeMode.wholeSong)),
                     ),
                   FilledButton(
                     key: const ValueKey('learn_done'),
@@ -909,7 +908,6 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
               MascotFace(
                 face,
                 height: face == Mascot.fan ? 200 : 128,
-                fadeBottom: face != Mascot.fan,
                 fallback: Icon(
                   Icons.check_circle_outline,
                   size: 56,

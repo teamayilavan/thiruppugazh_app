@@ -437,7 +437,7 @@ class _PlayScreenState extends State<PlayScreen> {
             Center(
               child: MascotFace(
                 _missed.isEmpty
-                    ? Mascot.starry
+                    ? Mascot.winning
                     : _right * 2 >= _questions.length
                     ? Mascot.laugh
                     : Mascot.wink,

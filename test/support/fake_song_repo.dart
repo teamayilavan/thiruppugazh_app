@@ -38,6 +38,17 @@ final List<Song> testSongs = [
 
 /// Serves the shell's tabs from memory, so the tests don't need a database.
 class FakeSongRepo extends SongRepository {
+  final Set<String> prayerFavorites = {};
+
+  @override
+  Future<Set<String>> getPrayerFavoriteKeys() async => {...prayerFavorites};
+
+  @override
+  Future<void> setPrayerFavorite(String key, bool favorite) async {
+    favorite ? prayerFavorites.add(key) : prayerFavorites.remove(key);
+    notifyListeners();
+  }
+
   @override
   Future<List<Song>> getSongsPaginated({
     int page = 0,

@@ -16,11 +16,22 @@ enum Mascot {
   /// Folded wings, a greeting or thanks. The sheet draws the wingtips as hands.
   namaskaram('namaskaram'),
 
-  /// The open tail: his signature, used rarely and shown in full.
-  fan('fan');
+  // These hold or show something near the bottom edge, so it is not faded.
+  searching('searching', fadesOut: false),
+  reading('reading', fadesOut: false),
+  waiting('waiting', fadesOut: false),
+  writing('writing', fadesOut: false),
+  listening('listening', fadesOut: false),
+  winning('winning', fadesOut: false),
 
-  const Mascot(this.file);
+  /// The open tail: his signature, used rarely and shown in full.
+  fan('fan', fadesOut: false);
+
+  const Mascot(this.file, {this.fadesOut = true});
   final String file;
+
+  /// Whether the picture is cut off at the chest, so its bottom should fade.
+  final bool fadesOut;
 
   String get asset => 'assets/mascot/$file.webp';
 }
@@ -28,15 +39,13 @@ enum Mascot {
 /// The peacock, or [fallback] when the user has hidden him.
 ///
 /// Decorative: the screen's own words carry the meaning, so screen readers
-/// skip him. The picture's bottom edge fades out, because the artwork is cut
-/// off at the chest.
+/// skip him. A picture cut off at the chest has its bottom edge faded out.
 class MascotFace extends StatelessWidget {
   const MascotFace(
     this.face, {
     super.key,
     this.height = 120,
     this.fallback,
-    this.fadeBottom = true,
     this.padding,
   });
 
@@ -45,9 +54,6 @@ class MascotFace extends StatelessWidget {
 
   /// Shown instead when he is hidden (or his picture cannot load).
   final Widget? fallback;
-
-  /// Fade the bottom edge. Off for the full-body fan picture.
-  final bool fadeBottom;
 
   /// Space around him, added only while he is shown (so a hidden peacock
   /// leaves no gap).
@@ -68,7 +74,7 @@ class MascotFace extends StatelessWidget {
       errorBuilder: (context, error, stack) => other,
     );
     final shown = ExcludeSemantics(
-      child: fadeBottom
+      child: face.fadesOut
           ? ShaderMask(
               blendMode: BlendMode.dstIn,
               shaderCallback: (rect) => const LinearGradient(

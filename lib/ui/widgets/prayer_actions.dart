@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../../constants/app_constants.dart';
 
 import '../../data/models/prayer_model.dart';
 import '../../data/models/song_model.dart';
@@ -22,6 +25,63 @@ String prayerPlace(AppLocalizations l10n, Prayer prayer) => [
   if (prayer.place.isNotEmpty) prayer.place,
   l10n.prayerSongNumber(prayer.songId),
 ].join(' · ');
+
+/// A prayer as plain text to send: its lines and meaning, where it comes
+/// from, and where to find the song and the app.
+String prayerShareText(AppLocalizations l10n, Prayer prayer) => [
+  prayer.lines.join('\n'),
+  if (prayer.meaning.trim().isNotEmpty) prayer.meaning.trim(),
+  prayerSource(l10n, prayer),
+  '${l10n.tapToOpenInApp}\n'
+      'https://${AppConstants.deepLinkDomain}/song/${prayer.songId}',
+  '${l10n.getTheAppHere}\n${AppConstants.playStoreUrl}',
+].join('\n\n');
+
+/// Keeping a prayer as a favorite, and sending it to someone.
+class PrayerMarks extends StatelessWidget {
+  const PrayerMarks({
+    super.key,
+    required this.prayer,
+    required this.isFavorite,
+    required this.onFavorite,
+  });
+
+  final Prayer prayer;
+  final bool isFavorite;
+  final VoidCallback onFavorite;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        IconButton(
+          key: const ValueKey('prayer_favorite'),
+          tooltip: isFavorite ? l10n.removeFromFavorites : l10n.addToFavorites,
+          icon: Icon(
+            isFavorite ? Icons.favorite : Icons.favorite_border,
+            color: isFavorite ? scheme.primary : null,
+          ),
+          onPressed: onFavorite,
+        ),
+        const SizedBox(width: 24),
+        IconButton(
+          key: const ValueKey('prayer_share'),
+          tooltip: l10n.sharePrayer,
+          icon: const Icon(Icons.share_outlined),
+          onPressed: () => SharePlus.instance.share(
+            ShareParams(
+              title: prayerSource(l10n, prayer),
+              text: prayerShareText(l10n, prayer),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
 
 /// The two things to do with a prayer: open its song, or learn its verses.
 class PrayerActions extends StatelessWidget {

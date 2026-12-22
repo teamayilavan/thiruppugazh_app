@@ -58,7 +58,8 @@ class _SongListScreenState extends State<SongListScreen> {
           child: FutureBuilder<List<Song>>(
             future: _songsFuture,
             builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
+              if (snapshot.connectionState == ConnectionState.waiting &&
+                  !snapshot.hasData) {
                 return const Center(child: CircularProgressIndicator());
               } else if (snapshot.hasError) {
                 return ErrorDisplayWidget(
@@ -82,10 +83,12 @@ class _SongListScreenState extends State<SongListScreen> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const MascotFace(
-                              Mascot.wink,
+                            MascotFace(
+                              widget.category.id == 1
+                                  ? Mascot.waiting
+                                  : Mascot.reading,
                               height: 190,
-                              padding: EdgeInsets.only(bottom: 12),
+                              padding: const EdgeInsets.only(bottom: 12),
                             ),
                             Text(
                               AppLocalizations.of(

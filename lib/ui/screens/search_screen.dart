@@ -114,6 +114,7 @@ class _SearchScreenState extends State<SearchScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       children: [
+        const MascotFace(Mascot.searching, height: 120),
         Row(
           children: [
             Expanded(child: SectionLabel(l10n.recentSearches)),
@@ -250,24 +251,27 @@ class _SearchScreenState extends State<SearchScreen> {
                     ? _recentSearches(l10n)
                     : _results.isEmpty
                     ? Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            MascotFace(
-                              // Curious before typing; sorry when nothing matched.
-                              _searchController.text.trim().isEmpty
-                                  ? Mascot.sparkle
-                                  : Mascot.worried,
-                              height: 170,
-                              padding: const EdgeInsets.only(bottom: 12),
-                            ),
-                            Text(
-                              _searchController.text.trim().isEmpty
-                                  ? l10n.startTypingToSearch
-                                  : l10n.noResultsFound,
-                              style: Theme.of(context).textTheme.bodyLarge,
-                            ),
-                          ],
+                        // Scrolls when the keyboard leaves too little room.
+                        child: SingleChildScrollView(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              MascotFace(
+                                // Searching before typing; sorry when nothing matched.
+                                _searchController.text.trim().isEmpty
+                                    ? Mascot.searching
+                                    : Mascot.worried,
+                                height: 170,
+                                padding: const EdgeInsets.only(bottom: 12),
+                              ),
+                              Text(
+                                _searchController.text.trim().isEmpty
+                                    ? l10n.startTypingToSearch
+                                    : l10n.noResultsFound,
+                                style: Theme.of(context).textTheme.bodyLarge,
+                              ),
+                            ],
+                          ),
                         ),
                       )
                     : Scrollbar(

@@ -1,7 +1,9 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:thiruppugazh/constants/app_constants.dart';
 import 'package:thiruppugazh/data/models/prayer_model.dart';
 import 'package:thiruppugazh/l10n/app_localizations.dart';
 import 'package:thiruppugazh/services/daily_song_service.dart';
@@ -11,6 +13,7 @@ import 'package:thiruppugazh/ui/screens/song_detail_screen.dart';
 
 import '../../support/fake_learning_store.dart';
 import '../../support/fake_prayers.dart';
+import '../../support/fake_song_repo.dart';
 import '../../support/shell_harness.dart';
 
 /// 0 or 1: which of the two test prayers is today's.
@@ -270,6 +273,73 @@ void main() {
     await settleShell(tester);
     expect(find.byType(PrayerListScreen), findsNothing);
     expect(_page(_today + 1), findsOneWidget);
+  });
+
+  testWidgets('the heart keeps a prayer as a favorite, and takes it back', (
+    tester,
+  ) async {
+    final repo = FakeSongRepo();
+    await pumpShell(tester, phonePortrait, repo: repo);
+    await _tap(tester, find.byKey(const ValueKey('home_todays_prayer')));
+    final heart = find.byKey(const ValueKey('prayer_favorite'));
+
+    await _tap(tester, heart);
+    expect(repo.prayerFavorites, {'${_today + 1}'});
+    expect(
+      find.descendant(of: heart, matching: find.byIcon(Icons.favorite)),
+      findsOneWidget,
+    );
+
+    await _tap(tester, heart);
+    expect(repo.prayerFavorites, isEmpty);
+    expect(
+      find.descendant(of: heart, matching: find.byIcon(Icons.favorite_border)),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the list shows favorite prayers first', (tester) async {
+    final repo = FakeSongRepo()..prayerFavorites.add('2');
+    await pumpShell(tester, phonePortrait, repo: repo);
+    await _openAll(tester);
+    await _tap(tester, find.byKey(const ValueKey('prayers_list')));
+
+    final one = find.byKey(const ValueKey('prayer_row_1'));
+    final two = find.byKey(const ValueKey('prayer_row_2'));
+    expect(tester.getTopLeft(two).dy, lessThan(tester.getTopLeft(one).dy));
+    expect(
+      find.descendant(of: two, matching: find.byIcon(Icons.favorite)),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.favorite), findsOneWidget);
+  });
+
+  testWidgets('a prayer is shared with its source and the app links', (
+    tester,
+  ) async {
+    const channel = MethodChannel('dev.fluttercommunity.plus/share');
+    String? shared;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+      call,
+    ) async {
+      shared = (call.arguments as Map)['text'] as String?;
+      return 'ok';
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      ),
+    );
+    await _openFromHome(tester);
+    await _tap(tester, find.byKey(const ValueKey('prayer_share')));
+
+    final song = _today + 1;
+    expect(shared, contains('grant me $_todaysWord'));
+    expect(shared, contains('meaning of $_todaysWord'));
+    expect(shared, contains('Prayer title $song · Place $song · Song $song'));
+    expect(shared, contains('/song/$song'));
+    expect(shared, contains(AppConstants.playStoreUrl));
   });
 
   testWidgets('a prayer opens its song', (tester) async {

@@ -29,7 +29,10 @@ class CategoriesScreen extends StatelessWidget {
           builder: (context, snapshot) {
             Widget body;
             var showNewButton = false;
-            if (snapshot.connectionState == ConnectionState.waiting) {
+            // Only the first load shows a spinner: a reload keeps the list on
+            // screen until the new one arrives, so the page does not flash.
+            if (snapshot.connectionState == ConnectionState.waiting &&
+                !snapshot.hasData) {
               body = const Center(child: CircularProgressIndicator());
             } else if (snapshot.hasError) {
               body = ErrorDisplayWidget(
@@ -493,7 +496,7 @@ class _NoCategoriesYet extends StatelessWidget {
           child: Column(
             children: [
               MascotFace(
-                Mascot.singing,
+                Mascot.reading,
                 height: 170,
                 fallback: Icon(
                   Icons.create_new_folder_outlined,

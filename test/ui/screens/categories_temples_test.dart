@@ -57,6 +57,18 @@ final _favorites = Category(id: 1, name: 'Favorites', songCount: 6);
 
 void main() {
   group('Categories', () {
+    testWidgets('a reload keeps the list on screen, with no spinner', (
+      tester,
+    ) async {
+      final repo = _Repo(categories: [_favorites]);
+      await _pump(tester, const CategoriesScreen(), repo);
+      repo.refresh();
+      // The very next frame, before the new list has arrived.
+      await tester.pump(Duration.zero);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.text('Favorites'), findsOneWidget);
+    });
+
     testWidgets('with none of your own: Favorites, then a create message', (
       tester,
     ) async {

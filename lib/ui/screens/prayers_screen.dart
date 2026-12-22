@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/models/prayer_model.dart';
+import '../../data/repositories/song_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/prayer_service.dart';
 import '../../theme/app_theme.dart';
@@ -29,15 +30,20 @@ class _PrayersScreenState extends State<PrayersScreen> {
   List<Prayer> _order = const [];
   int _current = 0;
   bool _failed = false;
+  late final SongRepository _repo;
+  Set<String> _favorites = const {};
 
   @override
   void initState() {
     super.initState();
+    _repo = context.read<SongRepository>()..addListener(_loadFavorites);
     _load();
+    _loadFavorites();
   }
 
   @override
   void dispose() {
+    _repo.removeListener(_loadFavorites);
     _pages.dispose();
     super.dispose();
   }
@@ -63,6 +69,35 @@ class _PrayersScreenState extends State<PrayersScreen> {
     }
   }
 
+  Future<void> _loadFavorites() async {
+    try {
+      final keys = await _repo.getPrayerFavoriteKeys();
+      if (mounted) setState(() => _favorites = keys);
+    } catch (e, st) {
+      // The prayers are readable without their hearts.
+      AppLogger.error(
+        'Loading favorite prayers failed',
+        error: e,
+        stackTrace: st,
+      );
+    }
+  }
+
+  Future<void> _toggleFavorite(Prayer prayer) async {
+    try {
+      await _repo.setPrayerFavorite(
+        prayer.key,
+        !_favorites.contains(prayer.key),
+      );
+    } catch (e, st) {
+      AppLogger.error(
+        'Saving a favorite prayer failed',
+        error: e,
+        stackTrace: st,
+      );
+    }
+  }
+
   /// Moves the feed one prayer on (1) or back (-1).
   void _step(int direction) {
     if (!_pages.hasClients) return;
@@ -75,7 +110,10 @@ class _PrayersScreenState extends State<PrayersScreen> {
   /// The prayers in song order; the one chosen comes up in the feed.
   Future<void> _openList(List<Prayer> prayers) async {
     final chosen = await Navigator.of(context).push<Prayer>(
-      MaterialPageRoute(builder: (_) => PrayerListScreen(prayers: prayers)),
+      MaterialPageRoute(
+        builder: (_) =>
+            PrayerListScreen(prayers: prayers, favorites: _favorites),
+      ),
     );
     if (chosen == null || !mounted || !_pages.hasClients) return;
     final index = _order.indexWhere((p) => p.key == chosen.key);
@@ -130,7 +168,19 @@ class _PrayersScreenState extends State<PrayersScreen> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                     child: ContentWidth(
-                      child: PrayerActions(prayer: _order[_current]),
+                      child: Column(
+                        children: [
+                          PrayerMarks(
+                            prayer: _order[_current],
+                            isFavorite: _favorites.contains(
+                              _order[_current].key,
+                            ),
+                            onFavorite: () => _toggleFavorite(_order[_current]),
+                          ),
+                          const SizedBox(height: 4),
+                          PrayerActions(prayer: _order[_current]),
+                        ],
+                      ),
                     ),
                   ),
                 ],

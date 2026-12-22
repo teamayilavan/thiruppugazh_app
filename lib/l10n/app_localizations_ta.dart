@@ -1345,6 +1345,12 @@ class AppLocalizationsTa extends AppLocalizations {
   String get learnPractise => 'பயிற்சி செய்';
 
   @override
+  String get learnRead => 'படிக்க';
+
+  @override
+  String get sharePrayer => 'வேண்டுதலைப் பகிர்';
+
+  @override
   String get learnPractiseNow => 'இப்போதே பயிற்சி செய்';
 
   @override

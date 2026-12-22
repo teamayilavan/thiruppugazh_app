@@ -10,6 +10,7 @@ import 'package:thiruppugazh/ui/screens/learning_path_screen.dart';
 import 'package:thiruppugazh/ui/screens/learning_session_screen.dart';
 import 'package:thiruppugazh/ui/screens/main_wrapper.dart';
 import 'package:thiruppugazh/ui/screens/play_screen.dart';
+import 'package:thiruppugazh/ui/screens/song_detail_screen.dart';
 import 'package:thiruppugazh/ui/widgets/mascot_face.dart';
 
 import '../../support/fake_learning_path.dart';
@@ -85,7 +86,7 @@ void main() {
       expect(find.textContaining('by heart'), findsNothing);
 
       await tapKey(tester, 'learn_level_1');
-      await tapKey(tester, 'learn_level_song_1');
+      await tapKey(tester, 'learn_level_practise_1');
       await tapKey(tester, 'learn_save');
       await tester.pageBack();
       await settleShell(tester);
@@ -106,7 +107,7 @@ void main() {
     expect(find.textContaining('songs by heart'), findsNothing);
     await tapKey(tester, 'learn_path');
     await tapKey(tester, 'learn_level_1');
-    await tapKey(tester, 'learn_level_song_1');
+    await tapKey(tester, 'learn_level_practise_1');
     await tapKey(tester, 'learn_save');
     await tester.pageBack();
     await settleShell(tester);
@@ -155,9 +156,9 @@ void main() {
   ) async {
     await openPath(tester);
     await tapKey(tester, 'learn_level_1');
-    await tapKey(tester, 'learn_level_song_1');
+    await tapKey(tester, 'learn_level_practise_1');
     await tapKey(tester, 'learn_save');
-    await tapKey(tester, 'learn_level_song_1');
+    await tapKey(tester, 'learn_level_practise_1');
     expect(find.byKey(const ValueKey('practise_verses')), findsOneWidget);
   });
 
@@ -175,6 +176,30 @@ void main() {
         ),
       )
       .face;
+
+  testWidgets('a tap on a level song opens it to read', (tester) async {
+    await openPath(tester);
+    await tapKey(tester, 'learn_level_1');
+    await tapKey(tester, 'learn_level_song_1');
+    expect(find.byType(SongDetailScreen), findsOneWidget);
+    expect(find.byKey(const ValueKey('learn_save')), findsNothing);
+  });
+
+  testWidgets('the Continue card can read the song too', (tester) async {
+    await openPath(tester);
+    await tapKey(tester, 'learn_path_read');
+    expect(find.byType(SongDetailScreen), findsOneWidget);
+  });
+
+  testWidgets('a level fits a narrow phone in Tamil once songs are added', (
+    tester,
+  ) async {
+    await openPath(tester, language: 'ta', size: const Size(320, 640));
+    await tapKey(tester, 'learn_level_1');
+    await tapKey(tester, 'learn_level_practise_1');
+    await tapKey(tester, 'learn_save');
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('the first visit greets, until a song is begun', (tester) async {
     await openPath(tester);
@@ -236,7 +261,7 @@ void main() {
     await openPath(tester, store: store);
     await tapKey(tester, 'learn_level_1');
     expect(find.byKey(const ValueKey('learn_level_quiz')), findsNothing);
-    await tapKey(tester, 'learn_level_song_1');
+    await tapKey(tester, 'learn_level_practise_1');
     await tapKey(tester, 'learn_save');
     // Only added so far: there is nothing to ask about.
     expect(find.byKey(const ValueKey('learn_level_quiz')), findsNothing);
@@ -265,7 +290,7 @@ void main() {
     );
     expect(five.dy, lessThan(six.dy));
 
-    await tapKey(tester, 'learn_level_song_5');
+    await tapKey(tester, 'learn_level_practise_5');
     expect(find.byKey(const ValueKey('learn_save')), findsOneWidget);
     await tapKey(tester, 'learn_save');
     // Back on the level, the song shows as added.

@@ -10,15 +10,15 @@ panel is used; the other hand panels (thinking, yawn, happy tears, thumbs up, oo
 
 | Place | Face |
 |---|---|
-| Empty Highlights, Notes, Links | calm |
-| Empty Favorites or a category list | wink |
-| Categories with none of your own | singing |
-| Search: nothing typed / no results | sparkle / worried |
+| Empty Highlights / Notes / Links | calm / writing / listening |
+| Empty Favorites / an empty category | waiting / reading |
+| Categories with none of your own | reading |
+| Search: nothing typed (and above recent searches) / no results | searching / worried |
 | Songs I'm learning, empty | starry |
 | Learn, Done for today | starry; namaskaram when a song became by heart; open fan when a level was completed |
 | Learning path, first visit (nothing begun) | singing, above one line about the path |
 | A completed level's page | open fan |
-| Quiz result: all right / half or more / fewer | starry / laugh / wink |
+| Quiz result: all right / half or more / fewer | winning / laugh / wink |
 | Credits (top) | namaskaram |
 | Contact (top) | wink |
 | Settings, between the About links and the lock line | open fan, 230 px, no bottom fade |
