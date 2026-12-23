@@ -96,13 +96,13 @@ void main() {
     expect(_line('grant me $_todaysWord').hitTestable(), findsOneWidget);
   });
 
-  testWidgets("Home's prayer card shows only two words and folded hands", (
+  testWidgets("Home's prayer card shows only two words and an icon", (
     tester,
   ) async {
     await pumpShell(tester, phonePortrait);
     final card = find.byKey(const ValueKey('home_todays_prayer'));
     expect(
-      find.descendant(of: card, matching: find.text('\u{1F64F}')),
+      find.descendant(of: card, matching: find.byIcon(Icons.self_improvement)),
       findsOneWidget,
     );
     // Two words and an ellipsis, not the prayer's lines.

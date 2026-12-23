@@ -192,6 +192,30 @@ class AppLocalizationsTa extends AppLocalizations {
   String get creditsTitle => 'நன்றிகள்';
 
   @override
+  String get creditMuruga => 'திருமுருகப் பெருமான்';
+
+  @override
+  String get creditArunagirinathar => 'அருணகிரிநாதர்';
+
+  @override
+  String get creditUmaMaheswariTitle => 'செந்தில் ஆண்டவன் அடிமை';
+
+  @override
+  String get creditUmaMaheswari => 'உமா மகேஸ்வரி';
+
+  @override
+  String get creditLakshmiNarasimanTitle => 'திருப்புகழ் அடிமை';
+
+  @override
+  String get creditLakshmiNarasiman => 'லட்சுமி நரசிம்மன்';
+
+  @override
+  String get creditMagendranTitle => 'அருணகிரிச்செல்வர்';
+
+  @override
+  String get creditMagendran => 'மகேந்திரன் பாலகிஸ்டன்';
+
+  @override
   String get sriGopalaSundaram => 'ஸ்ரீ கோபால சுந்தரம்';
 
   @override
@@ -459,9 +483,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get learnSettings => 'கற்றல் அமைப்புகள்';
 
   @override
-  String get learnComingSoon => 'விரைவில்';
-
-  @override
   String get learnPath => 'கற்றல் பாதை';
 
   @override
@@ -556,12 +577,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String learnPathSummary(int byHeart, int total) {
     return '$total பாடல்களில் $byHeart மனப்பாடம்';
   }
-
-  @override
-  String get learnScriptures => 'நூல்கள்';
-
-  @override
-  String get learnScripturesBody => 'பாடல்களுடன் படிக்க வேண்டிய நூல்கள்';
 
   @override
   String get learnNewPerDay => 'நாளுக்குப் புதிய அடிகள்';

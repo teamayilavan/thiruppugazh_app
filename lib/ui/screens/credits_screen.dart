@@ -15,6 +15,14 @@ class CreditsScreen extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final ext = Theme.of(context).extension<AppColorExtension>()!;
 
+    // The Lord and the poet, by name alone.
+    final dedications = [l10n.creditMuruga, l10n.creditArunagirinathar];
+    // A devotee's title, then the name.
+    final devotees = <(String, String)>[
+      (l10n.creditUmaMaheswariTitle, l10n.creditUmaMaheswari),
+      (l10n.creditLakshmiNarasimanTitle, l10n.creditLakshmiNarasiman),
+      (l10n.creditMagendranTitle, l10n.creditMagendran),
+    ];
     final entries = <(String, String)>[
       (l10n.sriGopalaSundaram, l10n.thiruppugazhExplanatoryText),
       (l10n.thiruSendhan, l10n.kaumaramFounder),
@@ -23,6 +31,11 @@ class CreditsScreen extends StatelessWidget {
       (l10n.appDevelopment, l10n.ayilavanAni),
       (l10n.murugaDevotees, l10n.murugaDevoteesCredit),
     ];
+
+    final nameStyle = textTheme.titleMedium?.copyWith(
+      fontWeight: FontWeight.bold,
+    );
+    final line = Divider(height: 40, thickness: 1, color: ext.line);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.creditsTitle)),
@@ -38,19 +51,26 @@ class CreditsScreen extends StatelessWidget {
                 padding: EdgeInsets.only(bottom: 24),
               ),
             ),
+            for (final name in dedications) ...[
+              Text(name, style: nameStyle),
+              line,
+            ],
+            for (final (title, name) in devotees) ...[
+              Text(
+                title,
+                style: textTheme.bodyMedium?.copyWith(color: ext.textMuted),
+              ),
+              const SizedBox(height: 4),
+              Text(name, style: nameStyle),
+              line,
+            ],
             for (var i = 0; i < entries.length; i++) ...[
               // A soft line between credits.
-              if (i > 0) Divider(height: 40, thickness: 1, color: ext.line),
-              Text(
-                entries[i].$1,
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              if (i > 0) line,
+              Text(entries[i].$1, style: nameStyle),
               const SizedBox(height: 8),
               Text(entries[i].$2, style: textTheme.bodyLarge),
             ],
-
           ],
         ),
       ),

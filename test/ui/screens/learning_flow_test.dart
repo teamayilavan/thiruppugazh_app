@@ -282,14 +282,13 @@ void main() {
     expect(find.byKey(const ValueKey('learn_new_per_day')), findsNothing);
   });
 
-  testWidgets('the learning path is a card with no subtext; scriptures wait', (
+  testWidgets('the learning path is the last card, with no subtext', (
     tester,
   ) async {
     await openLearn(tester);
     final strings = l10n(tester);
     double top(String key) => tester.getTopLeft(find.byKey(ValueKey(key))).dy;
     expect(top('learn_quick_round'), lessThan(top('learn_path')));
-    expect(top('learn_path'), lessThan(top('learn_scriptures_soon')));
 
     final path = tester.widget<ListTile>(
       find.byKey(const ValueKey('learn_path')),
@@ -297,13 +296,6 @@ void main() {
     expect(path.onTap, isNotNull);
     expect(path.subtitle, isNull);
     expect(find.text(strings.learnPath), findsOneWidget);
-
-    expect(find.text(strings.learnComingSoon), findsOneWidget);
-    final scriptures = tester.widget<ListTile>(
-      find.byKey(const ValueKey('learn_scriptures_soon')),
-    );
-    expect(scriptures.onTap, isNull);
-    expect(scriptures.trailing, isNull);
   });
 
   testWidgets('with no songs the card chooses one', (tester) async {
@@ -506,10 +498,7 @@ void main() {
     await addSong(tester);
     await tapKey(tester, 'learn_my_songs');
     await tapKey(tester, 'learn_practise_1');
-    expect(
-      find.text(l10n(tester).learnPractiseWholeHint),
-      findsOneWidget,
-    );
+    expect(find.text(l10n(tester).learnPractiseWholeHint), findsOneWidget);
     expect(find.byKey(const ValueKey('practise_newVerses')), findsOneWidget);
   });
 

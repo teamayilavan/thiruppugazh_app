@@ -1,5 +1,8 @@
 # Scriptures in the app: plan
 
+**On hold, 23 December 2026:** the owner no longer wants the Scriptures card, and it and the
+"Coming soon" section are gone from the Learn tab. Ask before building any of this.
+
 Planned 15 December 2026 (Opus planning pass, then the owner's decisions). **Nothing is built
 yet.** Branch for the work: start from `feature/learn-and-play`.
 

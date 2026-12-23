@@ -190,6 +190,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creditsTitle => 'Credits';
 
   @override
+  String get creditMuruga => 'Thirumuruga Peruman';
+
+  @override
+  String get creditArunagirinathar => 'Arunagirinathar';
+
+  @override
+  String get creditUmaMaheswariTitle => 'Senthil Aandavan Adimai';
+
+  @override
+  String get creditUmaMaheswari => 'Uma Maheswari';
+
+  @override
+  String get creditLakshmiNarasimanTitle => 'Thiruppugazh Adimai';
+
+  @override
+  String get creditLakshmiNarasiman => 'Lakshmi Narasiman';
+
+  @override
+  String get creditMagendranTitle => 'Arunagirichelvar';
+
+  @override
+  String get creditMagendran => 'Magendran Balakisten';
+
+  @override
   String get sriGopalaSundaram => 'Sri Gopala Sundaram';
 
   @override
@@ -448,9 +472,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get learnSettings => 'Learning settings';
 
   @override
-  String get learnComingSoon => 'Coming soon';
-
-  @override
   String get learnPath => 'Learning path';
 
   @override
@@ -544,12 +565,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String learnPathSummary(int byHeart, int total) {
     return '$byHeart of $total songs by heart';
   }
-
-  @override
-  String get learnScriptures => 'Scriptures';
-
-  @override
-  String get learnScripturesBody => 'Texts to read alongside the songs';
 
   @override
   String get learnNewPerDay => 'New verses a day';

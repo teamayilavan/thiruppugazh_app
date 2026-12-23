@@ -107,6 +107,37 @@ void main() {
     expect(find.byIcon(Icons.favorite), findsNothing);
   });
 
+  testWidgets('Credits begins with the dedications, in order', (tester) async {
+    tester.view.physicalSize = const Size(400, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pump(tester, const CreditsScreen());
+    final tops = [
+      for (final name in [
+        'Thirumuruga Peruman',
+        'Arunagirinathar',
+        'Senthil Aandavan Adimai',
+        'Uma Maheswari',
+        'Thiruppugazh Adimai',
+        'Lakshmi Narasiman',
+        'Arunagirichelvar',
+        'Magendran Balakisten',
+        'Sri Gopala Sundaram',
+      ])
+        tester.getTopLeft(find.text(name)).dy,
+    ];
+    expect(tops, [...tops]..sort());
+    FontWeight? weight(String text) =>
+        tester.widget<Text>(find.text(text)).style?.fontWeight;
+    expect(weight('Arunagirinathar'), FontWeight.bold);
+    expect(weight('Uma Maheswari'), FontWeight.bold);
+    expect(weight('Senthil Aandavan Adimai'), isNot(FontWeight.bold));
+    // A line between the first two, and one before the devotees.
+    double line(int i) => tester.getTopLeft(find.byType(Divider).at(i)).dy;
+    expect(line(0), inExclusiveRange(tops[0], tops[1]));
+    expect(line(1), inExclusiveRange(tops[1], tops[2]));
+  });
+
   testWidgets('Credits ends with Muruga devotees worldwide, with dividers', (
     tester,
   ) async {

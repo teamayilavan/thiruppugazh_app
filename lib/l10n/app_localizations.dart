@@ -434,6 +434,54 @@ abstract class AppLocalizations {
   /// **'Credits'**
   String get creditsTitle;
 
+  /// No description provided for @creditMuruga.
+  ///
+  /// In en, this message translates to:
+  /// **'Thirumuruga Peruman'**
+  String get creditMuruga;
+
+  /// No description provided for @creditArunagirinathar.
+  ///
+  /// In en, this message translates to:
+  /// **'Arunagirinathar'**
+  String get creditArunagirinathar;
+
+  /// No description provided for @creditUmaMaheswariTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Senthil Aandavan Adimai'**
+  String get creditUmaMaheswariTitle;
+
+  /// No description provided for @creditUmaMaheswari.
+  ///
+  /// In en, this message translates to:
+  /// **'Uma Maheswari'**
+  String get creditUmaMaheswari;
+
+  /// No description provided for @creditLakshmiNarasimanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Thiruppugazh Adimai'**
+  String get creditLakshmiNarasimanTitle;
+
+  /// No description provided for @creditLakshmiNarasiman.
+  ///
+  /// In en, this message translates to:
+  /// **'Lakshmi Narasiman'**
+  String get creditLakshmiNarasiman;
+
+  /// No description provided for @creditMagendranTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Arunagirichelvar'**
+  String get creditMagendranTitle;
+
+  /// No description provided for @creditMagendran.
+  ///
+  /// In en, this message translates to:
+  /// **'Magendran Balakisten'**
+  String get creditMagendran;
+
   /// No description provided for @sriGopalaSundaram.
   ///
   /// In en, this message translates to:
@@ -867,12 +915,6 @@ abstract class AppLocalizations {
   /// **'Learning settings'**
   String get learnSettings;
 
-  /// No description provided for @learnComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Coming soon'**
-  String get learnComingSoon;
-
   /// No description provided for @learnPath.
   ///
   /// In en, this message translates to:
@@ -1010,18 +1052,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{byHeart} of {total} songs by heart'**
   String learnPathSummary(int byHeart, int total);
-
-  /// No description provided for @learnScriptures.
-  ///
-  /// In en, this message translates to:
-  /// **'Scriptures'**
-  String get learnScriptures;
-
-  /// No description provided for @learnScripturesBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Texts to read alongside the songs'**
-  String get learnScripturesBody;
 
   /// No description provided for @learnNewPerDay.
   ///

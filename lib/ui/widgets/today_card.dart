@@ -117,8 +117,12 @@ class _TodayCardState extends State<TodayCard> {
     final teaser = '${prayerOpening(prayer)}\u2026';
     return _row(
       key: const ValueKey('home_todays_prayer'),
-      // Folded hands, in the phone's emoji font; it keeps its own colours.
-      leading: const Text('\u{1F64F}', style: TextStyle(fontSize: 24)),
+      // The Prayers card on the Learn tab has the same icon.
+      leading: Icon(
+        Icons.self_improvement,
+        color: Theme.of(context).colorScheme.onSurface,
+        size: 26,
+      ),
       label: l10n.todaysPrayer,
       semantics: '${l10n.todaysPrayer}. $teaser',
       onTap: () => Navigator.of(context).push(
