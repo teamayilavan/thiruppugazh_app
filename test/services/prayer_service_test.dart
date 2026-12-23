@@ -58,6 +58,11 @@ void main() {
       expect(p.lines, isNotEmpty, reason: p.key);
       expect(p.title, isNotEmpty, reason: p.key);
       expect(p.lines.join(' '), contains(p.word), reason: p.key);
+      expect(
+        '${p.place}${p.meaning}',
+        isNot(matches(RegExp('[*\r\n\u00a0]'))),
+        reason: p.key,
+      );
       expect(p.firstVerse, inInclusiveRange(0, p.lastVerse), reason: p.key);
     }
     // The master copy and the bundled data must not drift apart.

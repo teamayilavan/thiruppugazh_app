@@ -37,7 +37,15 @@ class FakeLearningStore implements LearningStore {
   Future<List<SongRecitation>> recitations() async => recited.values.toList();
 
   @override
-  Future<void> saveRecitation(SongRecitation r) async => recited[r.songId] = r;
+  Future<void> saveRecitation(
+    SongRecitation r, {
+    List<VerseProgress> verses = const [],
+  }) async {
+    for (final verse in verses) {
+      await saveVerse(verse);
+    }
+    recited[r.songId] = r;
+  }
 
   @override
   Future<void> saveVerse(VerseProgress p) async =>

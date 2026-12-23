@@ -24,6 +24,7 @@ import '../../constants/app_constants.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/app_logger.dart';
+import '../../utils/highlight_lines.dart';
 import '../../providers/lyrics_language_provider.dart';
 import '../../providers/learning_provider.dart';
 import '../../providers/lyrics_font_size_provider.dart';
@@ -108,6 +109,13 @@ class _SongDetailScreenState extends State<SongDetailScreen> {
 
   List<String> get _displayLyricsList =>
       _useEnglish ? widget.song.englishLyricsList : widget.song.lyricsList;
+
+  /// The line on the page that [highlight] marks.
+  int _lineOf(Highlight highlight) => highlightLine(
+    highlight,
+    _displayLyricsList,
+    _useEnglish ? widget.song.lyricsList : widget.song.englishLyricsList,
+  );
 
   List<String> get _displayWords =>
       _useEnglish ? widget.song.englishWords : widget.song.words;
@@ -300,33 +308,34 @@ class _SongDetailScreenState extends State<SongDetailScreen> {
 
     // Check if all selected verses are already highlighted
     final allHighlighted = indices.every(
-      (i) => _highlights.any((h) => h.verseIndex == i),
+      (i) => _highlights.any((h) => _lineOf(h) == i),
     );
 
     if (allHighlighted) {
       // Remove highlights
-      for (final index in indices) {
-        await repo.removeHighlight(widget.song.id, index);
+      final removed = [
+        for (final h in _highlights)
+          if (indices.contains(_lineOf(h))) h,
+      ];
+      for (final h in removed) {
+        await repo.removeHighlight(h.id!);
       }
       if (mounted) {
-        setState(() {
-          _highlights.removeWhere((h) => indices.contains(h.verseIndex));
-        });
+        setState(() => _highlights.removeWhere(removed.contains));
       }
     } else {
       // Add highlights
       final newHighlights = <Highlight>[];
       for (final index in indices) {
-        if (!_highlights.any((h) => h.verseIndex == index)) {
-          final content = _displayLyricsList[index];
+        if (!_highlights.any((h) => _lineOf(h) == index)) {
           final highlight = Highlight(
             songId: widget.song.id,
             verseIndex: index,
-            textContent: content,
+            textContent: _displayLyricsList[index],
             createdAt: DateTime.now(),
           );
-          await repo.addHighlight(highlight);
-          newHighlights.add(highlight);
+          final id = await repo.addHighlight(highlight);
+          newHighlights.add(highlight.withId(id));
         }
       }
       if (mounted) {
@@ -344,12 +353,14 @@ class _SongDetailScreenState extends State<SongDetailScreen> {
     final tuneLength = _displayTuneList.length;
     final lyricsFontSize = context.watch<LyricsFontSizeProvider>().fontSize;
 
+    final highlighted = {for (final h in _highlights) _lineOf(h)};
+
     for (int i = 0; i < _displayLyricsList.length; i++) {
       final paragraph = _displayLyricsList[i];
       if (paragraph.trim().isEmpty) continue;
 
       // Determine style
-      final isHighlighted = _highlights.any((h) => h.verseIndex == i);
+      final isHighlighted = highlighted.contains(i);
       // Soft yellow in light mode, dim gold in dark mode.
       final bgColor = isHighlighted
           ? Theme.of(context).extension<AppColorExtension>()?.highlight

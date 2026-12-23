@@ -14,6 +14,7 @@ import '../widgets/adaptive_layout.dart';
 import '../widgets/add_to_learning_sheet.dart';
 import '../widgets/card_group.dart';
 import '../widgets/error_display_widget.dart';
+import '../../utils/app_logger.dart';
 import '../../utils/path_level_name.dart';
 import '../../utils/quiz_questions.dart';
 import '../widgets/mascot_face.dart';
@@ -173,12 +174,28 @@ class _NextStepCard extends StatefulWidget {
 class _NextStepCardState extends State<_NextStepCard> {
   int? _loadedId;
   Song? _song;
+  bool _failed = false;
 
   Future<void> _load(int id) async {
     _loadedId = id;
-    final found = await context.read<SongRepository>().getSongsByIds([id]);
+    Song? song;
+    var failed = false;
+    try {
+      final found = await context.read<SongRepository>().getSongsByIds([id]);
+      song = found.firstOrNull;
+    } catch (e, st) {
+      failed = true;
+      AppLogger.error(
+        "Loading the path's next song failed",
+        error: e,
+        stackTrace: st,
+      );
+    }
     if (!mounted || _loadedId != id) return;
-    setState(() => _song = found.isEmpty ? null : found.first);
+    setState(() {
+      _song = song;
+      _failed = failed;
+    });
   }
 
   @override
@@ -210,6 +227,7 @@ class _NextStepCardState extends State<_NextStepCard> {
       });
     }
     final song = _loadedId == step.songId ? _song : null;
+    final failed = _failed && _loadedId == step.songId;
     final english =
         context.watch<LyricsLanguageProvider>().lyricsLanguage ==
         LyricsLanguage.english;
@@ -228,7 +246,9 @@ class _NextStepCardState extends State<_NextStepCard> {
               ListTile(
                 key: const ValueKey('learn_path_next'),
                 title: Text(l10n.learnPathContinue),
-                subtitle: song == null
+                subtitle: failed
+                    ? Text(l10n.anErrorOccurred)
+                    : song == null
                     ? null
                     : Text(
                         l10n.learnPathNextBody(
@@ -245,6 +265,13 @@ class _NextStepCardState extends State<_NextStepCard> {
                   alignment: WrapAlignment.end,
                   spacing: 8,
                   children: [
+                    if (failed)
+                      TextButton.icon(
+                        key: const ValueKey('learn_path_retry'),
+                        onPressed: () => _load(step.songId),
+                        icon: const Icon(Icons.refresh),
+                        label: Text(l10n.retry),
+                      ),
                     OutlinedButton(
                       key: const ValueKey('learn_path_read'),
                       onPressed: song == null

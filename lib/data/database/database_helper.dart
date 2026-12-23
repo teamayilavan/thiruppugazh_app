@@ -603,23 +603,24 @@ class DatabaseHelper {
     return rows;
   }
 
-  Future<int> removeHighlight(
-    int songId,
-    int verseIndex, {
-    DatabaseExecutor? executor,
-  }) async {
+  /// Removes one highlight by its row [id]. Never by line number: after a
+  /// correction to the lyrics, two highlights can have the same one.
+  Future<int> removeHighlight(int id, {DatabaseExecutor? executor}) async {
     final DatabaseExecutor db = executor ?? await database;
     final rows = await db.delete(
       'highlights',
-      where: 'song_id = ? AND verse_index = ?',
-      whereArgs: [songId, verseIndex],
+      where: 'id = ?',
+      whereArgs: [id],
     );
     DatabaseHelper.onMutation?.call();
     return rows;
   }
 
-  Future<List<Highlight>> getHighlightsForSong(int songId) async {
-    final db = await database;
+  Future<List<Highlight>> getHighlightsForSong(
+    int songId, {
+    DatabaseExecutor? executor,
+  }) async {
+    final DatabaseExecutor db = executor ?? await database;
     final maps = await db.query(
       'highlights',
       where: 'song_id = ?',
@@ -1208,9 +1209,12 @@ class DatabaseHelper {
   }
 
   /// Songs for [ids], in the order given. Ids with no song are skipped.
-  Future<List<Song>> getSongsByIds(List<int> ids) async {
+  Future<List<Song>> getSongsByIds(
+    List<int> ids, {
+    DatabaseExecutor? executor,
+  }) async {
     if (ids.isEmpty) return [];
-    final db = await database;
+    final DatabaseExecutor db = executor ?? await database;
     final placeholders = List.filled(ids.length, '?').join(',');
     final rows = await db.rawQuery(
       'SELECT * FROM songs WHERE id IN ($placeholders)',

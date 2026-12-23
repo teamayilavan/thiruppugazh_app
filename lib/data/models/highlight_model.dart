@@ -1,7 +1,10 @@
 class Highlight {
   final int? id;
   final int songId;
-  final int verseIndex; // Index of the lyric paragraph/verse
+
+  /// The line's number in the lyrics when it was marked. Corrected lyrics can
+  /// move the line: see `highlightLine`.
+  final int verseIndex;
   final String textContent; // Snapshot of the text highlighted
   final DateTime createdAt;
 
@@ -12,6 +15,14 @@ class Highlight {
     required this.textContent,
     required this.createdAt,
   });
+
+  Highlight withId(int id) => Highlight(
+    id: id,
+    songId: songId,
+    verseIndex: verseIndex,
+    textContent: textContent,
+    createdAt: createdAt,
+  );
 
   Map<String, dynamic> toMap() {
     return {

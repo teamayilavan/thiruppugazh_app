@@ -26,8 +26,8 @@ class SongRepository extends ChangeNotifier {
     return id;
   }
 
-  Future<void> removeHighlight(int songId, int verseIndex) async {
-    await dbHelper.removeHighlight(songId, verseIndex);
+  Future<void> removeHighlight(int id) async {
+    await dbHelper.removeHighlight(id);
     notifyListeners();
   }
 

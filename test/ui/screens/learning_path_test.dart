@@ -21,10 +21,12 @@ import '../../support/shell_harness.dart';
 
 /// Answers in reverse, as a database may: the level's own order must win.
 class _Repo extends FakeSongRepo {
+  bool broken = false;
+
   @override
-  Future<List<Song>> getSongsByIds(List<int> ids) async => [
-    for (final id in ids.reversed) learningSong(id: id),
-  ];
+  Future<List<Song>> getSongsByIds(List<int> ids) async => broken
+      ? throw StateError('locked')
+      : [for (final id in ids.reversed) learningSong(id: id)];
 }
 
 void main() {
@@ -46,11 +48,12 @@ void main() {
     Size size = phonePortrait,
     LearningPathService? service,
     FakeLearningStore? store,
+    _Repo? repo,
   }) async {
     await pumpShell(
       tester,
       size,
-      repo: _Repo(),
+      repo: repo ?? _Repo(),
       language: language,
       learningPath: service,
       learningStore: store,
@@ -59,6 +62,29 @@ void main() {
     await settleShell(tester);
     await tapKey(tester, 'learn_path');
   }
+
+  testWidgets('a next song that fails to load can be tried again', (
+    tester,
+  ) async {
+    final repo = _Repo();
+    await pumpShell(tester, phonePortrait, repo: repo);
+    repo.broken = true;
+    await tester.tap(find.text(l10n(tester).learn).last);
+    await settleShell(tester);
+    await tapKey(tester, 'learn_path');
+    bool enabled() =>
+        tester
+            .widget<FilledButton>(
+              find.byKey(const ValueKey('learn_path_practise')),
+            )
+            .onPressed !=
+        null;
+    expect(enabled(), isFalse);
+    repo.broken = false;
+    await tapKey(tester, 'learn_path_retry');
+    expect(enabled(), isTrue);
+    expect(find.byKey(const ValueKey('learn_path_retry')), findsNothing);
+  });
 
   testWidgets('each level is listed with its number and name', (tester) async {
     await openPath(tester);

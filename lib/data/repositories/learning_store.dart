@@ -15,7 +15,12 @@ abstract class LearningStore {
   Future<List<LearnedMark>> marks();
   Future<void> saveMark(LearnedMark mark);
   Future<List<SongRecitation>> recitations();
-  Future<void> saveRecitation(SongRecitation recitation);
+
+  /// Saves a recitation and the verses it changed, all or none.
+  Future<void> saveRecitation(
+    SongRecitation recitation, {
+    List<VerseProgress> verses = const [],
+  });
 }
 
 class SqliteLearningStore implements LearningStore {
@@ -59,6 +64,13 @@ class SqliteLearningStore implements LearningStore {
   Future<List<SongRecitation>> recitations() => _db.getSongRecitations();
 
   @override
-  Future<void> saveRecitation(SongRecitation recitation) =>
-      _db.saveSongRecitation(recitation);
+  Future<void> saveRecitation(
+    SongRecitation recitation, {
+    List<VerseProgress> verses = const [],
+  }) => _db.runInTransaction((txn) async {
+    for (final verse in verses) {
+      await _db.saveVerseProgress(verse, executor: txn);
+    }
+    await _db.saveSongRecitation(recitation, executor: txn);
+  });
 }

@@ -16,6 +16,7 @@ Run from the repo root: python scripts/build_prayers.py
 """
 
 import json
+import re
 import sqlite3
 import sys
 from collections import Counter
@@ -90,6 +91,11 @@ def _locate(lines, song):
     return best
 
 
+def clean(text):
+    """[text] without footnote stars, line breaks or non-breaking spaces."""
+    return re.sub(r"\s+", " ", text.replace("*", "")).strip()
+
+
 def build(prayers, songs, splits):
     out, problems = [], []
     for prayer in prayers:
@@ -121,10 +127,10 @@ def build(prayers, songs, splits):
                 "key": key,
                 "song": prayer["song"],
                 "title": prayer["title"],
-                "place": prayer["place"],
+                "place": clean(prayer["place"]),
                 "lines": lines,
                 "word": word,
-                "meaning": prayer["meaning"],
+                "meaning": clean(prayer["meaning"]),
                 "first_verse": first,
                 "last_verse": last,
             }

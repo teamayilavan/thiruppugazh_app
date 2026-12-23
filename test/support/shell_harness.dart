@@ -116,10 +116,7 @@ Future<void> pumpShell(
             clock: clock,
           ),
         ),
-        ChangeNotifierProxyProvider<LearningProvider, PracticeReminderProvider>(
-          create: (_) => PracticeReminderProvider(),
-          update: (_, learning, reminder) => reminder!..learning = learning,
-        ),
+        practiceReminderProvider(),
         ChangeNotifierProvider.value(value: reading),
         ChangeNotifierProvider(create: (_) => AutoBackupStatusProvider()),
         ChangeNotifierProvider(create: (_) => SongListProvider(songRepo)),

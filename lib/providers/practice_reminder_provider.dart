@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/app_constants.dart';
@@ -11,6 +12,18 @@ import '../services/reminder_notification_service.dart';
 import '../utils/app_logger.dart';
 import '../utils/local_date.dart';
 import 'learning_provider.dart';
+
+/// The [PracticeReminderProvider], following the [LearningProvider] above it.
+/// Not lazy: the reminders must be planned again each time the app opens, not
+/// only when a page showing their switch is built.
+ChangeNotifierProxyProvider<LearningProvider, PracticeReminderProvider>
+practiceReminderProvider({ReminderNotificationService? notificationService}) =>
+    ChangeNotifierProxyProvider(
+      lazy: false,
+      create: (_) =>
+          PracticeReminderProvider(notificationService: notificationService),
+      update: (_, learning, reminder) => reminder!..learning = learning,
+    );
 
 /// The opt-in practice reminder. It reminds only on days with practice
 /// due, and never when no song is being learned. Notifications cannot check
@@ -38,8 +51,8 @@ class PracticeReminderProvider with ChangeNotifier {
   int _minutes = _defaultMinutes;
   LearningProvider? _learning;
 
-  /// What was last scheduled; 'off' when nothing is.
-  String _scheduled = 'off';
+  /// What was last scheduled; 'off' when nothing is, null if that failed.
+  String? _scheduled = 'off';
   Future<void> _syncing = Future.value();
 
   bool get enabled => _enabled;
@@ -121,15 +134,21 @@ class PracticeReminderProvider with ChangeNotifier {
           ? '$_minutes|${_firstPracticeDay(hasPractice)}|${dateKey(_clock())}'
           : 'off';
       if (want == _scheduled) return;
-      _scheduled = want;
-      if (!active) return _notifications.cancelPractice();
+      // Unknown until it is done, so a failure is tried again next time.
+      _scheduled = null;
+      if (!active) {
+        await _notifications.cancelPractice();
+        _scheduled = want;
+        return;
+      }
       final l10n = await _localizations();
-      await _notifications.schedulePractice(
+      final done = await _notifications.schedulePractice(
         time,
         hasPractice: hasPractice,
         title: l10n.reminderNotificationTitle,
         body: l10n.practiceReminderBody,
       );
+      if (done) _scheduled = want;
     } catch (e, st) {
       AppLogger.error(
         'Planning the practice reminder failed',

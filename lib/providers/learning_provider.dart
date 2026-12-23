@@ -327,9 +327,10 @@ class LearningProvider with ChangeNotifier {
     await reload();
   }
 
+  /// Does nothing if the verse is already started, so it never starts over.
   Future<void> saveNewVerse(int songId, int verseIndex) async {
     final hash = _hashAt(songId, verseIndex);
-    if (hash == null) return;
+    if (hash == null || _rowAt(songId, verseIndex) != null) return;
     await _store.saveVerse(
       introduceVerse(
         songId: songId,
@@ -341,22 +342,27 @@ class LearningProvider with ChangeNotifier {
     await reload();
   }
 
+  /// A rating in the daily review. A verse no longer due has had its review
+  /// already, so it is not scored again.
   Future<void> saveRating(int songId, int verseIndex, Rating rating) async {
     final hash = _hashAt(songId, verseIndex);
     final entry = entryFor(songId);
-    if (hash == null || entry == null) return;
-    for (final row in entry.state.progress) {
-      if (row.verseIndex != verseIndex) continue;
-      await _store.saveVerse(
-        applyRating(row, rating, now: _clock(), currentHash: hash),
-      );
-      await reload();
-      return;
-    }
+    final row = _rowAt(songId, verseIndex);
+    if (hash == null || entry == null || row == null) return;
+    final now = _clock();
+    if (!_isDue(entry, row, now)) return;
+    await _store.saveVerse(
+      applyRating(row, rating, now: now, currentHash: hash),
+    );
+    await reload();
   }
 
+  static bool _isDue(LearningEntry entry, VerseProgress row, DateTime now) =>
+      entry.state.corrected.contains(row.verseIndex) ||
+      row.dueOn.compareTo(learningDay(now)) <= 0;
+
   /// Records a recitation of the whole song. The verses in [stumbled] go back
-  /// to being practised on their own.
+  /// to being practised on their own. One no longer due is not counted again.
   Future<void> saveRecitation(
     int songId,
     Rating rating, {
@@ -365,13 +371,16 @@ class LearningProvider with ChangeNotifier {
     final entry = entryFor(songId);
     if (entry == null) return;
     final now = _clock();
-    for (final row in entry.state.progress) {
-      final hash = _hashAt(songId, row.verseIndex);
-      if (hash == null || !stumbled.contains(row.verseIndex)) continue;
-      await _store.saveVerse(slipVerse(row, now: now, currentHash: hash));
-    }
+    final due = entry.state.recitation?.dueOn;
+    if (due != null && due.compareTo(learningDay(now)) > 0) return;
     await _store.saveRecitation(
       applyRecitation(entry.state.recitation, rating, songId: songId, now: now),
+      verses: [
+        for (final row in entry.state.progress)
+          if (stumbled.contains(row.verseIndex))
+            if (_hashAt(songId, row.verseIndex) case final hash?)
+              slipVerse(row, now: now, currentHash: hash),
+      ],
     );
     await reload();
   }
@@ -394,10 +403,7 @@ class LearningProvider with ChangeNotifier {
     final after = applyPractice(
       row,
       rating,
-      isDue:
-          !covered &&
-          (entry.state.corrected.contains(verseIndex) ||
-              row.dueOn.compareTo(learningDay(now)) <= 0),
+      isDue: !covered && _isDue(entry, row, now),
       covered: covered,
       now: now,
       currentHash: hash,

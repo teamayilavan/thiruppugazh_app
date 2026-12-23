@@ -54,11 +54,7 @@ Future<void> main() async {
               LearningProvider(store: SqliteLearningStore(), songs: repository),
         ),
         // Follows the learning, to remind only on days with practice to do.
-        ChangeNotifierProxyProvider<LearningProvider, PracticeReminderProvider>(
-          create: (context) => PracticeReminderProvider(),
-          update: (context, learning, reminder) =>
-              reminder!..learning = learning,
-        ),
+        practiceReminderProvider(),
         ChangeNotifierProvider.value(value: autoBackupStatus),
         ChangeNotifierProvider(
           create: (context) => SongListProvider(repository),

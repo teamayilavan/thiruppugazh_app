@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:thiruppugazh/data/models/learning_models.dart';
 import 'package:thiruppugazh/l10n/app_localizations.dart';
 import 'package:thiruppugazh/providers/reading_state_provider.dart';
 import 'package:thiruppugazh/services/daily_song_service.dart';
@@ -13,6 +14,7 @@ import 'package:thiruppugazh/ui/screens/main_wrapper.dart';
 import 'package:thiruppugazh/ui/screens/song_list_screen.dart';
 import 'package:thiruppugazh/ui/screens/song_detail_screen.dart';
 
+import '../../support/fake_learning_store.dart';
 import '../../support/fake_song_repo.dart';
 import '../../support/shell_harness.dart';
 
@@ -310,6 +312,26 @@ void main() {
       ReminderNotificationService.emitPracticeTapForTesting();
       await settleShell(tester);
       expect(find.byType(LearningSessionScreen), findsOneWidget);
+    });
+
+    testWidgets('a tap during practice does not open a second one', (
+      tester,
+    ) async {
+      final store = FakeLearningStore();
+      store.learning[1] = LearningSong(
+        songId: 1,
+        addedAt: DateTime(2027, 1, 1),
+      );
+      await pumpShell(tester, phonePortrait, learningStore: store);
+      for (var i = 0; i < 2; i++) {
+        ReminderNotificationService.emitPracticeTapForTesting();
+        await settleShell(tester);
+      }
+      expect(
+        find.byType(LearningSessionScreen, skipOffstage: false),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('learn_next')), findsOneWidget);
     });
 
     testWidgets('starting the app from it opens practice', (tester) async {

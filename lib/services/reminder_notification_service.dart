@@ -339,8 +339,9 @@ class ReminderNotificationService {
   }
 
   /// Schedules the practice reminders, replacing any scheduled before. The
-  /// app calls this again whenever it opens or the learning changes.
-  Future<void> schedulePractice(
+  /// app calls this again whenever it opens or the learning changes. Returns
+  /// false if they could not all be scheduled.
+  Future<bool> schedulePractice(
     TimeOfDay time, {
     required bool Function(DateTime at) hasPractice,
     required String title,
@@ -374,12 +375,14 @@ class ReminderNotificationService {
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         );
       }
+      return true;
     } catch (e, st) {
       AppLogger.error(
         'Failed to schedule the practice reminders',
         error: e,
         stackTrace: st,
       );
+      return false;
     }
   }
 

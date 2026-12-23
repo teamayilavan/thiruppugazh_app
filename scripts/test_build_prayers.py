@@ -66,6 +66,13 @@ def test_unsplit_prayer_without_a_split_fails():
         build([prayer(source="original")], {10: song()}, {})
 
 
+def test_footnote_stars_and_odd_spaces_are_removed():
+    source = prayer(meaning="a**\u00a0b \r\nc *")
+    source["place"] = "p\u00a0q*"
+    [out] = build([source], {10: song()}, {})
+    assert (out["meaning"], out["place"]) == ("a b c", "p q")
+
+
 def test_prayers_not_to_be_used_are_left_out():
     songs = {1329: song(), 1337: song()}
     prayers = [prayer(key="1329"), prayer(key="1337")]

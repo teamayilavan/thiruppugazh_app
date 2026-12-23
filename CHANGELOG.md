@@ -29,6 +29,12 @@ Notable changes to this project. Format loosely follows [Keep a Changelog](https
 - The privacy policy mentions the songs you are learning and your progress (13 December 2026).
 
 ### Fixed
+- **Highlights stay on their lines after the song text corrections.** A highlight is now found by its saved text, and by its line number only if the text is gone, so those made on the English lyrics of the 23 corrected songs no longer move; importing an old backup works the same way. Saved highlights are not rewritten.
+- The practice reminder is planned each time the app opens (it could stop after a week if Settings was not opened), and is tried again if the phone refuses it once.
+- Tapping the practice reminder during practice no longer opens a second session, and a verse or recitation is never scored twice in a day's review.
+- A whole-song recitation and its stumbled verses are saved together or not at all.
+- **Continue your path** offers Retry if its song could not be read.
+- Prayer meanings no longer show footnote stars or broken lines. Letters missing from 8 meanings (songs 157, 223, 274, 607, 786, 1053, 1313, 1318) await a reliable source.
 - The Learn tab left open overnight shows the new day's practice when it turns at 3 am.
 - Categories, a category's songs and the Library lists no longer flash a spinner each time they reload.
 - Recovering from a damaged database no longer deletes the new copy. The old file was attached to the app's own connection, so Android, meeting the damage there, wiped the fresh database: no songs until a restart, and the automatic restore of favorites, notes and learning was lost. It is now read through a read-only connection of its own. Also in 1.8.0 and 1.9.0.

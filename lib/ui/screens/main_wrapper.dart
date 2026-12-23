@@ -112,9 +112,9 @@ class _MainWrapperState extends State<MainWrapper> {
   }
 
   /// Tapping the practice reminder opens today's practice, over the whole
-  /// window as the Learn tab does.
+  /// window as the Learn tab does. Practice already under way carries on.
   void _openPractice() {
-    if (!mounted) return;
+    if (!mounted || LearningSessionScreen.inProgress) return;
     Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute<void>(builder: (_) => const LearningSessionScreen()),
     );

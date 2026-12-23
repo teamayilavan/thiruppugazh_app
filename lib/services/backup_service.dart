@@ -15,9 +15,11 @@ import '../data/models/highlight_model.dart';
 import '../data/models/link_model.dart';
 import '../data/models/learning_models.dart';
 import '../data/models/note_model.dart';
+import '../data/models/song_model.dart';
 import '../l10n/app_localizations.dart';
 import '../constants/app_constants.dart';
 import '../utils/app_logger.dart';
+import '../utils/highlight_lines.dart';
 import '../utils/link_utils.dart';
 import '../ui/widgets/confirm_dialog.dart';
 
@@ -175,6 +177,52 @@ String importConfirmationText(String detail, String? learning) {
   final parts = detail.split('\n\n');
   parts.insert(parts.length - 1, learning);
   return parts.join('\n\n');
+}
+
+/// Merges a backup's highlights: each takes the place of the one already here
+/// on the same line, wherever a lyric correction has moved that line since.
+class _HighlightMerge {
+  _HighlightMerge(this._db, this._txn);
+
+  final DatabaseHelper _db;
+  final DatabaseExecutor _txn;
+
+  /// By song: the highlights here before the import, and its lyrics.
+  final Map<int, List<Highlight>> _here = {};
+  final Map<int, Song> _songs = {};
+  final Set<(int, int, String)> _added = {};
+
+  Future<void> add(Highlight incoming) async {
+    final id = incoming.songId;
+    // The same mark twice in one backup.
+    if (!_added.add((id, incoming.verseIndex, incoming.textContent))) return;
+    final here = _here[id] ??= await _db.getHighlightsForSong(
+      id,
+      executor: _txn,
+    );
+    if (here.isNotEmpty) {
+      final song = _songs[id] ??= (await _db.getSongsByIds([
+        id,
+      ], executor: _txn)).single;
+      int line(Highlight h) =>
+          highlightLine(h, song.lyricsList, song.englishLyricsList);
+      final same = here
+          .where(
+            (h) =>
+                h.verseIndex == incoming.verseIndex &&
+                h.textContent == incoming.textContent,
+          )
+          .toList();
+      final replaced = same.isNotEmpty
+          ? same
+          : here.where((h) => line(h) == line(incoming)).toList();
+      for (final h in replaced) {
+        await _db.removeHighlight(h.id!, executor: _txn);
+        here.remove(h);
+      }
+    }
+    await _db.addHighlight(incoming, executor: _txn);
+  }
 }
 
 class BackupService {
@@ -569,17 +617,13 @@ class BackupService {
       int highlightsImported = 0;
       int highlightsSkipped = 0;
       final List<dynamic> highlightsList = map['highlights'] ?? [];
+      final marks = _HighlightMerge(_dbHelper, txn);
       for (final hlMap in highlightsList) {
         final Highlight? hl = _tryParse(
           () => Highlight.fromMap(withoutRowId(hlMap as Map)),
         );
         if (hl != null && validSongIds.contains(hl.songId)) {
-          await _dbHelper.removeHighlight(
-            hl.songId,
-            hl.verseIndex,
-            executor: txn,
-          );
-          await _dbHelper.addHighlight(hl, executor: txn);
+          await marks.add(hl);
           highlightsImported++;
         } else {
           highlightsSkipped++;

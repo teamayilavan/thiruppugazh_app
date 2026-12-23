@@ -68,11 +68,19 @@ class LearningSessionScreen extends StatefulWidget {
 
   final PracticeRequest? practice;
 
+  /// Whether a session with cards still to answer is open.
+  static bool get inProgress =>
+      _LearningSessionScreenState._open.any((s) => s._hasCards);
+
   @override
   State<LearningSessionScreen> createState() => _LearningSessionScreenState();
 }
 
 class _LearningSessionScreenState extends State<LearningSessionScreen> {
+  static final Set<_LearningSessionScreenState> _open = {};
+
+  bool get _hasCards => !_started || _index < _cards.length;
+
   List<_Card> _cards = [];
   int _index = 0;
   _Stage _stage = _Stage.read;
@@ -108,12 +116,14 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
   @override
   void initState() {
     super.initState();
+    _open.add(this);
     ScreenAwakeService.acquire();
     _start();
   }
 
   @override
   void dispose() {
+    _open.remove(this);
     ScreenAwakeService.release();
     super.dispose();
   }

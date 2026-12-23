@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:thiruppugazh/constants/app_constants.dart';
+import 'package:thiruppugazh/data/models/learning_models.dart';
 import 'package:thiruppugazh/data/models/song_model.dart';
 import 'package:thiruppugazh/providers/learning_provider.dart';
 import 'package:thiruppugazh/providers/practice_reminder_provider.dart';
@@ -16,6 +19,7 @@ class _FakeService extends ReminderNotificationService {
 
   final bool granted;
   final List<String> calls = [];
+  bool fail = false;
   bool Function(DateTime)? lastHasPractice;
   TimeOfDay? lastTime;
   String? lastBody;
@@ -24,7 +28,7 @@ class _FakeService extends ReminderNotificationService {
   Future<bool> requestPermission() async => granted;
 
   @override
-  Future<void> schedulePractice(
+  Future<bool> schedulePractice(
     TimeOfDay time, {
     required bool Function(DateTime at) hasPractice,
     required String title,
@@ -34,6 +38,7 @@ class _FakeService extends ReminderNotificationService {
     lastHasPractice = hasPractice;
     lastTime = time;
     lastBody = body;
+    return !fail;
   }
 
   @override
@@ -56,7 +61,7 @@ void main() {
 
   late _FakeService service;
   late LearningProvider learning;
-  final now = DateTime(2027, 1, 10, 9);
+  var now = DateTime(2027, 1, 10, 9);
 
   Future<PracticeReminderProvider> make({bool granted = true}) async {
     service = _FakeService(granted: granted);
@@ -81,7 +86,10 @@ void main() {
     await p.synced;
   }
 
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    now = DateTime(2027, 1, 10, 9);
+  });
 
   test('off by default, at 7 in the evening, and sends nothing', () async {
     final p = await make();
@@ -124,11 +132,12 @@ void main() {
     await p.enable();
     await learning.setRange(1, 0, 0);
     await learning.saveNewVerse(1, 0);
+    now = DateTime(2027, 1, 11, 9);
     await learning.saveRating(1, 0, Rating.good);
     await learningChanged(p);
-    // Box 2: due on the 13th.
-    expect(service.lastHasPractice!(DateTime(2027, 1, 12, 19)), isFalse);
-    expect(service.lastHasPractice!(DateTime(2027, 1, 13, 19)), isTrue);
+    // Box 2: due on the 14th.
+    expect(service.lastHasPractice!(DateTime(2027, 1, 13, 19)), isFalse);
+    expect(service.lastHasPractice!(DateTime(2027, 1, 14, 19)), isTrue);
   });
 
   test('the same state does not schedule again', () async {
@@ -138,6 +147,47 @@ void main() {
     await learningChanged(p);
     await learningChanged(p);
     expect(service.calls, ['schedule']);
+  });
+
+  test('a failed scheduling is tried again', () async {
+    final p = await make();
+    await p.enable();
+    service.fail = true;
+    await learning.setRange(1, 0, null);
+    await learningChanged(p);
+    service.fail = false;
+    await learningChanged(p);
+    await learningChanged(p);
+    expect(service.calls, ['schedule', 'schedule']);
+  });
+
+  testWidgets('plans when the app opens, with no page reading it', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      AppConstants.practiceReminderEnabledPrefsKey: true,
+    });
+    final store = FakeLearningStore();
+    store.learning[1] = LearningSong(songId: 1, addedAt: now);
+    final opened = _FakeService();
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(
+            create: (_) => LearningProvider(store: store, songs: _Repo()),
+          ),
+          practiceReminderProvider(notificationService: opened),
+        ],
+        child: const SizedBox(),
+      ),
+    );
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    expect(opened.calls, ['schedule']);
   });
 
   test('pausing every song cancels; turning off cancels', () async {

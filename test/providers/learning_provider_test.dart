@@ -90,6 +90,18 @@ void main() {
     },
   );
 
+  test('a verse answered in two open sessions is scored once', () async {
+    final p = await make();
+    await p.setRange(1, 0, null);
+    await p.saveNewVerse(1, 0);
+    now = DateTime(2027, 1, 11, 7);
+    await p.saveRating(1, 0, Rating.good);
+    await p.saveRating(1, 0, Rating.good);
+    expect((store.rows[(1, 0)]!.box, store.rows[(1, 0)]!.reviews), (2, 1));
+    await p.saveNewVerse(1, 0);
+    expect(store.rows[(1, 0)]!.box, 2);
+  });
+
   test('pause hides a song, remove forgets it', () async {
     final p = await make();
     await p.setRange(1, 0, null);
@@ -221,6 +233,17 @@ void main() {
       expect(p.entryFor(1)!.isByHeart, isFalse);
     });
 
+    test('a recitation given twice in a day counts once', () async {
+      final p = await make();
+      await learnWholeSong(p, 5);
+      await p.saveRecitation(1, Rating.good, stumbled: {2});
+      final row = store.rows[(1, 2)]!.toMap();
+      final recited = store.recited[1]!.toMap();
+      await p.saveRecitation(1, Rating.good, stumbled: {2});
+      expect(store.rows[(1, 2)]!.toMap(), row);
+      expect(store.recited[1]!.toMap(), recited);
+    });
+
     test('a slipped verse or a removed song keeps its mark', () async {
       final p = await make();
       await learnWholeSong(p, 4);
@@ -279,17 +302,20 @@ void main() {
       expect((song.firstVerse, song.lastVerse, song.paused), (0, 3, true));
     });
 
-    test('a recitation in practice does not make a song by heart early', () async {
-      final p = await make();
-      await p.setRange(1, 0, null);
-      for (var v = 0; v < 8; v++) {
-        await p.savePracticeNewVerse(1, v);
-      }
-      await p.savePracticeRecitation(1, 0, 7, Rating.good);
-      expect(store.recited, isEmpty);
-      await p.savePracticeRecitation(1, 0, 7, Rating.again, stumbled: {2});
-      expect((store.rows[(1, 2)]!.box, store.rows[(1, 2)]!.lapses), (1, 0));
-    });
+    test(
+      'a recitation in practice does not make a song by heart early',
+      () async {
+        final p = await make();
+        await p.setRange(1, 0, null);
+        for (var v = 0; v < 8; v++) {
+          await p.savePracticeNewVerse(1, v);
+        }
+        await p.savePracticeRecitation(1, 0, 7, Rating.good);
+        expect(store.recited, isEmpty);
+        await p.savePracticeRecitation(1, 0, 7, Rating.again, stumbled: {2});
+        expect((store.rows[(1, 2)]!.box, store.rows[(1, 2)]!.lapses), (1, 0));
+      },
+    );
 
     test('a recitation the schedule asks for counts in practice', () async {
       final p = await make();
