@@ -32,6 +32,12 @@ Nothing here is approved; ask the owner first.
 - Small wording points from 1.9 ([`redesign-v2-calm-handoff.md`](redesign-v2-calm-handoff.md)), and
   whether `scriptures/` stays in this repository.
 
+## Being tried
+
+- **Listen:** the word-separated lyrics read aloud, offline, in a female or male voice
+  ([`listen.md`](listen.md)). An experiment on `throwaway/kuyil-tts`, not part of version 2. The owner is
+  testing it on a phone from 23 December 2026.
+
 ## On hold
 
 - **Scripture stories in the app** ([`scriptures.md`](scriptures.md)). Put on hold by the owner on

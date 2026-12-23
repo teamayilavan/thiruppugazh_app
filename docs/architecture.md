@@ -66,6 +66,9 @@ The quiz: a round from one song (song page), a level, or a mix (**Quick round**,
 #### `ChantingScreen`
 One verse at a time (`splitIntoVerses`) in large text, screen kept awake. Progress bar with "3 of 8" at the top, the tune in a labelled tonal box (toggle in the app bar), text size in the app bar. Manual / Auto (`PillToggle`). Manual: wide **Previous verse** / **Next verse** buttons; Next on the last verse completes the song. Auto: one pace button with a menu (`paceOptions`), a large Pause/Play with a ring showing the verse's time left, small previous/next. Complete: Start again / Done. Swipe still moves between verses. Saves position, pace, auto and tune preferences.
 
+#### `ListenScreen` (experiment)
+-   Opened by **Listen** beside the word-separated lyrics (Android, songs that have them). Reads the lines aloud with an on-device voice, marking the line and word. `ListenController` (`lib/speech/`) drives a `SpeechEngine`; the real one, `KuyilEngine`, calls `KuyilVoice.kt`. The voice model is freed when the page closes. Only on `throwaway/kuyil-tts`; see [`listen.md`](listen.md).
+
 #### `AddToCategoryDialog`
 Shown from the **Add to Categories** button in `SongDetailScreen`'s bottom bar, as a modal bottom sheet (standard drag handle). Redesigned in 1.9:
 -   The heading names the song ("title · temple", `songLabel`). The user's own categories are listed in one `CardGroup` with the box on the right; Favorites is excluded (the heart handles it).
