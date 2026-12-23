@@ -1279,9 +1279,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get prayerLearn => 'இந்த அடிகளைக் கற்க';
 
   @override
-  String get prayerInLearning => 'கற்கும் பட்டியலில் உள்ளது';
-
-  @override
   String get prayersLoadFailed => 'வேண்டுதல்களைத் திறக்க முடியவில்லை.';
 
   @override
@@ -1346,6 +1343,9 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get learnRead => 'படிக்க';
+
+  @override
+  String get share => 'பகிர்';
 
   @override
   String get sharePrayer => 'வேண்டுதலைப் பகிர்';

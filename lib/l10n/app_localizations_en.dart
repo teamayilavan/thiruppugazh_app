@@ -1255,9 +1255,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prayerLearn => 'Learn these verses';
 
   @override
-  String get prayerInLearning => 'In your learning list';
-
-  @override
   String get prayersLoadFailed => 'The prayers couldn\'t be opened.';
 
   @override
@@ -1321,6 +1318,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get learnRead => 'Read';
+
+  @override
+  String get share => 'Share';
 
   @override
   String get sharePrayer => 'Share prayer';

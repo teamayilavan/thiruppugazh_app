@@ -87,9 +87,10 @@ them. Not verified: a reminder actually firing and its tap on a device.
 Owner's request: prayers as a full-screen feed, and the Learn tab as cards.
 
 - **Feed** (`prayers_screen.dart`): a vertical `PageView` of prayers in a new shuffle, each page a
-  two-page horizontal `PageView` (lines, meaning) with two dots that are also buttons. A prayer
+  two-page horizontal `PageView` (lines, meaning) with a Prayer / Meaning switch. A prayer
   that fits sits in the middle; a long one scrolls, and a swipe past its end moves the feed.
-  **Open song** and **Learn these verses** (`prayer_actions.dart`) act on the prayer on screen.
+  **Open song**, **Favorites** and **Share** (`PrayerActionBar`, on the song page's `BottomActionBar`)
+  act on the prayer on screen. "Learn these verses" was removed on 23 December 2026.
   Home's prayer opens the feed at today's prayer (`startAt`). A list icon opens
   `prayer_list_screen.dart` (song order); the prayer tapped comes up in the feed. The old
   single-prayer page and `PrayerCard` are gone.

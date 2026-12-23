@@ -14,6 +14,7 @@ import '../widgets/practice_sheet.dart';
 import '../widgets/adaptive_layout.dart';
 import '../widgets/add_to_category_dialog.dart';
 import '../widgets/add_link_sheet.dart';
+import '../widgets/bottom_action_bar.dart';
 import '../widgets/link_actions.dart';
 import '../widgets/note_sheet.dart';
 import '../widgets/pill_toggle.dart';
@@ -672,69 +673,48 @@ ${_displayLyricsList.join('\n')}''';
   /// Favorites, Add to Categories and Song Note, in a bar that never covers
   /// the lyrics. Icon above a short label, so three fit in Tamil too.
   Widget _buildBottomBar(AppLocalizations l10n) {
-    final ext = Theme.of(context).extension<AppColorExtension>()!;
     final isFavorite = _isFavorite || _categoryIds.contains(1);
     final favoriteLabel = isFavorite
         ? l10n.removeFromFavorites
         : l10n.addToFavorites;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: ext.card,
-        border: Border(top: BorderSide(color: ext.line!)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-          child: Row(
-            children: [
-              Expanded(
-                child: _BarButton(
-                  key: const ValueKey('song_favorite_button'),
-                  icon: _isFavoriteLoading
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Icon(
-                          isFavorite ? Icons.favorite : Icons.favorite_border,
-                        ),
-                  label: l10n.favorites,
-                  selected: isFavorite,
-                  semanticsLabel: favoriteLabel,
-                  semanticsHint: _isFavoriteLoading
-                      ? l10n.loading
-                      : l10n.tapToToggleFavorite,
-                  onPressed: _isFavoriteLoading ? null : _toggleFavorite,
-                ),
-              ),
-              Expanded(
-                child: _BarButton(
-                  key: const ValueKey('song_category_button'),
-                  icon: const Icon(Icons.playlist_add),
-                  label: l10n.addToCategories,
-                  semanticsLabel: l10n.addToCategories,
-                  semanticsHint: l10n.tapToAddCategories,
-                  onPressed: _showCategorySheet,
-                ),
-              ),
-              Expanded(
-                child: _BarButton(
-                  key: const ValueKey('song_note_button'),
-                  // A pencil: filled when the song has a note.
-                  icon: Icon(_note != null ? Icons.edit : Icons.edit_outlined),
-                  label: l10n.songNote,
-                  selected: _note != null,
-                  semanticsLabel: l10n.songNote,
-                  onPressed: _showNoteDialog,
-                ),
-              ),
-            ],
-          ),
+    return BottomActionBar(
+      children: [
+        BarButton(
+          key: const ValueKey('song_favorite_button'),
+          icon: _isFavoriteLoading
+              ? const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Icon(isFavorite ? Icons.favorite : Icons.favorite_border),
+          label: l10n.favorites,
+          selected: isFavorite,
+          semanticsLabel: favoriteLabel,
+          semanticsHint: _isFavoriteLoading
+              ? l10n.loading
+              : l10n.tapToToggleFavorite,
+          onPressed: _isFavoriteLoading ? null : _toggleFavorite,
         ),
-      ),
+        BarButton(
+          key: const ValueKey('song_category_button'),
+          icon: const Icon(Icons.playlist_add),
+          label: l10n.addToCategories,
+          semanticsLabel: l10n.addToCategories,
+          semanticsHint: l10n.tapToAddCategories,
+          onPressed: _showCategorySheet,
+        ),
+        BarButton(
+          key: const ValueKey('song_note_button'),
+          // A pencil: filled when the song has a note.
+          icon: Icon(_note != null ? Icons.edit : Icons.edit_outlined),
+          label: l10n.songNote,
+          selected: _note != null,
+          semanticsLabel: l10n.songNote,
+          onPressed: _showNoteDialog,
+        ),
+      ],
     );
   }
 
@@ -1017,90 +997,6 @@ ${_displayLyricsList.join('\n')}''';
         ),
       ),
       bottomNavigationBar: _buildBottomBar(l10n),
-    );
-  }
-}
-
-/// One button of the song page's bottom bar: an icon above a short label.
-/// Selected (a favorite, a saved note) shows a soft green pill behind the
-/// icon, like the selected tab in the navigation bar.
-class _BarButton extends StatelessWidget {
-  const _BarButton({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.semanticsLabel,
-    required this.onPressed,
-    this.semanticsHint,
-    this.selected = false,
-  });
-
-  final Widget icon;
-  final String label;
-  final String semanticsLabel;
-  final String? semanticsHint;
-  final VoidCallback? onPressed;
-  final bool selected;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final ext = theme.extension<AppColorExtension>()!;
-    return Semantics(
-      button: true,
-      toggled: selected,
-      label: semanticsLabel,
-      hint: semanticsHint,
-      excludeSemantics: true,
-      child: Tooltip(
-        message: semanticsLabel,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: onPressed,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 56),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 150),
-                    width: 56,
-                    height: 30,
-                    decoration: BoxDecoration(
-                      color: selected ? ext.primarySoft : Colors.transparent,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    alignment: Alignment.center,
-                    child: IconTheme.merge(
-                      data: IconThemeData(
-                        size: 24,
-                        color: selected
-                            ? theme.colorScheme.primary
-                            : theme.colorScheme.onSurface,
-                      ),
-                      child: icon,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                      color: theme.colorScheme.onSurface,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

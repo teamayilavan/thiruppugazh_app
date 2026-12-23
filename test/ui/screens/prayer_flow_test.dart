@@ -10,8 +10,8 @@ import 'package:thiruppugazh/services/daily_song_service.dart';
 import 'package:thiruppugazh/ui/screens/prayer_list_screen.dart';
 import 'package:thiruppugazh/ui/screens/prayers_screen.dart';
 import 'package:thiruppugazh/ui/screens/song_detail_screen.dart';
+import 'package:thiruppugazh/ui/widgets/bottom_action_bar.dart';
 
-import '../../support/fake_learning_store.dart';
 import '../../support/fake_prayers.dart';
 import '../../support/fake_song_repo.dart';
 import '../../support/shell_harness.dart';
@@ -43,9 +43,16 @@ Future<void> _openFromHome(WidgetTester tester) async {
   await _tap(tester, find.byKey(const ValueKey('home_todays_prayer')));
 }
 
-/// Taps a side dot where it is: ensureVisible would scroll the feed itself.
-Future<void> _tapDot(WidgetTester tester, String side) async {
-  await tester.tap(find.byKey(ValueKey('prayer_dot_$side')).hitTestable());
+/// Picks a side on the Prayer / Meaning switch of the prayer on screen.
+Future<void> _pickSide(WidgetTester tester, String label) async {
+  await tester.tap(
+    find
+        .descendant(
+          of: find.byKey(const ValueKey('prayer_sides')),
+          matching: find.text(label),
+        )
+        .hitTestable(),
+  );
   await settleShell(tester);
 }
 
@@ -148,7 +155,7 @@ void main() {
     expect(line.bottom, lessThan(page.bottom - page.height / 4));
   });
 
-  testWidgets('the title is centred, with the place and number below', (
+  testWidgets('the prayer comes first, its title, place and number below', (
     tester,
   ) async {
     await _openFromHome(tester);
@@ -169,17 +176,10 @@ void main() {
       (w) => w is RichText && w.text.toPlainText() == 'grant me $_todaysWord',
     );
     expect(tester.widget<RichText>(line).textAlign, TextAlign.center);
-  });
-
-  testWidgets('the dots sit close together', (tester) async {
-    await _openFromHome(tester);
-    final lines = tester.getCenter(
-      find.byKey(const ValueKey('prayer_dot_lines')).hitTestable(),
+    expect(
+      tester.getBottomLeft(line).dy,
+      lessThan(tester.getTopLeft(title).dy),
     );
-    final meaning = tester.getCenter(
-      find.byKey(const ValueKey('prayer_dot_meaning')).hitTestable(),
-    );
-    expect(meaning.dx - lines.dx, lessThanOrEqualTo(20));
   });
 
   testWidgets('swiping up shows the other prayer, down goes back', (
@@ -204,15 +204,26 @@ void main() {
     expect(_line('grant me $_todaysWord').hitTestable(), findsOneWidget);
   });
 
-  testWidgets('the dots flip sides', (tester) async {
+  testWidgets('the switch shows the meaning and the lines', (tester) async {
     await _openFromHome(tester);
-    await _tapDot(tester, 'meaning');
+    await _pickSide(tester, _l10n(tester).meaning);
     expect(find.text('meaning of $_todaysWord').hitTestable(), findsOneWidget);
-    await _tapDot(tester, 'lines');
+    await _pickSide(tester, _l10n(tester).prayer);
     expect(_line('grant me $_todaysWord').hitTestable(), findsOneWidget);
   });
 
-  testWidgets('a prayer without a meaning has no dots', (tester) async {
+  testWidgets('the bar has three actions: song, favorite, share', (
+    tester,
+  ) async {
+    await _openFromHome(tester);
+    final keys = [
+      for (final e in find.byType(BarButton).evaluate())
+        (e.widget.key! as ValueKey<String>).value,
+    ];
+    expect(keys, ['prayer_open_song', 'prayer_favorite', 'prayer_share']);
+  });
+
+  testWidgets('a prayer without a meaning has no switch', (tester) async {
     final json = jsonEncode([
       {
         'key': '1',
@@ -229,8 +240,8 @@ void main() {
     await pumpShell(tester, phonePortrait, prayers: fakePrayerService(json));
     await _openAll(tester);
     expect(_page(1), findsOneWidget);
-    expect(find.byKey(const ValueKey('prayer_dot_meaning')), findsNothing);
-    expect(find.byKey(const ValueKey('prayer_learn')), findsOneWidget);
+    expect(find.byKey(const ValueKey('prayer_sides')), findsNothing);
+    expect(find.byKey(const ValueKey('prayer_open_song')), findsOneWidget);
   });
 
   testWidgets('the feed shows an error when the prayers cannot be read', (
@@ -348,18 +359,6 @@ void main() {
     expect(find.byType(SongDetailScreen), findsOneWidget);
   });
 
-  testWidgets("a prayer's verses are added to learning", (tester) async {
-    final store = FakeLearningStore();
-    await pumpShell(tester, phonePortrait, learningStore: store);
-    await _tap(tester, find.byKey(const ValueKey('home_todays_prayer')));
-    await _tap(tester, find.byKey(const ValueKey('prayer_learn')));
-
-    expect(store.learning.keys, [_today + 1]);
-    expect(store.learning[_today + 1]!.lastVerse, isNull);
-    expect(find.text(_l10n(tester).prayerInLearning), findsOneWidget);
-    expect(find.text(_l10n(tester).learnAdded), findsOneWidget);
-  });
-
   testWidgets('a swipe that reaches the end of a long prayer stops there', (
     tester,
   ) async {
@@ -437,7 +436,7 @@ void main() {
     await _openAll(tester);
     expect(tester.takeException(), isNull);
     final first = _page(1).evaluate().isNotEmpty ? 1 : 2;
-    for (var i = 0; i < 15 && _page(3 - first).evaluate().isEmpty; i++) {
+    for (var i = 0; i < 40 && _page(3 - first).evaluate().isEmpty; i++) {
       await tester.drag(find.byType(PageView).first, const Offset(0, -300));
       await settleShell(tester);
     }

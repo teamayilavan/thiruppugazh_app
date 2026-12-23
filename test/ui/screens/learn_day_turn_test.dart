@@ -31,7 +31,7 @@ void main() {
     // Two verses learned the evening before: nothing more until tomorrow.
     final learning = shell.read<LearningProvider>();
     now = DateTime(2027, 1, 10, 20);
-    await learning.addVerses(1, 0, null);
+    await learning.setRange(1, 0, null);
     await learning.saveNewVerse(1, 0);
     await learning.saveNewVerse(1, 1);
     now = justBefore;

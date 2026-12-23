@@ -2259,12 +2259,6 @@ abstract class AppLocalizations {
   /// **'Learn these verses'**
   String get prayerLearn;
 
-  /// No description provided for @prayerInLearning.
-  ///
-  /// In en, this message translates to:
-  /// **'In your learning list'**
-  String get prayerInLearning;
-
   /// No description provided for @prayersLoadFailed.
   ///
   /// In en, this message translates to:
@@ -2390,6 +2384,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read'**
   String get learnRead;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
 
   /// No description provided for @sharePrayer.
   ///

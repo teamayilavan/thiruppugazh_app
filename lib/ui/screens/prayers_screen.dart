@@ -9,6 +9,7 @@ import '../../theme/app_theme.dart';
 import '../../utils/app_logger.dart';
 import '../widgets/adaptive_layout.dart';
 import '../widgets/error_display_widget.dart';
+import '../widgets/pill_toggle.dart';
 import '../widgets/prayer_actions.dart';
 import 'prayer_list_screen.dart';
 
@@ -147,44 +148,23 @@ class _PrayersScreenState extends State<PrayersScreen> {
           ? const Center(child: CircularProgressIndicator())
           : _order.isEmpty
           ? const SizedBox.shrink()
-          : SafeArea(
-              top: false,
-              child: Column(
-                children: [
-                  Expanded(
-                    child: PageView.builder(
-                      controller: _pages,
-                      scrollDirection: Axis.vertical,
-                      itemCount: _order.length,
-                      onPageChanged: (index) =>
-                          setState(() => _current = index),
-                      itemBuilder: (context, index) => _PrayerPage(
-                        key: ValueKey('prayer_page_${_order[index].key}'),
-                        prayer: _order[index],
-                        onPastEnd: _step,
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                    child: ContentWidth(
-                      child: Column(
-                        children: [
-                          PrayerMarks(
-                            prayer: _order[_current],
-                            isFavorite: _favorites.contains(
-                              _order[_current].key,
-                            ),
-                            onFavorite: () => _toggleFavorite(_order[_current]),
-                          ),
-                          const SizedBox(height: 4),
-                          PrayerActions(prayer: _order[_current]),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+          : PageView.builder(
+              controller: _pages,
+              scrollDirection: Axis.vertical,
+              itemCount: _order.length,
+              onPageChanged: (index) => setState(() => _current = index),
+              itemBuilder: (context, index) => _PrayerPage(
+                key: ValueKey('prayer_page_${_order[index].key}'),
+                prayer: _order[index],
+                onPastEnd: _step,
               ),
+            ),
+      bottomNavigationBar: _failed || _order.isEmpty
+          ? null
+          : PrayerActionBar(
+              prayer: _order[_current],
+              isFavorite: _favorites.contains(_order[_current].key),
+              onFavorite: () => _toggleFavorite(_order[_current]),
             ),
     );
   }
@@ -246,47 +226,23 @@ class _PrayerPageState extends State<_PrayerPage> {
           ),
         ),
         if (hasMeaning)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _dot('lines', l10n.prayer, 0),
-              _dot('meaning', l10n.meaning, 1),
-            ],
-          ),
-      ],
-    );
-  }
-
-  /// A small dot for a side; filled when shown, and a button to show it.
-  Widget _dot(String name, String label, int side) {
-    final scheme = Theme.of(context).colorScheme;
-    final ext = Theme.of(context).extension<AppColorExtension>()!;
-    final shown = _side == side;
-    return Semantics(
-      button: true,
-      selected: shown,
-      label: label,
-      child: InkResponse(
-        key: ValueKey('prayer_dot_$name'),
-        onTap: () => _show(side),
-        radius: 20,
-        // Narrow boxes keep the dots close; the tap area is still 32 high.
-        child: SizedBox(
-          width: 16,
-          height: 32,
-          child: Center(
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: shown ? scheme.onSurface : ext.line,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            // Shrinks rather than overflow on a very narrow screen.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: PillToggle<int>(
+                key: const ValueKey('prayer_sides'),
+                options: [
+                  PillOption(0, l10n.prayer),
+                  PillOption(1, l10n.meaning),
+                ],
+                selected: _side,
+                onChanged: _show,
               ),
             ),
           ),
-        ),
-      ),
+      ],
     );
   }
 
@@ -294,7 +250,10 @@ class _PrayerPageState extends State<_PrayerPage> {
     final theme = Theme.of(context);
     final ext = theme.extension<AppColorExtension>()!;
     final prayer = widget.prayer;
-    final style = theme.textTheme.titleMedium?.copyWith(height: 1.7);
+    final style = theme.textTheme.titleLarge?.copyWith(
+      fontWeight: FontWeight.w500,
+      height: 1.6,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -324,29 +283,14 @@ class _PrayerPageState extends State<_PrayerPage> {
     );
   }
 
-  Widget _meaning(BuildContext context) {
-    final theme = Theme.of(context);
-    final ext = theme.extension<AppColorExtension>()!;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          AppLocalizations.of(context)!.meaning,
-          style: theme.textTheme.titleSmall?.copyWith(color: ext.textMuted),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 8),
-        Text(
-          widget.prayer.meaning,
-          style: theme.textTheme.bodyLarge?.copyWith(height: 1.6),
-        ),
-      ],
-    );
-  }
+  Widget _meaning(BuildContext context) => Text(
+    widget.prayer.meaning,
+    style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.6),
+  );
 }
 
-/// One side of a prayer, on a card: the song's title, its place and number,
-/// then [child]. A text that does not fit scrolls; swiping on past its end
+/// One side of a prayer: [child], then quietly where it is from, the song's
+/// title, place and number. A text that does not fit scrolls; swiping on past its end
 /// moves the feed.
 class _Side extends StatefulWidget {
   const _Side({
@@ -401,7 +345,7 @@ class _SideState extends State<_Side> {
     final theme = Theme.of(context);
     final ext = theme.extension<AppColorExtension>()!;
     final l10n = AppLocalizations.of(context)!;
-    const padding = EdgeInsets.fromLTRB(16, 16, 16, 8);
+    const padding = EdgeInsets.fromLTRB(20, 16, 20, 16);
     return NotificationListener<ScrollNotification>(
       onNotification: _onScroll,
       child: LayoutBuilder(
@@ -415,48 +359,38 @@ class _SideState extends State<_Side> {
             ),
             child: Center(
               child: ContentWidth(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: ext.card,
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: ext.line ?? Colors.transparent),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          widget.prayer.title,
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    widget.child,
+                    const SizedBox(height: 24),
+                    Center(
+                      child: SizedBox(
+                        width: 40,
+                        height: 2,
+                        child: ColoredBox(
+                          color: ext.line ?? Colors.transparent,
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          prayerPlace(l10n, widget.prayer),
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: ext.textMuted,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Center(
-                          child: SizedBox(
-                            width: 40,
-                            height: 2,
-                            child: ColoredBox(
-                              color: ext.line ?? Colors.transparent,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        widget.child,
-                      ],
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 16),
+                    Text(
+                      widget.prayer.title,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: ext.textMuted,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      prayerPlace(l10n, widget.prayer),
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: ext.textMuted,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
