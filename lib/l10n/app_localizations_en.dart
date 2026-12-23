@@ -1435,4 +1435,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get learnPathContinue => 'Continue your path';
+
+  @override
+  String get listen => 'Listen';
+
+  @override
+  String get listenNote =>
+      'A computer voice reads the words slowly, for you to follow. It does not sing the tune. Tap a line to hear it.';
+
+  @override
+  String get listenVoiceFemale => 'Female';
+
+  @override
+  String get listenVoiceMale => 'Male';
+
+  @override
+  String get listenPace => 'Reading speed';
+
+  @override
+  String get listenPaceSteady => 'Steady';
+
+  @override
+  String get listenPaceSlow => 'Slow';
+
+  @override
+  String get listenPaceVerySlow => 'Very slow';
+
+  @override
+  String get listenPreviousLine => 'Previous line';
+
+  @override
+  String get listenNextLine => 'Next line';
+
+  @override
+  String get listenFailed => 'The voice could not start. Please try again.';
+
+  @override
+  String get creditKuyilTitle => 'Kuyil voice';
+
+  @override
+  String get creditKuyil =>
+      'Zhagaram Labs, from the IndicTTS recordings of IIT Madras (CC BY 4.0, adapted for slow reading). Vocoder: PiVo, Empero AI';
 }

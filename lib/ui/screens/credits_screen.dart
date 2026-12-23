@@ -28,6 +28,7 @@ class CreditsScreen extends StatelessWidget {
       (l10n.thiruSendhan, l10n.kaumaramFounder),
       (l10n.kaumaramTeam, l10n.kaumaramCoFounders),
       (l10n.mayuragiriTeam, l10n.mayuragiriCredit),
+      (l10n.creditKuyilTitle, l10n.creditKuyil),
       (l10n.appDevelopment, l10n.ayilavanAni),
       (l10n.murugaDevotees, l10n.murugaDevoteesCredit),
     ];

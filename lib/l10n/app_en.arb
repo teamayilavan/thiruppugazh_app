@@ -605,5 +605,18 @@
   "learnDailyNewOffBody": "Off: you start new verses yourself, in practice.",
   "learnNewWaitBacklog": "More than 20 verses are due, so new verses wait.",
   "learnNewWaitHard": "New verses wait until a hard verse settles. You can still practise any song.",
-  "learnPathContinue": "Continue your path"
+  "learnPathContinue": "Continue your path",
+  "listen": "Listen",
+  "listenNote": "A computer voice reads the words slowly, for you to follow. It does not sing the tune. Tap a line to hear it.",
+  "listenVoiceFemale": "Female",
+  "listenVoiceMale": "Male",
+  "listenPace": "Reading speed",
+  "listenPaceSteady": "Steady",
+  "listenPaceSlow": "Slow",
+  "listenPaceVerySlow": "Very slow",
+  "listenPreviousLine": "Previous line",
+  "listenNextLine": "Next line",
+  "listenFailed": "The voice could not start. Please try again.",
+  "creditKuyilTitle": "Kuyil voice",
+  "creditKuyil": "Zhagaram Labs, from the IndicTTS recordings of IIT Madras (CC BY 4.0, adapted for slow reading). Vocoder: PiVo, Empero AI"
 }

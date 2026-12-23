@@ -10,6 +10,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
     private var pendingSharedText: String? = null
+    private var voice: KuyilVoice? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -55,8 +56,18 @@ class MainActivity : FlutterActivity() {
                     result.notImplemented()
                 }
             }
+
+        // Reads the word-separated lyrics aloud.
+        voice = KuyilVoice(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+
         // Cold start: the app was launched by the share itself.
         pendingSharedText = takeSharedText(intent)
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        voice?.dispose()
+        voice = null
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     override fun onNewIntent(intent: Intent) {

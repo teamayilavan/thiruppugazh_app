@@ -2546,6 +2546,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue your path'**
   String get learnPathContinue;
+
+  /// No description provided for @listen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get listen;
+
+  /// No description provided for @listenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A computer voice reads the words slowly, for you to follow. It does not sing the tune. Tap a line to hear it.'**
+  String get listenNote;
+
+  /// No description provided for @listenVoiceFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get listenVoiceFemale;
+
+  /// No description provided for @listenVoiceMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get listenVoiceMale;
+
+  /// No description provided for @listenPace.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading speed'**
+  String get listenPace;
+
+  /// No description provided for @listenPaceSteady.
+  ///
+  /// In en, this message translates to:
+  /// **'Steady'**
+  String get listenPaceSteady;
+
+  /// No description provided for @listenPaceSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow'**
+  String get listenPaceSlow;
+
+  /// No description provided for @listenPaceVerySlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Very slow'**
+  String get listenPaceVerySlow;
+
+  /// No description provided for @listenPreviousLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous line'**
+  String get listenPreviousLine;
+
+  /// No description provided for @listenNextLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Next line'**
+  String get listenNextLine;
+
+  /// No description provided for @listenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice could not start. Please try again.'**
+  String get listenFailed;
+
+  /// No description provided for @creditKuyilTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Kuyil voice'**
+  String get creditKuyilTitle;
+
+  /// No description provided for @creditKuyil.
+  ///
+  /// In en, this message translates to:
+  /// **'Zhagaram Labs, from the IndicTTS recordings of IIT Madras (CC BY 4.0, adapted for slow reading). Vocoder: PiVo, Empero AI'**
+  String get creditKuyil;
 }
 
 class _AppLocalizationsDelegate

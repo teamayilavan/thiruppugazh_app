@@ -1,0 +1,10 @@
+Kuyil 1.4M, Zhagaram Labs, 2026. Weights: CC BY 4.0.
+
+Trained on IndicTTS Tamil (IIT Madras), via the SPRINGLab/IndicTTS_Tamil mirror (CC BY 4.0).
+COPYRIGHT 2016 TTS Consortium, TDIL, Meity represented by Hema A Murthy & S Umesh, DEPARTMENT OF Computer Science and Engineering and Electrical Engineering, IIT Madras. ALL RIGHTS RESERVED
+
+pivo/ holds PiVo-1.4M's FARGAN vocoder (Apache 2.0; FARGAN-derived material under the Xiph/Opus BSD
+licence), unchanged, with its LICENSE, NOTICE and LICENSES/ from empero-ai/PiVo-1.4M at pivo/REVISION.
+
+Changed for this app: the acoustic model is the same weights, exported again with two extra
+inputs (stretch, floor) so the speech can be slowed. See scripts/kuyil/export_slow.py.

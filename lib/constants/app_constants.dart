@@ -31,6 +31,10 @@ class AppConstants {
   static const String chantPaceSecondsPrefsKey = 'chant_pace_seconds';
   static const String chantAutoPrefsKey = 'chant_auto';
   static const String chantShowTunePrefsKey = 'chant_show_tune';
+
+  // Listening to the word-separated lyrics
+  static const String listenVoicePrefsKey = 'listen_voice';
+  static const String listenPacePrefsKey = 'listen_pace';
   static const String keepScreenOnReadingPrefsKey = 'keep_screen_on_reading';
   static const String showMascotPrefsKey = 'show_mascot';
   static const String recentSearchesPrefsKey = 'recent_searches';

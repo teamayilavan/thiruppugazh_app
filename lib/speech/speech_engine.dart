@@ -1,0 +1,73 @@
+import 'dart:typed_data';
+
+import 'package:flutter/services.dart';
+
+import 'spoken_line.dart';
+
+/// The audio of one line, and when each of its words starts.
+class SpeechClip {
+  const SpeechClip(this.pcm, this.wordStartsMs);
+
+  /// 16 kHz, 16-bit, one channel.
+  final Uint8List pcm;
+  final List<int?> wordStartsMs;
+}
+
+/// Makes and plays speech. Behind an interface so tests need no phone.
+abstract class SpeechEngine {
+  Future<SpeechClip> synthesize(
+    SpokenLine line,
+    SpeechVoice voice,
+    SpeechPace pace,
+  );
+
+  /// Completes with true when the clip was heard to its end, false when it
+  /// was stopped (by [stop], a phone call or another player).
+  Future<bool> play(SpeechClip clip, void Function(int ms) onPosition);
+
+  Future<void> stop();
+
+  /// Stops, and frees the voice model's memory. It loads again when needed.
+  Future<void> release();
+}
+
+/// The Kuyil voice, run on the phone by `KuyilVoice.kt`. Nothing is sent
+/// anywhere.
+class KuyilEngine implements SpeechEngine {
+  static const MethodChannel _channel = MethodChannel(
+    'org.ayilavan.thiruppugazh/voice',
+  );
+
+  @override
+  Future<SpeechClip> synthesize(
+    SpokenLine line,
+    SpeechVoice voice,
+    SpeechPace pace,
+  ) async {
+    final result = await _channel
+        .invokeMapMethod<String, Object?>('synthesize', {
+          'tokens': line.tokens,
+          'stretch': line.stretch(pace),
+          'floor': line.floor(pace),
+          'voice': voice.id,
+        });
+    return SpeechClip(
+      result!['pcm']! as Uint8List,
+      line.wordStarts(result['durations']! as Int64List),
+    );
+  }
+
+  @override
+  Future<bool> play(SpeechClip clip, void Function(int ms) onPosition) async {
+    _channel.setMethodCallHandler((call) async {
+      if (call.method == 'position') onPosition(call.arguments as int);
+    });
+    return await _channel.invokeMethod<bool>('play', clip.pcm) ?? false;
+  }
+
+  @override
+  Future<void> stop() => _channel.invokeMethod<void>('stop');
+
+  @override
+  Future<void> release() => _channel.invokeMethod<void>('release');
+}

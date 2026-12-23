@@ -1459,4 +1459,45 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get learnPathContinue => 'பாதையைத் தொடருங்கள்';
+
+  @override
+  String get listen => 'கேட்க';
+
+  @override
+  String get listenNote =>
+      'நீங்கள் பின்தொடர, கணினிக் குரல் சொற்களை மெதுவாக வாசிக்கும்; சந்தத்தில் பாடாது. ஒரு வரியைக் கேட்க அதைத் தட்டவும்.';
+
+  @override
+  String get listenVoiceFemale => 'பெண் குரல்';
+
+  @override
+  String get listenVoiceMale => 'ஆண் குரல்';
+
+  @override
+  String get listenPace => 'வாசிப்பு வேகம்';
+
+  @override
+  String get listenPaceSteady => 'சீராக';
+
+  @override
+  String get listenPaceSlow => 'மெதுவாக';
+
+  @override
+  String get listenPaceVerySlow => 'மிக மெதுவாக';
+
+  @override
+  String get listenPreviousLine => 'முந்தைய வரி';
+
+  @override
+  String get listenNextLine => 'அடுத்த வரி';
+
+  @override
+  String get listenFailed => 'குரலை இயக்க முடியவில்லை. மீண்டும் முயலவும்.';
+
+  @override
+  String get creditKuyilTitle => 'குயில் குரல்';
+
+  @override
+  String get creditKuyil =>
+      'ழகரம் லேப்ஸ் (Zhagaram Labs); சென்னை ஐஐடியின் IndicTTS ஒலிப்பதிவுகளிலிருந்து (CC BY 4.0, மெதுவாக வாசிக்க மாற்றப்பட்டது). ஒலியாக்கி: PiVo, Empero AI';
 }

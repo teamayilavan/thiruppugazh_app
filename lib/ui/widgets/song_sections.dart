@@ -123,10 +123,14 @@ class MayuragiriLyricsSection extends StatelessWidget {
     super.key,
     required this.lines,
     required this.tuneLength,
+    this.onListen,
   });
 
   final List<String> lines;
   final int tuneLength;
+
+  /// Opens the page that reads these lines aloud; null hides the button.
+  final VoidCallback? onListen;
 
   @override
   Widget build(BuildContext context) {
@@ -138,11 +142,23 @@ class MayuragiriLyricsSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l10n.wordSeparatedLyrics,
-            style: Theme.of(
-              context,
-            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.wordSeparatedLyrics,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                ),
+              ),
+              if (onListen != null)
+                TextButton.icon(
+                  onPressed: onListen,
+                  icon: const Icon(Icons.volume_up_outlined),
+                  label: Text(l10n.listen),
+                ),
+            ],
           ),
           const SizedBox(height: 8),
           const Divider(height: 16),

@@ -53,6 +53,10 @@ android {
     }
 
     buildTypes {
+        getByName("debug") {
+            // Throwaway branch only: installs beside the store app, never over it.
+            applicationIdSuffix = ".tts"
+        }
         getByName("release") {
             // 3. Attach the release signing config
             signingConfig = signingConfigs.getByName("release")
@@ -70,4 +74,6 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // Runs the Kuyil voice model on the phone (KuyilVoice.kt).
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.23.0")
 }

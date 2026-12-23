@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -34,6 +35,7 @@ import '../../providers/reading_state_provider.dart';
 import '../../services/screen_awake_service.dart';
 import '../../utils/quiz_questions.dart';
 import 'chanting_screen.dart';
+import 'listen_screen.dart';
 import 'play_screen.dart';
 
 List<String> selectMayuragiriLyrics(Song song, bool useEnglish) {
@@ -471,6 +473,17 @@ ${_displayLyricsList.join('\n')}''';
     );
   }
 
+  /// The voice speaks Tamil only and is built for Android only.
+  bool get _canListen =>
+      defaultTargetPlatform == TargetPlatform.android &&
+      widget.song.mayuragiriLyricsSeparatedList.isNotEmpty;
+
+  void _openListen() {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (context) => ListenScreen(song: widget.song)),
+    );
+  }
+
   Future<void> _learnSong() async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
@@ -878,6 +891,7 @@ ${_displayLyricsList.join('\n')}''';
         child: MayuragiriLyricsSection(
           lines: _displayMayuragiriLyricsSeparated,
           tuneLength: _displayTuneList.length,
+          onListen: _canListen ? _openListen : null,
         ),
       ),
     ];

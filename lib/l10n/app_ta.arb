@@ -421,5 +421,18 @@
   "learnDailyNewOffBody": "நிறுத்தினால், பயிற்சியில் நீங்களே புதிய அடிகளைத் தொடங்கலாம்.",
   "learnNewWaitBacklog": "20-க்கு மேற்பட்ட அடிகள் நிலுவையில் உள்ளதால், புதிய அடிகள் காத்திருக்கின்றன.",
   "learnNewWaitHard": "கடினமான அடி மனதில் நிற்கும் வரை புதிய அடிகள் காத்திருக்கும். எந்தப் பாடலையும் பயிற்சி செய்யலாம்.",
-  "learnPathContinue": "பாதையைத் தொடருங்கள்"
+  "learnPathContinue": "பாதையைத் தொடருங்கள்",
+  "listen": "கேட்க",
+  "listenNote": "நீங்கள் பின்தொடர, கணினிக் குரல் சொற்களை மெதுவாக வாசிக்கும்; சந்தத்தில் பாடாது. ஒரு வரியைக் கேட்க அதைத் தட்டவும்.",
+  "listenVoiceFemale": "பெண் குரல்",
+  "listenVoiceMale": "ஆண் குரல்",
+  "listenPace": "வாசிப்பு வேகம்",
+  "listenPaceSteady": "சீராக",
+  "listenPaceSlow": "மெதுவாக",
+  "listenPaceVerySlow": "மிக மெதுவாக",
+  "listenPreviousLine": "முந்தைய வரி",
+  "listenNextLine": "அடுத்த வரி",
+  "listenFailed": "குரலை இயக்க முடியவில்லை. மீண்டும் முயலவும்.",
+  "creditKuyilTitle": "குயில் குரல்",
+  "creditKuyil": "ழகரம் லேப்ஸ் (Zhagaram Labs); சென்னை ஐஐடியின் IndicTTS ஒலிப்பதிவுகளிலிருந்து (CC BY 4.0, மெதுவாக வாசிக்க மாற்றப்பட்டது). ஒலியாக்கி: PiVo, Empero AI"
 }
