@@ -1,5 +1,9 @@
 # v2 "Calm" redesign: handoff
 
+**Closed, 23 December 2026:** 1.9.0 has soaked; `main` was brought level with `next` and `v1.9.0`
+tagged on `7e1bc3b`, both on GitHub. Kept for the decisions and the open wording points. For current
+work see [`session-2026-12-23.md`](session-2026-12-23.md).
+
 Last updated 2026-12-04, end of session 4: **1.9.0+11 was submitted to Google Play on
 2026-12-04** from `next` (merge `d5e8633`). The redesign is finished; the `redesign` branch is
 deleted (its commits live on in `next`).
@@ -17,7 +21,7 @@ deleted (its commits live on in `next`).
   scheduled at local 08:00, version 1.9.0 (11)). The emulator is back on the debug build with
   its data restored (`design/comparison/app-data-backup-2026-12-04.tar`).
 - **Next:** let 1.9.0 soak on the store. When the owner says it is good, merge `next` into
-  `main` (it then equals the store again) and tag `v1.9.0`. Not done yet; ask first.
+  `main` (it then equals the store again) and tag `v1.9.0`. **Done 23 December 2026.**
 - Advised but not confirmed: an internal-testing update over a real 1.8.0 install (the one path
   not tested here), and a check of the Contact page's YouTube and X links.
 - On update, Recent keeps the newest 6 songs (was 10); the oldest 4 and their chant positions

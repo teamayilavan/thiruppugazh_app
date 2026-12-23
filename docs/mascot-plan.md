@@ -3,8 +3,7 @@
 Status: **built and pushed on `feature/learn-and-play`, 16 December 2026** (owner's go-ahead given).
 The switch and provider, `MascotFace`, 10 pictures in `assets/mascot/`, and the placements below are
 in. Not built: the practice reminder card (it is only a settings switch, no text card to put a face
-beside) and a first-open moment. Wing-hands: the owner asked for the namaskaram face, so that one
-panel is used; the other hand panels (thinking, yawn, happy tears, thumbs up, oops) are still held.
+beside) and a first-open moment. The table below is current as of 23 December 2026.
 
 ## What is in the app (as built)
 
@@ -15,11 +14,13 @@ panel is used; the other hand panels (thinking, yawn, happy tears, thumbs up, oo
 | Categories with none of your own | reading |
 | Search: nothing typed (and above recent searches) / no results | searching / worried |
 | Songs I'm learning, empty | starry |
-| Learn, Done for today | starry; namaskaram when a song became by heart; open fan when a level was completed |
+| End of the daily review | sitting in prayer (`om-saravanabava`); arogara when a song became by heart; open fan when a level was completed |
+| End of a round of practice the learner chose | starry |
 | Learning path, first visit (nothing begun) | singing, above one line about the path |
 | A completed level's page | open fan |
-| Quiz result: all right / half or more / fewer | winning / laugh / wink |
-| Credits (top) | namaskaram |
+| Quiz result: all right / half or more / fewer | winning / well done / don't worry |
+| Credits (top) | vanakkam |
+| Pages that could not load | sorry |
 | Contact (top) | wink |
 | Settings, between the About links and the lock line | open fan, 230 px, no bottom fade |
 
@@ -30,7 +31,7 @@ come first" line.
 
 The Settings row **Show the peacock** has no leading icon. Sizes: 170 to 190 px in empty states and
 the quiz result. Home's "Today's prayer" card is not the mascot but shipped alongside: two words and
-an ellipsis, with the folded-hands emoji.
+an ellipsis, with a meditation icon (an emoji until 23 December).
 
 A clickable demo of the placements below was made as a private artifact, "Mascot in the app".
 
@@ -137,10 +138,9 @@ the mascot repo.
 3. **Tamil wording** for the switch and captions (the demo's Tamil is a draft).
 4. **Default:** on (proposed) or off until the user turns him on?
 5. **Phase 2 animation** (Rive or Lottie, redrawn as layered vector art): out of scope here.
-6. **Stickers and the pose sheet:** blocked on the Gemini credits in the mascot repo; not needed
-   for this plan.
+6. **Stickers:** a separate app now (see the end).
 
-## Whole-body pictures and stickers (22 December 2026)
+## Whole-body pictures (22 December 2026)
 
 - Quiz result: `well-done` (half or more right), `dont-worry` (most missed); `winning` stays for all right.
 - End of practice: `om-saravanabava` on an ordinary day, `arogara` when a song becomes by heart.

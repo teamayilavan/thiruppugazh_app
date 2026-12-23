@@ -1,6 +1,9 @@
 # Memorization practice: plan
 
-**Status:** Idea and design only. Nothing is built. Written 2026-10-24 after a discussion of how the app can help devotees *study* Thiruppugazh and *remember* it properly. Build slowly, in the phases below, on `next`; publish; soak; then merge to `main`.
+**Superseded, 23 December 2026:** the learning features, daily prayer and quiz are built; see
+[`session-2026-12-23.md`](session-2026-12-23.md). Kept as the record of the early thinking.
+
+**Status when written:** Idea and design only. Nothing is built. Written 2026-10-24 after a discussion of how the app can help devotees *study* Thiruppugazh and *remember* it properly. Build slowly, in the phases below, on `next`; publish; soak; then merge to `main`.
 
 **One-line goal:** help a devotee commit songs to memory through short, low-effort, spaced practice, without typing and without gamification.
 

@@ -2,6 +2,8 @@
 
 ## RELEASE BLOCKER: no signed build until both fixes are in
 
+**Status, 23 December 2026: both are in `feature/learn-and-play`, and only there.**
+
 **Do not make a signed (release) APK or App Bundle, of any version, until BOTH of these are
 in the code being built.** Owner's decision, 13 December 2026. Debug builds are fine. If
 asked for a signed build while either is missing, say so and do not build it.
@@ -10,8 +12,9 @@ The next release is v2 as a whole (learning, daily prayer and both fixes).
 
 1. **Song content fixes in the database. DONE** on `feature/learn-and-play` (commits `f00f88f`,
    `df49ec2`; DB **v8**), and only there. Still open and not part of this fix, awaiting a reliable
-   source: broken words, the correct word-split for the cleared songs, missing content, 1305
-   (`docs/data-audit-2026-12-12.md` on `next`; `docs/database.md`, Known Data Issues). Check the
+   source: broken words (missing letters in 20 songs were put back on 23 December 2026, `e151f6a`), the
+   correct word-split for the cleared songs, missing content, 1305
+   (`docs/data-audit-2026-12-12.md`; `docs/database.md`, Known Data Issues). Check the
    build includes it.
 2. **Recovery from a damaged database. DONE** on `feature/learn-and-play` (commit `0ac4660`),
    and only there: `main` and `next` still have the bug. Check the build includes it.

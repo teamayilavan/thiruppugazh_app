@@ -1,17 +1,17 @@
-# Learn by heart: handoff (updated 14 December 2026)
+# Learn by heart: handoff (updated 23 December 2026)
 
-Start here to continue the work. Branch: `feature/learn-and-play`. Nothing is merged into
-`next` or `main`, and the app version is not bumped.
+How the learning features, the prayers and the quiz were built and checked. Branch:
+`feature/learn-and-play`; nothing is merged into `next` or `main`, and the version is not bumped.
 
-**Latest session: [`session-2026-12-15.md`](session-2026-12-15.md)** (song text fixes DB v8, the
-Learning path, the Scriptures plan; its "Next session" list replaces the one below).
+**To continue the work, start with [`session-2026-12-23.md`](session-2026-12-23.md):** it holds the
+current state, what is left before release and the order. Earlier sessions:
+[22](session-2026-12-22.md), [16](session-2026-12-16.md), [15](session-2026-12-15.md) and
+[14](session-2026-12-14.md) December.
 
-**Session before: [`session-2026-12-14.md`](session-2026-12-14.md)** (quiz, prayer feed, Learn
-layout, practice reminder, coming-soon cards; what was verified and what is left). Read the
-release blocker under "Left before release" first.
-
-**Next up (updated 15 December):** the song data fixes (DB v8) and the Learning path (12 levels)
-are done; see `session-2026-12-15.md` for what comes next (wording review, Scriptures Phase 0).
+Later parts have their own documents: [`learning-path.md`](learning-path.md),
+[`practice-plan.md`](practice-plan.md) (practise any song, any time),
+[`learning-review-2026-12-16.md`](learning-review-2026-12-16.md) (the revision rules) and
+[`mascot-plan.md`](mascot-plan.md).
 
 Prayer lyrics stay on the Mayuragiri word split (owner, 14 December 2026); no fuller split
 exists in any of the projects.
@@ -21,14 +21,15 @@ exists in any of the projects.
 - Learn tab (second tab), practice session, add a song from the Learn tab or the song page,
   Songs I'm learning (change verses, pause, remove), new verses a day.
 - Temples moved to a button on Home; Home's buttons are two rows of two.
-- Database v7 (`learning_songs`, `verse_progress`), kept through recovery, in export, import
+- Database v7 (`learning_songs`, `verse_progress`), v9 (`learned_marks`) and v10
+  (`song_recitations`, `prayer_favorites`), kept through recovery, in export, import
   and Auto Backup. See [`database.md`](database.md).
 - Discover card, privacy policy (13 December 2026), architecture doc.
 - A code review of the branch; its eight findings are fixed.
 
 ## Verified
 
-`flutter analyze` clean and `flutter test` 510 passing. On the emulator (debug builds):
+On 13 December 2026, on the emulator (debug builds):
 
 | Test | Result |
 |---|---|
@@ -42,28 +43,13 @@ Practice was checked in Tamil and English, light and dark.
 
 ## Left before release
 
-**RELEASE BLOCKER (owner, 13 December 2026): make no signed build until both the song content
-fixes (DB v8, not done) and the damaged-database recovery fix (`0ac4660`, done on this branch
-only) are in.** v2 is released as a whole; the recovery fix is not ported to `next` on its own.
-See the top of `CLAUDE.md`.
-
-1. Owner's Tamil wording review: [`wording-review-learn.md`](wording-review-learn.md).
-2. On the emulator: the import dialog after the last text fix; the song-page button in Tamil
-   and in the tablet reading pane.
-3. Change the device date: due verses appear; after 40 days the session is capped at 10.
-4. TalkBack on the new screens, English and Tamil.
-5. Signed release APK, built and smoke-tested (shrinking and lint run only there).
-6. Watch for "isn't responding" on first launch (seen once, debug build, emulator just booted).
-7. If the Play listing links to a separate copy of the privacy policy, update it too.
-8. Release steps: merge into `next`, version bump, changelog heading, publish, soak, merge to
-   `main`, tag.
+See [`session-2026-12-23.md`](session-2026-12-23.md). Both release-blocker fixes are in this branch.
+Two small checks from the first build are still open: the import dialog after its last text fix, and
+the song page's Learn button in Tamil and in the tablet reading pane. "Isn't responding" was seen
+once on a first launch (debug build, emulator just booted), so watch for it.
 
 ## Watch out
 
-- **Database version clash.** The data fix plan on `next`
-  (`docs/data-audit-2026-12-12.md`) says "v7". Learning took v7, so the data fixes must be
-  **v8** (`song_fixes_v8.json`, `migrateToV8`), with a v7 era added to the upgrade matrix.
-- `next` has three docs commits (the data audit) that this branch does not have.
 - Songs 179, 834, 985 and 1305 cannot be added to Learn until their text is fixed
   (`learningBlocklist` in `lib/utils/learning_verses.dart`); remove them there once fixed.
 - The word splits for 11 prayers (`scriptures/prayers/word-splits-pending-review.json`) await
@@ -80,7 +66,8 @@ a week of one-off notifications (ids 8100-8106, channel `practice_reminder`) thr
 nothing is scheduled when no song is active. It re-plans only when the outcome changes. Tapping
 opens `LearningSessionScreen`. Verified: unit and widget tests; on the emulator the switch asked
 for permission and seven 7 pm alarms appeared in `dumpsys alarm`, then switching off removed
-them. Not verified: a reminder actually firing and its tap on a device.
+them. Since 23 December the plan is made each time the app opens (`practiceReminderProvider`, not
+lazy); before that it stopped after a week unless Settings was opened. Not verified: a reminder actually firing and its tap on a device.
 
 ## Prayer feed and Learn layout (built 14 December 2026)
 
@@ -97,9 +84,8 @@ Owner's request: prayers as a full-screen feed, and the Learn tab as cards.
 - **Learn** (`learn_screen.dart`): Practice, Songs I'm learning (opens
   `learning_songs_screen.dart`; with no songs it reads "Choose a song" and opens the chooser),
   Prayers, Quick round. "New verses a day" is in a sheet behind a small settings button.
-- **Card (owner, same day):** each prayer sits on a card: title centred, place and number
-  under it, a short rule, the lines centred; the meaning's paragraph stays left-aligned. Dots
-  close together. Review fix: only a drag that starts at an end of a long text moves the feed.
+- **Layout (redesigned 23 December):** the lines come first, large and centred, straight on the
+  page; below a short rule, the song's title, place and number. No card, no dots. Review fix: only a drag that starts at an end of a long text moves the feed.
 - **Verified:** `flutter analyze` clean, `flutter test` passing (587). On the emulator in Tamil
   dark: Home → feed at today's prayer, swipe up, swipe left to the meaning, list → prayer 11 in
   the feed, the new Learn order, the songs page with its two songs, the settings sheet. No errors
@@ -107,8 +93,8 @@ Owner's request: prayers as a full-screen feed, and the Learn tab as cards.
 - **Not verified:** English light on the device, TalkBack, a real tablet.
 - **Left from review (minor):** going back to a long prayer opens at its top; Retry shows no
   spinner; a fast second drag during a hand-over might skip a prayer (not seen).
-- **Seen, not changed:** some stored meanings carry `**` footnote marks (e.g. song 305). The old
-  prayer page showed them too; the quiz already strips them with `cleanMeaning`.
+- Footnote marks in the meanings are removed by `build_prayers.py`, which also puts back the
+  letters missing at the source (23 December).
 
 ## Quiz (built 14 December 2026)
 
@@ -139,19 +125,17 @@ Nothing is saved; no database, backup or preference change.
 - **Left:** owner's Tamil wording review (new rows at the end of
   [`wording-review-learn.md`](wording-review-learn.md)).
 
-## Daily prayer (built and committed 13 December 2026, not pushed)
+## Daily prayer (built 13 December 2026)
 
-Today card on Home, prayer page, all prayers (list and feed) from the Learn tab, and Learn
-these verses. No database change: the prayers are a bundled read-only asset.
+Today card on Home, and the prayers from the Learn tab; the feed above replaced the first prayer
+page. No database change at first (favorites came with v10): the prayers are a bundled read-only asset.
 
 - **Master data:** `scriptures/prayers/prayers_v2.json`, a copy of the file in the
   `thiruppugazh_venduthalgal` project (owner's decision). After editing the master there,
   copy it here and run `python scripts/build_prayers.py`.
 - 425 prayers: 1329 and 1337 are left out. Nine use the word splits in
   `word-splits-pending-review.json`, which no expert has checked.
-- Checked: `flutter analyze`, `flutter test`, the script tests, and a debug build on the
-  emulator in Tamil (Home dark; prayer page light; adding to learning). Not checked: English,
-  tablet and landscape on a device, TalkBack, a release build.
+- Not checked: English, tablet and landscape on a device, TalkBack.
 - Left: owner's Tamil wording review of the new strings; the meanings' source credit.
 
 ### Fixed while testing: recovery from a corrupt database
@@ -166,9 +150,3 @@ rescued in full. Desktop tests cannot show the deletion; repeat the emulator che
 recovery code changes.
 
 The same code is in `main` and `next`. The owner decided not to port it: it ships with v2.
-
-## Next feature: daily prayer (original note)
-
-Phase 2 in [`learn-by-heart-plan.md`](learn-by-heart-plan.md). Before starting, the owner
-decides which copy of the prayer data is the master (this repo's `scriptures/prayers/`, the
-multimedia repo, or the venduthalgal project), and approves the Today card sketch.

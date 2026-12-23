@@ -1,6 +1,9 @@
 # Learn and Play: options and research
 
-**Status:** Discussion only. Nothing is built. The owner is thinking it over and will come back with a direction.
+**Superseded, 23 December 2026:** the learning features, daily prayer and quiz are built; see
+[`session-2026-12-23.md`](session-2026-12-23.md). Kept as the record of the early thinking.
+
+**Status when written:** Discussion only. Nothing is built. The owner is thinking it over and will come back with a direction.
 **Written:** 2026-12-12, on branch `feature/learn-and-play` (from `next` at `4766588`).
 **Update 2026-12-13:** learning by heart is confirmed as the main goal, with a daily prayer
 alongside. The recommendation is now C, not B; still undecided. See

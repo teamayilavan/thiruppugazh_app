@@ -1,52 +1,42 @@
 # Roadmap
 
-What is planned for the app. Shipped work is in [`CHANGELOG.md`](../CHANGELOG.md); this
-file is only for what is coming. New work lands on `next`, soaks, then merges to `main`.
+What is planned for the app. Shipped work is in [`CHANGELOG.md`](../CHANGELOG.md); this file is only
+for what is coming. New work lands on `next`, soaks, then merges to `main`.
 
-## Next
+**On the store:** 1.9.0, the "Calm" redesign (4 December 2026). It has soaked; `main` was brought
+level with it and tagged `v1.9.0` on 23 December 2026.
 
-### 1.9.0: the v2 "Calm" redesign (submitted to Play 2026-12-04, soaking on `next`)
+## Next: version 2
 
-Every screen redesigned, every feature kept; see `CHANGELOG.md` `[1.9.0+11]`. Left: once it
-has soaked, merge `next` into `main` and tag `v1.9.0`. Small follow-ups (open wording points,
-whether `scriptures/` stays in this repo) are listed in
-[`docs/redesign-v2-calm-handoff.md`](redesign-v2-calm-handoff.md).
+Feature complete on `feature/learn-and-play`, not merged into `next`. Where it stands and the steps
+to release it: [`session-2026-12-23.md`](session-2026-12-23.md).
 
-### Learn by heart (built on `feature/learn-and-play`, not released)
+| Part | Read |
+|---|---|
+| Learn by heart: practice, revision, whole-song recitation, practice reminder | [`learn-by-heart-handoff.md`](learn-by-heart-handoff.md), [`practice-plan.md`](practice-plan.md) (Stages 1 and 2) |
+| Learning path: 110 short songs in 14 named levels | [`learning-path.md`](learning-path.md) |
+| Daily prayer and the prayer feed; quiz | [`learn-by-heart-handoff.md`](learn-by-heart-handoff.md) |
+| The peacock | [`mascot-plan.md`](mascot-plan.md) |
+| Song text fixes, recovery from a damaged database | [`database.md`](database.md) |
 
-A Learn tab with verse-by-verse practice and spaced revision. Plan and owner decisions:
-[`docs/learn-by-heart-plan.md`](learn-by-heart-plan.md). Where it stands, what is verified
-and what is left before release: [`docs/learn-by-heart-handoff.md`](learn-by-heart-handoff.md).
+## After version 2
 
-After it: daily prayer, more ways to learn, a quiz, then stories (same plan, Phases 2 to 5).
+Nothing here is approved; ask the owner first.
 
-### The peacock mascot (built on `feature/learn-and-play`, not released)
+- **Practice Stages 3 to 5:** sets of songs, resume and read along, practising from a prayer
+  ([`practice-plan.md`](practice-plan.md)). Waiting for feedback from the test phones.
+- **Longer songs in the Learning path**, learned by halves (Stage 2 of
+  [`learning-path-programme-proposal.md`](learning-path-programme-proposal.md)). Skipped for now.
+- **Song text that needs a reliable source** ([`database.md`](database.md), Known Data Issues).
+- **The peacock's name.**
+- Small wording points from 1.9 ([`redesign-v2-calm-handoff.md`](redesign-v2-calm-handoff.md)), and
+  whether `scriptures/` stays in this repository.
 
-A quiet companion in empty states, the quiz result, Credits, Contact and Settings, with one switch
-to hide him everywhere. Built 16 December 2026; see [`mascot-plan.md`](mascot-plan.md). Open: his
-name, the wing-hands decision, Tamil wording review, a pass on light mode, English, a tablet and
-TalkBack.
+## On hold
 
-### Learning path as a self-paced programme (Stage 1 built on `feature/learn-and-play`)
+- **Scripture stories in the app** ([`scriptures.md`](scriptures.md)). Put on hold by the owner on
+  23 December 2026; the card is gone from the Learn tab.
 
-Built 16 December 2026, see [`learning-path.md`](learning-path.md). Still to decide or do: Stage 2 (longer songs, learned by halves), a Tamil wording review, a check in light mode, English and on a tablet.
+## Moved out
 
-### Next session: UI tweaks (the part below was written before the path was built)
-
-More UI polish first. Then rethink the Learning path: today it is 12 fixed levels with nothing
-saved. It should become a structured, self-paced programme with calm progress tracking, so a
-learner feels they are moving on to the next level (no points, streaks or leaderboards). Design
-brief and the Opus pass: [`learning-path.md`](learning-path.md), "Revision planned".
-
-## Exploring
-
-Nothing committed yet. Ideas are kept in `docs/superpowers/notes/` (local) until they are
-designed and approved.
-
-### Scripture stories in the app (planned 15 December 2026)
-
-Planned, not built: see [`scriptures.md`](scriptures.md). The Learn tab's **Scriptures** card opens the 142 stories
-by title; each story is read in the app, ends with the songs where it appears, and the song page links back to it.
-The stories carry a note that they were written with the help of AI and may contain errors. Content is bundled
-read-only (a separate content database, no change to the main song DB or user data). This replaces the earlier
-idea of a collapsed short "Story" note and the rule to keep keyword-matched sets out until reviewed.
+- **WhatsApp stickers** are a separate app since 23 December 2026.

@@ -1,6 +1,7 @@
 # Learn by heart: design
 
-**Status:** Proposed design, waiting for the owner's approval. Nothing is built.
+**Status:** Built on `feature/learn-and-play` in December 2026; kept as the design record. For the
+current state see [`session-2026-12-23.md`](session-2026-12-23.md).
 **Written:** 2026-12-13 on `feature/learn-and-play` (3 commits behind `next`; the data audit
 on `next` was read).
 **Plan:** [`learn-by-heart-plan.md`](learn-by-heart-plan.md).

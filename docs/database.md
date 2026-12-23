@@ -2,7 +2,7 @@
 
 The application uses SQLite via the `sqflite` package. The database file `thiruppugazh.db` is pre-populated and bundled as an asset, then copied to the device on first launch.
 
-**Current version:** 7 (adds the user-owned learning tables; 6 added the `links` table; v5 was data-only: fixed mis-parsed songs 1328 and 1338, restored songs 1–6)
+**Current version:** 10, on `feature/learn-and-play` (version 2, not released). The store (1.9.0) has version 6. Versions 7, 9 and 10 add user-owned tables for learning and favorite prayers; 8 corrects song text. See Migration History.
 
 ---
 
@@ -43,7 +43,7 @@ Stores the main content of all Thiruppugazh songs.
 | `english_meanings_list` | TEXT | JSON array — `english_meanings[i].meaning` for each i |
 | `english_pathavurai` | TEXT | All English meanings joined (search use only) |
 
-All v3 English columns are nullable. Songs without English data (7 songs as of v3) have NULL in these columns; the app falls back to Tamil for those.
+All v3 English columns are nullable. Songs without English data (17 have no `english_title`) have NULL in these columns; the app falls back to Tamil for those.
 
 **Mayuragiri word-separated lyrics (v4):**
 

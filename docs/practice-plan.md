@@ -2,6 +2,8 @@
 
 **Status:** Approved (approach A, all defaults) on 18 December 2026. Stages 1 and 2 built the same
 day; 3 to 5 wait for the owner's test-phone feedback.
+**Note, 23 December 2026:** "Learn these verses" was removed from the prayer feed, so scenario 15 and
+Stage 5 need a new starting point if they are taken up.
 **Written:** 18 December 2026 on `feature/learn-and-play` at `8fb90ce`, after the owner's test-phone
 feedback.
 **Read with:** `learn-by-heart-design.md`, `learning-path.md`, `learning-path-programme-proposal.md`,
