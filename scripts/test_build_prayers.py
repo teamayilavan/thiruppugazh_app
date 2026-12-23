@@ -73,6 +73,12 @@ def test_footnote_stars_and_odd_spaces_are_removed():
     assert (out["meaning"], out["place"]) == ("a b c", "p q")
 
 
+def test_letters_missing_from_a_meaning_are_put_back():
+    source = prayer(key="607", meaning="குணங்களின் (\nத்வம், ரஜோ)")
+    [out] = build([source], {607: song()}, {})
+    assert out["meaning"] == "குணங்களின் (ஸத்வம், ரஜோ)"
+
+
 def test_prayers_not_to_be_used_are_left_out():
     songs = {1329: song(), 1337: song()}
     prayers = [prayer(key="1329"), prayer(key="1337")]

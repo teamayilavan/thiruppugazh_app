@@ -36,3 +36,15 @@ def test_already_fixed_song_is_left_alone():
 def test_header_spellings():
     for h in ['......... Song.........', '.........Song.........', '......... Song .........']:
         assert v8.HEADER.match(h)
+
+
+def test_lost_letters_are_restored_once():
+    d = {
+        'word_meanings': [{'words': 'x', 'meaning': 'கடந்து \nஹஸ்ராரத்தில்***'}],
+        'pathavurai': '... கடந்து \nஹஸ்ராரத்தில்*** ...',
+    }
+    fixes = v8.LOST_LETTERS[223]
+    assert v8.restore_lost_letters(d, fixes)
+    assert d['word_meanings'][0]['meaning'] == 'கடந்து ஸஹஸ்ராரத்தில்***'
+    assert d['pathavurai'] == '... கடந்து ஸஹஸ்ராரத்தில்*** ...'
+    assert not v8.restore_lost_letters(d, fixes)

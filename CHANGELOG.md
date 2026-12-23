@@ -34,7 +34,8 @@ Notable changes to this project. Format loosely follows [Keep a Changelog](https
 - Tapping the practice reminder during practice no longer opens a second session, and a verse or recitation is never scored twice in a day's review.
 - A whole-song recitation and its stumbled verses are saved together or not at all.
 - **Continue your path** offers Retry if its song could not be read.
-- Prayer meanings no longer show footnote stars or broken lines. Letters missing from 8 meanings (songs 157, 223, 274, 607, 786, 1053, 1313, 1318) await a reliable source.
+- Prayer meanings no longer show footnote stars or broken lines.
+- **Letters missing from the Tamil meanings of 20 songs** (157, 223, 274, 289, 437, 556, 561, 607, 786, 792, 795, 851, 985, 994, 1016, 1047, 1053, 1124, 1313, 1318) and of 9 prayers are back, for example ஸஹஸ்ராரம், ஸத்வம் and ஆதிசேஷன். Part of the database v8 text fixes; nothing the user saved changes. Song 1009 has one word still missing.
 - The Learn tab left open overnight shows the new day's practice when it turns at 3 am.
 - Categories, a category's songs and the Library lists no longer flash a spinner each time they reload.
 - Recovering from a damaged database no longer deletes the new copy. The old file was attached to the app's own connection, so Android, meeting the damage there, wiped the fresh database: no songs until a restart, and the automatic restore of favorites, notes and learning was lost. It is now read through a read-only connection of its own. Also in 1.8.0 and 1.9.0.

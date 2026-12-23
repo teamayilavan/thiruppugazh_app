@@ -63,6 +63,12 @@ void main() {
         isNot(matches(RegExp('[*\r\n\u00a0]'))),
         reason: p.key,
       );
+      // Letters once missing at the source (scripts/song_data_v8.py).
+      expect(
+        ' ${p.meaning}',
+        isNot(matches(RegExp(r'[ (](ஹஸ்ரார|த்வம்)|\( ?\+|ராஜ [,ம]|ஆதிே'))),
+        reason: p.key,
+      );
       expect(p.firstVerse, inInclusiveRange(0, p.lastVerse), reason: p.key);
     }
     // The master copy and the bundled data must not drift apart.

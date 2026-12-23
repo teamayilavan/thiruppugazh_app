@@ -40,6 +40,34 @@ ENGLISH_TUNE_SONGS = [
 
 PLACEHOLDER_SONGS = range(1335, 1341)  # english_meanings is just "to come"
 
+# Letters missing from the Tamil meanings, mostly the Grantha SA. They are
+# missing on kaumaram.com too, the source of the meanings, usually with a line
+# break left in their place. Each word was settled on 2026-12-23 from the rest
+# of the same Kaumaram page or from Mayuragiri's explanation of the song.
+# Song 1009 ("(வசீகரத்) ை") has the same damage but neither site shows the word.
+LOST_LETTERS = {
+    157: [('ராஜ\n, தாம\nமாகிய', 'ராஜஸ, தாமஸமாகிய')],
+    223: [('\nஹஸ்ராரத்தில்', 'ஸஹஸ்ராரத்தில்')],
+    274: [('(\nத்வம், ராஜ\nம்', '(ஸத்வம், ராஜஸம்')],
+    289: [('தாம\nம் ஆகிய', 'தாமஸம் ஆகிய')],
+    437: [('(\nத்வம்', '(ஸத்வம்')],
+    556: [('(ர\nா)', '(ரஸா)')],
+    561: [('\nஹஸ்ராரப்', 'ஸஹஸ்ராரப்')],
+    607: [('(\nத்வம்', '(ஸத்வம்')],
+    786: [('(\nஹஸ்ராரத்தில்', '(ஸஹஸ்ராரத்தில்')],
+    792: [('தாம\nம் என்ற', 'தாமஸம் என்ற')],
+    795: [('\nாத்வீகம், ராஜ\nம்', 'ஸாத்வீகம், ராஜஸம்')],
+    851: [('\nஞ்சித வினை', 'ஸஞ்சித வினை')],
+    985: [('\nஹஸ்ரார*', 'ஸஹஸ்ரார*')],
+    994: [('\nப்த மாதாக்களும்', 'ஸப்த மாதாக்களும்')],
+    1016: [('(\nத்வம், ரஜோ, தாம\nம்', '(ஸத்வம், ரஜோ, தாமஸம்')],
+    1047: [('\nாரியையோ', 'சரியையோ')],
+    1053: [('ஆதிே\nஷன்', 'ஆதிசேஷன்')],
+    1124: [('கரணங்களும், த்வம்', 'கரணங்களும், ஸத்வம்')],
+    1313: [('\nஹஸ்ராரம் -', 'ஸஹஸ்ராரம் -')],
+    1318: [('(\n+அகம்)', '(சஹ் + அகம்)')],
+}
+
 NBSP = '\xa0'
 HEADER = re.compile(r'^\.{3,}\s*Song\s*\.{3,}$')
 
@@ -68,6 +96,20 @@ def strip_tune_from_english(data: dict) -> None:
     data['english_lyrics'] = rest
 
 
+def restore_lost_letters(data: dict, fixes: list) -> bool:
+    """Puts missing letters back in the Tamil meanings. True if any changed."""
+    changed = False
+    for damaged, right in fixes:
+        for item in data.get('word_meanings', []):
+            if damaged in item.get('meaning', ''):
+                item['meaning'] = item['meaning'].replace(damaged, right)
+                changed = True
+        if damaged in data.get('pathavurai', ''):
+            data['pathavurai'] = data['pathavurai'].replace(damaged, right)
+            changed = True
+    return changed
+
+
 def fix_song_files() -> dict:
     changed = {}
     for path in sorted(SONGS.glob('*.json')):
@@ -88,6 +130,9 @@ def fix_song_files() -> dict:
             if em and all(x.get('word') == 'to come' for x in em):
                 data['english_meanings'] = []
                 notes.append('placeholder')
+
+        if restore_lost_letters(data, LOST_LETTERS.get(sid, [])):
+            notes.append('lost letters')
 
         # Stray carriage returns (invisible) in the word list and meanings.
         for item in data.get('word_meanings', []):

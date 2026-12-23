@@ -22,6 +22,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from song_data_v8 import LOST_LETTERS
+
 ROOT = Path(__file__).resolve().parent.parent
 MASTER = ROOT / "scriptures/prayers/prayers_v2.json"
 SPLITS = ROOT / "scriptures/prayers/word-splits-pending-review.json"
@@ -96,6 +98,17 @@ def clean(text):
     return re.sub(r"\s+", " ", text.replace("*", "")).strip()
 
 
+def prayer_meaning(prayer):
+    """The meaning, cleaned, with the letters put back as in its song."""
+    text = clean(prayer["meaning"])
+    for damaged, right in LOST_LETTERS.get(prayer["song"], []):
+        # Here the line break left in place of the letter is a space.
+        if damaged.startswith("\n"):
+            right = " " + right
+        text = text.replace(damaged.replace("\n", " "), right)
+    return text
+
+
 def build(prayers, songs, splits):
     out, problems = [], []
     for prayer in prayers:
@@ -130,7 +143,7 @@ def build(prayers, songs, splits):
                 "place": clean(prayer["place"]),
                 "lines": lines,
                 "word": word,
-                "meaning": clean(prayer["meaning"]),
+                "meaning": prayer_meaning(prayer),
                 "first_verse": first,
                 "last_verse": last,
             }

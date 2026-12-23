@@ -51,6 +51,27 @@ void main() {
   tearDownAll(() => bundled.close());
 
   group('the bundled database after the fixes', () {
+    test('has the letters once missing from the meanings', () async {
+      const words = {
+        157: 'ராஜஸ, தாமஸமாகிய',
+        223: 'ஸஹஸ்ராரத்தில்',
+        556: '(ரஸா)',
+        1047: 'சரியையோ',
+        1053: 'ஆதிசேஷன்',
+        1318: '(சஹ் + அகம்)',
+      };
+      for (final MapEntry(key: id, value: word) in words.entries) {
+        final row = (await bundled.query(
+          'songs',
+          where: 'id = ?',
+          whereArgs: [id],
+        )).single;
+        for (final column in ['meanings', 'pathavurai', 'search_content']) {
+          expect(row[column], contains(word), reason: '$id $column');
+        }
+      }
+    });
+
     test(
       'has no other song\'s word-split or tune pattern in English lyrics',
       () async {
