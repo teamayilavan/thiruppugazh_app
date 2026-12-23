@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../widgets/export_sheet.dart';
 import '../widgets/adaptive_layout.dart';
@@ -27,7 +26,6 @@ import 'contact_screen.dart';
 import 'credits_screen.dart';
 import 'discover_screen.dart';
 import 'privacy_policy_screen.dart';
-import 'stickers_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -208,19 +206,6 @@ class SettingsScreen extends StatelessWidget {
                     MaterialPageRoute(builder: (_) => const DiscoverScreen()),
                   ),
                 ),
-                // Stickers are the peacock, so they go when he is hidden.
-                if (!kIsWeb &&
-                    defaultTargetPlatform == TargetPlatform.android &&
-                    context.watch<MascotProvider>().enabled)
-                  ListTile(
-                    key: const ValueKey('stickers_tile'),
-                    leading: const Icon(Icons.emoji_emotions_outlined),
-                    title: Text(l10n.stickers),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const StickersScreen()),
-                    ),
-                  ),
                 ListTile(
                   leading: const Icon(Icons.favorite_outline),
                   title: Text(l10n.creditsTitle),

@@ -148,6 +148,5 @@ the mascot repo.
 - `laugh` and `namaskaram` were removed.
 - The app pictures are 600 px cuts from `Ayilavan_Mascot/inbox/06-stickers/sheet-*.png`
   (`key` and `split` from that folder's `tools/stickers.py`); `approved/app/full` is only 360 px.
-- Stickers: Settings → Stickers (Android, hidden with the peacock). Pack in `assets/stickers/`.
-  If the drawings change, bump `image_data_version` in `contents.json`.
-  The owner tried it on a phone on 22 December: working as expected.
+- Stickers: removed from this app on 23 December 2026. They are a separate app
+  (`../ayilavan_stickers`); the version that was here is in git at `ec1b199`.

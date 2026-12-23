@@ -56,29 +56,6 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  final row = find.byKey(const ValueKey('stickers_tile'));
-
-  testWidgets('a Stickers row on Android, while the peacock is shown', (
-    tester,
-  ) async {
-    await _pumpTall(tester);
-    await tester.pumpAndSettle();
-    expect(row, findsOneWidget);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
-
-  testWidgets('no Stickers row with the peacock hidden', (tester) async {
-    SharedPreferences.setMockInitialValues({'show_mascot': false});
-    await _pumpTall(tester);
-    await tester.pumpAndSettle();
-    expect(row, findsNothing);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
-
-  testWidgets('no Stickers row on iOS', (tester) async {
-    await _pumpTall(tester);
-    await tester.pumpAndSettle();
-    expect(row, findsNothing);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
-
   testWidgets('the practice reminder sits under the daily one', (tester) async {
     SharedPreferences.setMockInitialValues({
       AppConstants.practiceReminderEnabledPrefsKey: true,
@@ -122,28 +99,32 @@ void main() {
     expect(prefs.getBool(AppConstants.showMascotPrefsKey), isFalse);
   });
 
-  testWidgets('the open fan sits between the About links and the privacy line', (
-    tester,
-  ) async {
-    await _pumpTall(tester);
-    await tester.pumpAndSettle();
-    final l10n = AppLocalizations.of(
-      tester.element(find.byType(SettingsScreen)),
-    )!;
-    final fan = find.byType(MascotFace);
-    final lastLink = find.text(l10n.viewSourceCode);
-    final lock = find.text(l10n.dataStaysOnPhone);
-    expect(fan, findsOneWidget);
-    expect(
-      tester.getTopLeft(fan).dy,
-      greaterThan(tester.getBottomLeft(lastLink).dy),
-    );
-    expect(tester.getBottomLeft(fan).dy, lessThan(tester.getTopLeft(lock).dy));
+  testWidgets(
+    'the open fan sits between the About links and the privacy line',
+    (tester) async {
+      await _pumpTall(tester);
+      await tester.pumpAndSettle();
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(SettingsScreen)),
+      )!;
+      final fan = find.byType(MascotFace);
+      final lastLink = find.text(l10n.viewSourceCode);
+      final lock = find.text(l10n.dataStaysOnPhone);
+      expect(fan, findsOneWidget);
+      expect(
+        tester.getTopLeft(fan).dy,
+        greaterThan(tester.getBottomLeft(lastLink).dy),
+      );
+      expect(
+        tester.getBottomLeft(fan).dy,
+        lessThan(tester.getTopLeft(lock).dy),
+      );
 
-    await tester.tap(find.byKey(const ValueKey('show_mascot_switch')));
-    await tester.pumpAndSettle();
-    expect(find.byType(Image), findsNothing);
-  });
+      await tester.tap(find.byKey(const ValueKey('show_mascot_switch')));
+      await tester.pumpAndSettle();
+      expect(find.byType(Image), findsNothing);
+    },
+  );
 
   testWidgets('the lock icon is centred above the privacy line', (
     tester,

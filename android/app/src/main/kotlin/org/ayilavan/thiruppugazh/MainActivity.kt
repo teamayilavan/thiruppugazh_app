@@ -10,12 +10,6 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
     private var pendingSharedText: String? = null
-    private var stickers: StickerChannel? = null
-
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (stickers?.onActivityResult(requestCode, resultCode, data) == true) return
-        super.onActivityResult(requestCode, resultCode, data)
-    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -61,10 +55,6 @@ class MainActivity : FlutterActivity() {
                     result.notImplemented()
                 }
             }
-        stickers = StickerChannel(this).also {
-            it.register(flutterEngine.dartExecutor.binaryMessenger)
-        }
-
         // Cold start: the app was launched by the share itself.
         pendingSharedText = takeSharedText(intent)
     }

@@ -600,10 +600,5 @@
   "learnDailyNewOffBody": "Off: you start new verses yourself, in practice.",
   "learnNewWaitBacklog": "More than 20 verses are due, so new verses wait.",
   "learnNewWaitHard": "New verses wait until a hard verse settles. You can still practise any song.",
-  "learnPathContinue": "Continue your path",
-  "stickers": "Stickers",
-  "addToWhatsApp": "Add to WhatsApp",
-  "stickersAdded": "Added to WhatsApp",
-  "stickersNoWhatsApp": "WhatsApp is not installed on this phone.",
-  "stickersFailed": "The stickers could not be added. Please try again."
+  "learnPathContinue": "Continue your path"
 }
