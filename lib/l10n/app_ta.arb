@@ -439,6 +439,8 @@
   "listenPreviousLine": "முந்தைய வரி",
   "listenNextLine": "அடுத்த வரி",
   "listenFailed": "குரலை இயக்க முடியவில்லை. மீண்டும் முயலவும்.",
-  "creditKuyilTitle": "குயில் குரல்",
-  "creditKuyil": "ழகரம் லேப்ஸ் (Zhagaram Labs); சென்னை ஐஐடியின் IndicTTS ஒலிப்பதிவுகளிலிருந்து (CC BY 4.0, மெதுவாக வாசிக்க மாற்றப்பட்டது). ஒலியாக்கி: PiVo, Empero AI"
+  "creditIndicTtsTitle": "சென்னை ஐஐடி (IIT Madras), IndicTTS திட்டம்",
+  "creditIndicTts": "‘கேட்க’ வசதிக்கு அடிப்படையான தமிழ்க் குரல் பதிவுகள்",
+  "creditKuyilTitle": "ழகரம் லேப்ஸ் (Zhagaram Labs)",
+  "creditKuyil": "‘கேட்க’ வசதியின் குயில் குரல் (CC BY 4.0); மெதுவாக வாசிக்க இங்கே மாற்றப்பட்டது. ஒலியாக்கி: PiVo, Empero AI"
 }

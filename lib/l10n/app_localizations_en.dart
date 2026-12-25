@@ -1490,9 +1490,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listenFailed => 'The voice could not start. Please try again.';
 
   @override
-  String get creditKuyilTitle => 'Kuyil voice';
+  String get creditIndicTtsTitle => 'IIT Madras, IndicTTS project';
+
+  @override
+  String get creditIndicTts => 'The Tamil voice recordings behind Listen';
+
+  @override
+  String get creditKuyilTitle => 'Zhagaram Labs';
 
   @override
   String get creditKuyil =>
-      'Zhagaram Labs, from the IndicTTS recordings of IIT Madras (CC BY 4.0, adapted for slow reading). Vocoder: PiVo, Empero AI';
+      'The Kuyil voice in Listen (CC BY 4.0), adapted here for slow reading. Its vocoder is PiVo, by Empero AI';
 }

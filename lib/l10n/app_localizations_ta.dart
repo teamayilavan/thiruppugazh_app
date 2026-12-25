@@ -1514,9 +1514,17 @@ class AppLocalizationsTa extends AppLocalizations {
   String get listenFailed => 'குரலை இயக்க முடியவில்லை. மீண்டும் முயலவும்.';
 
   @override
-  String get creditKuyilTitle => 'குயில் குரல்';
+  String get creditIndicTtsTitle =>
+      'சென்னை ஐஐடி (IIT Madras), IndicTTS திட்டம்';
+
+  @override
+  String get creditIndicTts =>
+      '‘கேட்க’ வசதிக்கு அடிப்படையான தமிழ்க் குரல் பதிவுகள்';
+
+  @override
+  String get creditKuyilTitle => 'ழகரம் லேப்ஸ் (Zhagaram Labs)';
 
   @override
   String get creditKuyil =>
-      'ழகரம் லேப்ஸ் (Zhagaram Labs); சென்னை ஐஐடியின் IndicTTS ஒலிப்பதிவுகளிலிருந்து (CC BY 4.0, மெதுவாக வாசிக்க மாற்றப்பட்டது). ஒலியாக்கி: PiVo, Empero AI';
+      '‘கேட்க’ வசதியின் குயில் குரல் (CC BY 4.0); மெதுவாக வாசிக்க இங்கே மாற்றப்பட்டது. ஒலியாக்கி: PiVo, Empero AI';
 }

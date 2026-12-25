@@ -623,6 +623,8 @@
   "listenPreviousLine": "Previous line",
   "listenNextLine": "Next line",
   "listenFailed": "The voice could not start. Please try again.",
-  "creditKuyilTitle": "Kuyil voice",
-  "creditKuyil": "Zhagaram Labs, from the IndicTTS recordings of IIT Madras (CC BY 4.0, adapted for slow reading). Vocoder: PiVo, Empero AI"
+  "creditIndicTtsTitle": "IIT Madras, IndicTTS project",
+  "creditIndicTts": "The Tamil voice recordings behind Listen",
+  "creditKuyilTitle": "Zhagaram Labs",
+  "creditKuyil": "The Kuyil voice in Listen (CC BY 4.0), adapted here for slow reading. Its vocoder is PiVo, by Empero AI"
 }

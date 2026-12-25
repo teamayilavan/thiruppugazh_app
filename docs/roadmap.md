@@ -36,7 +36,7 @@ Nothing here is approved; ask the owner first.
 
 - **Listen:** the word-separated lyrics read aloud, offline, in a female or male voice
   ([`listen.md`](listen.md)). In `feature/learn-and-play` since 25 December 2026 and being considered for
-  version 2. The voice's licence must be settled first.
+  version 2.
 
 ## On hold
 

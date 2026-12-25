@@ -2649,16 +2649,28 @@ abstract class AppLocalizations {
   /// **'The voice could not start. Please try again.'**
   String get listenFailed;
 
+  /// No description provided for @creditIndicTtsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'IIT Madras, IndicTTS project'**
+  String get creditIndicTtsTitle;
+
+  /// No description provided for @creditIndicTts.
+  ///
+  /// In en, this message translates to:
+  /// **'The Tamil voice recordings behind Listen'**
+  String get creditIndicTts;
+
   /// No description provided for @creditKuyilTitle.
   ///
   /// In en, this message translates to:
-  /// **'Kuyil voice'**
+  /// **'Zhagaram Labs'**
   String get creditKuyilTitle;
 
   /// No description provided for @creditKuyil.
   ///
   /// In en, this message translates to:
-  /// **'Zhagaram Labs, from the IndicTTS recordings of IIT Madras (CC BY 4.0, adapted for slow reading). Vocoder: PiVo, Empero AI'**
+  /// **'The Kuyil voice in Listen (CC BY 4.0), adapted here for slow reading. Its vocoder is PiVo, by Empero AI'**
   String get creditKuyil;
 }
 

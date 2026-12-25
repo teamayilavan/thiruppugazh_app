@@ -1,8 +1,8 @@
 # Listen: the split lyrics read aloud, offline
 
 **Status, 25 December 2026: in `feature/learn-and-play`**, merged from `throwaway/kuyil-tts` after the
-owner tried it on a phone and liked it. The owner is considering it for version 2; the licence
-question below is still open.
+owner tried it on a phone and liked it. The owner is considering it for version 2.
+The licence was checked and settled that day (below).
 
 The goal: read the word-separated (பதம் பிரித்தது) lyrics slowly and steadily, so a devotee can follow.
 
@@ -73,17 +73,27 @@ The owner's phone test, 25 December 2026: the voice and the page are good; Stead
 **Not checked:** a release build (a ProGuard rule was added but never run); a real phone
 call; most songs, by ear.
 
+## Licence: settled, 25 December 2026
+
+The owner's decision: the app is free with no commercial benefit, and everyone is credited, so Listen
+can be released.
+
+- **Recordings:** IndicTTS, IIT Madras. Its [licence](https://www.iitm.ac.in/donlab/indictts/downloads/license.pdf)
+  lets derivative works be distributed freely and asks that its copyright notice be kept: it is in
+  `assets/kuyil/NOTICE`; do not remove it. SPRING Lab's Tamil copy, which Kuyil used, is tagged CC BY 4.0.
+- **Kuyil:** Zhagaram Labs, CC BY 4.0. **PiVo vocoder:** Apache 2.0 and BSD, trained on synthetic voices.
+- **If the app or Listen is ever sold,** read clause 2.2 of the IIT Madras licence first: it limits
+  what a buyer may do.
+
 ## Open before any release
 
 1. **Words that sound wrong**, if any turn up (list below).
 2. **14 songs have no split lyrics** and cannot be read: 1305, 1314, 1316, 1318, 1321, 1323, 1325,
    1329 to 1333, 1339 and 1340. No site has a full split for them ([`database.md`](database.md), Known
    Data Issues). 33 others got theirs on 25 December 2026.
-3. **Licence.** The weights are CC BY 4.0, credited on the Credits page. Kuyil's README says IIT
-   Madras, whose recordings trained it, has not confirmed this and that a clause on resale is unclear.
-4. **App size.** ONNX Runtime adds about 19 MB for a 64-bit phone and the models about 5 MB. A
+3. **App size.** ONNX Runtime adds about 19 MB for a 64-bit phone and the models about 5 MB. A
    build of ONNX Runtime with only the needed operations would be smaller; not tried.
-5. **Tamil wording** of the new strings (`listen*`, `creditKuyil*`).
+4. **Tamil wording** of the new strings (`listen*`, `creditKuyil*`).
 
 If a sound is wrong everywhere, the rule is in `tamil_phones.dart` (the test then needs an agreed
 exception). If only one word is wrong, a small list of respellings would do; there is none yet.
