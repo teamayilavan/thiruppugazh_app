@@ -12,6 +12,7 @@ import 'package:thiruppugazh/ui/screens/main_wrapper.dart';
 import 'package:thiruppugazh/ui/screens/play_screen.dart';
 import 'package:thiruppugazh/ui/screens/song_detail_screen.dart';
 import 'package:thiruppugazh/ui/widgets/mascot_face.dart';
+import 'package:thiruppugazh/ui/widgets/progress_ring.dart';
 import 'package:thiruppugazh/ui/widgets/raised_tile.dart';
 
 import '../../support/fake_learning_path.dart';
@@ -136,7 +137,12 @@ void main() {
     await pumpShell(tester, phonePortrait, repo: _Repo());
     await tester.tap(find.text(l10n(tester).learn).last);
     await settleShell(tester);
+    final ring = find.descendant(
+      of: find.byKey(const ValueKey('learn_path')),
+      matching: find.byType(ProgressRing),
+    );
     expect(find.textContaining('songs by heart'), findsNothing);
+    expect(ring, findsNothing);
     await tapKey(tester, 'learn_path');
     await tapKey(tester, 'learn_level_1');
     await tapKey(tester, 'learn_level_practise_1');
@@ -146,6 +152,7 @@ void main() {
     await tester.pageBack();
     await settleShell(tester);
     expect(find.textContaining('0 of 5 songs by heart'), findsOneWidget);
+    expect(ring, findsOneWidget);
   });
 
   String nextBody(AppLocalizations strings, String title) =>

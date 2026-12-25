@@ -14,6 +14,7 @@ import '../../providers/reading_state_provider.dart';
 import '../../services/learning_path_service.dart';
 import '../../services/path_progress.dart';
 import '../../services/quiz_pool.dart';
+import '../../theme/app_theme.dart';
 import '../../utils/path_level_name.dart';
 import '../../utils/quiz_questions.dart';
 import '../../utils/app_logger.dart';
@@ -23,6 +24,8 @@ import '../widgets/card_group.dart';
 import '../widgets/error_display_widget.dart';
 import '../widgets/pill_toggle.dart';
 import '../widgets/practice_reminder_card.dart';
+import '../widgets/progress_ring.dart';
+import '../widgets/raised_tile.dart';
 import 'learning_path_screen.dart';
 import 'learning_session_screen.dart';
 import 'learning_songs_screen.dart';
@@ -87,25 +90,37 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
     });
   }
 
-  /// One card that opens a part of learning.
+  /// One raised row that opens a part of learning. With [progress] (0 to 1),
+  /// a ring around its icon is filled so far.
   Widget _card({
     required String key,
     required IconData icon,
     required String title,
     String? subtitle,
+    double? progress,
     required VoidCallback onTap,
-  }) => CardGroup(
-    children: [
-      ListTile(
-        key: ValueKey(key),
-        leading: Icon(icon),
-        title: Text(title),
-        subtitle: subtitle == null ? null : Text(subtitle),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: onTap,
+  }) {
+    final theme = Theme.of(context);
+    final badge = CircleAvatar(
+      radius: progress == null ? 22 : 17,
+      backgroundColor: theme.extension<AppColorExtension>()!.container,
+      foregroundColor: theme.colorScheme.primary,
+      child: Icon(
+        icon,
+        size: progress == null ? 24 : 20,
+        color: theme.colorScheme.primary,
       ),
-    ],
-  );
+    );
+    return RaisedRow(
+      key: ValueKey(key),
+      leading: progress == null
+          ? badge
+          : ProgressRing(value: progress, size: 44, stroke: 5, child: badge),
+      title: title,
+      subtitle: subtitle,
+      onTap: onTap,
+    );
+  }
 
   /// Learning settings: how many new verses a day.
   Future<void> _openSettings() => showModalBottomSheet<void>(
@@ -305,6 +320,7 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
                       icon: Icons.route_outlined,
                       title: l10n.learnPath,
                       subtitle: _pathSummary(l10n, learning),
+                      progress: _pathShare(learning),
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) => const LearningPathScreen(),
@@ -316,6 +332,18 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
               ),
             ),
     );
+  }
+
+  /// The part of the path by heart, once a song of it is begun.
+  double? _pathShare(LearningProvider learning) {
+    final levels = _pathLevels;
+    if (levels == null) return null;
+    final progress = pathProgress(
+      levelSongs(levels),
+      learning.entryFor,
+      learning.learnedSongIds,
+    );
+    return progress.begun == 0 ? null : progress.byHeart / progress.total;
   }
 
   /// "5 of 110 songs by heart", once a song of the path is begun.
@@ -350,6 +378,11 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
 
   Widget _practiceCard(AppLocalizations l10n, LearningProvider learning) {
     final theme = Theme.of(context);
+    final ext = theme.extension<AppColorExtension>()!;
+    final heading = theme.textTheme.titleLarge?.copyWith(
+      color: ext.textHigh,
+      fontWeight: FontWeight.bold,
+    );
     final entries = learning.entries;
     final plan = learning.plan();
     final nextOn = plan.nextDueOn;
@@ -358,12 +391,11 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
     if (entries.isEmpty) {
       content = [
         Text(l10n.learnEmpty, style: theme.textTheme.bodyLarge),
-        const SizedBox(height: 12),
-        FilledButton.icon(
+        const SizedBox(height: 16),
+        RaisedAction(
           key: const ValueKey('learn_add_first'),
-          onPressed: () => addLearningSong(context),
-          icon: const Icon(Icons.add),
-          label: Text(l10n.learnAddSong),
+          label: l10n.learnAddSong,
+          onTap: () => addLearningSong(context),
         ),
       ];
     } else if (entries.every((e) => e.learning.paused)) {
@@ -375,28 +407,29 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
             plan.cards.length - plan.newOffered,
             plan.newOffered,
           ),
-          style: theme.textTheme.titleMedium,
+          style: heading,
         ),
         Text(l10n.learnAboutMinutes(plan.estimatedMinutes)),
         if (plan.newHeldBack) Text(l10n.learnNewWaitBacklog),
         if (plan.newWaitsForHard) Text(l10n.learnNewWaitHard),
-        const SizedBox(height: 12),
-        FilledButton(
+        const SizedBox(height: 16),
+        RaisedAction(
           key: const ValueKey('learn_start'),
-          onPressed: _practise,
-          child: Text(l10n.learnStart),
+          label: l10n.learnStart,
+          onTap: _practise,
         ),
       ];
     } else {
       content = [
-        Text(l10n.learnReviewDone, style: theme.textTheme.titleMedium),
+        Text(l10n.learnReviewDone, style: heading),
         if (nextOn != null) Text(_nextDue(l10n, nextOn, plan.nextDueCount)),
         if (plan.newWaitsForHard) Text(l10n.learnNewWaitHard),
-        const SizedBox(height: 12),
-        OutlinedButton(
+        const SizedBox(height: 16),
+        RaisedAction(
           key: const ValueKey('learn_practise_more'),
-          onPressed: _practiseMore,
-          child: Text(l10n.learnPractiseMore),
+          label: l10n.learnPractiseMore,
+          primary: false,
+          onTap: _practiseMore,
         ),
       ];
     }

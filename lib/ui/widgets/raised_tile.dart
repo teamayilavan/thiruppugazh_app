@@ -166,3 +166,86 @@ class RaisedActionRow extends StatelessWidget {
     ),
   );
 }
+
+/// A raised row that opens something: [leading], a title and what it is.
+/// Greyed out, with no arrow, while [onTap] is null.
+class RaisedRow extends StatelessWidget {
+  const RaisedRow({
+    super.key,
+    required this.leading,
+    required this.title,
+    this.subtitle,
+    this.highlighted = false,
+    required this.onTap,
+  });
+
+  final Widget leading;
+  final String title;
+  final String? subtitle;
+
+  /// Stands out from the rows around it.
+  final bool highlighted;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final ext = theme.extension<AppColorExtension>()!;
+    final enabled = onTap != null;
+    final color = enabled ? theme.colorScheme.onSurface : ext.textMuted;
+    final line = !enabled
+        ? ext.line
+        : highlighted
+        ? theme.colorScheme.primary
+        : null;
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        enabled: enabled,
+        child: RaisedTile(
+          onTap: onTap,
+          color: !enabled
+              ? ext.container
+              : highlighted
+              ? ext.primarySoft
+              : null,
+          borderColor: line,
+          edgeColor: line,
+          child: Row(
+            children: [
+              IconTheme.merge(
+                data: IconThemeData(color: color),
+                child: leading,
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: color,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    if (subtitle != null)
+                      Text(
+                        subtitle!,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: enabled && !highlighted
+                              ? ext.textMuted
+                              : color,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (enabled) Icon(Icons.chevron_right, color: color),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

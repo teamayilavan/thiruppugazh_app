@@ -16,6 +16,7 @@ import 'package:thiruppugazh/ui/screens/main_wrapper.dart';
 import 'package:thiruppugazh/ui/screens/temples_screen.dart';
 import 'package:thiruppugazh/ui/widgets/adaptive_layout.dart';
 import 'package:thiruppugazh/ui/widgets/mascot_face.dart';
+import 'package:thiruppugazh/ui/widgets/raised_tile.dart';
 import 'package:thiruppugazh/utils/learning_verses.dart';
 import 'package:thiruppugazh/utils/verse_fingerprint.dart';
 
@@ -319,7 +320,7 @@ void main() {
     double top(String key) => tester.getTopLeft(find.byKey(ValueKey(key))).dy;
     expect(top('learn_quick_round'), lessThan(top('learn_path')));
 
-    final path = tester.widget<ListTile>(
+    final path = tester.widget<RaisedRow>(
       find.byKey(const ValueKey('learn_path')),
     );
     expect(path.onTap, isNotNull);

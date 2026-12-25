@@ -16,7 +16,7 @@ The root widget for the authenticated/main flow. It manages the bottom navigatio
     -   **Navigation**: Tapping a song navigates to `SongDetailScreen`.
 
 2.  **Learn (`LearnScreen`)** (version 2)
-    -   A **Practice** card (today's plan and Start, or done, with **Practise more**), then cards: **Songs I'm learning** (`LearningSongsScreen`: progress and options per song, **Add a song** through `ChooseSongScreen`), **Prayers** (`PrayersScreen`), **Quick round** (`PlayScreen`) and **Learning path** (`LearningPathScreen`).
+    -   A **Practice** card (today's plan and Start, or done, with **Practise more**), then cards: **Songs I'm learning** (`LearningSongsScreen`: progress and options per song, **Add a song** through `ChooseSongScreen`), **Prayers** (`PrayersScreen`), **Quick round** (`PlayScreen`) and **Learning path** (`LearningPathScreen`, with a ring of how much is by heart once begun). The cards are `RaisedRow`s.
     -   A small settings button opens a sheet: new verses in the daily review (on or off, 1 to 4 a day) and the practice reminder.
     -   **Start** pushes `LearningSessionScreen` over the whole window (root navigator); only one session can be open. A new verse is read, recited from first letters, then recalled from the previous verse's last line; a due verse starts at recall. Ratings are Again, Hard and Got it. Once every verse is steady, the whole song is recited; that is what makes a song **by heart**.
     -   **Practice on demand** (`practice_sheet.dart`): any song and any of its verses, as often as wanted, from the song page, Songs I'm learning or the path. It never pushes a verse's next review later (`docs/practice-plan.md`).

@@ -543,7 +543,12 @@ class _LearningLevelScreenState extends State<LearningLevelScreen> {
                         case final begun when begun.isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 20),
-                        child: _QuizButton(
+                        child: RaisedRow(
+                          key: const ValueKey('learn_level_quiz'),
+                          leading: const Icon(Icons.extension_outlined),
+                          title: l10n.learnLevelQuiz,
+                          subtitle: l10n.learnLevelQuizBody,
+                          highlighted: true,
                           onTap: () => _quiz(begun, {
                             for (final s in begun)
                               if (!learning.learnedSongIds.contains(s.id))
@@ -644,57 +649,6 @@ class _LevelHeader extends StatelessWidget {
               child: Text(counts, textAlign: TextAlign.center),
             ),
         ],
-      ),
-    );
-  }
-}
-
-class _QuizButton extends StatelessWidget {
-  const _QuizButton({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final ext = theme.extension<AppColorExtension>()!;
-    final color = theme.colorScheme.onSurface;
-    return MergeSemantics(
-      child: Semantics(
-        button: true,
-        child: RaisedTile(
-          key: const ValueKey('learn_level_quiz'),
-          color: ext.primarySoft,
-          borderColor: theme.colorScheme.primary,
-          edgeColor: theme.colorScheme.primary,
-          onTap: onTap,
-          child: Row(
-            children: [
-              Icon(Icons.extension_outlined, color: color),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.learnLevelQuiz,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: color,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      l10n.learnLevelQuizBody,
-                      style: theme.textTheme.bodyMedium?.copyWith(color: color),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right, color: color),
-            ],
-          ),
-        ),
       ),
     );
   }

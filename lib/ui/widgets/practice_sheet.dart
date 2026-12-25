@@ -6,7 +6,6 @@ import '../../l10n/app_localizations.dart';
 import '../../providers/learning_provider.dart';
 import '../../providers/lyrics_language_provider.dart';
 import '../../services/learning_planner.dart';
-import '../../theme/app_theme.dart';
 import '../screens/learning_session_screen.dart';
 import 'add_to_learning_sheet.dart';
 import 'raised_tile.dart';
@@ -50,7 +49,6 @@ class _PracticeSheetState extends State<_PracticeSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final ext = theme.extension<AppColorExtension>()!;
     final entry = context.watch<LearningProvider>().entryFor(widget.song.id);
     if (entry == null || entry.verseCount == 0) return const SizedBox.shrink();
     final english =
@@ -68,62 +66,26 @@ class _PracticeSheetState extends State<_PracticeSheet> {
       mode: PracticeMode.newVerses,
     ).length;
 
-    Widget way(PracticeMode mode, IconData icon, String label, [String? why]) {
-      final color = why == null ? theme.colorScheme.onSurface : ext.textMuted;
-      return Padding(
-        padding: const EdgeInsets.only(top: 10),
-        child: MergeSemantics(
-          child: Semantics(
-            button: true,
-            enabled: why == null,
-            child: RaisedTile(
-              key: ValueKey('practise_${mode.name}'),
-              color: why == null ? null : ext.container,
-              borderColor: why == null ? null : ext.line,
-              edgeColor: why == null ? null : ext.line,
-              onTap: why != null
-                  ? null
-                  : () => Navigator.of(context).pop(
-                      PracticeRequest(
-                        songId: widget.song.id,
-                        first: from,
-                        last: to,
-                        mode: mode,
-                      ),
-                    ),
-              child: Row(
-                children: [
-                  Icon(icon, color: color),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          label,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: color,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        if (why != null)
-                          Text(
-                            why,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: color,
-                            ),
-                          ),
-                      ],
+    Widget way(PracticeMode mode, IconData icon, String label, [String? why]) =>
+        Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: RaisedRow(
+            key: ValueKey('practise_${mode.name}'),
+            leading: Icon(icon),
+            title: label,
+            subtitle: why,
+            onTap: why != null
+                ? null
+                : () => Navigator.of(context).pop(
+                    PracticeRequest(
+                      songId: widget.song.id,
+                      first: from,
+                      last: to,
+                      mode: mode,
                     ),
                   ),
-                  if (why == null) Icon(Icons.chevron_right, color: color),
-                ],
-              ),
-            ),
           ),
-        ),
-      );
-    }
+        );
 
     return SafeArea(
       child: SingleChildScrollView(
