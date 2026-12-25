@@ -10,6 +10,7 @@ import '../../utils/learning_verses.dart';
 import '../../services/learning_planner.dart';
 import '../screens/learning_session_screen.dart';
 import 'practice_sheet.dart';
+import 'raised_tile.dart';
 
 /// Which verses of [song] to learn: the whole song, a half, or a range. Adds
 /// the song to the learning list, or changes its verses if already there.
@@ -183,16 +184,19 @@ class _LearningSheetState extends State<_LearningSheet> {
         : widget.song.title;
     final half = _count ~/ 2;
 
-    Widget option(_Choice choice, String label) => ListTile(
-      key: ValueKey('learn_range_${choice.name}'),
-      selected: _choice == choice,
-      leading: Icon(
-        _choice == choice
-            ? Icons.radio_button_checked
-            : Icons.radio_button_unchecked,
+    Widget option(_Choice choice, String label) => Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: RaisedRow(
+        key: ValueKey('learn_range_${choice.name}'),
+        leading: Icon(
+          _choice == choice
+              ? Icons.radio_button_checked
+              : Icons.radio_button_unchecked,
+        ),
+        title: label,
+        selected: _choice == choice,
+        onTap: () => setState(() => _choice = choice),
       ),
-      title: Text(label),
-      onTap: () => setState(() => _choice = choice),
     );
 
     return SafeArea(
@@ -216,7 +220,7 @@ class _LearningSheetState extends State<_LearningSheet> {
             if (_count > 1) option(_Choice.custom, l10n.learnChosenVerses),
             if (_choice == _Choice.custom)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.only(top: 16),
                 child: VerseRangeRow(
                   count: _count,
                   from: _from,
@@ -238,22 +242,23 @@ class _LearningSheetState extends State<_LearningSheet> {
                 ),
               ),
             if (_editing)
-              FilledButton(
+              RaisedAction(
                 key: const ValueKey('learn_save'),
-                onPressed: _saving ? null : _save,
-                child: Text(l10n.save),
+                label: l10n.save,
+                onTap: _saving ? null : _save,
               )
             else ...[
-              FilledButton(
+              RaisedAction(
                 key: const ValueKey('learn_practise_now'),
-                onPressed: _saving ? null : () => _save(practise: true),
-                child: Text(l10n.learnPractiseNow),
+                label: l10n.learnPractiseNow,
+                onTap: _saving ? null : () => _save(practise: true),
               ),
-              const SizedBox(height: 8),
-              OutlinedButton(
+              const SizedBox(height: 12),
+              RaisedAction(
                 key: const ValueKey('learn_save'),
-                onPressed: _saving ? null : _save,
-                child: Text(l10n.learnAddForLater),
+                label: l10n.learnAddForLater,
+                primary: false,
+                onTap: _saving ? null : _save,
               ),
             ],
           ],

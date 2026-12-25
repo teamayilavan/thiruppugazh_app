@@ -13,6 +13,8 @@ import '../../services/screen_awake_service.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/verses.dart';
 import '../widgets/pill_toggle.dart';
+import '../widgets/progress_ring.dart';
+import '../widgets/raised_tile.dart';
 
 /// A distraction-free view for chanting: one verse at a time in large text,
 /// the screen kept awake, moved through by hand (swipe or buttons) or
@@ -304,21 +306,15 @@ class _ChantingScreenState extends State<ChantingScreen>
     );
   }
 
-  /// A thin bar with "3 of 8" beside it, under the app bar.
+  /// A thick bar with "3 of 8" beside it, under the app bar.
   Widget _buildProgress(AppLocalizations l10n, ThemeData theme) {
-    final ext = theme.extension<AppColorExtension>()!;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
       child: Row(
         children: [
           Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(3),
-              child: LinearProgressIndicator(
-                value: _verseCount == 0 ? 0 : (_index + 1) / _verseCount,
-                minHeight: 6,
-                backgroundColor: ext.primarySoft,
-              ),
+            child: ThickProgressBar(
+              value: _verseCount == 0 ? 0 : (_index + 1) / _verseCount,
             ),
           ),
           const SizedBox(width: 12),
@@ -345,70 +341,53 @@ class _ChantingScreenState extends State<ChantingScreen>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            // Under each other where Tamil does not fit side by side.
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              runSpacing: 8,
               children: [
-                PillToggle<bool>(
-                  options: [
-                    PillOption(false, l10n.chantManual),
-                    PillOption(true, l10n.chantAuto),
-                  ],
-                  selected: _auto,
-                  onChanged: _setAuto,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 320),
+                  child: PillToggle<bool>(
+                    expand: true,
+                    options: [
+                      PillOption(false, l10n.chantManual),
+                      PillOption(true, l10n.chantAuto),
+                    ],
+                    selected: _auto,
+                    onChanged: _setAuto,
+                  ),
                 ),
-                if (_auto) ...[
-                  const SizedBox(width: 12),
-                  _buildPaceButton(l10n),
-                ],
+                if (_auto) _buildPaceButton(l10n),
               ],
             ),
             const SizedBox(height: 16),
             if (_auto)
               _buildAutoNav(l10n, theme, atFirst)
             else
-              Row(
+              RaisedActionRow(
                 children: [
-                  Expanded(
-                    child: Tooltip(
-                      message: l10n.chantPrevious,
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size.fromHeight(52),
-                        ),
-                        onPressed: atFirst ? null : () => _goTo(_index - 1),
-                        icon: const Icon(Icons.chevron_left),
-                        label: Text(
-                          l10n.chantPrevious,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
+                  Tooltip(
+                    message: l10n.chantPrevious,
+                    excludeFromSemantics: true,
+                    child: RaisedAction(
+                      label: l10n.chantPrevious,
+                      icon: Icons.chevron_left,
+                      primary: false,
+                      compact: true,
+                      onTap: atFirst ? null : () => _goTo(_index - 1),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Tooltip(
-                      message: l10n.chantNext,
-                      child: FilledButton(
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(52),
-                        ),
-                        onPressed: _next,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Flexible(
-                              child: Text(
-                                l10n.chantNext,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            const Icon(Icons.chevron_right),
-                          ],
-                        ),
-                      ),
+                  Tooltip(
+                    message: l10n.chantNext,
+                    excludeFromSemantics: true,
+                    child: RaisedAction(
+                      label: l10n.chantNext,
+                      trailingIcon: Icons.chevron_right,
+                      compact: true,
+                      onTap: _next,
                     ),
                   ),
                 ],
@@ -471,11 +450,10 @@ class _ChantingScreenState extends State<ChantingScreen>
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        IconButton.filledTonal(
+        RaisedIconAction(
           tooltip: l10n.chantPrevious,
-          iconSize: 32,
-          icon: const Icon(Icons.chevron_left),
-          onPressed: atFirst ? null : () => _goTo(_index - 1),
+          icon: Icons.chevron_left,
+          onTap: atFirst ? null : () => _goTo(_index - 1),
         ),
         Tooltip(
           message: _playing ? l10n.chantPause : l10n.chantPlay,
@@ -493,11 +471,18 @@ class _ChantingScreenState extends State<ChantingScreen>
                   alignment: Alignment.center,
                   children: [
                     Container(
-                      width: 68,
-                      height: 68,
+                      width: 64,
+                      height: 64,
                       decoration: BoxDecoration(
                         color: scheme.primary,
                         shape: BoxShape.circle,
+                        // Its raised edge, inside the ring.
+                        boxShadow: [
+                          BoxShadow(
+                            color: ext.primaryEdge!,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
                       ),
                       child: Icon(
                         _playing ? Icons.pause : Icons.play_arrow,
@@ -525,11 +510,10 @@ class _ChantingScreenState extends State<ChantingScreen>
             ),
           ),
         ),
-        IconButton.filledTonal(
+        RaisedIconAction(
           tooltip: l10n.chantNext,
-          iconSize: 32,
-          icon: const Icon(Icons.chevron_right),
-          onPressed: _next,
+          icon: Icons.chevron_right,
+          onTap: _next,
         ),
       ],
     );
@@ -571,29 +555,23 @@ class _ChantingScreenState extends State<ChantingScreen>
               ),
             ),
             const SizedBox(height: 26),
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                FilledButton.tonalIcon(
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(0, 48),
-                    backgroundColor: ext.primarySoft,
-                    foregroundColor: scheme.onSurface,
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 400),
+              child: Column(
+                children: [
+                  RaisedAction(
+                    label: l10n.chantDone,
+                    onTap: () => Navigator.of(context).maybePop(),
                   ),
-                  onPressed: _startAgain,
-                  icon: const Icon(Icons.replay),
-                  label: Text(l10n.chantStartAgain),
-                ),
-                OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 48),
+                  const SizedBox(height: 12),
+                  RaisedAction(
+                    label: l10n.chantStartAgain,
+                    icon: Icons.replay,
+                    primary: false,
+                    onTap: _startAgain,
                   ),
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  child: Text(l10n.chantDone),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),

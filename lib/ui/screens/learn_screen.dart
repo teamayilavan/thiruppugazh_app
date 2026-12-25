@@ -100,17 +100,7 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
     double? progress,
     required VoidCallback onTap,
   }) {
-    final theme = Theme.of(context);
-    final badge = CircleAvatar(
-      radius: progress == null ? 22 : 17,
-      backgroundColor: theme.extension<AppColorExtension>()!.container,
-      foregroundColor: theme.colorScheme.primary,
-      child: Icon(
-        icon,
-        size: progress == null ? 24 : 20,
-        color: theme.colorScheme.primary,
-      ),
-    );
+    final badge = IconBadge(icon, radius: progress == null ? 22 : 17);
     return RaisedRow(
       key: ValueKey(key),
       leading: progress == null

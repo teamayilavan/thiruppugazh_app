@@ -81,6 +81,9 @@ class RaisedAction extends StatelessWidget {
     required this.onTap,
     this.primary = true,
     this.compact = false,
+    this.tall = false,
+    this.icon,
+    this.trailingIcon,
     this.color,
     this.onColor,
   });
@@ -91,6 +94,13 @@ class RaisedAction extends StatelessWidget {
 
   /// Smaller, for several in a [RaisedActionRow].
   final bool compact;
+
+  /// Taller, for the one button a page wants found.
+  final bool tall;
+
+  /// Beside the label, before and after it.
+  final IconData? icon;
+  final IconData? trailingIcon;
 
   /// Replace the accent, for the action on a coloured panel.
   final Color? color;
@@ -128,18 +138,33 @@ class RaisedAction extends StatelessWidget {
         edgeColor: edge,
         padding: EdgeInsets.symmetric(
           horizontal: compact ? 6 : 16,
-          vertical: 12,
+          vertical: tall ? 16 : 12,
         ),
         child: Center(
           heightFactor: 1,
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style:
-                (compact
-                        ? theme.textTheme.titleSmall
-                        : theme.textTheme.titleMedium)
-                    ?.copyWith(color: text, fontWeight: FontWeight.bold),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, color: text, size: 24),
+                SizedBox(width: compact ? 4 : 8),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style:
+                      (compact
+                              ? theme.textTheme.titleSmall
+                              : theme.textTheme.titleMedium)
+                          ?.copyWith(color: text, fontWeight: FontWeight.bold),
+                ),
+              ),
+              if (trailingIcon != null) ...[
+                SizedBox(width: compact ? 4 : 8),
+                Icon(trailingIcon, color: text, size: 24),
+              ],
+            ],
           ),
         ),
       ),
@@ -176,6 +201,7 @@ class RaisedRow extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.highlighted = false,
+    this.selected,
     required this.onTap,
   });
 
@@ -185,6 +211,10 @@ class RaisedRow extends StatelessWidget {
 
   /// Stands out from the rows around it.
   final bool highlighted;
+
+  /// Set for one of several choices, instead of a row that opens something:
+  /// the chosen one stands out, and there is no arrow.
+  final bool? selected;
   final VoidCallback? onTap;
 
   @override
@@ -193,6 +223,7 @@ class RaisedRow extends StatelessWidget {
     final ext = theme.extension<AppColorExtension>()!;
     final enabled = onTap != null;
     final color = enabled ? theme.colorScheme.onSurface : ext.textMuted;
+    final highlighted = selected ?? this.highlighted;
     final line = !enabled
         ? ext.line
         : highlighted
@@ -202,6 +233,8 @@ class RaisedRow extends StatelessWidget {
       child: Semantics(
         button: true,
         enabled: enabled,
+        selected: selected,
+        inMutuallyExclusiveGroup: selected == null ? null : true,
         child: RaisedTile(
           onTap: onTap,
           color: !enabled
@@ -241,11 +274,98 @@ class RaisedRow extends StatelessWidget {
                   ],
                 ),
               ),
-              if (enabled) Icon(Icons.chevron_right, color: color),
+              if (enabled && selected == null)
+                Icon(Icons.chevron_right, color: color),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+/// A raised button with only an icon; [tooltip] names it.
+class RaisedIconAction extends StatelessWidget {
+  const RaisedIconAction({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+    this.primary = false,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onTap;
+
+  /// Larger, and in the accent.
+  final bool primary;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final ext = Theme.of(context).extension<AppColorExtension>()!;
+    final enabled = onTap != null;
+    return Tooltip(
+      message: tooltip,
+      excludeFromSemantics: true,
+      child: Semantics(
+        button: true,
+        enabled: enabled,
+        label: tooltip,
+        child: SizedBox(
+          width: primary ? 88 : 64,
+          child: RaisedTile(
+            onTap: onTap,
+            color: !enabled
+                ? ext.container
+                : primary
+                ? scheme.primary
+                : null,
+            borderColor: !enabled
+                ? ext.line
+                : primary
+                ? scheme.primary
+                : null,
+            edgeColor: !enabled
+                ? ext.line
+                : primary
+                ? ext.primaryEdge
+                : null,
+            padding: EdgeInsets.symmetric(vertical: primary ? 14 : 10),
+            child: Icon(
+              icon,
+              size: primary ? 36 : 32,
+              color: !enabled
+                  ? ext.textMuted
+                  : primary
+                  ? scheme.onPrimary
+                  : scheme.onSurface,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A row's icon in a circle.
+class IconBadge extends StatelessWidget {
+  const IconBadge(this.icon, {super.key, this.radius = 22});
+
+  final IconData icon;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) => CircleAvatar(
+    radius: radius,
+    backgroundColor: Theme.of(
+      context,
+    ).extension<AppColorExtension>()!.container,
+    child: Icon(
+      icon,
+      size: radius < 22 ? 20 : 24,
+      color: Theme.of(context).colorScheme.primary,
+    ),
+  );
 }
