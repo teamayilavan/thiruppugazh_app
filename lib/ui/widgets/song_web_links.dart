@@ -47,11 +47,20 @@ Future<void> openOnKaumaram(BuildContext context, Song song) {
   );
 }
 
-Future<void> openOnMayuragiri(BuildContext context, Song song) {
+/// The song's page on mayuragiri.com, or null when the site has none: it stops
+/// at song 1338. Songs 1 to 9 need the zero; `thiruppugal2` is song 20.
+Uri? mayuragiriSongUrl(Song song) {
+  final number = int.tryParse(song.kaumaramId);
+  if (number == null || number < 1 || number > 1338) return null;
+  final id = '$number'.padLeft(2, '0');
+  return Uri.parse('https://mayuragiri.com/thiruppugal$id');
+}
+
+Future<void> openOnMayuragiri(BuildContext context, Uri url) {
   final l10n = AppLocalizations.of(context)!;
   return _launchWhitelisted(
     context,
-    url: Uri.parse('https://mayuragiri.com/thiruppugal${song.kaumaramId}'),
+    url: url,
     hosts: const ['mayuragiri.com', 'www.mayuragiri.com'],
     siteName: 'Mayuragiri',
     failure: l10n.couldNotLaunchMayuragiri,

@@ -733,14 +733,17 @@ ${_displayLyricsList.join('\n')}''';
 
   /// One row of two equal-height action tiles. Every tile in the detail
   /// screen's button block goes through here so they line up and balance.
-  Widget _actionRow(ButtonStyle style, _ActionSpec left, _ActionSpec right) {
+  /// Without a [right] one, the left tile takes the whole row.
+  Widget _actionRow(ButtonStyle style, _ActionSpec left, _ActionSpec? right) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         children: [
           Expanded(child: _actionTile(style, left)),
-          const SizedBox(width: 12),
-          Expanded(child: _actionTile(style, right)),
+          if (right != null) ...[
+            const SizedBox(width: 12),
+            Expanded(child: _actionTile(style, right)),
+          ],
         ],
       ),
     );
@@ -784,6 +787,7 @@ ${_displayLyricsList.join('\n')}''';
       foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
     );
     final l10n = AppLocalizations.of(context)!;
+    final mayuragiriUrl = mayuragiriSongUrl(widget.song);
 
     final leftSlivers = <Widget>[
       SliverToBoxAdapter(
@@ -959,11 +963,14 @@ ${_displayLyricsList.join('\n')}''';
                   label: l10n.openKaumaramPage,
                   onPressed: () => openOnKaumaram(context, widget.song),
                 ),
-                _ActionSpec(
-                  icon: Icons.language,
-                  label: l10n.openMayuragiriPage,
-                  onPressed: () => openOnMayuragiri(context, widget.song),
-                ),
+                mayuragiriUrl == null
+                    ? null
+                    : _ActionSpec(
+                        icon: Icons.language,
+                        label: l10n.openMayuragiriPage,
+                        onPressed: () =>
+                            openOnMayuragiri(context, mayuragiriUrl),
+                      ),
               ),
               const SizedBox(height: 8),
             ],

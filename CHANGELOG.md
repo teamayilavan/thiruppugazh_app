@@ -31,6 +31,7 @@ Notable changes to this project. Format loosely follows [Keep a Changelog](https
 - The privacy policy mentions the songs you are learning and your progress (13 December 2026).
 
 ### Fixed
+- **Open Mayuragiri page** opened another song for songs 1 to 9 (song 2 opened 20), and a missing page for 1339 and 1340. The first nine now open their own page; the button is hidden for the two the site does not have.
 - **Highlights stay on their lines after the song text corrections.** A highlight is now found by its saved text, and by its line number only if the text is gone, so those made on the English lyrics of the 23 corrected songs no longer move; importing an old backup works the same way. Saved highlights are not rewritten.
 - The practice reminder is planned each time the app opens (it could stop after a week if Settings was not opened), and is tried again if the phone refuses it once.
 - Tapping the practice reminder during practice no longer opens a second session, and a verse or recitation is never scored twice in a day's review.
