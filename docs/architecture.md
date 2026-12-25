@@ -61,7 +61,7 @@ The prayers as a feed, from Home's prayer card (starting at today's prayer) or t
 14 named levels (`assets/learning_path.json`), with **Continue your path** on top. A song in a level opens to read; its button practises it. Counts come from `path_progress.dart` and `learned_marks`. See `docs/learning-path.md`.
 
 #### `PlayScreen`
-The quiz: a round from one song (song page), a level, or a mix (**Quick round**, `quiz_pool.dart`). Nothing is saved.
+The quiz: a round from one song (song page), a level, or a mix (**Quick round**, `quiz_pool.dart`). Nothing is saved. Choose, then **Check** (always at the bottom); the result rises in a panel with the full text and **Continue**. The picked word stands in the gap; tapped lines move into numbered places. The end shows a ring filled to the score around the peacock. Buttons are `RaisedTile` / `RaisedAction` (`raised_tile.dart`). Design: `docs/superpowers/specs/2026-12-25-quiz-look-design.md` (local, git-ignored).
 
 #### `ChantingScreen`
 One verse at a time (`splitIntoVerses`) in large text, screen kept awake. Progress bar with "3 of 8" at the top, the tune in a labelled tonal box (toggle in the app bar), text size in the app bar. Manual / Auto (`PillToggle`). Manual: wide **Previous verse** / **Next verse** buttons; Next on the last verse completes the song. Auto: one pace button with a menu (`paceOptions`), a large Pause/Play with a ring showing the verse's time left, small previous/next. Complete: Start again / Done. Swipe still moves between verses. Saves position, pace, auto and tune preferences.

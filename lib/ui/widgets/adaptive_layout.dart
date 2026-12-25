@@ -39,15 +39,20 @@ class ContentWidth extends StatelessWidget {
     super.key,
     required this.child,
     this.maxWidth = Breakpoints.contentMaxWidth,
+    this.heightFactor,
   });
 
   final Widget child;
   final double maxWidth;
 
+  /// Pass 1 to be only as tall as [child] where the height is limited.
+  final double? heightFactor;
+
   @override
   Widget build(BuildContext context) {
     return Align(
       alignment: Alignment.topCenter,
+      heightFactor: heightFactor,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth),
         child: child,

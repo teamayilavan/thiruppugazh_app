@@ -2358,8 +2358,14 @@ abstract class AppLocalizations {
   /// No description provided for @playNext.
   ///
   /// In en, this message translates to:
-  /// **'Next'**
+  /// **'Continue'**
   String get playNext;
+
+  /// No description provided for @playBlank.
+  ///
+  /// In en, this message translates to:
+  /// **'blank'**
+  String get playBlank;
 
   /// No description provided for @playCorrect.
   ///

@@ -1329,7 +1329,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String get playCheck => 'சரிபார்';
 
   @override
-  String get playNext => 'அடுத்து';
+  String get playNext => 'தொடர்க';
+
+  @override
+  String get playBlank => 'விடுபட்ட இடம்';
 
   @override
   String get playCorrect => 'சரி';

@@ -298,7 +298,11 @@ void main() {
     await settleShell(tester);
     await tapKey(tester, 'learn_level_quiz');
     expect(find.byType(PlayScreen), findsOneWidget);
-    expect(find.text(l10n(tester).learnLevel(1)), findsOneWidget);
+    // The level, then the song the question is from.
+    expect(
+      find.textContaining('${l10n(tester).learnLevel(1)} · '),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a level lists its songs in order and a tap asks which verses', (

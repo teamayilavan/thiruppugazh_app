@@ -14,6 +14,10 @@ class AppColorExtension extends ThemeExtension<AppColorExtension> {
     required this.highlight,
     this.correct,
     this.wrong,
+    this.correctSoft,
+    this.wrongSoft,
+    this.edge,
+    this.primaryEdge,
   });
 
   /// Tonal fill: navigation bar, tiles, the background of segmented choices.
@@ -43,6 +47,14 @@ class AppColorExtension extends ThemeExtension<AppColorExtension> {
   /// Quiz: a wrong pick's border and cross.
   final Color? wrong;
 
+  /// Quiz: behind the result of a right and a wrong answer.
+  final Color? correctSoft;
+  final Color? wrongSoft;
+
+  /// The lower edge of a raised card and of a raised main button.
+  final Color? edge;
+  final Color? primaryEdge;
+
   @override
   AppColorExtension copyWith({
     Color? container,
@@ -54,6 +66,10 @@ class AppColorExtension extends ThemeExtension<AppColorExtension> {
     Color? highlight,
     Color? correct,
     Color? wrong,
+    Color? correctSoft,
+    Color? wrongSoft,
+    Color? edge,
+    Color? primaryEdge,
   }) {
     return AppColorExtension(
       container: container ?? this.container,
@@ -65,6 +81,10 @@ class AppColorExtension extends ThemeExtension<AppColorExtension> {
       highlight: highlight ?? this.highlight,
       correct: correct ?? this.correct,
       wrong: wrong ?? this.wrong,
+      correctSoft: correctSoft ?? this.correctSoft,
+      wrongSoft: wrongSoft ?? this.wrongSoft,
+      edge: edge ?? this.edge,
+      primaryEdge: primaryEdge ?? this.primaryEdge,
     );
   }
 
@@ -83,6 +103,10 @@ class AppColorExtension extends ThemeExtension<AppColorExtension> {
       highlight: Color.lerp(highlight, other.highlight, t),
       correct: Color.lerp(correct, other.correct, t),
       wrong: Color.lerp(wrong, other.wrong, t),
+      correctSoft: Color.lerp(correctSoft, other.correctSoft, t),
+      wrongSoft: Color.lerp(wrongSoft, other.wrongSoft, t),
+      edge: Color.lerp(edge, other.edge, t),
+      primaryEdge: Color.lerp(primaryEdge, other.primaryEdge, t),
     );
   }
 }
@@ -147,6 +171,18 @@ class AppColors {
   static const Color wrong = Color(0xFFB71C1C);
   static const Color dcorrect = Color(0xFFA3DDA3);
   static const Color dwrong = Color(0xFFFFB4AB);
+
+  /// Quiz result panels.
+  static const Color correctSoft = Color(0xFFC9F0A4);
+  static const Color wrongSoft = Color(0xFFFFDAD6);
+  static const Color dcorrectSoft = Color(0xFF27613A);
+  static const Color dwrongSoft = Color(0xFF4F2323);
+
+  /// Lower edges of raised cards and main buttons.
+  static const Color edge = Color(0xFF80AF81);
+  static const Color primaryEdge = Color(0xFF0D3F0D);
+  static const Color dedge = Color(0xFF3F8A50);
+  static const Color dprimaryEdge = Color(0xFF6BAA6E);
 }
 
 /// Builds one theme from a palette, so light and dark set exactly the same
@@ -168,6 +204,10 @@ ThemeData _buildTheme({
   required Color highlight,
   required Color correct,
   required Color wrong,
+  required Color correctSoft,
+  required Color wrongSoft,
+  required Color edge,
+  required Color primaryEdge,
 }) {
   final scheme = ColorScheme(
     brightness: brightness,
@@ -394,6 +434,10 @@ ThemeData _buildTheme({
         highlight: highlight,
         correct: correct,
         wrong: wrong,
+        correctSoft: correctSoft,
+        wrongSoft: wrongSoft,
+        edge: edge,
+        primaryEdge: primaryEdge,
       ),
     ],
   );
@@ -415,6 +459,10 @@ final lightTheme = _buildTheme(
   highlight: AppColors.highlight,
   correct: AppColors.correct,
   wrong: AppColors.wrong,
+  correctSoft: AppColors.correctSoft,
+  wrongSoft: AppColors.wrongSoft,
+  edge: AppColors.edge,
+  primaryEdge: AppColors.primaryEdge,
 );
 
 final darkTheme = _buildTheme(
@@ -433,4 +481,8 @@ final darkTheme = _buildTheme(
   highlight: AppColors.dhighlight,
   correct: AppColors.dcorrect,
   wrong: AppColors.dwrong,
+  correctSoft: AppColors.dcorrectSoft,
+  wrongSoft: AppColors.dwrongSoft,
+  edge: AppColors.dedge,
+  primaryEdge: AppColors.dprimaryEdge,
 );

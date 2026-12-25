@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
@@ -6,6 +7,7 @@ import '../../utils/quiz_questions.dart';
 import '../widgets/adaptive_layout.dart';
 import '../widgets/card_group.dart';
 import '../widgets/mascot_face.dart';
+import '../widgets/raised_tile.dart';
 
 const double _playMaxWidth = 640;
 
@@ -42,11 +44,13 @@ class _PlayScreenState extends State<PlayScreen> {
   late List<QuizQuestion> _questions = widget.questions;
   int _index = 0;
 
-  /// The pick for a multiple-choice question, once answered.
+  /// The choice picked, for a question with choices.
   String? _picked;
 
   /// Order question: the lines' positions in the order tapped.
   final List<int> _tapped = [];
+
+  /// Once checked, the answer cannot be changed.
   bool _checked = false;
 
   final List<QuizQuestion> _missed = [];
@@ -54,7 +58,11 @@ class _PlayScreenState extends State<PlayScreen> {
 
   QuizQuestion get _question => _questions[_index];
   bool get _finished => _index >= _questions.length;
-  bool get _answered => _picked != null || _checked;
+
+  bool get _canCheck => switch (_question) {
+    OrderQuestion(:final shuffled) => _tapped.length == shuffled.length,
+    _ => _picked != null,
+  };
 
   bool get _answeredRight => switch (_question) {
     NextLineQuestion(:final answer) ||
@@ -74,35 +82,30 @@ class _PlayScreenState extends State<PlayScreen> {
   }
 
   void _pick(String choice) {
-    if (_answered) return;
+    if (!_checked) setState(() => _picked = choice);
+  }
+
+  /// Puts a line in the next free place, or takes it back out.
+  void _tapLine(int i) {
+    if (_checked) return;
     setState(() {
-      _picked = choice;
-      _score();
+      if (!_tapped.remove(i)) _tapped.add(i);
     });
   }
 
-  void _tapLine(int i) {
-    if (_answered) return;
+  void _check() {
     setState(() {
-      final at = _tapped.indexOf(i);
-      if (at >= 0) {
-        _tapped.removeRange(at, _tapped.length);
+      _checked = true;
+      if (_answeredRight) {
+        _right++;
       } else {
-        _tapped.add(i);
+        _missed.add(_question);
       }
     });
-  }
-
-  void _check() => setState(() {
-    _checked = true;
-    _score();
-  });
-
-  void _score() {
     if (_answeredRight) {
-      _right++;
+      HapticFeedback.lightImpact();
     } else {
-      _missed.add(_question);
+      HapticFeedback.mediumImpact();
     }
   }
 
@@ -123,18 +126,33 @@ class _PlayScreenState extends State<PlayScreen> {
     _right = 0;
   });
 
+  /// No movement when the phone asks for reduced motion.
+  Duration _motion(int ms) => MediaQuery.disableAnimationsOf(context)
+      ? Duration.zero
+      : Duration(milliseconds: ms);
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final total = _questions.length;
+    final asking = !_finished && total > 0;
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        leading: const CloseButton(),
+        titleSpacing: 0,
+        title: asking
+            ? _progress(total)
+            : Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
-          if (!_finished && total > 0)
+          if (asking)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Center(child: Text(l10n.learnCardOf(_index + 1, total))),
+              child: Center(
+                child: Text(
+                  l10n.learnCardOf(_index + 1, total),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
             ),
         ],
       ),
@@ -151,6 +169,20 @@ class _PlayScreenState extends State<PlayScreen> {
     );
   }
 
+  /// The count beside it says the same in words, so screen readers skip it.
+  Widget _progress(int total) => ExcludeSemantics(
+    child: TweenAnimationBuilder<double>(
+      tween: Tween(end: (_index + (_checked ? 1 : 0)) / total),
+      duration: _motion(350),
+      curve: Curves.easeOut,
+      builder: (context, value, _) => LinearProgressIndicator(
+        value: value,
+        minHeight: 14,
+        borderRadius: BorderRadius.circular(7),
+      ),
+    ),
+  );
+
   Widget _questionView(AppLocalizations l10n) {
     final theme = Theme.of(context);
     final ext = theme.extension<AppColorExtension>()!;
@@ -161,83 +193,139 @@ class _PlayScreenState extends State<PlayScreen> {
       MissingWordQuestion() => l10n.playMissingWord,
       MeaningQuestion() => l10n.playMeaning,
     };
-    final prompt = switch (q) {
-      NextLineQuestion(:final prompt) => prompt,
-      MissingWordQuestion(:final before, :final after) =>
-        '$before ____ $after'.replaceAll(RegExp(r'\s+'), ' ').trim(),
-      MeaningQuestion(:final phrase) => phrase,
-      OrderQuestion() => null,
-    };
 
     return Column(
       children: [
-        LinearProgressIndicator(value: _index / _questions.length),
         Expanded(
           child: SingleChildScrollView(
             key: ValueKey('play_$_index'),
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             child: ContentWidth(
               maxWidth: _playMaxWidth,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    heading,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.titleMedium,
+                    [widget.title, ?widget.songTitles[q.songId]].join(' · '),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: ext.textMuted,
+                    ),
                   ),
-                  if (widget.songTitles[q.songId] case final title?)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Text(
-                        title,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: ext.textMuted,
-                        ),
+                  const SizedBox(height: 4),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      heading,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        color: ext.textHigh,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                  if (prompt != null) ...[
-                    const SizedBox(height: 12),
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: ext.container,
-                        borderRadius: BorderRadius.circular(12),
+                  ),
+                  const SizedBox(height: 20),
+                  ...switch (q) {
+                    NextLineQuestion(:final prompt) => [
+                      _promptBox(Text(prompt, style: _promptStyle)),
+                      ..._choiceTiles(q),
+                    ],
+                    MeaningQuestion(:final phrase) => [
+                      _promptBox(Text(phrase, style: _promptStyle)),
+                      ..._choiceTiles(q),
+                    ],
+                    MissingWordQuestion() => [
+                      _promptBox(_lineWithGap(l10n, q)),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: [
+                          for (final choice in q.choices)
+                            IntrinsicWidth(child: _choiceTile(q, choice)),
+                        ],
                       ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Text(
-                          prompt,
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 16),
-                  if (q is OrderQuestion)
-                    ..._orderCards(q)
-                  else
-                    for (final choice in _choices(q)) _choiceCard(choice),
-                  if (_answered) ..._afterAnswer(l10n, q),
+                    ],
+                    OrderQuestion() => _orderLines(q),
+                  },
                 ],
               ),
             ),
           ),
         ),
-        _bottomButton(l10n),
+        _bottom(l10n, q),
       ],
     );
   }
 
-  List<String> _choices(QuizQuestion q) => switch (q) {
+  TextStyle? get _promptStyle => Theme.of(
+    context,
+  ).textTheme.titleLarge?.copyWith(height: 1.5, fontWeight: FontWeight.w600);
+
+  Widget _promptBox(Widget child) {
+    final ext = Theme.of(context).extension<AppColorExtension>()!;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 24),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: ext.container,
+        border: Border.all(color: ext.line!, width: 1.5),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: child,
+    );
+  }
+
+  /// The line with its gap; the picked word stands in it.
+  Widget _lineWithGap(AppLocalizations l10n, MissingWordQuestion q) {
+    final scheme = Theme.of(context).colorScheme;
+    final ext = Theme.of(context).extension<AppColorExtension>()!;
+    final picked = _picked;
+    final color = !_checked
+        ? scheme.primary
+        : _answeredRight
+        ? ext.correct!
+        : ext.wrong!;
+    return Semantics(
+      label: '${q.before} ${picked ?? l10n.playBlank} ${q.after}',
+      excludeSemantics: true,
+      child: Text.rich(
+        TextSpan(
+          style: _promptStyle,
+          children: [
+            TextSpan(text: q.before),
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: AnimatedContainer(
+                key: const ValueKey('play_gap'),
+                duration: _motion(150),
+                constraints: const BoxConstraints(minWidth: 72),
+                margin: const EdgeInsets.symmetric(horizontal: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                decoration: BoxDecoration(
+                  color: picked == null ? null : ext.card,
+                  border: Border(bottom: BorderSide(color: color, width: 3)),
+                ),
+                child: Text(
+                  picked ?? ' ',
+                  textAlign: TextAlign.center,
+                  style: _promptStyle,
+                ),
+              ),
+            ),
+            TextSpan(text: q.after),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static List<String> _choices(QuizQuestion q) => switch (q) {
     NextLineQuestion(:final choices) ||
     MissingWordQuestion(:final choices) ||
     MeaningQuestion(:final choices) => choices,
     OrderQuestion() => const [],
   };
 
-  String _answerOf(QuizQuestion q) => switch (q) {
+  static String _answerOf(QuizQuestion q) => switch (q) {
     NextLineQuestion(:final answer) ||
     MissingWordQuestion(:final answer) ||
     MeaningQuestion(:final answer) => answer,
@@ -252,134 +340,146 @@ class _PlayScreenState extends State<PlayScreen> {
     MeaningQuestion(:final phrase, :final answer) => '$phrase\n$answer',
   };
 
-  Widget _choiceCard(String choice) {
-    final q = _question;
-    final isAnswer = _answered && isCorrectChoice(choice, _answerOf(q));
-    final isWrongPick = _answered && choice == _picked && !isAnswer;
-    return _card(
+  List<Widget> _choiceTiles(QuizQuestion q) => [
+    for (final choice in _choices(q))
+      Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: _choiceTile(q, choice),
+      ),
+  ];
+
+  Widget _choiceTile(QuizQuestion q, String choice) {
+    final isAnswer = _checked && isCorrectChoice(choice, _answerOf(q));
+    final isPicked = choice == _picked;
+    return _tile(
       key: ValueKey('play_choice_$choice'),
       text: choice,
+      selected: isPicked,
       mark: isAnswer
           ? _Mark.right
-          : isWrongPick
+          : _checked && isPicked
           ? _Mark.wrong
           : null,
       onTap: () => _pick(choice),
     );
   }
 
-  List<Widget> _orderCards(OrderQuestion q) => [
-    for (var i = 0; i < q.shuffled.length; i++)
-      _card(
-        key: ValueKey('play_line_$i'),
-        text: q.shuffled[i],
-        number: _tapped.contains(i) ? _tapped.indexOf(i) + 1 : null,
-        onTap: () => _tapLine(i),
-      ),
-  ];
+  /// Numbered places at the top, then the lines still to be placed. An empty
+  /// place is slim, so all the lines fit on a phone without scrolling.
+  List<Widget> _orderLines(OrderQuestion q) {
+    final scheme = Theme.of(context).colorScheme;
+    final ext = Theme.of(context).extension<AppColorExtension>()!;
+    return [
+      for (var place = 0; place < q.shuffled.length; place++)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 14,
+                backgroundColor: place < _tapped.length
+                    ? scheme.primary
+                    : ext.container,
+                foregroundColor: place < _tapped.length
+                    ? scheme.onPrimary
+                    : ext.textMuted,
+                child: Text('${place + 1}'),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: place < _tapped.length
+                    ? _tile(
+                        key: ValueKey('play_line_${_tapped[place]}'),
+                        text: q.shuffled[_tapped[place]],
+                        selected: true,
+                        mark: !_checked
+                            ? null
+                            : isCorrectChoice(
+                                q.shuffled[_tapped[place]],
+                                q.answer[place],
+                              )
+                            ? _Mark.right
+                            : _Mark.wrong,
+                        onTap: () => _tapLine(_tapped[place]),
+                      )
+                    : Container(
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: ext.container,
+                          border: Border.all(color: ext.line!, width: 1.5),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+              ),
+            ],
+          ),
+        ),
+      if (_tapped.length < q.shuffled.length) const SizedBox(height: 14),
+      for (var i = 0; i < q.shuffled.length; i++)
+        if (!_tapped.contains(i))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _tile(
+              key: ValueKey('play_line_$i'),
+              text: q.shuffled[i],
+              onTap: () => _tapLine(i),
+            ),
+          ),
+    ];
+  }
 
-  Widget _card({
+  Widget _tile({
     required Key key,
     required String text,
     required VoidCallback onTap,
+    bool selected = false,
     _Mark? mark,
-    int? number,
   }) {
     final theme = Theme.of(context);
     final ext = theme.extension<AppColorExtension>()!;
     final l10n = AppLocalizations.of(context)!;
-    final markColor = switch (mark) {
-      _Mark.right => ext.correct,
-      _Mark.wrong => ext.wrong,
-      null => null,
+    final (fill, line, state) = switch (mark) {
+      _Mark.right => (ext.correctSoft, ext.correct, l10n.playCorrect),
+      _Mark.wrong => (ext.wrongSoft, ext.wrong, l10n.playWrong),
+      null when selected => (ext.primarySoft, theme.colorScheme.primary, null),
+      null => (null, null, null),
     };
-    final state = switch (mark) {
-      _Mark.right => l10n.playCorrect,
-      _Mark.wrong => l10n.playWrong,
-      null => null,
-    };
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Semantics(
-        button: true,
-        label: state == null ? null : '$state. ',
-        child: Material(
-          key: key,
-          color: ext.card,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: BorderSide(
-              color: markColor ?? ext.line!,
-              width: markColor == null ? 1 : 2,
-            ),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                child: Row(
-                  children: [
-                    if (number != null) ...[
-                      CircleAvatar(
-                        radius: 14,
-                        backgroundColor: theme.colorScheme.primary,
-                        foregroundColor: theme.colorScheme.onPrimary,
-                        child: Text('$number'),
-                      ),
-                      const SizedBox(width: 12),
-                    ],
-                    Expanded(
-                      child: Text(text, style: theme.textTheme.bodyLarge),
-                    ),
-                    if (mark != null) ...[
-                      const SizedBox(width: 8),
-                      Icon(
-                        mark == _Mark.right ? Icons.check_circle : Icons.cancel,
-                        color: markColor,
-                      ),
-                    ],
-                  ],
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: state == null ? null : '$state. ',
+      child: RaisedTile(
+        key: key,
+        onTap: _checked ? null : onTap,
+        color: fill,
+        borderColor: line,
+        edgeColor: line,
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                text,
+                textAlign: _question is MissingWordQuestion
+                    ? TextAlign.center
+                    : null,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  height: 1.4,
+                  color: theme.colorScheme.onSurface,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  List<Widget> _afterAnswer(AppLocalizations l10n, QuizQuestion q) {
-    final theme = Theme.of(context);
-    final ext = theme.extension<AppColorExtension>()!;
-    final right = _answeredRight;
-    return [
-      const SizedBox(height: 8),
-      Semantics(
-        liveRegion: true,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              right ? Icons.check_circle : Icons.cancel,
-              color: right ? ext.correct : ext.wrong,
-            ),
-            const SizedBox(width: 8),
-            Text(
-              right ? l10n.playCorrect : l10n.playWrong,
-              style: theme.textTheme.titleMedium,
-            ),
+            if (mark != null) ...[
+              const SizedBox(width: 8),
+              Icon(
+                mark == _Mark.right ? Icons.check_circle : Icons.cancel,
+                color: line,
+              ),
+            ],
           ],
         ),
       ),
-      const SizedBox(height: 12),
-      _fullTextBox(fullText(q)),
-    ];
+    );
   }
 
   Widget _fullTextBox(String text) {
@@ -397,25 +497,153 @@ class _PlayScreenState extends State<PlayScreen> {
     );
   }
 
-  Widget _bottomButton(AppLocalizations l10n) {
-    final q = _question;
-    final canCheck =
-        q is OrderQuestion && !_checked && _tapped.length == q.shuffled.length;
-    if (!_answered && !canCheck) return const SizedBox.shrink();
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: ContentWidth(
-          maxWidth: _playMaxWidth,
-          child: FilledButton(
-            key: const ValueKey('play_next'),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(48),
+  /// Check, always in the same place; then the result in a panel that rises
+  /// over it.
+  Widget _bottom(AppLocalizations l10n, QuizQuestion q) {
+    if (_checked) return _resultPanel(l10n, q);
+    final ext = Theme.of(context).extension<AppColorExtension>()!;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: ext.line!, width: 1.5)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: ContentWidth(
+            maxWidth: _playMaxWidth,
+            child: RaisedAction(
+              key: const ValueKey('play_check'),
+              label: l10n.playCheck,
+              onTap: _canCheck ? _check : null,
             ),
-            onPressed: _answered ? _next : _check,
-            child: Text(_answered ? l10n.playNext : l10n.playCheck),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _resultPanel(AppLocalizations l10n, QuizQuestion q) {
+    final theme = Theme.of(context);
+    final ext = theme.extension<AppColorExtension>()!;
+    final right = _answeredRight;
+    final color = right ? ext.correct! : ext.wrong!;
+    final panel = Container(
+      width: double.infinity,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.5,
+      ),
+      decoration: BoxDecoration(
+        color: right ? ext.correctSoft : ext.wrongSoft,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: ContentWidth(
+            maxWidth: _playMaxWidth,
+            heightFactor: 1,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Semantics(
+                  liveRegion: true,
+                  child: Row(
+                    children: [
+                      Icon(
+                        right ? Icons.check_circle : Icons.cancel,
+                        color: color,
+                        size: 30,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          right ? l10n.playCorrect : l10n.playWrong,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            color: color,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Text(
+                      fullText(q),
+                      style: theme.textTheme.bodyLarge?.copyWith(height: 1.5),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                RaisedAction(
+                  key: const ValueKey('play_next'),
+                  label: l10n.playNext,
+                  onTap: _next,
+                  color: right ? null : color,
+                  onColor: right ? null : ext.wrongSoft,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    return TweenAnimationBuilder<double>(
+      key: ValueKey('play_result_$_index'),
+      tween: Tween(begin: 1, end: 0),
+      duration: _motion(220),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, child) => ClipRect(
+        child: FractionalTranslation(
+          translation: Offset(0, value),
+          child: child,
+        ),
+      ),
+      child: panel,
+    );
+  }
+
+  /// Fills to the score, around a friendly face for any score: the gentlest
+  /// one when most were missed. The words below say the score.
+  Widget _scoreRing(AppLocalizations l10n) {
+    final total = _questions.length;
+    return ExcludeSemantics(
+      child: SizedBox.square(
+        dimension: 208,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned.fill(
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: _right / total),
+                duration: _motion(800),
+                curve: Curves.easeOutCubic,
+                builder: (context, value, _) => CircularProgressIndicator(
+                  value: value,
+                  strokeWidth: 14,
+                  strokeAlign: BorderSide.strokeAlignInside,
+                  strokeCap: StrokeCap.round,
+                ),
+              ),
+            ),
+            MascotFace(
+              _missed.isEmpty
+                  ? Mascot.winning
+                  : _right * 2 >= total
+                  ? Mascot.wellDone
+                  : Mascot.dontWorry,
+              height: 136,
+              fallback: Text(
+                l10n.learnCardOf(_right, total),
+                style: Theme.of(context).textTheme.displaySmall,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -433,24 +661,17 @@ class _PlayScreenState extends State<PlayScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: 16),
-            // A friendly face for any score; the gentlest one when most were missed.
-            Center(
-              child: MascotFace(
-                _missed.isEmpty
-                    ? Mascot.winning
-                    : _right * 2 >= _questions.length
-                    ? Mascot.wellDone
-                    : Mascot.dontWorry,
-                height: 190,
-              ),
-            ),
-            const SizedBox(height: 8),
+            Center(child: _scoreRing(l10n)),
+            const SizedBox(height: 16),
             Semantics(
               liveRegion: true,
               child: Text(
                 l10n.playResult(_right, _questions.length),
                 textAlign: TextAlign.center,
-                style: theme.textTheme.headlineSmall,
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  color: ext.textHigh,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
             if (_missed.isEmpty)
@@ -497,21 +718,16 @@ class _PlayScreenState extends State<PlayScreen> {
                   ),
             ],
             const SizedBox(height: 16),
-            FilledButton(
+            RaisedAction(
               key: const ValueKey('play_again'),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(48),
-              ),
-              onPressed: _again,
-              child: Text(l10n.playAgain),
+              label: l10n.playAgain,
+              onTap: _again,
             ),
-            const SizedBox(height: 8),
-            OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(48),
-              ),
-              onPressed: () => Navigator.of(context).maybePop(),
-              child: Text(l10n.playDone),
+            const SizedBox(height: 12),
+            RaisedAction(
+              label: l10n.playDone,
+              primary: false,
+              onTap: () => Navigator.of(context).maybePop(),
             ),
           ],
         ),

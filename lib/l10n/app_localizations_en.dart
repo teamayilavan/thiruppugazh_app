@@ -1304,7 +1304,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playCheck => 'Check';
 
   @override
-  String get playNext => 'Next';
+  String get playNext => 'Continue';
+
+  @override
+  String get playBlank => 'blank';
 
   @override
   String get playCorrect => 'Right';
