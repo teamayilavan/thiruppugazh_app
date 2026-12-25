@@ -265,9 +265,9 @@ class _ListenScreenState extends State<ListenScreen>
   }
 
   String _paceLabel(AppLocalizations l10n, SpeechPace pace) => switch (pace) {
+    SpeechPace.fast => l10n.listenPaceFast,
     SpeechPace.steady => l10n.listenPaceSteady,
     SpeechPace.slow => l10n.listenPaceSlow,
-    SpeechPace.verySlow => l10n.listenPaceVerySlow,
   };
 
   Widget _buildPaceButton(AppLocalizations l10n) {

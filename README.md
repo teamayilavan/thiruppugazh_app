@@ -69,7 +69,7 @@ We welcome contributions! Whether you want to fix a bug, add a feature, or impro
 -   [**Backup**](docs/automated-backup-plan.md): How Auto Backup and manual export/import fit together.
 -   [**Web App**](docs/web-app.md): The static fallback site for shared song links.
 -   [**Working Agreements**](CLAUDE.md): How changes are made (confirm first, protect user data, test upgrades).
--   [**Listen**](docs/listen.md): An experiment, on this branch only: the split lyrics read aloud, offline.
+-   [**Listen**](docs/listen.md): The split lyrics read aloud, offline.
 -   [**Roadmap**](docs/roadmap.md) and [**Changelog**](CHANGELOG.md): What is coming, and what has changed.
 
 `main` always matches the version on Google Play. New work goes to `next` first.

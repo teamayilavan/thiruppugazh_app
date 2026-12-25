@@ -26,7 +26,7 @@ void main() {
   ) async {
     unawaited(controller.playFrom(0));
     await tester.pump();
-    expect(engine.played, ['வண் சிவ/female/slow']);
+    expect(engine.played, ['வண் சிவ/female/steady']);
     // The next line is made while this one is heard.
     expect(engine.made.last, startsWith('ஞான'));
 
@@ -70,9 +70,9 @@ void main() {
     await tester.pump();
     await controller.setVoice(SpeechVoice.male);
     await tester.pump();
-    await controller.setPace(SpeechPace.verySlow);
+    await controller.setPace(SpeechPace.slow);
     await tester.pump();
-    expect(engine.played.last, 'ஞான/male/very_slow');
+    expect(engine.played.last, 'ஞான/male/slow');
     expect(controller.index, 2);
     expect(controller.playing, isTrue);
     await controller.pause();
@@ -81,7 +81,7 @@ void main() {
     final again = ListenController(lines: [], tuneLength: 2, engine: engine);
     await again.loadPrefs();
     expect(again.voice, SpeechVoice.male);
-    expect(again.pace, SpeechPace.verySlow);
+    expect(again.pace, SpeechPace.slow);
     again.dispose();
   });
 

@@ -30,7 +30,7 @@ class ListenController extends ChangeNotifier {
   bool _failed = false;
   bool _disposed = false;
   SpeechVoice _voice = SpeechVoice.female;
-  SpeechPace _pace = SpeechPace.slow;
+  SpeechPace _pace = SpeechPace.steady;
 
   /// Goes up whenever what should be heard changes, so a loop still waiting
   /// on older work knows to give up.

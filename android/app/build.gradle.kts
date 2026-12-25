@@ -53,10 +53,6 @@ android {
     }
 
     buildTypes {
-        getByName("debug") {
-            // Throwaway branch only: installs beside the store app, never over it.
-            applicationIdSuffix = ".tts"
-        }
         getByName("release") {
             // 3. Attach the release signing config
             signingConfig = signingConfigs.getByName("release")

@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 
 import '../../data/models/category_model.dart';
@@ -22,6 +24,7 @@ class DiscoverFeature {
     required this.description,
     this.destination,
     this.largeScreenOnly = false,
+    this.androidOnly = false,
   });
 
   final String id;
@@ -34,6 +37,9 @@ class DiscoverFeature {
 
   /// Only listed on tablets and other large windows.
   final bool largeScreenOnly;
+
+  /// Only listed on Android, where the feature is built.
+  final bool androidOnly;
 }
 
 /// Every feature the page can show, in display order. Each one is a real,
@@ -51,6 +57,13 @@ List<DiscoverFeature> discoverFeatures() => [
     icon: Icons.self_improvement,
     title: (l) => l.discoverChantingTitle,
     description: (l) => l.discoverChantingBody,
+  ),
+  DiscoverFeature(
+    id: 'listen',
+    icon: Icons.volume_up_outlined,
+    title: (l) => l.discoverListenTitle,
+    description: (l) => l.discoverListenBody,
+    androidOnly: true,
   ),
   DiscoverFeature(
     id: 'continue',
@@ -153,9 +166,10 @@ class DiscoverScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final large = Breakpoints.isLargeScreen(context);
+    final android = defaultTargetPlatform == TargetPlatform.android;
     final features = [
       for (final f in discoverFeatures())
-        if (large || !f.largeScreenOnly) f,
+        if ((large || !f.largeScreenOnly) && (android || !f.androidOnly)) f,
     ];
 
     return Scaffold(

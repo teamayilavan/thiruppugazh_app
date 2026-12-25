@@ -1090,6 +1090,13 @@ class AppLocalizationsTa extends AppLocalizations {
       'எந்தப் பாடலிலும் மேலே உள்ள ▶ பொத்தானைத் தொட்டால், ஒரு நேரத்தில் ஒரு பத்தி பெரிய எழுத்தில், சந்தக் குறிப்புடன் தெரியும்.';
 
   @override
+  String get discoverListenTitle => 'பாடல் வரிகளைக் கேட்க';
+
+  @override
+  String get discoverListenBody =>
+      'பாடலில் ‘பதம் பிரித்தது’ பகுதிக்குச் சென்று ‘கேட்க’ பொத்தானைத் தட்டவும். ஒரு குரல் வரி வரியாக வாசிக்கும்; வாசிக்கும் சொல் குறிக்கப்படுவதால் எளிதாகப் பின்தொடரலாம். இணையம் தேவையில்லை. சில பாடல்களுக்கு இது இன்னும் இல்லை.';
+
+  @override
   String get discoverContinueTitle => 'சமீபத்திய பாடல்கள்';
 
   @override
@@ -1477,13 +1484,13 @@ class AppLocalizationsTa extends AppLocalizations {
   String get listenPace => 'வாசிப்பு வேகம்';
 
   @override
+  String get listenPaceFast => 'வேகமாக';
+
+  @override
   String get listenPaceSteady => 'சீராக';
 
   @override
   String get listenPaceSlow => 'மெதுவாக';
-
-  @override
-  String get listenPaceVerySlow => 'மிக மெதுவாக';
 
   @override
   String get listenPreviousLine => 'முந்தைய வரி';

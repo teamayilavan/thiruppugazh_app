@@ -1067,6 +1067,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'On any song, tap the play button at the top to read one verse at a time, in large text, with the tune as a cue.';
 
   @override
+  String get discoverListenTitle => 'Listen to the lyrics';
+
+  @override
+  String get discoverListenBody =>
+      'On a song, scroll to the word-separated lyrics and tap Listen. A voice reads them line by line and marks each word, so you can follow. It works without internet. A few songs do not have it yet.';
+
+  @override
   String get discoverContinueTitle => 'Recent songs';
 
   @override
@@ -1453,13 +1460,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listenPace => 'Reading speed';
 
   @override
+  String get listenPaceFast => 'Faster';
+
+  @override
   String get listenPaceSteady => 'Steady';
 
   @override
-  String get listenPaceSlow => 'Slow';
-
-  @override
-  String get listenPaceVerySlow => 'Very slow';
+  String get listenPaceSlow => 'Slower';
 
   @override
   String get listenPreviousLine => 'Previous line';

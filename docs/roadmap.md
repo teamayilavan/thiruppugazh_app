@@ -35,8 +35,8 @@ Nothing here is approved; ask the owner first.
 ## Being tried
 
 - **Listen:** the word-separated lyrics read aloud, offline, in a female or male voice
-  ([`listen.md`](listen.md)). An experiment on `throwaway/kuyil-tts`, not part of version 2. The owner is
-  testing it on a phone from 23 December 2026.
+  ([`listen.md`](listen.md)). In `feature/learn-and-play` since 25 December 2026 and being considered for
+  version 2. The voice's licence must be settled first.
 
 ## On hold
 

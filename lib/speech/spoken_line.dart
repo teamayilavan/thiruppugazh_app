@@ -2,12 +2,13 @@ import 'dart:typed_data';
 
 import 'tamil_phones.dart';
 
-/// How slowly the voice reads. Vowels are stretched more than consonants, as
-/// a person speaking slowly does, and words are kept apart by a silence.
+/// How fast the voice reads. [fast] is the voice's own speed. Slower than that,
+/// vowels are stretched more than consonants, as a person speaking slowly does,
+/// and words are kept further apart.
 enum SpeechPace {
+  fast('fast', 1.0, 1.0, 6, 30, 400),
   steady('steady', 1.3, 1.15, 12, 40, 600),
-  slow('slow', 1.6, 1.25, 20, 50, 900),
-  verySlow('very_slow', 2.0, 1.4, 30, 60, 1200);
+  slow('slow', 1.6, 1.25, 20, 50, 900);
 
   const SpeechPace(
     this.code,

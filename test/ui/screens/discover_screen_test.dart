@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -88,8 +89,17 @@ void main() {
   testWidgets('a phone shows every card except the tablet one', (tester) async {
     await _pump(tester, _tallPhone);
     expect(find.text('Chanting mode'), findsOneWidget);
+    expect(find.text('Listen to the lyrics'), findsOneWidget);
     expect(find.text('Backup and restore'), findsOneWidget);
     expect(find.text('Reading pane on tablets'), findsNothing);
+  });
+
+  testWidgets('Listen is listed only on Android', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    await _pump(tester, _tallPhone);
+    debugDefaultTargetPlatformOverride = null;
+    expect(find.text('Chanting mode'), findsOneWidget);
+    expect(find.text('Listen to the lyrics'), findsNothing);
   });
 
   testWidgets('a tablet also shows the reading pane card', (tester) async {

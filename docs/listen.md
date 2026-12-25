@@ -1,14 +1,15 @@
 # Listen: the split lyrics read aloud, offline
 
-**Status, 23 December 2026: an experiment**, only on the branch `throwaway/kuyil-tts` (cut from
-`feature/learn-and-play` at `5201775`). The owner is trying it on a phone for a few days. Nothing
-here is approved for a release.
+**Status, 25 December 2026: in `feature/learn-and-play`**, merged from `throwaway/kuyil-tts` after the
+owner tried it on a phone and liked it. The owner is considering it for version 2; the licence
+question below is still open.
 
 The goal: read the word-separated (பதம் பிரித்தது) lyrics slowly and steadily, so a devotee can follow.
 
 ## What it does
 
-- **Listen** (கேட்க), beside the word-separated lyrics on the song page, opens `ListenScreen`.
+- **Listen** (கேட்க), a wide button above the word-separated lyrics on the song page, opens
+  `ListenScreen`. Discover features has a card for it (Android only).
 - The voice reads line by line; the line and the word being said are marked, and the page follows.
   Tap a line to hear it. Pause, previous line, next line.
 - Female or male voice, and three speeds. Both choices are remembered (`listen_voice`,
@@ -30,9 +31,12 @@ Vowels are stretched more than consonants, and the floor on a word gap gives a c
 
 | Speed | Vowels | Consonants | Word gap | At "–" | After a line (a verse: double) |
 |---|---|---|---|---|---|
-| Steady | 1.3 | 1.15 | 0.12 s | 0.40 s | 0.6 s |
-| Slow (default) | 1.6 | 1.25 | 0.20 s | 0.50 s | 0.9 s |
-| Very slow | 2.0 | 1.4 | 0.30 s | 0.60 s | 1.2 s |
+| Faster | 1.0 | 1.0 | 0.06 s | 0.30 s | 0.4 s |
+| Steady (default) | 1.3 | 1.15 | 0.12 s | 0.40 s | 0.6 s |
+| Slower | 1.6 | 1.25 | 0.20 s | 0.50 s | 0.9 s |
+
+Steady became the default on 25 December 2026: on a phone the owner found it slow enough. The old Very
+slow (2.0) was removed, and Faster, the voice's own speed, added.
 
 To tune these, change `SpeechPace` in `lib/speech/spoken_line.dart`; the model need not be rebuilt.
 
@@ -53,27 +57,25 @@ part of the word.
 | `scripts/kuyil/export_slow.py` | Makes `acoustic.onnx` from Kuyil's code and weights |
 | `scripts/kuyil/build_phone_fixture.py` | Makes `test/speech/kuyil_phones.json` with Kuyil's own frontend |
 
-Debug builds on this branch have the app id `org.ayilavan.thiruppugazh.tts` and the name
-"Thiruppugazh TTS", so they install beside the store app. **Remove that** (`build.gradle.kts` and the
-debug manifest) if the feature moves to another branch.
-
 ## What was checked
 
 - The Dart sound rules match Kuyil's on all 24,305 distinct split lines; 573 are kept as a test.
 - The emulator's sound matches the Python reference on ten clips, in both voices.
 - Whisper large-v3-turbo read back five lines of song 100 with 2 to 5% of letters wrong, at normal
-  speed and at all three slow speeds. A small test: it shows that slowing does no harm, not that every
+  speed and at the three slow speeds of the time (1.3, 1.6 and 2.0). A small test: it shows that slowing does no harm, not that every
   word is right.
 - On the emulator (x86): about 0.5 s to make a 3 s line, about 1 s for the first. Both voices, line
   taps, following, the end of a song and pausing in the background work.
 - `flutter analyze` clean; 776 tests pass.
 
-**Not checked:** a real phone; a release build (a ProGuard rule was added but never run); a real phone
-call; how natural it sounds to a Tamil listener; most songs, by ear.
+The owner's phone test, 25 December 2026: the voice and the page are good; Steady is slow enough.
+
+**Not checked:** a release build (a ProGuard rule was added but never run); a real phone
+call; most songs, by ear.
 
 ## Open before any release
 
-1. **The owner's verdict** on pronunciation, voice and speed (list below).
+1. **Words that sound wrong**, if any turn up (list below).
 2. **47 songs have no split lyrics** and cannot be read: 1 to 9, 70, 107, 808, 1046, 1048, 1304 to
    1306, 1308, 1310 to 1326, 1328 to 1337, 1339 and 1340. They need a reliable source
    ([`database.md`](database.md), Known Data Issues).

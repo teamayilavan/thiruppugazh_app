@@ -30,8 +30,8 @@ void main() {
     final gap = line.phones.indexOf('<space>');
     final vowel = line.phones.indexOf('a');
     for (final (a, b) in [
+      (SpeechPace.fast, SpeechPace.steady),
       (SpeechPace.steady, SpeechPace.slow),
-      (SpeechPace.slow, SpeechPace.verySlow),
     ]) {
       expect(line.floor(a)[gap], lessThan(line.floor(b)[gap]));
       expect(line.stretch(a)[vowel], lessThan(line.stretch(b)[vowel]));

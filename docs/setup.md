@@ -57,7 +57,7 @@ This guide explains how to set up and run the Thiruppugazh application on your l
     -   `song_data_v8.py`: Song text corrections, and the update file that applies them to installed apps.
     -   `build_prayers.py`: Builds `assets/prayers.json` from `scriptures/prayers/`.
     -   `build_learning_path.py`: Builds `assets/learning_path.json`.
-    -   `kuyil/` (experiment) rebuilds the voice model and its test data; it needs a clone of Kuyil and its weights ([`listen.md`](listen.md)).
+    -   `kuyil/`: Rebuilds the voice model and its test data; it needs a clone of Kuyil and its weights ([`listen.md`](listen.md)).
     -   Their tests: `python -m pytest scripts`.
 -   `web_app/`: Static fallback website for shared song links — see [`docs/web-app.md`](web-app.md). Separate from the app build; requires only Python (stdlib, no `pip install`), not Flutter.
 

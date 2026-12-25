@@ -142,26 +142,31 @@ class MayuragiriLyricsSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.wordSeparatedLyrics,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ),
-              if (onListen != null)
-                TextButton.icon(
-                  onPressed: onListen,
-                  icon: const Icon(Icons.volume_up_outlined),
-                  label: Text(l10n.listen),
-                ),
-            ],
+          Text(
+            l10n.wordSeparatedLyrics,
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           const Divider(height: 16),
+          if (onListen != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: FilledButton.icon(
+                key: const ValueKey('song_listen_button'),
+                onPressed: onListen,
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(56),
+                  textStyle: Theme.of(context).textTheme.titleMedium,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                icon: const Icon(Icons.volume_up_outlined, size: 26),
+                label: Text(l10n.listen),
+              ),
+            ),
           const SizedBox(height: 16),
           SelectableText.rich(TextSpan(children: _spans(context))),
         ],

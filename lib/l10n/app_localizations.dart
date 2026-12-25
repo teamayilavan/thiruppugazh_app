@@ -1965,6 +1965,18 @@ abstract class AppLocalizations {
   /// **'On any song, tap the play button at the top to read one verse at a time, in large text, with the tune as a cue.'**
   String get discoverChantingBody;
 
+  /// No description provided for @discoverListenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to the lyrics'**
+  String get discoverListenTitle;
+
+  /// No description provided for @discoverListenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'On a song, scroll to the word-separated lyrics and tap Listen. A voice reads them line by line and marks each word, so you can follow. It works without internet. A few songs do not have it yet.'**
+  String get discoverListenBody;
+
   /// No description provided for @discoverContinueTitle.
   ///
   /// In en, this message translates to:
@@ -2577,6 +2589,12 @@ abstract class AppLocalizations {
   /// **'Reading speed'**
   String get listenPace;
 
+  /// No description provided for @listenPaceFast.
+  ///
+  /// In en, this message translates to:
+  /// **'Faster'**
+  String get listenPaceFast;
+
   /// No description provided for @listenPaceSteady.
   ///
   /// In en, this message translates to:
@@ -2586,14 +2604,8 @@ abstract class AppLocalizations {
   /// No description provided for @listenPaceSlow.
   ///
   /// In en, this message translates to:
-  /// **'Slow'**
+  /// **'Slower'**
   String get listenPaceSlow;
-
-  /// No description provided for @listenPaceVerySlow.
-  ///
-  /// In en, this message translates to:
-  /// **'Very slow'**
-  String get listenPaceVerySlow;
 
   /// No description provided for @listenPreviousLine.
   ///
