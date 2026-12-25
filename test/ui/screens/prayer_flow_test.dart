@@ -11,6 +11,7 @@ import 'package:thiruppugazh/ui/screens/prayer_list_screen.dart';
 import 'package:thiruppugazh/ui/screens/prayers_screen.dart';
 import 'package:thiruppugazh/ui/screens/song_detail_screen.dart';
 import 'package:thiruppugazh/ui/widgets/bottom_action_bar.dart';
+import 'package:thiruppugazh/ui/widgets/raised_tile.dart';
 
 import '../../support/fake_prayers.dart';
 import '../../support/fake_song_repo.dart';
@@ -115,9 +116,8 @@ void main() {
 
   testWidgets("today's prayer and today's song are two cards", (tester) async {
     await pumpShell(tester, phonePortrait);
-    Finder cardOf(String key) => find.ancestor(
-      of: find.byKey(ValueKey(key)),
-      matching: find.byType(Card),
+    Finder cardOf(String key) => find.byWidgetPredicate(
+      (w) => w is RaisedTile && w.key == ValueKey(key),
     );
     final prayerCard = cardOf('home_todays_prayer');
     final songCard = cardOf('home_todays_song');

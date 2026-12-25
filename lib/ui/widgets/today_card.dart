@@ -8,11 +8,11 @@ import '../../l10n/app_localizations.dart';
 import '../../providers/lyrics_language_provider.dart';
 import '../../services/daily_song_service.dart';
 import '../../services/prayer_service.dart';
-import '../../theme/app_theme.dart';
 import '../../utils/app_logger.dart';
 import '../screens/prayer_list_screen.dart';
 import '../screens/prayers_screen.dart';
 import 'adaptive_layout.dart';
+import 'raised_tile.dart';
 
 /// Today's prayer (இன்றைய வேண்டுதல்) and today's song (இன்றைய பாடல்), as two
 /// cards, both picked from today's date, so every installation shows the same
@@ -88,24 +88,15 @@ class _TodayCardState extends State<TodayCard> {
     final prayer = _prayer;
     if (song == null && prayer == null) return const SizedBox.shrink();
 
-    final colors = Theme.of(context).extension<AppColorExtension>()!;
-
     // Two cards, the prayer above the song, so each reads as its own thing.
-    Widget card(Widget row) => Card(
-      color: colors.card,
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: row,
-    );
-
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (prayer != null) card(_prayerRow(prayer)),
+          if (prayer != null) _prayerRow(prayer),
           if (prayer != null && song != null) const SizedBox(height: 12),
-          if (song != null) card(_songRow(song)),
+          if (song != null) _songRow(song),
         ],
       ),
     );
@@ -118,11 +109,7 @@ class _TodayCardState extends State<TodayCard> {
     return _row(
       key: const ValueKey('home_todays_prayer'),
       // The Prayers card on the Learn tab has the same icon.
-      leading: Icon(
-        Icons.self_improvement,
-        color: Theme.of(context).colorScheme.onSurface,
-        size: 26,
-      ),
+      icon: Icons.self_improvement,
       label: l10n.todaysPrayer,
       semantics: '${l10n.todaysPrayer}. $teaser',
       onTap: () => Navigator.of(context).push(
@@ -154,11 +141,7 @@ class _TodayCardState extends State<TodayCard> {
 
     return _row(
       key: const ValueKey('home_todays_song'),
-      leading: Icon(
-        Icons.calendar_today_outlined,
-        color: Theme.of(context).colorScheme.onSurface,
-        size: 26,
-      ),
+      icon: Icons.calendar_today_outlined,
       label: l10n.todaysSong,
       semantics: '${l10n.todaysSong}. $title. $place',
       hint: l10n.tapToViewTodaysSong,
@@ -184,10 +167,10 @@ class _TodayCardState extends State<TodayCard> {
     );
   }
 
-  /// One tappable row of the card: icon, small label, then [content].
+  /// One raised card: icon, small label, then [content].
   Widget _row({
     Key? key,
-    required Widget leading,
+    required IconData icon,
     required String label,
     required String semantics,
     String? hint,
@@ -201,35 +184,33 @@ class _TodayCardState extends State<TodayCard> {
       button: true,
       label: semantics,
       hint: hint,
-      child: InkWell(
+      child: RaisedTile(
         key: key,
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              SizedBox(width: 26, child: Center(child: leading)),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      label,
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: onCard,
-                        letterSpacing: 0.5,
-                      ),
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          children: [
+            IconBadge(icon),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: onCard,
+                      letterSpacing: 0.5,
                     ),
-                    const SizedBox(height: 4),
-                    ...content,
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 4),
+                  ...content,
+                ],
               ),
-              const SizedBox(width: 8),
-              Icon(Icons.chevron_right, color: onCard),
-            ],
-          ),
+            ),
+            const SizedBox(width: 8),
+            Icon(Icons.chevron_right, color: onCard),
+          ],
         ),
       ),
     );
