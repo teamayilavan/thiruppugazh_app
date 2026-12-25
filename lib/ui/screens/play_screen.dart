@@ -7,6 +7,7 @@ import '../../utils/quiz_questions.dart';
 import '../widgets/adaptive_layout.dart';
 import '../widgets/card_group.dart';
 import '../widgets/mascot_face.dart';
+import '../widgets/progress_ring.dart';
 import '../widgets/raised_tile.dart';
 
 const double _playMaxWidth = 640;
@@ -126,11 +127,6 @@ class _PlayScreenState extends State<PlayScreen> {
     _right = 0;
   });
 
-  /// No movement when the phone asks for reduced motion.
-  Duration _motion(int ms) => MediaQuery.disableAnimationsOf(context)
-      ? Duration.zero
-      : Duration(milliseconds: ms);
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -141,7 +137,7 @@ class _PlayScreenState extends State<PlayScreen> {
         leading: const CloseButton(),
         titleSpacing: 0,
         title: asking
-            ? _progress(total)
+            ? ThickProgressBar(value: (_index + (_checked ? 1 : 0)) / total)
             : Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
           if (asking)
@@ -168,20 +164,6 @@ class _PlayScreenState extends State<PlayScreen> {
           : _questionView(l10n),
     );
   }
-
-  /// The count beside it says the same in words, so screen readers skip it.
-  Widget _progress(int total) => ExcludeSemantics(
-    child: TweenAnimationBuilder<double>(
-      tween: Tween(end: (_index + (_checked ? 1 : 0)) / total),
-      duration: _motion(350),
-      curve: Curves.easeOut,
-      builder: (context, value, _) => LinearProgressIndicator(
-        value: value,
-        minHeight: 14,
-        borderRadius: BorderRadius.circular(7),
-      ),
-    ),
-  );
 
   Widget _questionView(AppLocalizations l10n) {
     final theme = Theme.of(context);
@@ -260,19 +242,10 @@ class _PlayScreenState extends State<PlayScreen> {
     context,
   ).textTheme.titleLarge?.copyWith(height: 1.5, fontWeight: FontWeight.w600);
 
-  Widget _promptBox(Widget child) {
-    final ext = Theme.of(context).extension<AppColorExtension>()!;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 24),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: ext.container,
-        border: Border.all(color: ext.line!, width: 1.5),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: child,
-    );
-  }
+  Widget _promptBox(Widget child) => Padding(
+    padding: const EdgeInsets.only(bottom: 24),
+    child: TextPanel(child: child),
+  );
 
   /// The line with its gap; the picked word stands in it.
   Widget _lineWithGap(AppLocalizations l10n, MissingWordQuestion q) {
@@ -296,7 +269,7 @@ class _PlayScreenState extends State<PlayScreen> {
               alignment: PlaceholderAlignment.middle,
               child: AnimatedContainer(
                 key: const ValueKey('play_gap'),
-                duration: _motion(150),
+                duration: motionOf(context, 150),
                 constraints: const BoxConstraints(minWidth: 72),
                 margin: const EdgeInsets.symmetric(horizontal: 6),
                 padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -596,7 +569,7 @@ class _PlayScreenState extends State<PlayScreen> {
     return TweenAnimationBuilder<double>(
       key: ValueKey('play_result_$_index'),
       tween: Tween(begin: 1, end: 0),
-      duration: _motion(220),
+      duration: motionOf(context, 220),
       curve: Curves.easeOutCubic,
       builder: (context, value, child) => ClipRect(
         child: FractionalTranslation(
@@ -612,38 +585,20 @@ class _PlayScreenState extends State<PlayScreen> {
   /// one when most were missed. The words below say the score.
   Widget _scoreRing(AppLocalizations l10n) {
     final total = _questions.length;
-    return ExcludeSemantics(
-      child: SizedBox.square(
-        dimension: 208,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Positioned.fill(
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0, end: _right / total),
-                duration: _motion(800),
-                curve: Curves.easeOutCubic,
-                builder: (context, value, _) => CircularProgressIndicator(
-                  value: value,
-                  strokeWidth: 14,
-                  strokeAlign: BorderSide.strokeAlignInside,
-                  strokeCap: StrokeCap.round,
-                ),
-              ),
-            ),
-            MascotFace(
-              _missed.isEmpty
-                  ? Mascot.winning
-                  : _right * 2 >= total
-                  ? Mascot.wellDone
-                  : Mascot.dontWorry,
-              height: 136,
-              fallback: Text(
-                l10n.learnCardOf(_right, total),
-                style: Theme.of(context).textTheme.displaySmall,
-              ),
-            ),
-          ],
+    return ProgressRing(
+      value: _right / total,
+      size: 208,
+      stroke: 14,
+      child: MascotFace(
+        _missed.isEmpty
+            ? Mascot.winning
+            : _right * 2 >= total
+            ? Mascot.wellDone
+            : Mascot.dontWorry,
+        height: 136,
+        fallback: Text(
+          l10n.learnCardOf(_right, total),
+          style: Theme.of(context).textTheme.displaySmall,
         ),
       ),
     );

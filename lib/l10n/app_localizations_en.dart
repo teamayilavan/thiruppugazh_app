@@ -1444,6 +1444,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'New verses wait until a hard verse settles. You can still practise any song.';
 
   @override
+  String get learnPathHere => 'You are here';
+
+  @override
+  String get learnStepHints => 'With hints';
+
+  @override
+  String get learnStepRecall => 'From memory';
+
+  @override
   String get learnPathContinue => 'Continue your path';
 
   @override

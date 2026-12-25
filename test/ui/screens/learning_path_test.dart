@@ -12,6 +12,7 @@ import 'package:thiruppugazh/ui/screens/main_wrapper.dart';
 import 'package:thiruppugazh/ui/screens/play_screen.dart';
 import 'package:thiruppugazh/ui/screens/song_detail_screen.dart';
 import 'package:thiruppugazh/ui/widgets/mascot_face.dart';
+import 'package:thiruppugazh/ui/widgets/raised_tile.dart';
 
 import '../../support/fake_learning_path.dart';
 import '../../support/fake_learning_store.dart';
@@ -41,6 +42,11 @@ void main() {
     await tester.tap(finder);
     await settleShell(tester);
   }
+
+  Finder hereIn(WidgetTester tester, int level) => find.descendant(
+    of: find.byKey(ValueKey('learn_level_$level')),
+    matching: find.text(l10n(tester).learnPathHere),
+  );
 
   Future<void> openPath(
     WidgetTester tester, {
@@ -74,10 +80,10 @@ void main() {
     await tapKey(tester, 'learn_path');
     bool enabled() =>
         tester
-            .widget<FilledButton>(
+            .widget<RaisedAction>(
               find.byKey(const ValueKey('learn_path_practise')),
             )
-            .onPressed !=
+            .onTap !=
         null;
     expect(enabled(), isFalse);
     repo.broken = false;
@@ -120,7 +126,7 @@ void main() {
         find.textContaining('0 of 2 by heart · 1 learning'),
         findsOneWidget,
       );
-      expect(find.byIcon(Icons.check_circle), findsNothing);
+      expect(find.byIcon(Icons.check), findsNothing);
     },
   );
 
@@ -192,6 +198,12 @@ void main() {
     await openPath(tester, language: 'ta', size: const Size(320, 640));
     await tapKey(tester, 'learn_path_practise');
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('one level says you are here', (tester) async {
+    await openPath(tester);
+    expect(find.text(l10n(tester).learnPathHere), findsOneWidget);
+    expect(hereIn(tester, 1), findsOneWidget);
   });
 
   Mascot faceOn(WidgetTester tester, Type screen) => tester
@@ -267,7 +279,9 @@ void main() {
       await tester.tap(find.text(l10n(tester).learn).last);
       await settleShell(tester);
       await tapKey(tester, 'learn_path');
-      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+      expect(find.byIcon(Icons.check), findsOneWidget);
+      // The path has moved on to the next level.
+      expect(hereIn(tester, 2), findsOneWidget);
       expect(find.textContaining('2 of 2 by heart'), findsOneWidget);
       await tapKey(tester, 'learn_level_1');
       expect(

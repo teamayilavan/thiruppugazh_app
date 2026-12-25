@@ -80,6 +80,7 @@ class RaisedAction extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.primary = true,
+    this.compact = false,
     this.color,
     this.onColor,
   });
@@ -87,6 +88,9 @@ class RaisedAction extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
   final bool primary;
+
+  /// Smaller, for several in a [RaisedActionRow].
+  final bool compact;
 
   /// Replace the accent, for the action on a coloured panel.
   final Color? color;
@@ -122,18 +126,43 @@ class RaisedAction extends StatelessWidget {
         color: fill,
         borderColor: enabled && primary ? fill : edge,
         edgeColor: edge,
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? 6 : 16,
+          vertical: 12,
+        ),
         child: Center(
           heightFactor: 1,
           child: Text(
             label,
             textAlign: TextAlign.center,
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: text,
-              fontWeight: FontWeight.bold,
-            ),
+            style:
+                (compact
+                        ? theme.textTheme.titleSmall
+                        : theme.textTheme.titleMedium)
+                    ?.copyWith(color: text, fontWeight: FontWeight.bold),
           ),
         ),
       ),
     );
   }
+}
+
+/// [RaisedAction]s side by side, all as wide and as tall as each other.
+class RaisedActionRow extends StatelessWidget {
+  const RaisedActionRow({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => IntrinsicHeight(
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < children.length; i++) ...[
+          if (i > 0) const SizedBox(width: 10),
+          Expanded(child: children[i]),
+        ],
+      ],
+    ),
+  );
 }

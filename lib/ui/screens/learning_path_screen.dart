@@ -10,6 +10,7 @@ import '../../providers/learning_provider.dart';
 import '../../providers/lyrics_language_provider.dart';
 import '../../services/learning_path_service.dart';
 import '../../services/path_progress.dart';
+import '../../theme/app_theme.dart';
 import '../widgets/adaptive_layout.dart';
 import '../widgets/add_to_learning_sheet.dart';
 import '../widgets/card_group.dart';
@@ -19,6 +20,8 @@ import '../../utils/path_level_name.dart';
 import '../../utils/quiz_questions.dart';
 import '../widgets/mascot_face.dart';
 import '../widgets/practice_sheet.dart';
+import '../widgets/progress_ring.dart';
+import '../widgets/raised_tile.dart';
 import 'play_screen.dart';
 
 /// The levels of the Learning path, each with its number and name.
@@ -42,26 +45,6 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
     _levels = context.read<LearningPathService>().levels();
   });
 
-  static Widget _subtitle(
-    AppLocalizations l10n,
-    PathLevel level,
-    PathProgress p,
-  ) {
-    final name = pathLevelName(l10n, level);
-    final counts = _levelSubtitle(l10n, p);
-    return Text(counts == null ? name : '$name\n$counts');
-  }
-
-  /// Quiet counts under a level's name: nothing until a song is begun, then
-  /// how many are by heart and how many are being learned.
-  static String? _levelSubtitle(AppLocalizations l10n, PathProgress p) {
-    if (p.begun == 0) return null;
-    final count = l10n.learnLevelCount(p.byHeart, p.total);
-    return p.learning == 0
-        ? count
-        : '$count · ${l10n.learnLevelLearning(p.learning)}';
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -82,6 +65,11 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           final songs = levelSongs(levels);
+          final here = continueStep(
+            songs,
+            learning.entryFor,
+            learning.learnedSongIds,
+          )?.level;
           return SafeArea(
             top: false,
             child: SingleChildScrollView(
@@ -111,44 +99,19 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
                       ),
                     ],
                     _NextStepCard(levels: levels),
-                    CardGroup(
-                      children: [
-                        for (var i = 0; i < levels.length; i++)
-                          ListTile(
-                            key: ValueKey('learn_level_${i + 1}'),
-                            title: Text(l10n.learnLevel(i + 1)),
-                            subtitle: _subtitle(
-                              l10n,
-                              levels[i],
-                              levelProgress(
-                                songs[i],
-                                learning.entryFor,
-                                learning.learnedSongIds,
-                              ),
-                            ),
-                            leading:
-                                levelProgress(
-                                  songs[i],
-                                  learning.entryFor,
-                                  learning.learnedSongIds,
-                                ).complete
-                                ? Icon(
-                                    Icons.check_circle,
-                                    semanticLabel: l10n.learnLevelByHeart,
-                                  )
-                                : null,
-                            trailing: const Icon(Icons.chevron_right),
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => LearningLevelScreen(
-                                  number: i + 1,
-                                  level: levels[i],
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
+                    const SizedBox(height: 8),
+                    for (var i = 0; i < levels.length; i++)
+                      _LevelStop(
+                        number: i + 1,
+                        level: levels[i],
+                        progress: levelProgress(
+                          songs[i],
+                          learning.entryFor,
+                          learning.learnedSongIds,
+                        ),
+                        here: here,
+                        last: i == levels.length - 1,
+                      ),
                   ],
                 ),
               ),
@@ -158,6 +121,165 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
       ),
     );
   }
+}
+
+/// One level on the trail: its ring, filled as its songs are by heart, and a
+/// button that opens it. The trail is coloured as far as the learner is.
+class _LevelStop extends StatelessWidget {
+  const _LevelStop({
+    required this.number,
+    required this.level,
+    required this.progress,
+    required this.here,
+    required this.last,
+  });
+
+  final int number;
+  final PathLevel level;
+  final PathProgress progress;
+
+  /// The level the path carries on in; null once every song is begun.
+  final int? here;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final ext = theme.extension<AppColorExtension>()!;
+    final accent = theme.colorScheme.primary;
+    final isHere = number == here;
+    final reached = here == null || number <= here!;
+    final counts = _levelCounts(l10n, progress);
+
+    Widget trail({required bool shown, required bool walked}) => Expanded(
+      child: Container(
+        width: 6,
+        color: !shown
+            ? null
+            : walked
+            ? accent
+            : ext.line,
+      ),
+    );
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ExcludeSemantics(
+            child: Column(
+              children: [
+                trail(shown: number > 1, walked: reached),
+                _badge(theme, ext, isHere: isHere),
+                trail(shown: !last, walked: here == null || number < here!),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: MergeSemantics(
+                child: Semantics(
+                  button: true,
+                  child: RaisedTile(
+                    key: ValueKey('learn_level_$number'),
+                    borderColor: isHere ? accent : null,
+                    edgeColor: isHere ? accent : null,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            LearningLevelScreen(number: number, level: level),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (isHere)
+                                Text(
+                                  l10n.learnPathHere,
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                    color: ext.textHigh,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              Text(
+                                l10n.learnLevel(number),
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Text(pathLevelName(l10n, level)),
+                              if (counts != null)
+                                Text(
+                                  counts,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: ext.textMuted,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const Icon(Icons.chevron_right),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _badge(
+    ThemeData theme,
+    AppColorExtension ext, {
+    required bool isHere,
+  }) {
+    const size = 48.0;
+    final scheme = theme.colorScheme;
+    if (progress.complete) {
+      return CircleAvatar(
+        radius: size / 2,
+        backgroundColor: scheme.primary,
+        foregroundColor: scheme.onPrimary,
+        child: const Icon(Icons.check, size: 28),
+      );
+    }
+    return ProgressRing(
+      value: progress.byHeart / max(1, progress.total),
+      size: size,
+      stroke: 5,
+      // A gap keeps the ring clear of the filled centre.
+      child: CircleAvatar(
+        radius: isHere ? 17 : 19,
+        backgroundColor: isHere ? scheme.primary : ext.card,
+        child: Text(
+          '$number',
+          style: theme.textTheme.titleMedium?.copyWith(
+            color: isHere ? scheme.onPrimary : ext.textMuted,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Quiet counts of a level: nothing until a song is begun, then how many are
+/// by heart and how many are being learned.
+String? _levelCounts(AppLocalizations l10n, PathProgress p) {
+  if (p.begun == 0) return null;
+  final count = l10n.learnLevelCount(p.byHeart, p.total);
+  return p.learning == 0
+      ? count
+      : '$count · ${l10n.learnLevelLearning(p.learning)}';
 }
 
 /// Where the path carries on, with one button to practise that song. A song
@@ -260,10 +382,9 @@ class _NextStepCardState extends State<_NextStepCard> {
               ),
               // Under the text, so Tamil can wrap.
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                child: Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: 8,
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (failed)
                       TextButton.icon(
@@ -272,19 +393,26 @@ class _NextStepCardState extends State<_NextStepCard> {
                         icon: const Icon(Icons.refresh),
                         label: Text(l10n.retry),
                       ),
-                    OutlinedButton(
-                      key: const ValueKey('learn_path_read'),
-                      onPressed: song == null
-                          ? null
-                          : () => openSong(context, song),
-                      child: Text(l10n.learnRead),
-                    ),
-                    FilledButton(
-                      key: const ValueKey('learn_path_practise'),
-                      onPressed: song == null
-                          ? null
-                          : () => _learnSong(context, song),
-                      child: Text(l10n.learnPractise),
+                    RaisedActionRow(
+                      children: [
+                        RaisedAction(
+                          key: const ValueKey('learn_path_read'),
+                          label: l10n.learnRead,
+                          primary: false,
+                          compact: true,
+                          onTap: song == null
+                              ? null
+                              : () => openSong(context, song),
+                        ),
+                        RaisedAction(
+                          key: const ValueKey('learn_path_practise'),
+                          label: l10n.learnPractise,
+                          compact: true,
+                          onTap: song == null
+                              ? null
+                              : () => _learnSong(context, song),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -392,38 +520,15 @@ class _LearningLevelScreenState extends State<LearningLevelScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Text(
-                        pathLevelName(l10n, widget.level),
-                        key: const ValueKey('learn_level_name'),
-                        style: Theme.of(context).textTheme.titleMedium,
-                        textAlign: TextAlign.center,
+                    _LevelHeader(
+                      number: widget.number,
+                      level: widget.level,
+                      progress: levelProgress(
+                        widget.level.songs,
+                        learning.entryFor,
+                        learning.learnedSongIds,
                       ),
                     ),
-                    if (levelProgress(
-                      widget.level.songs,
-                      learning.entryFor,
-                      learning.learnedSongIds,
-                    ).complete)
-                      Padding(
-                        key: const ValueKey('learn_level_complete'),
-                        padding: const EdgeInsets.only(bottom: 16),
-                        child: Column(
-                          children: [
-                            const MascotFace(
-                              Mascot.fan,
-                              height: 200,
-                              padding: EdgeInsets.only(bottom: 8),
-                              fallback: SizedBox.shrink(),
-                            ),
-                            Text(
-                              l10n.learnLevelComplete(widget.number),
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
-                        ),
-                      ),
                     if ([
                           for (final s in songs)
                             if (learning.learnedSongIds.contains(s.id) ||
@@ -437,59 +542,31 @@ class _LearningLevelScreenState extends State<LearningLevelScreen> {
                         ]
                         case final begun when begun.isNotEmpty)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: CardGroup(
-                          children: [
-                            ListTile(
-                              key: const ValueKey('learn_level_quiz'),
-                              leading: const Icon(Icons.extension_outlined),
-                              title: Text(l10n.learnLevelQuiz),
-                              subtitle: Text(l10n.learnLevelQuizBody),
-                              trailing: const Icon(Icons.chevron_right),
-                              onTap: () => _quiz(begun, {
-                                for (final s in begun)
-                                  if (!learning.learnedSongIds.contains(s.id))
-                                    s.id: {
-                                      for (final p
-                                          in learning
-                                              .entryFor(s.id)!
-                                              .state
-                                              .progress)
-                                        p.verseIndex,
-                                    },
-                              }, l10n.learnLevel(widget.number)),
-                            ),
-                          ],
+                        padding: const EdgeInsets.only(bottom: 20),
+                        child: _QuizButton(
+                          onTap: () => _quiz(begun, {
+                            for (final s in begun)
+                              if (!learning.learnedSongIds.contains(s.id))
+                                s.id: {
+                                  for (final p
+                                      in learning
+                                          .entryFor(s.id)!
+                                          .state
+                                          .progress)
+                                    p.verseIndex,
+                                },
+                          }, l10n.learnLevel(widget.number)),
                         ),
                       ),
-                    CardGroup(
-                      children: [
-                        for (final song in songs)
-                          ListTile(
-                            key: ValueKey('learn_level_song_${song.id}'),
-                            title: Text(
-                              english && song.hasEnglishContent
-                                  ? (song.englishTitle ?? song.title)
-                                  : song.title,
-                            ),
-                            subtitle: Text(
-                              english && song.hasEnglishContent
-                                  ? (song.englishVenue ?? song.place)
-                                  : song.place,
-                            ),
-                            trailing: _SongTrailing(
-                              song: song,
-                              status: songStatus(
-                                learning.entryFor(song.id),
-                                learned: learning.learnedSongIds.contains(
-                                  song.id,
-                                ),
-                              ),
-                            ),
-                            onTap: () => openSong(context, song),
-                          ),
-                      ],
-                    ),
+                    for (final (i, song) in songs.indexed)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: _SongCard(
+                          number: i + 1,
+                          song: song,
+                          english: english && song.hasEnglishContent,
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -501,32 +578,233 @@ class _LearningLevelScreenState extends State<LearningLevelScreen> {
   }
 }
 
-/// How far a level song has come, and the button that practises it (or, for a
-/// song not on the list, asks which verses to learn).
-class _SongTrailing extends StatelessWidget {
-  const _SongTrailing({required this.song, required this.status});
+/// The level's name under a large ring of its songs by heart; once all are,
+/// the peacock opens his tail instead.
+class _LevelHeader extends StatelessWidget {
+  const _LevelHeader({
+    required this.number,
+    required this.level,
+    required this.progress,
+  });
 
-  final Song song;
-  final PathSongStatus status;
+  final int number;
+  final PathLevel level;
+  final PathProgress progress;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final added = context.watch<LearningProvider>().entryFor(song.id) != null;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (status == PathSongStatus.learning)
-          Icon(Icons.check_circle_outline, semanticLabel: l10n.learnLevelAdded),
-        if (status == PathSongStatus.byHeart)
-          Icon(Icons.check_circle, semanticLabel: l10n.learnLevelByHeart),
-        IconButton(
-          key: ValueKey('learn_level_practise_${song.id}'),
-          tooltip: added ? l10n.learnPractise : l10n.prayerLearn,
-          icon: Icon(added ? Icons.play_circle_outline : Icons.school_outlined),
-          onPressed: () => _learnSong(context, song),
+    final theme = Theme.of(context);
+    final ext = theme.extension<AppColorExtension>()!;
+    final counts = _levelCounts(l10n, progress);
+    final ring = ProgressRing(
+      value: progress.byHeart / max(1, progress.total),
+      size: 112,
+      stroke: 12,
+      child: progress.complete
+          ? Icon(Icons.check, size: 48, color: theme.colorScheme.primary)
+          : Text(
+              l10n.learnCardOf(progress.byHeart, progress.total),
+              style: theme.textTheme.titleLarge?.copyWith(
+                color: ext.textHigh,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        children: [
+          if (progress.complete)
+            MascotFace(Mascot.fan, height: 200, fallback: ring)
+          else
+            ring,
+          const SizedBox(height: 12),
+          Text(
+            pathLevelName(l10n, level),
+            key: const ValueKey('learn_level_name'),
+            style: theme.textTheme.titleLarge?.copyWith(
+              color: ext.textHigh,
+              fontWeight: FontWeight.bold,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          if (progress.complete)
+            Padding(
+              key: const ValueKey('learn_level_complete'),
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                l10n.learnLevelComplete(number),
+                textAlign: TextAlign.center,
+              ),
+            )
+          else if (counts != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(counts, textAlign: TextAlign.center),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuizButton extends StatelessWidget {
+  const _QuizButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final ext = theme.extension<AppColorExtension>()!;
+    final color = theme.colorScheme.onSurface;
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        child: RaisedTile(
+          key: const ValueKey('learn_level_quiz'),
+          color: ext.primarySoft,
+          borderColor: theme.colorScheme.primary,
+          edgeColor: theme.colorScheme.primary,
+          onTap: onTap,
+          child: Row(
+            children: [
+              Icon(Icons.extension_outlined, color: color),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.learnLevelQuiz,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: color,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      l10n.learnLevelQuizBody,
+                      style: theme.textTheme.bodyMedium?.copyWith(color: color),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right, color: color),
+            ],
+          ),
         ),
-      ],
+      ),
+    );
+  }
+}
+
+/// A song of the level: a tap opens it to read. It says how far the song has
+/// come; its button practises it (or, for a song not on the list, asks which
+/// verses to learn).
+class _SongCard extends StatelessWidget {
+  const _SongCard({
+    required this.number,
+    required this.song,
+    required this.english,
+  });
+
+  /// Its place in the level, from 1.
+  final int number;
+  final Song song;
+  final bool english;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final ext = theme.extension<AppColorExtension>()!;
+    final learning = context.watch<LearningProvider>();
+    final entry = learning.entryFor(song.id);
+    final status = songStatus(
+      entry,
+      learned: learning.learnedSongIds.contains(song.id),
+    );
+    final said = switch (status) {
+      PathSongStatus.byHeart => l10n.learnLevelByHeart,
+      PathSongStatus.learning => l10n.learnProgress(
+        entry!.started,
+        entry.chosen,
+        entry.known,
+      ),
+      PathSongStatus.notBegun => null,
+    };
+    return RaisedTile(
+      key: ValueKey('learn_level_song_${song.id}'),
+      padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+      onTap: () => openSong(context, song),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 32,
+            child: Center(
+              child: switch (status) {
+                PathSongStatus.byHeart => Icon(
+                  Icons.check_circle,
+                  color: theme.colorScheme.primary,
+                ),
+                PathSongStatus.learning => Icon(
+                  Icons.check_circle_outline,
+                  color: theme.colorScheme.primary,
+                  semanticLabel: l10n.learnLevelAdded,
+                ),
+                PathSongStatus.notBegun => ExcludeSemantics(
+                  child: Text(
+                    '$number',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: ext.textMuted,
+                    ),
+                  ),
+                ),
+              },
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  english ? (song.englishTitle ?? song.title) : song.title,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  english ? (song.englishVenue ?? song.place) : song.place,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: ext.textMuted,
+                  ),
+                ),
+                if (said != null)
+                  Text(
+                    said,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: ext.textHigh,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          IconButton(
+            key: ValueKey('learn_level_practise_${song.id}'),
+            tooltip: entry != null ? l10n.learnPractise : l10n.prayerLearn,
+            iconSize: 30,
+            color: theme.colorScheme.primary,
+            icon: Icon(
+              entry != null ? Icons.play_circle_outline : Icons.school_outlined,
+            ),
+            onPressed: () => _learnSong(context, song),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -1468,6 +1468,15 @@ class AppLocalizationsTa extends AppLocalizations {
       'கடினமான அடி மனதில் நிற்கும் வரை புதிய அடிகள் காத்திருக்கும். எந்தப் பாடலையும் பயிற்சி செய்யலாம்.';
 
   @override
+  String get learnPathHere => 'இங்கே இருக்கிறீர்கள்';
+
+  @override
+  String get learnStepHints => 'துணையுடன்';
+
+  @override
+  String get learnStepRecall => 'நினைவிலிருந்து';
+
+  @override
   String get learnPathContinue => 'பாதையைத் தொடருங்கள்';
 
   @override

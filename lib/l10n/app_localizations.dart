@@ -2559,6 +2559,24 @@ abstract class AppLocalizations {
   /// **'New verses wait until a hard verse settles. You can still practise any song.'**
   String get learnNewWaitHard;
 
+  /// No description provided for @learnPathHere.
+  ///
+  /// In en, this message translates to:
+  /// **'You are here'**
+  String get learnPathHere;
+
+  /// No description provided for @learnStepHints.
+  ///
+  /// In en, this message translates to:
+  /// **'With hints'**
+  String get learnStepHints;
+
+  /// No description provided for @learnStepRecall.
+  ///
+  /// In en, this message translates to:
+  /// **'From memory'**
+  String get learnStepRecall;
+
   /// No description provided for @learnPathContinue.
   ///
   /// In en, this message translates to:
