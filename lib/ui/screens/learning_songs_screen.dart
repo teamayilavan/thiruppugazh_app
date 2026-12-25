@@ -5,12 +5,14 @@ import '../../data/models/song_model.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/learning_provider.dart';
 import '../../providers/lyrics_language_provider.dart';
+import '../../theme/app_theme.dart';
 import '../widgets/adaptive_layout.dart';
 import '../widgets/add_to_learning_sheet.dart';
-import '../widgets/card_group.dart';
 import '../widgets/mascot_face.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/practice_sheet.dart';
+import '../widgets/progress_ring.dart';
+import '../widgets/raised_tile.dart';
 import 'choose_song_screen.dart';
 
 /// Chooses a song and asks which verses to learn.
@@ -56,20 +58,22 @@ class _LearningSongsScreenState extends State<LearningSongsScreen> {
                     padding: const EdgeInsets.fromLTRB(4, 8, 4, 16),
                     child: Text(
                       l10n.learnEmpty,
+                      textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyLarge,
                     ),
                   ),
                 ],
-                CardGroup(
-                  children: [
-                    for (final entry in entries) _songRow(l10n, entry),
-                    ListTile(
-                      key: const ValueKey('learn_add_song'),
-                      leading: const Icon(Icons.add),
-                      title: Text(l10n.learnAddSong),
-                      onTap: () => addLearningSong(context),
-                    ),
-                  ],
+                for (final entry in entries)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: _songCard(l10n, entry),
+                  ),
+                const SizedBox(height: 4),
+                RaisedAction(
+                  key: const ValueKey('learn_add_song'),
+                  label: l10n.learnAddSong,
+                  primary: entries.isEmpty,
+                  onTap: () => addLearningSong(context),
                 ),
               ],
             ),
@@ -79,40 +83,77 @@ class _LearningSongsScreenState extends State<LearningSongsScreen> {
     );
   }
 
-  Widget _songRow(AppLocalizations l10n, LearningEntry entry) {
+  /// A song: a ring filled as its chosen verses are by heart (the words say
+  /// the same), a button to practise it; a tap shows its options.
+  Widget _songCard(AppLocalizations l10n, LearningEntry entry) {
+    final theme = Theme.of(context);
+    final ext = theme.extension<AppColorExtension>()!;
+    final accent = theme.colorScheme.primary;
     final english =
         context.watch<LyricsLanguageProvider>().lyricsLanguage ==
             LyricsLanguage.english &&
         entry.song.hasEnglishContent;
+    final paused = entry.learning.paused;
     final progress = l10n.learnProgress(
       entry.started,
       entry.chosen,
       entry.known,
     );
-    return ListTile(
+    return RaisedTile(
       key: ValueKey('learn_song_${entry.song.id}'),
-      title: Text(
-        english
-            ? (entry.song.englishTitle ?? entry.song.title)
-            : entry.song.title,
-      ),
-      subtitle: Text(
-        entry.learning.paused ? '${l10n.learnPaused} · $progress' : progress,
-      ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
+      padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+      color: paused ? ext.container : null,
+      onTap: () => _songOptions(entry),
+      child: Row(
         children: [
+          ProgressRing(
+            value: entry.chosen == 0 ? 0 : entry.known / entry.chosen,
+            size: 44,
+            stroke: 5,
+            child: Icon(
+              paused
+                  ? Icons.pause
+                  : entry.isByHeart
+                  ? Icons.check
+                  : Icons.music_note,
+              size: 20,
+              color: accent,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  english
+                      ? (entry.song.englishTitle ?? entry.song.title)
+                      : entry.song.title,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  paused ? '${l10n.learnPaused} · $progress' : progress,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: ext.textMuted,
+                  ),
+                ),
+              ],
+            ),
+          ),
           if (entry.verseCount > 0)
             IconButton(
               key: ValueKey('learn_practise_${entry.song.id}'),
               tooltip: l10n.learnPractise,
+              iconSize: 30,
+              color: accent,
               icon: const Icon(Icons.play_circle_outline),
               onPressed: () => showPracticeSheet(context, entry.song),
             ),
           Icon(Icons.more_vert, semanticLabel: l10n.learnOptions),
         ],
       ),
-      onTap: () => _songOptions(entry),
     );
   }
 

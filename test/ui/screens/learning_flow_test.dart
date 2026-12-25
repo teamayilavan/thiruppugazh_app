@@ -16,6 +16,7 @@ import 'package:thiruppugazh/ui/screens/main_wrapper.dart';
 import 'package:thiruppugazh/ui/screens/temples_screen.dart';
 import 'package:thiruppugazh/ui/widgets/adaptive_layout.dart';
 import 'package:thiruppugazh/ui/widgets/mascot_face.dart';
+import 'package:thiruppugazh/ui/widgets/progress_ring.dart';
 import 'package:thiruppugazh/ui/widgets/raised_tile.dart';
 import 'package:thiruppugazh/utils/learning_verses.dart';
 import 'package:thiruppugazh/utils/verse_fingerprint.dart';
@@ -270,6 +271,38 @@ void main() {
     await tapKey(tester, 'learn_good');
     expect(store.rows[(1, 0)]!.box, 1);
     expect(find.text(l10n(tester).learnSummary(1, 0)), findsOneWidget);
+  });
+
+  testWidgets('the ring of a song fills with its verses by heart', (
+    tester,
+  ) async {
+    final store = FakeLearningStore();
+    await store.addSong(LearningSong(songId: 1, addedAt: DateTime(2026)));
+    final verses = learningVerses(_Repo().song);
+    for (var v = 0; v < 2; v++) {
+      await store.saveVerse(
+        VerseProgress(
+          songId: 1,
+          verseIndex: v,
+          verseHash: verseFingerprint(verses[v]),
+          box: 4,
+          dueOn: '2099-01-01',
+          introducedAt: DateTime(2026),
+        ),
+      );
+    }
+    await pumpShell(
+      tester,
+      const Size(320, 640),
+      repo: _Repo(),
+      learningStore: store,
+      language: 'ta',
+    );
+    await tap(tester, find.text(l10n(tester).learn).last);
+    await tapKey(tester, 'learn_my_songs');
+    expect(find.text(l10n(tester).learnProgress(2, 8, 2)), findsOneWidget);
+    expect(tester.widget<ProgressRing>(find.byType(ProgressRing)).value, 0.25);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a song can be paused and removed', (tester) async {
