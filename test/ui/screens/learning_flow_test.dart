@@ -137,6 +137,35 @@ void main() {
     expect(find.text(strings.learnReviewDone), findsOneWidget);
   });
 
+  testWidgets('a new verse says which of its three steps it is at', (
+    tester,
+  ) async {
+    await openLearn(tester);
+    await addSong(tester);
+    await tapKey(tester, 'learn_start');
+    final strings = l10n(tester);
+    void at(String step) {
+      for (final s in [
+        strings.learnRead,
+        strings.learnStepHints,
+        strings.learnStepRecall,
+      ]) {
+        expect(
+          tester.widget<Text>(find.text(s)).style!.fontWeight ==
+              FontWeight.bold,
+          s == step,
+          reason: s,
+        );
+      }
+    }
+
+    at(strings.learnRead);
+    await tapKey(tester, 'learn_next');
+    at(strings.learnStepHints);
+    await tapKey(tester, 'learn_next');
+    at(strings.learnStepRecall);
+  });
+
   Future<FakeLearningStore> readyToRecite(
     WidgetTester tester, {
     FakeLearningStore? store,

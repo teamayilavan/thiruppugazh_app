@@ -58,7 +58,10 @@ The core view for reading a song (v2 Calm layout, 1.9). One scroll, nothing floa
 The prayers as a feed, from Home's prayer card (starting at today's prayer) or the Learn tab. A vertical `PageView`, one prayer a page: its lines, large and centred, with the asking word marked, then quietly the song's title, place and number. A **Prayer / Meaning** switch (`PillToggle`) or a swipe left shows the meaning. The bottom bar (`PrayerActionBar`) has **Open song**, **Favorites** and **Share**. The list button opens `PrayerListScreen`, favorites first. The prayers are read-only (`assets/prayers.json`, `PrayerService`); favorites are in `prayer_favorites`.
 
 #### `LearningPathScreen` and `LearningLevelScreen`
-14 named levels (`assets/learning_path.json`), with **Continue your path** on top. A song in a level opens to read; its button practises it. Counts come from `path_progress.dart` and `learned_marks`. See `docs/learning-path.md`.
+14 named levels (`assets/learning_path.json`) along a trail (`_LevelStop`), with **Continue your path** on top. Each level has a ring (`ProgressRing`) filled as its songs are by heart; the level the path carries on in says **You are here**. No level is locked. A song in a level opens to read; its button practises it. Counts come from `path_progress.dart` and `learned_marks`. See `docs/learning-path.md`.
+
+#### `LearningSessionScreen`
+Practice: today's review, or a round chosen in the practice sheet. The quiz's thick bar (`ThickProgressBar`) and raised buttons; the verse on a `TextPanel`, covered by bars until Hint or Show. A new verse goes through three steps (`_LearnSteps`). The learner rates themselves, so there are no right or wrong colours and no score. Both ends share `_endPage`.
 
 #### `PlayScreen`
 The quiz: a round from one song (song page), a level, or a mix (**Quick round**, `quiz_pool.dart`). Nothing is saved. Choose, then **Check** (always at the bottom); the result rises in a panel with the full text and **Continue**. The picked word stands in the gap; tapped lines move into numbered places. The end shows a ring filled to the score around the peacock. Buttons are `RaisedTile` / `RaisedAction` (`raised_tile.dart`). Design: `docs/superpowers/specs/2026-12-25-quiz-look-design.md` (local, git-ignored).

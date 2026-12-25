@@ -22,6 +22,8 @@ import '../../utils/verse_hints.dart';
 import '../widgets/adaptive_layout.dart';
 import '../widgets/mascot_face.dart';
 import '../widgets/pill_toggle.dart';
+import '../widgets/progress_ring.dart';
+import '../widgets/raised_tile.dart';
 import '../widgets/song_sections.dart';
 import 'learning_songs_screen.dart';
 
@@ -301,9 +303,14 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: const CloseButton(),
-        title: Text(
-          widget.practice == null ? l10n.learnByHeart : l10n.learnPractise,
-        ),
+        titleSpacing: 0,
+        title: onCard
+            ? ThickProgressBar(value: _index / _cards.length)
+            : Text(
+                widget.practice == null
+                    ? l10n.learnByHeart
+                    : l10n.learnPractise,
+              ),
         actions: [
           if (onCard) ...[
             IconButton(
@@ -316,7 +323,10 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
             Center(
               child: Padding(
                 padding: const EdgeInsets.only(right: 16),
-                child: Text(l10n.learnCardOf(_index + 1, _cards.length)),
+                child: Text(
+                  l10n.learnCardOf(_index + 1, _cards.length),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
               ),
             ),
           ],
@@ -380,6 +390,7 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
         ),
         if (matchingEnglishVerses(song) != null)
           _scriptToggle(l10n, learning, english),
+        if (isNew) _LearnSteps(_stage),
         if (card.kind == CardKind.corrected)
           Padding(
             padding: const EdgeInsets.only(top: 12),
@@ -403,7 +414,7 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
           const SizedBox(height: 12),
         ],
         if (learning.showTune && tune.isNotEmpty) _tuneBox(l10n, tune),
-        Text(
+        _instruction(
           reading
               ? l10n.learnReadAloud
               : hinting
@@ -411,13 +422,19 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
               : card.verse > 0
               ? l10n.learnSayNext
               : l10n.learnSayFirst,
-          textAlign: TextAlign.center,
-          style: muted,
         ),
-        const SizedBox(height: 8),
-        if (showVerse)
-          KeyedSubtree(key: const ValueKey('learn_verse'), child: lines(verse)),
-        if (showHint) lines([for (final line in verse) firstLettersHint(line)]),
+        TextPanel(
+          child: showVerse
+              ? _FadeIn(key: const ValueKey('learn_verse'), child: lines(verse))
+              : showHint
+              ? _FadeIn(
+                  key: const ValueKey('learn_verse_hint'),
+                  child: lines([
+                    for (final line in verse) firstLettersHint(line),
+                  ]),
+                )
+              : _CoveredLines(verse.length, size),
+        ),
         if (split != null) ...[
           const SizedBox(height: 16),
           Text(l10n.learnWordsSplit, textAlign: TextAlign.center, style: muted),
@@ -439,7 +456,6 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
     final theme = Theme.of(context);
     return Column(
       children: [
-        LinearProgressIndicator(value: _index / _cards.length),
         Expanded(
           child: SingleChildScrollView(
             key: scrollKey,
@@ -453,10 +469,15 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
             ),
           ),
         ),
+        Divider(
+          height: 1.5,
+          thickness: 1.5,
+          color: theme.extension<AppColorExtension>()!.line,
+        ),
         SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            padding: const EdgeInsets.all(16),
             child: ContentWidth(
               maxWidth: _sessionMaxWidth,
               child: Column(
@@ -479,6 +500,22 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  /// What to do now, above the verse.
+  Widget _instruction(String text) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: theme.textTheme.titleMedium?.copyWith(
+          color: theme.extension<AppColorExtension>()!.textHigh,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
     );
   }
 
@@ -570,7 +607,6 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
   ) {
     final theme = Theme.of(context);
     final ext = theme.extension<AppColorExtension>()!;
-    final muted = theme.textTheme.labelLarge?.copyWith(color: ext.textMuted);
     final verses = english
         ? matchingEnglishVerses(song)!
         : learningVerses(song);
@@ -596,35 +632,29 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
         child: Semantics(
           button: true,
           selected: marked,
-          child: Material(
-            color: marked ? ext.container : Colors.transparent,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-              side: BorderSide(
-                color: marked ? theme.colorScheme.error : theme.dividerColor,
-              ),
-            ),
-            child: InkWell(
-              key: ValueKey('learn_recite_verse_$v'),
-              borderRadius: BorderRadius.circular(12),
-              onTap: () => setState(() {
-                if (!_stumbled.remove(v)) _stumbled.add(v);
-              }),
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _lines(verses[v], size),
-                    if (marked)
-                      Text(
-                        l10n.learnStumbled,
-                        textAlign: TextAlign.center,
-                        style: muted,
-                      ),
-                  ],
-                ),
-              ),
+          child: RaisedTile(
+            key: ValueKey('learn_recite_verse_$v'),
+            color: marked ? ext.primarySoft : ext.container,
+            borderColor: marked ? theme.colorScheme.primary : null,
+            edgeColor: marked ? theme.colorScheme.primary : null,
+            padding: const EdgeInsets.all(8),
+            onTap: () => setState(() {
+              if (!_stumbled.remove(v)) _stumbled.add(v);
+            }),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _lines(verses[v], size),
+                if (marked)
+                  Text(
+                    l10n.learnStumbled,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: theme.colorScheme.onSurface,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+              ],
             ),
           ),
         ),
@@ -646,19 +676,27 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
         _lines(['$title · $place'], size * 0.85),
         const SizedBox(height: 12),
         if (learning.showTune && tune.isNotEmpty) _tuneBox(l10n, tune),
-        Text(
+        _instruction(
           _revealed ? l10n.learnReciteStumbled : l10n.learnReciteAll,
-          textAlign: TextAlign.center,
-          style: muted,
         ),
-        const SizedBox(height: 8),
         if (_revealed)
-          for (var v = first; v <= last; v++) verse(v)
-        else if (_hinted)
-          _lines([
-            for (var v = first; v <= last; v++)
-              firstLettersHint(verses[v].first),
-          ], size),
+          _FadeIn(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (var v = first; v <= last; v++) verse(v)],
+            ),
+          )
+        else
+          TextPanel(
+            child: _hinted
+                ? _FadeIn(
+                    child: _lines([
+                      for (var v = first; v <= last; v++)
+                        firstLettersHint(verses[v].first),
+                    ], size),
+                  )
+                : _CoveredLines(min(last - first + 1, 4), size),
+          ),
       ],
     );
   }
@@ -668,71 +706,67 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
     required bool reading,
     required bool hinting,
   }) {
-    Widget row(List<Widget> children) => Row(
-      children: [
-        for (var i = 0; i < children.length; i++) ...[
-          if (i > 0) const SizedBox(width: 8),
-          Expanded(child: children[i]),
-        ],
-      ],
+    Widget button(
+      String key,
+      String text,
+      VoidCallback? onTap, {
+      bool primary = false,
+    }) => RaisedAction(
+      key: ValueKey(key),
+      label: text,
+      onTap: onTap,
+      primary: primary,
+      compact: true,
     );
-    const size = Size(48, 52);
-    const padding = EdgeInsets.symmetric(horizontal: 8);
-    Widget label(String text) =>
-        Text(text, textAlign: TextAlign.center, maxLines: 2);
-    Widget filled(String key, String text, VoidCallback onPressed) =>
-        FilledButton(
-          key: ValueKey(key),
-          style: FilledButton.styleFrom(minimumSize: size, padding: padding),
-          onPressed: onPressed,
-          child: label(text),
-        );
-    Widget outlined(String key, String text, VoidCallback? onPressed) =>
-        OutlinedButton(
-          key: ValueKey(key),
-          style: OutlinedButton.styleFrom(minimumSize: size, padding: padding),
-          onPressed: onPressed,
-          child: label(text),
-        );
+    Widget main(String key, String text, VoidCallback onTap) =>
+        button(key, text, onTap, primary: true);
     void show() => setState(() => _revealed = true);
 
     if (reading) {
-      return row([
-        filled(
-          'learn_next',
-          l10n.learnNext,
-          () => setState(() => _stage = _Stage.hints),
-        ),
-      ]);
+      return RaisedActionRow(
+        children: [
+          main(
+            'learn_next',
+            l10n.learnNext,
+            () => setState(() => _stage = _Stage.hints),
+          ),
+        ],
+      );
     }
     if (hinting) {
-      return row([
-        if (!_revealed) outlined('learn_show', l10n.learnShow, show),
-        filled(
-          'learn_next',
-          l10n.learnNext,
-          () => setState(() {
-            _stage = _Stage.recall;
-            _revealed = false;
-          }),
-        ),
-      ]);
+      return RaisedActionRow(
+        children: [
+          if (!_revealed) button('learn_show', l10n.learnShow, show),
+          main(
+            'learn_next',
+            l10n.learnNext,
+            () => setState(() {
+              _stage = _Stage.recall;
+              _revealed = false;
+            }),
+          ),
+        ],
+      );
     }
     if (!_revealed) {
-      return row([
-        outlined(
-          'learn_hint',
-          l10n.learnHint,
-          _hinted ? null : () => setState(() => _hinted = true),
-        ),
-        filled('learn_show', l10n.learnShow, show),
-      ]);
+      return RaisedActionRow(
+        children: [
+          button(
+            'learn_hint',
+            l10n.learnHint,
+            _hinted ? null : () => setState(() => _hinted = true),
+          ),
+          main('learn_show', l10n.learnShow, show),
+        ],
+      );
     }
-    return row([
-      outlined('learn_again', l10n.learnAgain, () => _rate(Rating.again)),
-      outlined('learn_hard', l10n.learnHard, () => _rate(Rating.hard)),
-      filled('learn_good', l10n.learnGotIt, () => _rate(Rating.good)),
-    ]);
+    return RaisedActionRow(
+      children: [
+        button('learn_again', l10n.learnAgain, () => _rate(Rating.again)),
+        button('learn_hard', l10n.learnHard, () => _rate(Rating.hard)),
+        main('learn_good', l10n.learnGotIt, () => _rate(Rating.good)),
+      ],
+    );
   }
 
   Widget _meaningButton(AppLocalizations l10n, Song song, bool english) {
@@ -779,7 +813,6 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
 
   /// The end of a round of practice: no score, just what to do next.
   Widget _roundDone(AppLocalizations l10n, LearningProvider learning) {
-    final theme = Theme.of(context);
     final request = widget.practice!;
     final entry = learning.entryFor(request.songId);
     final canRecite =
@@ -805,85 +838,122 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
     }
     final missed = {..._missed};
 
-    Widget line(String text) => Padding(
-      padding: const EdgeInsets.only(top: 4),
-      child: Text(text, textAlign: TextAlign.center),
+    return _endPage(
+      l10n,
+      face: Mascot.starry,
+      faceHeight: 128,
+      title: l10n.learnRoundDone,
+      lines: [
+        if (_practised.isNotEmpty)
+          Text(l10n.learnRoundSummary(_practised.length)),
+        if (missed.isNotEmpty) Text(l10n.learnToGoOver(missed.length)),
+        if (_recitedClean) Text(l10n.learnRecitedClean),
+        if (due > 0) Text(l10n.learnDueTomorrow(due)),
+      ],
+      others: [
+        if (missed.isNotEmpty)
+          (
+            'practise_missed',
+            l10n.learnMissedOnes(missed.length),
+            () =>
+                setState(() => _startRound(PracticeMode.verses, only: missed)),
+          ),
+        (
+          'practise_again',
+          l10n.learnOnceMore,
+          // New verses are no longer new: go through them all.
+          () => setState(
+            () => _startRound(
+              _mode == PracticeMode.newVerses ? PracticeMode.verses : _mode,
+            ),
+          ),
+        ),
+        if (canRecite && _mode != PracticeMode.wholeSong)
+          (
+            'practise_recite',
+            l10n.learnPractiseWhole,
+            () => setState(() => _startRound(PracticeMode.wholeSong)),
+          ),
+      ],
     );
-    Widget button(String key, String text, VoidCallback onPressed) =>
-        OutlinedButton(
-          key: ValueKey(key),
-          onPressed: onPressed,
-          child: Text(text, textAlign: TextAlign.center),
-        );
+  }
 
+  /// The end of a round or of the day's review: the peacock, what was done,
+  /// then Done and what else there is to do.
+  Widget _endPage(
+    AppLocalizations l10n, {
+    required Mascot face,
+    required double faceHeight,
+    required String title,
+    required List<Widget> lines,
+    required List<(String, String, VoidCallback)> others,
+  }) {
+    final theme = Theme.of(context);
+    final ext = theme.extension<AppColorExtension>()!;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: ContentWidth(
           maxWidth: _sessionMaxWidth,
+          heightFactor: 1,
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              MascotFace(
-                Mascot.starry,
-                height: 128,
-                fallback: Icon(
-                  Icons.check_circle_outline,
-                  size: 56,
-                  color: theme.colorScheme.primary,
+              Center(
+                child: MascotFace(
+                  face,
+                  height: faceHeight,
+                  fallback: Icon(
+                    Icons.check_circle_outline,
+                    size: 56,
+                    color: theme.colorScheme.primary,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
               Text(
-                l10n.learnRoundDone,
+                title,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.titleLarge,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  color: ext.textHigh,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-              const SizedBox(height: 4),
-              if (_practised.isNotEmpty)
-                line(l10n.learnRoundSummary(_practised.length)),
-              if (missed.isNotEmpty) line(l10n.learnToGoOver(missed.length)),
-              if (_recitedClean) line(l10n.learnRecitedClean),
-              if (due > 0) line(l10n.learnDueTomorrow(due)),
+              if (lines.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                TextPanel(
+                  child: DefaultTextStyle.merge(
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(height: 1.5),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final (i, line) in lines.indexed) ...[
+                          if (i > 0) const SizedBox(height: 6),
+                          line,
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 24),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 12,
-                runSpacing: 8,
-                children: [
-                  button(
-                    'practise_again',
-                    l10n.learnOnceMore,
-                    // New verses are no longer new: go through them all.
-                    () => setState(
-                      () => _startRound(
-                        _mode == PracticeMode.newVerses
-                            ? PracticeMode.verses
-                            : _mode,
-                      ),
-                    ),
-                  ),
-                  if (missed.isNotEmpty)
-                    button(
-                      'practise_missed',
-                      l10n.learnMissedOnes(missed.length),
-                      () => setState(
-                        () => _startRound(PracticeMode.verses, only: missed),
-                      ),
-                    ),
-                  if (canRecite && _mode != PracticeMode.wholeSong)
-                    button(
-                      'practise_recite',
-                      l10n.learnPractiseWhole,
-                      () => setState(() => _startRound(PracticeMode.wholeSong)),
-                    ),
-                  FilledButton(
-                    key: const ValueKey('learn_done'),
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: Text(l10n.chantDone),
-                  ),
-                ],
+              RaisedAction(
+                key: const ValueKey('learn_done'),
+                label: l10n.chantDone,
+                onTap: () => Navigator.of(context).pop(),
               ),
+              for (final (key, label, onTap) in others)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: RaisedAction(
+                    key: ValueKey(key),
+                    label: label,
+                    primary: false,
+                    onTap: onTap,
+                  ),
+                ),
             ],
           ),
         ),
@@ -892,7 +962,6 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
   }
 
   Widget _finished(AppLocalizations l10n, LearningProvider learning) {
-    final theme = Theme.of(context);
     final plan = learning.plan(done: _done);
     final nextOn = plan.nextDueOn;
     final byHeart = learning.learnedSongIds.difference(_learnedAtStart).length;
@@ -907,93 +976,151 @@ class _LearningSessionScreenState extends State<LearningSessionScreen> {
         : byHeart > 0
         ? Mascot.arogara
         : Mascot.meditating;
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: ContentWidth(
-          maxWidth: _sessionMaxWidth,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              MascotFace(
-                face,
-                height: face == Mascot.fan ? 200 : 170,
-                fallback: Icon(
-                  Icons.check_circle_outline,
-                  size: 56,
-                  color: theme.colorScheme.primary,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                l10n.learnReviewDone,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleLarge,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.learnSummary(_reviewed, _learned),
-                textAlign: TextAlign.center,
-              ),
-              if (byHeart > 0) ...[
-                const SizedBox(height: 4),
-                Text(
-                  l10n.learnNowByHeart(byHeart),
-                  key: const ValueKey('learn_now_by_heart'),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-              for (final level in completed) ...[
-                const SizedBox(height: 4),
-                Text(
-                  l10n.learnLevelComplete(level),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-              if (nextOn != null) ...[
-                const SizedBox(height: 4),
-                Text(
-                  l10n.learnNextDue(
-                    DateFormat.MMMd(
-                      Localizations.localeOf(context).languageCode,
-                    ).format(parseDateKey(nextOn)),
-                    plan.nextDueCount,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-              const SizedBox(height: 24),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 12,
-                runSpacing: 8,
-                children: [
-                  if (plan.cards.isNotEmpty)
-                    OutlinedButton(
-                      key: const ValueKey('learn_more'),
-                      onPressed: () => setState(() => _load(plan.cards)),
-                      child: Text(l10n.learnReviseMore),
-                    ),
-                  OutlinedButton(
-                    key: const ValueKey('learn_practise_more'),
-                    onPressed: () => Navigator.of(context).pushReplacement(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const LearningSongsScreen(),
-                      ),
-                    ),
-                    child: Text(l10n.learnPractiseMore),
-                  ),
-                  FilledButton(
-                    key: const ValueKey('learn_done'),
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: Text(l10n.chantDone),
-                  ),
-                ],
-              ),
-            ],
+    return _endPage(
+      l10n,
+      face: face,
+      faceHeight: face == Mascot.fan ? 200 : 170,
+      title: l10n.learnReviewDone,
+      lines: [
+        Text(l10n.learnSummary(_reviewed, _learned)),
+        if (byHeart > 0)
+          Text(
+            l10n.learnNowByHeart(byHeart),
+            key: const ValueKey('learn_now_by_heart'),
+          ),
+        for (final level in completed) Text(l10n.learnLevelComplete(level)),
+        if (nextOn != null)
+          Text(
+            l10n.learnNextDue(
+              DateFormat.MMMd(
+                Localizations.localeOf(context).languageCode,
+              ).format(parseDateKey(nextOn)),
+              plan.nextDueCount,
+            ),
+          ),
+      ],
+      others: [
+        if (plan.cards.isNotEmpty)
+          (
+            'learn_more',
+            l10n.learnReviseMore,
+            () => setState(() => _load(plan.cards)),
+          ),
+        (
+          'learn_practise_more',
+          l10n.learnPractiseMore,
+          () => Navigator.of(context).pushReplacement(
+            MaterialPageRoute<void>(
+              builder: (_) => const LearningSongsScreen(),
+            ),
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// Read, then with hints, then from memory: where a new verse stands.
+class _LearnSteps extends StatelessWidget {
+  const _LearnSteps(this.stage);
+
+  final _Stage stage;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final ext = theme.extension<AppColorExtension>()!;
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final step in _Stage.values) ...[
+            if (step.index > 0) const SizedBox(width: 8),
+            Expanded(
+              child: Semantics(
+                selected: step == stage,
+                child: Column(
+                  children: [
+                    Container(
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: step.index <= stage.index
+                            ? theme.colorScheme.primary
+                            : ext.line,
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      switch (step) {
+                        _Stage.read => l10n.learnRead,
+                        _Stage.hints => l10n.learnStepHints,
+                        _Stage.recall => l10n.learnStepRecall,
+                      },
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: step == stage ? ext.textHigh : ext.textMuted,
+                        fontWeight: step == stage ? FontWeight.bold : null,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
+}
+
+/// Bars where the words will be: said from memory, then shown.
+class _CoveredLines extends StatelessWidget {
+  const _CoveredLines(this.count, this.size);
+
+  final int count;
+
+  /// The words' text size, so little moves when they appear.
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final ext = Theme.of(context).extension<AppColorExtension>()!;
+    return Column(
+      children: [
+        for (var i = 0; i < count; i++)
+          SizedBox(
+            height: size * 1.6 + 8,
+            child: FractionallySizedBox(
+              widthFactor: i.isEven ? 0.8 : 0.6,
+              child: Center(
+                child: Container(
+                  height: size * 0.6,
+                  decoration: BoxDecoration(
+                    color: ext.line,
+                    borderRadius: BorderRadius.circular(size * 0.3),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _FadeIn extends StatelessWidget {
+  const _FadeIn({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: 0, end: 1),
+    duration: motionOf(context, 250),
+    builder: (context, value, child) => Opacity(opacity: value, child: child),
+    child: child,
+  );
 }
