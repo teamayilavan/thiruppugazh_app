@@ -51,15 +51,15 @@ def run(jobs):
 
 
 def sound(reel, folder):
-    """Composed, then brought to -14 LUFS with one fixed gain and a limiter."""
+    """Put together, then brought to -16 LUFS (louder would flatten the plucks) with one fixed gain and a limiter."""
     raw, wav = f"{folder}/{reel}-raw.wav", f"{folder}/{reel}.wav"
     if not Path(wav).exists():
         subprocess.run([sys.executable, "-I", str(HERE / "music.py"), reel, raw], check=True)
         log = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", raw, "-af", "ebur128", "-f", "null", "-"],
                              capture_output=True, text=True, check=True).stderr
-        gain = -14 - float(re.findall(r"I:\s+(-?[\d.]+) LUFS", log)[-1])
+        gain = -16 - float(re.findall(r"I:\s+(-?[\d.]+) LUFS", log)[-1])
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", raw, "-af",
-                        f"volume={gain}dB,aresample=192000,alimiter=limit=0.8:level=false,aresample=48000", wav], check=True)
+                        f"volume={gain}dB,aresample=192000,alimiter=limit=0.84:level=false,aresample=48000", wav], check=True)
     return wav
 
 

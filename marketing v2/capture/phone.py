@@ -72,7 +72,6 @@ def seed(lang="ta", theme="light"):
         fav = [6, 21, 7, 13, 1307]
         for s in fav:
             db.execute("UPDATE songs SET is_favorite = 1 WHERE id = ?", (s,))
-            db.execute("INSERT INTO song_categories VALUES (?, 1)", (s,))
         names = {"ta": ["காலைப் பாராயணம்", "குழந்தைகளுக்கு", "சஷ்டி விரதம்"], "en": ["Morning prayer", "For the children", "Sashti"]}[lang]
         for name, ids in zip(names, ([21, 7, 6], [3, 329, 399, 13], [31, 78])):
             cid = db.execute("INSERT INTO categories(name) VALUES (?)", (name,)).lastrowid
@@ -101,7 +100,17 @@ def seed(lang="ta", theme="light"):
         db.execute("INSERT INTO highlights(song_id, verse_index, text_content, created_at) VALUES (6, 0, ?, ?)", (first, now.isoformat()))
         db.execute("INSERT INTO highlights(song_id, verse_index, text_content, created_at) VALUES (228, 0, ?, ?)", ("pAdhi madhi nadhi pOdhum aNisadai", now.isoformat()))
         note = {"ta": "காலையில் பாடவும். பொருளை மீண்டும் படிக்க.", "en": "Sing in the morning. Read the meaning again."}[lang]
-        db.execute("INSERT INTO notes(song_id, content, created_at, updated_at) VALUES (6, ?, ?, ?)", (note, now.isoformat(), now.isoformat()))
+        db.execute("INSERT INTO notes(song_id, content, created_at, updated_at) VALUES (?, ?, ?, ?)", (6 if lang == "ta" else 228, note, now.isoformat(), now.isoformat()))
+        more = {"ta": ["குழந்தைகளுக்குச் சொல்லித் தரவும்.", "சஷ்டி நாளில் பாட."], "en": ["Teach this one to the children.", "For Sashti day."]}[lang]
+        for s, text in zip((21, 7), more):
+            db.execute("INSERT INTO notes(song_id, content, created_at, updated_at) VALUES (?, ?, ?, ?)", (s, text, now.isoformat(), now.isoformat()))
+        for s in (21, 13):
+            line = json.loads(db.execute("SELECT lyrics_list FROM songs WHERE id = ?", (s,)).fetchone()[0])[0]
+            db.execute("INSERT INTO highlights(song_id, verse_index, text_content, created_at) VALUES (?, 0, ?, ?)", (s, line, now.isoformat()))
+        find, page = {"ta": ("பாடும் காணொளிகள்", "பாடலின் பக்கம்"), "en": ("Videos of this song", "This song's page")}[lang]
+        for s, url, name in ((6, "https://www.youtube.com/results?search_query=muthaitharu", find), (228, "https://www.youtube.com/results?search_query=pathi+mathi+nathi", find),
+                             (21, "https://kaumaram.com/thiru/nnt0021_u.html", page)):
+            db.execute("INSERT INTO links(song_id, url, title, created_at) VALUES (?, ?, ?, ?)", (s, url, name, now.isoformat()))
         db.commit()
         db.close()
         adb("push", local, "/data/local/tmp/demo.db")
@@ -120,6 +129,7 @@ def seed(lang="ta", theme="light"):
 
 def clean_bar():
     sh("settings put global sysui_demo_allowed 1")
+    sh("ime disable com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME")  # no floating keyboard bar
     b = "am broadcast -a com.android.systemui.demo -e command"
     for c in ("enter", "clock -e hhmm 0600", "battery -e level 100 -e plugged false",
               "network -e wifi show -e level 4 -e mobile hide", "notifications -e visible false"):

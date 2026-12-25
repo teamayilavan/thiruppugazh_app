@@ -125,6 +125,56 @@ def spell():
         sh("input keyevent --longpress " + " ".join(["67"] * 16)); sh("input text '" + w.replace(" ", "%s") + "'"); time.sleep(2.5); S(f"spell{i}")
 
 
+def begins(key):
+    return "^" + L(key)
+
+
+def keep():
+    """The heart, the category list and a category."""
+    clean_bar(); song(SONG)
+    if where_opt(begins("removeFromFavorites")):
+        tap(begins("removeFromFavorites"), 6)
+    S("fav0"); tap(begins("addToFavorites"), 0.8); S("fav1"); time.sleep(5)
+    tap(begins("addToCategories"), 1.5); S("cat-sheet0")
+    tap("^" + ("குழந்தைகளுக்கு" if lang == "ta" else "For the children"), 1.2); S("cat-sheet1"); tap(begins("save") + "$", 2)
+    sh(f"am force-stop {PKG}"); launch(wait=7); tab("categories"); S("categories"); tap("^" + ("குழந்தைகளுக்கு" if lang == "ta" else "For the children"), 1.5); S("cat-songs")
+
+
+def mark():
+    """Highlighting a line, the note and the links of a song."""
+    clean_bar(); song(SONG)
+    first = json.loads(sqlite3.connect(REPO / "assets/thiruppugazh.db").execute(
+        f"SELECT {'lyrics_list' if lang == 'ta' else 'english_lyrics_list'} FROM songs WHERE id = ?", (SONG,)).fetchone()[0])[0]
+    top = where("^" + re.escape(first.strip()[:12]), last=True)[3][1]
+    S("mark0"); sh(f"input swipe 250 {top + 95} 250 {top + 95} 900"); time.sleep(1); S("mark1")
+    sh(f"input tap 370 {top - 62}"); time.sleep(1.2); S("mark2"); time.sleep(4)
+    tap(begins("songNote"), 1.5); S("note")
+
+
+def tools():
+    """The end of the song page: links and search."""
+    clean_bar(); song(SONG)
+    for _ in range(14):
+        swipe(2000, 400, 200, 0.3)
+    time.sleep(1); S("tools"); tap(begins("searchOnYouTube"), 1.5); S("tools-youtube"); back()
+    tap(begins("addLink"), 1.5); S("tools-link"); back()
+
+
+def library():
+    clean_bar(); sh(f"am force-stop {PKG}"); launch(wait=7); tab("myLibrary"); time.sleep(1); S("lib-highlights")
+    tap(begins("notes")); S("lib-notes"); tap(begins("links")); S("lib-links")
+
+
+def homes():
+    """Recent songs, a random one, and a temple."""
+    for n in (228, 78, 3, 21, 13, SONG):
+        song(n, 2)
+    clean_bar(); sh(f"am force-stop {PKG}"); launch(wait=7); tab("songs"); swipe(1900, 900); S("home-list")
+    tap(begins("homeRecent"), 1.5); S("recent"); back()
+    tap(begins("randomSong"), 2.5); S("random"); back()
+    tap(begins("temples"), 2); S("temples"); sh("input tap 300 420"); time.sleep(2); S("temple-songs")
+
+
 def where_opt(p):
     return any(re.search(p, n[0]) for n in nodes() if n[0])
 
@@ -143,7 +193,7 @@ def backup():
 
 
 def search():
-    sh(f"am force-stop {PKG}"); launch(wait=7); tab("songs"); tap("^" + L("globalSearch") + "$", 1.5)
+    sh("ime enable com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME"); sh(f"am force-stop {PKG}"); launch(wait=7); tab("songs"); tap("^" + L("globalSearch") + "$", 1.5)
     sh("input text muthaitharu"); time.sleep(2.5); S("search"); back(); S("search2")
 
 
