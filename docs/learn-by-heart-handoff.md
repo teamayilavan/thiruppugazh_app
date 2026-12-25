@@ -3,9 +3,9 @@
 How the learning features, the prayers and the quiz were built and checked. Branch:
 `feature/learn-and-play`; nothing is merged into `next` or `main`, and the version is not bumped.
 
-**To continue the work, start with [`session-2026-12-23.md`](session-2026-12-23.md):** it holds the
+**To continue the work, start with [`session-2026-12-25.md`](session-2026-12-25.md):** it holds the
 current state, what is left before release and the order. Earlier sessions:
-[22](session-2026-12-22.md), [16](session-2026-12-16.md), [15](session-2026-12-15.md) and
+[23](session-2026-12-23.md), [22](session-2026-12-22.md), [16](session-2026-12-16.md), [15](session-2026-12-15.md) and
 [14](session-2026-12-14.md) December.
 
 Later parts have their own documents: [`learning-path.md`](learning-path.md),
@@ -43,7 +43,7 @@ Practice was checked in Tamil and English, light and dark.
 
 ## Left before release
 
-See [`session-2026-12-23.md`](session-2026-12-23.md). Both release-blocker fixes are in this branch.
+See [`session-2026-12-25.md`](session-2026-12-25.md). Both release-blocker fixes are in this branch.
 Two small checks from the first build are still open: the import dialog after its last text fix, and
 the song page's Learn button in Tamil and in the tablet reading pane. "Isn't responding" was seen
 once on a first launch (debug build, emulator just booted), so watch for it.

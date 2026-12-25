@@ -1,7 +1,7 @@
 # Learn by heart: implementation plan
 
 **Status:** Built on `feature/learn-and-play` in December 2026; kept as the design record. For the
-current state see [`session-2026-12-23.md`](session-2026-12-23.md).
+current state see [`session-2026-12-25.md`](session-2026-12-25.md).
 The design is [`learn-by-heart-design.md`](learn-by-heart-design.md).
 **Written:** 2026-12-13.
 

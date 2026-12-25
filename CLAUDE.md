@@ -2,7 +2,7 @@
 
 ## RELEASE BLOCKER: no signed build until both fixes are in
 
-**Status, 23 December 2026: both are in `feature/learn-and-play`, and only there.**
+**Status, 25 December 2026: both are in `feature/learn-and-play`, and only there.**
 
 **Do not make a signed (release) APK or App Bundle, of any version, until BOTH of these are
 in the code being built.** Owner's decision, 13 December 2026. Debug builds are fine. If

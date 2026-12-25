@@ -1,7 +1,7 @@
 # Version 2: learning, daily prayer, stories
 
 **Superseded, 23 December 2026:** the learning features, daily prayer and quiz are built; see
-[`session-2026-12-23.md`](session-2026-12-23.md). Kept as the record of the early thinking.
+[`session-2026-12-25.md`](session-2026-12-25.md). Kept as the record of the early thinking.
 
 **Status when written:** Discussion record. Nothing is built and no design is approved yet.
 **Written:** 2026-12-13, on branch `feature/learn-and-play`.

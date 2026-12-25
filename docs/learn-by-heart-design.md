@@ -1,7 +1,7 @@
 # Learn by heart: design
 
 **Status:** Built on `feature/learn-and-play` in December 2026; kept as the design record. For the
-current state see [`session-2026-12-23.md`](session-2026-12-23.md).
+current state see [`session-2026-12-25.md`](session-2026-12-25.md).
 **Written:** 2026-12-13 on `feature/learn-and-play` (3 commits behind `next`; the data audit
 on `next` was read).
 **Plan:** [`learn-by-heart-plan.md`](learn-by-heart-plan.md).

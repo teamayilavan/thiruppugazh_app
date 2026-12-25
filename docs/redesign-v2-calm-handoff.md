@@ -2,7 +2,7 @@
 
 **Closed, 23 December 2026:** 1.9.0 has soaked; `main` was brought level with `next` and `v1.9.0`
 tagged on `7e1bc3b`, both on GitHub. Kept for the decisions and the open wording points. For current
-work see [`session-2026-12-23.md`](session-2026-12-23.md).
+work see [`session-2026-12-25.md`](session-2026-12-25.md).
 
 Last updated 2026-12-04, end of session 4: **1.9.0+11 was submitted to Google Play on
 2026-12-04** from `next` (merge `d5e8633`). The redesign is finished; the `redesign` branch is

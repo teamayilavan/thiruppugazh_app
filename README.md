@@ -39,6 +39,7 @@ Built on the `feature/learn-and-play` branch and not released yet.
 -   **Learn by Heart**: Learn a song a verse at a time, then revise it at growing intervals. Practise any song as often as you like, and recite the whole song once its verses are steady.
 -   **Learning Path**: 110 short songs in 14 levels, at your own pace.
 -   **Daily Prayer**: A prayer from the songs each day, and a feed of 425 prayers with their meanings, to keep or share.
+-   **Listen**: The word-separated lyrics read aloud, slowly, in a female or male computer voice, with each word marked. Works offline.
 -   **Quiz**: A few questions from a song, or a quick round from the songs you know.
 -   **Practice Reminder**: Opt-in, and only when something is due.
 -   **The Peacock**: A young devotee peacock keeps you company in quiet moments, and can be hidden.

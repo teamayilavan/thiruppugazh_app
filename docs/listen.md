@@ -1,7 +1,7 @@
 # Listen: the split lyrics read aloud, offline
 
 **Status, 25 December 2026: in `feature/learn-and-play`**, merged from `throwaway/kuyil-tts` after the
-owner tried it on a phone and liked it. The owner is considering it for version 2.
+owner tried it on a phone and liked it. It is part of version 2.
 The licence was checked and settled that day (below).
 
 The goal: read the word-separated (பதம் பிரித்தது) lyrics slowly and steadily, so a devotee can follow.
@@ -66,12 +66,13 @@ part of the word.
   word is right.
 - On the emulator (x86): about 0.5 s to make a 3 s line, about 1 s for the first. Both voices, line
   taps, following, the end of a song and pausing in the background work.
-- `flutter analyze` clean; 776 tests pass.
+- `flutter analyze` clean; 794 tests pass.
 
 The owner's phone test, 25 December 2026: the voice and the page are good; Steady is slow enough.
 
-**Not checked:** a release build (a ProGuard rule was added but never run); a real phone
-call; most songs, by ear.
+In a signed release build on the emulator it plays and marks the words (25 December 2026).
+
+**Not checked:** a real phone call; most songs, by ear.
 
 ## Licence: settled, 25 December 2026
 

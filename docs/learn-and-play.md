@@ -1,7 +1,7 @@
 # Learn and Play: options and research
 
 **Superseded, 23 December 2026:** the learning features, daily prayer and quiz are built; see
-[`session-2026-12-23.md`](session-2026-12-23.md). Kept as the record of the early thinking.
+[`session-2026-12-25.md`](session-2026-12-25.md). Kept as the record of the early thinking.
 
 **Status when written:** Discussion only. Nothing is built. The owner is thinking it over and will come back with a direction.
 **Written:** 2026-12-12, on branch `feature/learn-and-play` (from `next` at `4766588`).

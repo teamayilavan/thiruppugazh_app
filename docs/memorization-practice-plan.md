@@ -1,7 +1,7 @@
 # Memorization practice: plan
 
 **Superseded, 23 December 2026:** the learning features, daily prayer and quiz are built; see
-[`session-2026-12-23.md`](session-2026-12-23.md). Kept as the record of the early thinking.
+[`session-2026-12-25.md`](session-2026-12-25.md). Kept as the record of the early thinking.
 
 **Status when written:** Idea and design only. Nothing is built. Written 2026-10-24 after a discussion of how the app can help devotees *study* Thiruppugazh and *remember* it properly. Build slowly, in the phases below, on `next`; publish; soak; then merge to `main`.
 
