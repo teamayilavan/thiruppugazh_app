@@ -76,9 +76,9 @@ call; most songs, by ear.
 ## Open before any release
 
 1. **Words that sound wrong**, if any turn up (list below).
-2. **47 songs have no split lyrics** and cannot be read: 1 to 9, 70, 107, 808, 1046, 1048, 1304 to
-   1306, 1308, 1310 to 1326, 1328 to 1337, 1339 and 1340. They need a reliable source
-   ([`database.md`](database.md), Known Data Issues).
+2. **14 songs have no split lyrics** and cannot be read: 1305, 1314, 1316, 1318, 1321, 1323, 1325,
+   1329 to 1333, 1339 and 1340. No site has a full split for them ([`database.md`](database.md), Known
+   Data Issues). 33 others got theirs on 25 December 2026.
 3. **Licence.** The weights are CC BY 4.0, credited on the Credits page. Kuyil's README says IIT
    Madras, whose recordings trained it, has not confirmed this and that a clause on resale is unclear.
 4. **App size.** ONNX Runtime adds about 19 MB for a 64-bit phone and the models about 5 MB. A

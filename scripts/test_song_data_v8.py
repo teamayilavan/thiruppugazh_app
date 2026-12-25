@@ -38,6 +38,13 @@ def test_header_spellings():
         assert v8.HEADER.match(h)
 
 
+def test_added_word_splits_have_one_line_per_sung_line():
+    for songs in v8._load(v8.WORD_SPLITS).values():
+        for sid, lines in songs.items():
+            song = v8._load(v8._song_path(int(sid)))
+            assert len(lines) == len(song['lyrics_list']), sid
+
+
 def test_lost_letters_are_restored_once():
     d = {
         'word_meanings': [{'words': 'x', 'meaning': 'கடந்து \nஹஸ்ராரத்தில்***'}],

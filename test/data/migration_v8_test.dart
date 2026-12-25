@@ -75,18 +75,6 @@ void main() {
     test(
       'has no other song\'s word-split or tune pattern in English lyrics',
       () async {
-        for (final id in [7, 8, 9, 70, 808, 1048]) {
-          final row = (await bundled.query(
-            'songs',
-            where: 'id = ?',
-            whereArgs: [id],
-          )).single;
-          expect(
-            row['mayuragiri_lyrics_separated'],
-            isNull,
-            reason: 'song $id',
-          );
-        }
         for (final id in [7, 8, 9, 67, 808, 818, 962, 1048]) {
           final row = (await bundled.query(
             'songs',
@@ -101,7 +89,6 @@ void main() {
         }
         // 1046 keeps its (right) romanised word-split.
         final s1046 = (await bundled.query('songs', where: 'id = 1046')).single;
-        expect(s1046['mayuragiri_lyrics_separated'], isNull);
         expect(s1046['mayuragiri_english_lyrics_separated'], isNotNull);
 
         for (final id in [311, 340, 444, 454, 500, 1150, 1305]) {
@@ -123,6 +110,55 @@ void main() {
         }
       },
     );
+
+    test('the word-splits added later belong to their own songs', () async {
+      final sources =
+          jsonDecode(File('scripts/word_splits.json').readAsStringSync())
+              as Map<String, dynamic>;
+      final added = {
+        for (final songs in sources.values) ...(songs as Map<String, dynamic>),
+      };
+      expect(added, hasLength(33));
+      // Letters without vowel signs, in fours: splitting a word changes few.
+      Set<String> fours(Iterable<String> lines) {
+        final letters = lines.join().replaceAll(
+          RegExp(r'[^\u0B85-\u0BB9]'),
+          '',
+        );
+        return {
+          for (var i = 0; i + 4 <= letters.length; i++)
+            letters.substring(i, i + 4),
+        };
+      }
+
+      final lyrics = {
+        for (final row in await bundled.query('songs'))
+          '${row['id']}': fours(
+            (jsonDecode(row['lyrics_list'] as String) as List).cast<String>(),
+          ),
+      };
+      for (final MapEntry(key: id, value: lines) in added.entries) {
+        final row = (await bundled.query(
+          'songs',
+          where: 'id = ?',
+          whereArgs: [int.parse(id)],
+        )).single;
+        expect(
+          jsonDecode(row['mayuragiri_lyrics_separated'] as String),
+          lines,
+          reason: 'song $id',
+        );
+        final split = fours((lines as List).cast<String>());
+        final closest = lyrics.entries.reduce(
+          (a, b) =>
+              split.intersection(a.value).length >=
+                  split.intersection(b.value).length
+              ? a
+              : b,
+        );
+        expect(closest.key, id, reason: 'song $id has the text of another');
+      }
+    });
 
     test(
       'has no placeholder, stray marks, carriage returns or odd spaces',

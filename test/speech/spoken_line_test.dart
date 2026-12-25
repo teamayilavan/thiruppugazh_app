@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thiruppugazh/speech/spoken_line.dart';
 
@@ -23,6 +26,21 @@ void main() {
   test('a line with nothing to say is not spoken', () {
     expect(SpokenLine.parse('').isSpoken, isFalse);
     expect(SpokenLine.parse('...... –').isSpoken, isFalse);
+  });
+
+  test('every line of the word-splits added later can be read', () {
+    final sources =
+        jsonDecode(File('scripts/word_splits.json').readAsStringSync())
+            as Map<String, dynamic>;
+    for (final songs in sources.values) {
+      for (final song in (songs as Map<String, dynamic>).entries) {
+        for (final line in (song.value as List).cast<String>()) {
+          final spoken = SpokenLine.parse(line);
+          expect(spoken.isSpoken, isTrue, reason: '${song.key}: $line');
+          expect(spoken.tokens.length, spoken.phones.length);
+        }
+      }
+    }
   });
 
   test('slower paces stretch more and keep words further apart', () {

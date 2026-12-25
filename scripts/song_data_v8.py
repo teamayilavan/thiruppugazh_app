@@ -13,9 +13,9 @@ Two steps, both idempotent:
       installed apps. The patch therefore always equals the new bundled DB.
 
 Only wrong or damaged text is fixed here. Anything that needs a reliable
-outside source (broken words, missing content, the correct word-split for
-songs 7, 8, 9, 70, ...) is left alone; wrong word-split is cleared so the
-song page hides the section instead of showing another song's text.
+outside source (broken words, missing content) is left alone; wrong word-split
+is cleared so the song page hides the section instead of showing another
+song's text. Songs in scripts/word_splits.json then get the right word-split.
 """
 import json
 import re
@@ -26,6 +26,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SONGS = ROOT / 'songs'
 MAYURAGIRI = ROOT / 'scripts' / 'output' / 'mayuragiri_lyrics_separated.json'
+# Word-split for songs that had none, added 2026-12-25. "mayuragiri" is copied
+# from the split panel of mayuragiri.com's song pages; "kaumaram" is the split
+# in kaumaram.com's word meanings, arranged by hand into the sung lines.
+WORD_SPLITS = ROOT / 'scripts' / 'word_splits.json'
 PATCH_OUT = ROOT / 'assets' / 'song_fixes_v8.json'
 
 # Word-split text that belongs to another song (A1 Tamil, A2 romanised).
@@ -195,6 +199,12 @@ def fix_mayuragiri() -> dict:
         if entry and 'english_lyrics_separated' in entry:
             del entry['english_lyrics_separated']
             note(sid, 'clear english split')
+    for source, songs in _load(WORD_SPLITS).items():
+        for sid, lines in songs.items():
+            entry = data.setdefault(sid, {})
+            entry['lyrics_separated'] = lines
+            entry['lyrics_separated_source'] = source
+            note(int(sid), f'word-split from {source}')
     # An entry with nothing left to show is removed.
     for sid in list(data):
         e = data[sid]
