@@ -1,0 +1,326 @@
+<!doctype html>
+<!-- The videos. Every frame is a pure function of time: draw(seconds). ?reel=app|quiz|listen|learn|search & lang=ta|en
+     & fmt=tall|wide. Rendered by video.py; add &play to watch in a browser. Sound: music.py; lengths and sound cues: reels.json.
+     On tall videos keep words between y 250 and 1536: Instagram and YouTube cover the rest. -->
+<meta charset="utf-8" />
+<link rel="stylesheet" href="kit.css" />
+<style>
+	.scene { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+	.art { position: absolute; width: 1080px; height: 1300px; transform-origin: 0 0; }
+	.g { position: absolute; left: 0; top: 0; width: 1080px; height: 1300px; }
+	.txt { position: absolute; text-align: center; }
+	.txt h1 span { display: block; white-space: nowrap; }
+	.ring { position: absolute; border-radius: 50%; visibility: hidden; }
+	.opt { position: absolute; left: 90px; width: 900px; border-radius: 40px; background: #fff; border: 5px solid #d9b13b; border-bottom-width: 14px; font-weight: 720; text-align: center; display: grid; place-items: center; }
+	.finger { position: absolute; width: 110px; height: 110px; margin: -55px; border-radius: 50%; background: #0008; border: 8px solid #fff; box-shadow: 0 8px 24px #0006; }
+	.bit { position: absolute; width: 26px; height: 40px; border-radius: 6px; }
+	.w { display: inline-block; }
+</style>
+<div id="stage"></div>
+<script src="kit.js"></script>
+<script>
+const reel = q.get('reel') || 'app', wide = q.get('fmt') === 'wide', stage = document.getElementById('stage');
+const W = wide ? 1920 : 1080, H = wide ? 1080 : 1920;
+stage.style.cssText = `width:${W}px;height:${H}px`;
+stage.className = lang;
+const NAVY = '#14224a', DEEP = '#0b3a1a', GOLD = '#ffc629', MINT = '#d8efd3', BLUE = '#1b52c4', RED = '#c0261c';
+
+// Curves from motion-kit (MIT, Hugh Phan): each is a character, not a strength.
+function bez(x1, y1, x2, y2) {
+	const f = (a, b, t) => ((1 + 3 * a - 3 * b) * t + 3 * b - 6 * a) * t * t + 3 * a * t;
+	return (x) => {
+		if (x <= 0) return 0;
+		if (x >= 1) return 1;
+		let lo = 0, hi = 1;
+		for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; f(x1, x2, m) < x ? (lo = m) : (hi = m); }
+		return f(y1, y2, lo);
+	};
+}
+const land = bez(0.1, 0.75, 0.15, 1), heavy = bez(0.75, 0, 0.18, 1), leave = bez(0.55, 0, 0.9, 0.35), iris = bez(0.5, 0, 0.4, 1), flat = (x) => x;
+const k = (t, at, d, e = land) => e(Math.min(1, Math.max(0, (t - at) / d)));
+const mix = (a, b, u) => a + (b - a) * u;
+const spring = (t, at, f = 13, z = 7.5) => (t < at ? 0 : 1 - Math.exp(-z * (t - at)) * Math.cos(f * (t - at)));
+const punch = (t, at) => 1 + 0.18 * Math.exp(-Math.max(0, t - at) * 17); // lands a little too big, on the beat
+const press = (t, at) => Math.sin(k(t, at, 0.25, flat) * Math.PI);
+const set = (el, tf, o = 1) => { el.style.transform = tf; el.style.opacity = o; };
+const show = (el, on) => (el.style.visibility = on ? 'inherit' : 'hidden');
+
+/** a, b: from, to. bg, ink, em (accent), rays. h: headline lines, at: when each lands. sub, more, art.
+ *  draw(u, $, $$): u = seconds into the scene. cut: hard cut instead of the iris. from: where the iris opens. */
+const scenes = [];
+const scene = (s) => scenes.push(s);
+/** Several screens in one phone: .p1, .p2 ... cover the first. */
+const swap = (shots, w, css) => phone(shots[0], w, css, shots.slice(1).map((x, i) => `<img class="p${i + 1}" src="${SCREENS}${x}.png">`).join(''));
+/** A card that starts exactly over its place on a phone's screen, ready to lift out. */
+function pin(shot, r, w, x, y) {
+	const b = w * 0.026, s = (w - 2 * b) / 1080;
+	return crop(shot, r, r[2] * s, { left: x + b + r[0] * s, top: y + b + r[1] * s }, 'lift');
+}
+const BITS = ['#ffc629', '#e8562a', '#1b52c4', '#2fa84f', '#fff', '#d6336c'];
+const confetti = (n, x, y) => Array.from({ length: n }, (_, i) => `<div class="bit" style="left:${x}px;top:${y}px;background:${BITS[i % 6]}"></div>`).join('');
+function burst(els, t, at) {
+	els.forEach((el, i) => {
+		const u = t - at, a = (i * 137.5 * Math.PI) / 180, v = 700 + ((i * 97) % 600), far = (1 - Math.exp(-2.6 * u)) * 0.75;
+		set(el, `translate(${Math.cos(a) * v * far}px,${(Math.sin(a) * v - 500) * far + 900 * u * u}px) rotate(${i * 50 + u * (300 + i * 20)}deg)`, u < 0 ? 0 : Math.max(0, 1 - u / 1.6));
+	});
+}
+
+function endCard(a, b, line, credit = '') {
+	scene({ a, b, bg: '#177a34', ink: '#fff', em: GOLD, rays: '#ffffff12', y: 900, hs: 150, subAt: 0.5, sub: line, h: [L('திருப்புகழ்', 'Thiruppugazh')],
+		art: mascot('vanakkam', { left: wide ? 230 : 330, top: wide ? 190 : -350, width: wide ? 620 : 420 }, 'hero'),
+		more: `<div class="badge" style="margin-top:36px"><img src="art/google-play-badge.png" style="height:165px"></div>
+			<div class="by" style="font-size:36px;font-weight:600;margin-top:6px">${L('அயிலவன் குழு', 'by Team Ayilavan')}${credit}</div>`,
+		draw: (u, $) => {
+			set($('.hero'), `translateY(${(1 - spring(u, 0)) * 700}px) rotate(${Math.sin(u * 2.6) * 2.5}deg)`);
+			set($('.badge'), `scale(${0.6 + 0.4 * spring(u, 1)})`, u < 1 ? 0 : 1);
+			set($('.by'), '', k(u, 1.25, 0.25));
+		} });
+}
+
+/** The usual feature scene: a phone flies up, a card lifts out of it, the peacock pops in. */
+function feature(a, b, shot, [bg, ink, em], h, m, { r, side = 1, theme, more = {} } = {}) {
+	const s = S(shot, theme);
+	const up = r ? Math.min(0, 600 - (60 + (r[1] + r[3] / 2) * 0.667)) : 0; // lift low cards clear of the peacock
+	scene({ a, b, bg, ink, em, rays: ink === '#fff' ? '#ffffff14' : '#ffffff40', h, from: [540, 1150],
+		art: `<div class="g phones">${phone(s, 760, { left: 160, top: 40 })}${r ? pin(s, r, 760, 160, 40) : ''}</div>` + mascot(m, { left: side > 0 ? 610 : 0, top: r ? 740 : 620, width: 460 }, 'hero'),
+		draw: (u, $) => {
+			set($('.phones'), `translateY(${mix(1200, 0, k(u, 0, 0.45)) - u * 14}px) rotate(${-3 * side}deg)`);
+			if (r) set($('.lift'), `translateY(${up * spring(u, 0.5)}px) scale(${mix(1, 1.34, spring(u, 0.5))}) rotate(${mix(0, 4 * side, spring(u, 0.5))}deg)`, u < 0.45 ? 0 : 1);
+			set($('.hero'), `translateY(${(1 - spring(u, 0.75)) * 800}px) rotate(${Math.sin(u * 5) * 3}deg)`);
+		}, ...more });
+}
+const TEAL = ['#0d7a78', '#fff', '#ffe066'], SEA = [BLUE, '#fff', '#ffd84d'], LEAF = ['#177a34', '#fff', GOLD], SUN = [GOLD, NAVY, RED],
+	WINE = ['#a4243b', '#fff', '#ffd46b'], PINK = ['#d6336c', '#fff', '#ffe27a'], FIRE = ['#e8562a', '#fff', '#ffe27a'], AMBER = ['#f7a51c', NAVY, '#a3180f'];
+const VERSE = [40, 935, 1000, 335], TODO = [30, 325, 1020, 385];
+const youAreHere = () => rect(S('path'), L(/^இங்கே இருக்/, /^You are here/));
+
+const REELS = {
+	app(T) {
+		const COLS = wide ? [0, 1, 2] : [0, 1];
+		const col = (c) => Array.from({ length: 30 }, (_, i) => `<div style="height:120px">${T[(c * 30 + i) % T.length]}</div>`).join('');
+		scene({ a: 0, b: 3, bg: DEEP, ink: '#fff', em: GOLD, at: [0, 0.25], h: L(['திருப்புகழில்', '<i>எத்தனை பாடல்கள்?</i>'], ['How many', '<i>Thiruppugazh songs?</i>']),
+			under: COLS.map((c) => `<div class="abs c${c}" style="left:${(c * W) / COLS.length}px;width:${W / COLS.length}px;top:0;text-align:center;color:#a6dfa6;font-size:${L(36, 40)}px;font-weight:600;white-space:nowrap">${col(c)}</div>`).join(''),
+			art: `<div class="abs n" style="left:0;width:1080px;top:${wide ? 400 : 200}px;text-align:center;font-weight:800;font-size:${wide ? 350 : 400}px;line-height:1;color:${GOLD};text-shadow:0 20px 60px #000a;letter-spacing:-.03em"></div>`,
+			draw: (u, $) => {
+				COLS.forEach((c) => set($('.c' + c), `translateY(${-100 - c * 60 - 1500 * k(u, 0, 3, (x) => x * x) * (c === 1 ? 0.8 : 1)}px)`, 0.22));
+				$('.n').textContent = Math.round(1 + 1339 * k(u, 0.4, 2.1, (x) => x ** 2.6)).toLocaleString('en-US');
+				set($('.n'), `scale(${0.72 + 0.28 * k(u, 0, 2.5, flat) + (u > 2.5 ? 0.35 * Math.exp(-(u - 2.5) * 11) : 0)})`);
+			} });
+		scene({ a: 3, b: 5, bg: GOLD, ink: NAVY, em: RED, rays: '#ffffff45', at: [0.25, 0.5], h: L(['அனைத்தும்', '<i>ஒரே செயலியில்!</i>'], ['All of them.', '<i>In one app!</i>']),
+			art: mascot('fan', { left: 40, top: wide ? 190 : 30, width: 1000 }, 'hero'),
+			draw: (u, $) => set($('.hero'), `scale(${0.3 + 0.7 * spring(u, 0, 14, 7) + u * 0.03}) rotate(${Math.sin(u * 3) * 2}deg)`) });
+		scene({ a: 5, b: 7, bg: TEAL[0], ink: '#fff', em: TEAL[2], rays: '#ffffff10', from: [540, 1100], h: L(['பொருள் அறிந்து', '<i>பாடுங்கள்</i>'], ['Know what', '<i>you sing</i>']),
+			art: phone(S('words'), 600, { left: wide ? 90 : 30, top: 70 }, '', 'a') + phone(S('meaning'), 660, { left: 380, top: 110 }, '', 'b') + mascot('reading', { left: -20, top: 520, width: 520 }, 'hero'),
+			draw: (u, $) => {
+				set($('.a'), `translate(${mix(-700, 0, k(u, 0, 0.5))}px,${-u * 20}px) rotate(-7deg)`);
+				set($('.b'), `translate(${mix(900, 0, k(u, 0.5, 0.5))}px,${-u * 30}px) rotate(5deg)`);
+				set($('.hero'), `translateY(${(1 - spring(u, 0.75)) * 700}px)`);
+			} });
+		feature(7, 9.5, 'listen', SEA, L(['ஒவ்வொரு சொல்லாக', '<i>கேளுங்கள்</i>'], ['Hear it', '<i>word by word</i>']), 'listening', { r: readLine() });
+		const qr = quizAt(), box = rightCard(qr + 'right'), y = 58 + (box[1] + box[3] / 2) * (663 / 1080);
+		scene({ a: 9.5, b: 12, bg: GOLD, ink: NAVY, em: RED, rays: '#ffffff45', h: L(['விளையாடி', '<i>நினைவில் வையுங்கள்</i>'], ['Play to', '<i>remember</i>']),
+			art: `<div class="g phones">${swap([qr + 'ask', qr + 'pick', qr + 'right'], 700, { left: 190, top: 40 })}</div>` + confetti(36, 540, 500) + '<div class="finger"></div>',
+			draw: (u, $, $$) => {
+				show($('.p1'), u >= 0.6); show($('.p2'), u >= 1);
+				set($('.phones'), `translateY(${mix(1300, 0, k(u, 0, 0.5))}px) rotate(${mix(9, 3, k(u, 0, 0.7))}deg) scale(${1 + (u > 1 ? 0.05 * Math.exp(-(u - 1) * 9) : 0) + u * 0.02})`);
+				set($('.finger'), `translate(${mix(900, 520, k(u, 0.2, 0.4))}px,${mix(1200, y, k(u, 0.2, 0.4))}px) scale(${1 - 0.3 * press(u, 0.55)})`, u > 0.2 && u < 0.95 ? 1 : 0);
+				burst($$('.bit'), u, 1);
+			} });
+		feature(12, 14, 'path', LEAF, L(['படிப்படியாக', '<i>மனப்பாடம்</i>'], ['Learn by heart,', '<i>step by step</i>']), 'winning', { r: youAreHere() });
+		[['search', AMBER, L('தேடல்', 'Search'), 'searching'], ['temples', WINE, L('214 தலங்கள்', '214 temples'), 'velum-mayilum'],
+			['prayers', ['#5b2a86', '#fff', '#ffcf6b'], L('வேண்டுதல்கள்', 'Prayers'), 'namaskaram'], ['chant2', ['#0c2f2a', '#fff', '#8ff0b0'], L('பாராயணம்', 'Chanting'), 'praying']].forEach(([shot, [bg, ink, em], word, m], i) => {
+			const d = i % 2 ? 1 : -1;
+			scene({ a: 14 + i * 0.75, b: 14.75 + i * 0.75, cut: true, bg, ink, em, rays: '#ffffff18', h: [`<i>${word}</i>`], hs: L(150, 180),
+				art: phone(S(shot, i === 3 ? 'dark' : 'light'), 780, { left: 150, top: -60 }, '', 'a') + mascot(m, { left: i % 2 ? -30 : 620, top: 600, width: 460 }, 'hero'),
+				draw: (u, $) => {
+					set($('.a'), `translateY(${mix(260, 0, k(u, 0, 0.35))}px) rotate(${(4 - u * 2) * d}deg) scale(${1.06 - 0.06 * k(u, 0, 0.35)})`);
+					set($('.hero'), `translateY(${(1 - spring(u, 0.06, 15, 10)) * 500}px)`);
+				} });
+		});
+		scene({ a: 17, b: 19, bg: FIRE[0], ink: '#fff', em: FIRE[2], rays: '#ffffff18', hs: L(118, 150), at: [0, 0.5, 1],
+			h: L(['விளம்பரம் இல்லை', 'கணக்கு இல்லை', '<i>இணையம் தேவையில்லை</i>'], ['No ads', 'No account', '<i>No internet needed</i>']),
+			art: mascot('super', { left: 200, top: wide ? 180 : 140, width: 680 }, 'hero'),
+			draw: (u, $) => set($('.hero'), `translateX(${(1 - spring(u, 0.1)) * 900}px) rotate(${Math.sin(u * 4) * 3}deg)`) });
+		endCard(19, 22, L('படியுங்கள். கேளுங்கள்.<br>மனப்பாடம் செய்யுங்கள்.', 'Read. Listen.<br>Learn by heart.'));
+	},
+
+	quiz() {
+		const ask = (a, b, [bg, ink, em], h, line, opts, right, ticks, at) => {
+			const t0 = a ? 0 : 0.25;
+			scene({ a, b, bg, ink, em, rays: '#ffffff30', h, hs: L(120, 140),
+				art: `<div class="abs line" style="left:60px;width:960px;top:0;padding:40px 30px;border-radius:44px;background:${NAVY};color:#fff;text-align:center;font-size:64px;font-weight:750;line-height:1.3">${line}</div>` +
+					opts.map((o, i) => `<div class="opt o${i}" style="top:${290 + i * 168}px;height:146px;white-space:nowrap;font-size:47px">${o}</div>`).join('') +
+					`<div class="abs num" style="left:450px;top:${wide ? 860 : 800}px;width:180px;height:180px;border-radius:50%;background:${em};color:#fff;text-align:center;font-size:130px;font-weight:800;line-height:200px"></div>` + confetti(48, 540, 350 + right * 168),
+				draw: (u, $, $$) => {
+					const done = u >= at;
+					set($('.line'), `scale(${0.5 + 0.5 * spring(u, t0)})`, u < t0 ? 0 : 1);
+					opts.forEach((o, i) => {
+						const el = $('.o' + i), good = done && i === right;
+						set(el, `translateX(${(1 - k(u, (a ? 0.5 : 1) + i * 0.25, 0.4)) * (i % 2 ? 1100 : -1100)}px) scale(${good ? 1 + 0.1 * spring(u, at) : done ? 0.94 : 1 + 0.012 * Math.sin(u * 6 + i)})`, done && !good ? 0.35 : 1);
+						el.style.background = good ? '#2fa84f' : '#fff'; el.style.color = good ? '#fff' : NAVY; el.style.borderColor = good ? '#1c7a36' : '#d9b13b';
+						el.textContent = (good ? '✓ ' : '') + o;
+					});
+					if (line.includes('______')) $('.line').innerHTML = done ? line.replace('______', `<b style="color:#8ff0a4">${opts[right]}</b>`) : line;
+					const n = ticks.findLastIndex((t) => u >= t);
+					$('.num').textContent = 3 - Math.max(0, n);
+					set($('.num'), n < 0 ? '' : `scale(${punch(u, ticks[n])})`, n < 0 || done ? 0 : 1);
+					burst($$('.bit'), u, at);
+				} });
+		};
+		ask(0, 7, SUN, L(['அடுத்த வரி', '<i>எது?</i>'], ['What’s the', '<i>next line?</i>']), 'முத்தைத்தரு பத்தித்<br>திருநகை …',
+			['முக்கட்பர மற்குச் சுருதியின்', 'அத்திக்கிறை சத்திச் சரவண', 'பத்துத்தலை தத்தக் கணைதொடு'], 1, [2.5, 3.5, 4.5], 5);
+		ask(7, 12, [BLUE, '#fff', '#ff7a3d'], L(['விடுபட்ட சொல்', '<i>எது?</i>'], ['And the', '<i>missing word?</i>']), 'முத்திக்கொரு வித்துக்<br>______',
+			['குருபர', 'சரவண', 'திருவரும்'], 0, [2, 2.5, 3], 3.5);
+		const shots = Object.keys(pos).sort().filter((n) => n.startsWith(S('quiz/')) && n.endsWith('-ask')).slice(0, 4);
+		scene({ a: 12, b: 15, bg: LEAF[0], ink: '#fff', em: GOLD, rays: '#ffffff12', h: L(['தெரிந்த பாடல்களோடு', '<i>விளையாடுங்கள்</i>'], ['A quiz made from', '<i>the songs you know</i>']),
+			art: `<div class="g phones">${swap(shots, 740, { left: 170, top: 40 })}</div>` + mascot('cheering', { left: 560, top: 640, width: 520 }, 'hero'),
+			draw: (u, $) => {
+				const i = Math.min(shots.length - 1, Math.floor(u / 0.75)), v = u - i * 0.75;
+				shots.slice(1).forEach((_, j) => show($('.p' + (j + 1)), i >= j + 1));
+				set($('.phones'), `translateY(${mix(1200, 0, k(u, 0, 0.45))}px) rotate(${i % 2 ? 3 : -3}deg) scale(${1 + 0.05 * Math.exp(-v * 9)})`);
+				set($('.hero'), `translateY(${(1 - spring(u, 0.5)) * 800}px) rotate(${Math.sin(u * 5) * 3}deg)`);
+			} });
+		endCard(15, 18, L('எத்தனை பாடல்கள்<br>உங்களுக்குத் தெரியும்?', 'How many songs<br>do you know?'));
+	},
+
+	listen(_, marks) {
+		scene({ a: 0, b: 2, bg: WINE[0], ink: '#fff', em: WINE[2], rays: '#ffffff12', h: L(['இதை எப்படி', '<i>வாசிப்பது?</i>'], ['How do you', '<i>read this?</i>']),
+			art: `<div class="abs line" style="left:0;width:1080px;top:60px;text-align:center;color:#fff;font-weight:800;font-size:118px;line-height:1.25">முத்தைத்தரு<br>பத்தித்திருநகை</div>` + mascot('curious', { left: 280, top: 430, width: 520 }, 'hero'),
+			draw: (u, $) => {
+				set($('.line'), `scale(${punch(u, 0)}) rotate(${Math.sin(u * 9) * 1.2}deg)`);
+				set($('.hero'), `translateY(${(1 - spring(u, 0.25)) * 800}px) rotate(${Math.sin(u * 4) * 4}deg)`);
+			} });
+		// The app's own voice; each word grows as it is said.
+		const roman = [['muththai', 'tharu', 'paththi', 'thirunagai'], ['aththikku', 'iRai', 'saththi', 'saravaNa']], two = marks.slice(0, 2);
+		const word = (w, l, i) => `<div class="w${l}${i}" style="font-weight:800;font-size:${L(150, 124)}px;line-height:${L(1.36, 1.2)}">${w}${ta ? '' : `<div style="font-size:54px;font-weight:650;line-height:1;margin-bottom:24px">${roman[l][i]}</div>`}</div>`;
+		scene({ a: 2, b: 8, bg: BLUE, ink: '#fff', em: SEA[2], rays: '#ffffff0c', from: [540, 1000], h: L(['கேட்டுப்', '<i>பாருங்கள்</i>'], ['Now', '<i>listen</i>']),
+			art: two.map((m, l) => `<div class="abs l${l}" style="left:0;width:1080px;top:${wide ? 120 : 10}px;text-align:center">${m.words.map((w, i) => word(w, l, i)).join('')}</div>`).join(''),
+			draw: (u, $) => {
+				const second = u >= marks[1].at - 0.25;
+				show($('.l0'), !second); show($('.l1'), second);
+				two.forEach((m, l) => m.words.forEach((_, i) => {
+					const s = m.starts[i], e = m.starts[i + 1] ?? m.end, on = u >= s && u < e, el = $(`.w${l}${i}`);
+					set(el, `scale(${on ? 1 + 0.16 * spring(u, s, 16, 11) : u >= e ? 1 + 0.16 * Math.exp(-(u - e) * 14) : 1})`, u < s ? 0.35 : 1);
+					el.style.color = on ? '#ffd84d' : '#fff';
+				}));
+			} });
+		const r = rect(S('words'), L(/^கேட்க|^கேளுங்கள்|^கேள்/, /^Listen/)), s = (760 * 0.948) / 1080, x = 180 + (r[0] + r[2] / 2) * s, y = 60 + (r[1] + r[3] / 2) * s;
+		scene({ a: 8, b: 10, bg: GOLD, ink: NAVY, em: RED, rays: '#ffffff45', h: L(['ஒரு தொடுதல்', '<i>போதும்</i>'], ['Just', '<i>one tap</i>']),
+			art: `<div class="g phones">${phone(S('words'), 760, { left: 160, top: 40 })}${pin(S('words'), r, 760, 160, 40)}</div><div class="finger"></div>`,
+			draw: (u, $) => {
+				set($('.phones'), `translateY(${mix(1200, 0, k(u, 0, 0.45))}px)`);
+				set($('.lift'), `scale(${mix(1, 1.35, spring(u, 0.5)) * (1 - 0.1 * press(u, 1))})`, u < 0.45 ? 0 : 1);
+				set($('.finger'), `translate(${mix(1000, x + 60, k(u, 0.5, 0.45))}px,${mix(1250, y + 20, k(u, 0.5, 0.45))}px) scale(${1 - 0.3 * press(u, 1)})`, u > 0.5 ? 1 : 0);
+			} });
+		feature(10, 12.5, 'listen', PINK, L(['வாசிக்கும் சொல்லை', '<i>திரையில் காட்டும்</i>'], ['Follow', '<i>every word</i>']), 'listening', { r: readLine() });
+		scene({ a: 12.5, b: 15, bg: TEAL[0], ink: '#fff', em: TEAL[2], rays: '#ffffff12', at: [0, 0.5], h: L(['உங்கள் வேகத்தில்.', '<i>இணையம் இல்லாமலே.</i>'], ['At your pace.', '<i>Even offline.</i>']),
+			art: mascot('singing', { left: 140, top: wide ? 180 : 60, width: 800 }, 'hero'),
+			draw: (u, $) => set($('.hero'), `translateY(${(1 - spring(u, 0.1)) * 900}px) rotate(${Math.sin(u * 2 * Math.PI) * 4}deg)`) });
+		endCard(15, 18, L('கேட்டுக் கேட்டுக்<br>கற்றுக்கொள்ளுங்கள்', 'Listen, repeat,<br>remember.'), `<div style="font-size:26px;margin-top:6px">${L('கணினிக் குரல்', 'Computer voice')}: IIT Madras IndicTTS · Zhagaram Labs (CC BY 4.0)</div>`);
+	},
+
+	learn() {
+		const lines = L(['முத்தைத்தரு பத்தித்', 'திருநகை அத்திக்கிறை', 'சத்திச் சரவண', 'முத்திக்கொரு வித்துக்', 'குருபர எனவோதும்'], ['pAdhi madhi nadhi', 'pOdhum aNisadai', 'nAdhar aruLiya kumarEsa', 'pAgu kanimozhi mAdhu', 'kuRamagaL pAdham varudiya']);
+		let n = 0;
+		const words = lines.map((l) => l.split(' ').map((w) => `<span class="w x" data-n="${(n++ * 7) % 13}">${w}</span>`).join(' ')).join('<br>');
+		scene({ a: 0, b: 4, bg: NAVY, ink: '#fff', em: '#ff9d5c', h: L(['பாடல் வரிகள்', '<i>மறந்துபோகிறதா?</i>'], ['Do the words', '<i>slip away?</i>']),
+			art: `<div class="abs" style="left:0;width:1080px;top:40px;text-align:center;font-weight:700;font-size:${L(78, 82)}px;line-height:1.5;color:#cfe0ff">${words}</div>` + mascot('surprised', { left: 300, top: 600, width: 480 }, 'hero'),
+			draw: (u, $, $$) => {
+				$$('.x').forEach((el) => {
+					const i = +el.dataset.n, v = k(u, 1 + Math.floor(i / 3) * 0.5 + (i % 3) * 0.09, 0.45, leave);
+					set(el, `translateY(${v * 500}px) rotate(${v * (i % 2 ? 50 : -50)}deg)`, 1 - v);
+				});
+				set($('.hero'), `translateY(${(1 - spring(u, 1)) * 800}px) rotate(${Math.sin(u * 4) * 3}deg)`);
+			} });
+		feature(4, 6, 'practise1', FIRE, L(['நினைவிலிருந்து', '<i>சொல்லுங்கள்</i>'], ['Say it', '<i>from memory</i>']), 'calm', { r: VERSE });
+		feature(6, 8, 'practise2', SEA, L(['மறந்தால்', '<i>ஒரு சிறு உதவி</i>'], ['Stuck?', '<i>Take a hint</i>']), 'wink', { r: VERSE, side: -1 });
+		feature(8, 10, 'practise3', TEAL, L(['சரிதானா என்று', '<i>பாருங்கள்</i>'], ['Then', '<i>check yourself</i>']), 'proud', { r: VERSE });
+		feature(10, 12.5, 'path', LEAF, L(['14 நிலைகள்', '<i>110 பாடல்கள்</i>'], ['14 levels', '<i>110 songs</i>']), 'winning', { r: youAreHere(), side: -1, more: { at: [0, 0.5] } });
+		feature(12.5, 15, 'learn', PINK, L(['சரியான நாளில்', '<i>மீள்பார்வை</i>'], ['Revise on', '<i>the right day</i>']), 'starry', { r: TODO });
+		endCard(15, 18, L('ஒரு நேரத்தில்<br>ஒரு பத்தி', 'One verse<br>at a time'));
+	},
+
+	search() {
+		const tries = ['muthaitharu', 'muththaitharu', 'muttaittaru', 'முத்தைத்தரு'];
+		scene({ a: 0, b: 3, bg: NAVY, ink: '#fff', em: '#ffb84d', h: L(['எப்படி', '<i>எழுதுவது?</i>'], ['How do you', '<i>spell it?</i>']),
+			art: `<div class="abs bar" style="left:50px;top:70px;width:980px;height:180px;border-radius:90px;background:#fff;color:${NAVY};font-size:86px;font-weight:720;line-height:196px;padding:0 60px;white-space:pre"></div>` + mascot('thinking', { left: 270, top: 330, width: 540 }, 'hero'),
+			draw: (u, $) => {
+				const i = Math.min(3, Math.floor((u - 0.1) / 0.6)), v = u - 0.1 - i * 0.6;
+				$('.bar').textContent = (i < 0 ? '' : tries[i].slice(0, Math.ceil(k(v, 0, 0.3, flat) * tries[i].length))) + (u % 0.5 < 0.25 ? '|' : ' ');
+				set($('.bar'), `translateX(${v < 0.12 && i > 0 ? Math.sin(v * 60) * 14 : 0}px)`);
+				set($('.hero'), `translateY(${(1 - spring(u, 0.2)) * 800}px) rotate(${Math.sin(u * 4) * 3}deg)`);
+			} });
+		const hit = pos[S('search')].find((n) => /^1\n|முத்தைத்தரு/.test(n[0]) && n[3] > 600).slice(1);
+		feature(3, 5, 'search', AMBER, L(['எழுத்துப் பிழையா?', '<i>பரவாயில்லை!</i>'], ['Just type', '<i>how it sounds!</i>']), 'wow', { r: hit });
+		feature(5, 7, 'song', TEAL, L(['தொட்டதும்', '<i>பாடலாம்</i>'], ['Tap', '<i>and sing</i>']), 'singing', { side: -1 });
+		feature(7, 9, 'temples', WINE, L(['214 தலங்களின்', '<i>பாடல்கள்</i>'], ['Songs from', '<i>214 temples</i>']), 'velum-mayilum');
+		feature(9, 11, 'categories', PINK, L(['பிடித்ததைச்', '<i>சேர்த்து வையுங்கள்</i>'], ['Keep', '<i>your favorites</i>']), 'love', { side: -1 });
+		endCard(11, 14, L('1,340 பாடல்கள்,<br>ஒரே தேடலில்', '1,340 songs,<br>one search away'));
+	},
+};
+let LENGTH;
+async function build() {
+	LENGTH = (await (await fetch('reels.json')).json())[reel].length;
+	await load((await (await fetch('shots.json')).json()).filter((n) => n.startsWith(`${lang}-`)));
+	REELS[reel]((await (await fetch('titles.json')).json())[lang], await (await fetch('audio/muthai-f.json')).json());
+	for (const s of scenes) {
+		const el = (s.el = document.createElement('div')), size = (s.hs || L(112, 136)) * (wide ? 0.86 : 1);
+		el.className = 'scene';
+		el.style.background = s.bg;
+		el.innerHTML = (s.rays ? rays(s.rays, { left: wide ? 1400 : 540, top: wide ? 540 : 1050 }) : '') + (s.under || '') +
+			`<div class="art" style="left:${wide ? 940 : 0}px;top:${wide ? 0 : 640}px;transform:scale(${wide ? 0.87 : 1})"><div class="g pulse" style="transform-origin:540px 500px">${s.art}</div></div>
+			<div class="txt" style="color:${s.ink};left:${wide ? 60 : 0}px;width:${wide ? 900 : 1080}px;top:${s.y || 270}px"><h1 style="font-size:${size}px">${s.h.map((l) => `<span>${l}</span>`).join('')}</h1>
+			${s.sub ? `<p class="sub" style="font-size:58px;margin-top:22px">${s.sub}</p>` : ''}${s.more || ''}</div>`;
+		el.querySelectorAll('i').forEach((e) => (e.style.cssText = `font-style:normal;color:${s.em}`));
+		stage.append(el);
+		s.lines = [...el.querySelectorAll('h1 span')];
+		s.$ = (x) => el.querySelector(x);
+		s.$$ = (x) => [...el.querySelectorAll(x)];
+	}
+	for (const c of [MINT, BLUE, GOLD]) stage.insertAdjacentHTML('beforeend', `<div class="ring" style="background:${c}"></div>`);
+	await settled();
+	const room = wide ? 860 : 1000;
+	for (const s of scenes) {
+		for (const l of s.lines) { // a long line shrinks to fit
+			l.style.display = 'inline-block';
+			const w = l.offsetWidth;
+			l.style.display = 'block';
+			if (w > room) l.style.fontSize = `${(parseFloat(getComputedStyle(l).fontSize) * room) / w}px`;
+		}
+		if (wide) s.$('.txt').style.top = `${(H - s.$('.txt').offsetHeight) / 2}px`;
+	}
+	draw(0);
+	return LENGTH;
+}
+
+// The one signature transition: a peacock feather's eye opens on the next scene, ring by ring.
+const IRIS = 0.42, LEAD = 0.14;
+function draw(t) {
+	const rings = [...document.querySelectorAll('.ring')];
+	rings.forEach((r) => (r.style.visibility = 'hidden'));
+	scenes.forEach((s, i) => {
+		const start = s.a - (i && !s.cut ? LEAD : 0), next = scenes[i + 1], end = next ? next.a + (next.cut ? 0 : IRIS - LEAD) : LENGTH + 1;
+		const on = t >= start && t < end;
+		s.el.style.visibility = on ? 'visible' : 'hidden';
+		s.el.style.zIndex = i * 10 + 10;
+		if (!on) return;
+		if (i && !s.cut && t < start + IRIS) {
+			const v = k(t, start, IRIS, iris), [x, y] = wide ? [1400, 560] : s.from || [540, 960], R = Math.hypot(W, H) * 1.02;
+			s.el.style.clipPath = `circle(${v * R}px at ${x}px ${y}px)`;
+			rings.forEach((r, j) => {
+				const rad = Math.min(1.3, v * (1.62 - j * 0.2)) * R;
+				Object.assign(r.style, { width: `${2 * rad}px`, height: `${2 * rad}px`, left: `${x - rad}px`, top: `${y - rad}px`, zIndex: i * 10 + 5 + j, visibility: 'visible' });
+			});
+		} else s.el.style.clipPath = 'none';
+		const u = Math.max(0, t - s.a), at = s.at || s.lines.map((_, j) => j * 0.25);
+		s.lines.forEach((l, j) => set(l, `scale(${punch(u, at[j])})`, u < at[j] ? 0 : 1));
+		const sub = s.$('.sub'), r = s.$('.rays');
+		if (sub) set(sub, `translateY(${(1 - k(u, s.subAt, 0.35)) * 40}px)`, k(u, s.subAt, 0.15));
+		if (r) set(r, `rotate(${t * 9}deg)`);
+		s.$('.pulse').style.transform = `scale(${1 + 0.022 * Math.exp(-(t % 0.5) * 8)})`; // breathes with the beat
+		s.draw(u, s.$, s.$$);
+	});
+}
+window.ready = build();
+if (q.has('play')) ready.then(() => { const t0 = performance.now(); (function f() { draw(((performance.now() - t0) / 1000) % LENGTH); requestAnimationFrame(f); })(); });
+</script>
