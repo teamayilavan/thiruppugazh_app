@@ -65,6 +65,8 @@ The owner chose to keep the original colours with the new layout (2026-12-03). A
 
 ## Components
 
+**Raised or flat.** Raised cards and buttons (`RaisedTile` and the widgets built on it in `raised_tile.dart`) are for things to press or choose. Long lists, settings and reading pages stay flat, and a card that opens nothing is never raised.
+
 **Layers.** Sheets, dialogs and popup menus use `background`, one layer apart from the `card` groups inside them and the `card` lists behind them. Menus also get a `line` outline, 16 px corners and a shadow; dialog titles are semibold, as are sheet titles. Text boxes are filled `card` with an `accent` outline while typing.
 
 Set explicitly in `_buildTheme`: app bar, cards (no elevation, 16 px radius, `line` border), dialogs, bottom sheets, popup menus, filled/elevated/text/outlined/icon buttons, FAB, chips, segmented buttons, switches, checkboxes, radios, sliders, progress indicators, tab bars (selected label `textHigh` with an `accent` indicator, unselected `textMuted`), list tiles, text fields, text selection, navigation bar and rail (`container` background, `accentSoft` pill, selected label bold `text`).

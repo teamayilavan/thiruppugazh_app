@@ -11,6 +11,7 @@ import '../../speech/spoken_line.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/adaptive_layout.dart';
 import '../widgets/pill_toggle.dart';
+import '../widgets/raised_tile.dart';
 
 /// Reads the word-separated lyrics aloud, slowly, marking the line and word
 /// being read so the devotee can follow. Tap a line to hear it.
@@ -231,29 +232,21 @@ class _ListenScreenState extends State<ListenScreen>
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  IconButton.filledTonal(
+                  RaisedIconAction(
                     tooltip: l10n.listenPreviousLine,
-                    iconSize: 32,
-                    icon: const Icon(Icons.chevron_left),
-                    onPressed: () => _controller.step(-1),
+                    icon: Icons.chevron_left,
+                    onTap: () => _controller.step(-1),
                   ),
-                  IconButton.filled(
+                  RaisedIconAction(
                     tooltip: playLabel,
-                    iconSize: 36,
-                    padding: const EdgeInsets.all(16),
-                    // The theme's own icon colour is too pale on the fill.
-                    style: IconButton.styleFrom(
-                      backgroundColor: theme.colorScheme.primary,
-                      foregroundColor: theme.colorScheme.onPrimary,
-                    ),
-                    icon: Icon(playing ? Icons.pause : Icons.play_arrow),
-                    onPressed: _controller.toggle,
+                    icon: playing ? Icons.pause : Icons.play_arrow,
+                    primary: true,
+                    onTap: _controller.toggle,
                   ),
-                  IconButton.filledTonal(
+                  RaisedIconAction(
                     tooltip: l10n.listenNextLine,
-                    iconSize: 32,
-                    icon: const Icon(Icons.chevron_right),
-                    onPressed: () => _controller.step(1),
+                    icon: Icons.chevron_right,
+                    onTap: () => _controller.step(1),
                   ),
                 ],
               ),

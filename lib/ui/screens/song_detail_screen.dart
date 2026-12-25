@@ -21,6 +21,7 @@ import '../widgets/note_sheet.dart';
 import '../widgets/pill_toggle.dart';
 import '../widgets/song_sections.dart';
 import '../widgets/song_web_links.dart';
+import '../widgets/raised_tile.dart';
 
 import '../../constants/app_constants.dart';
 import '../../l10n/app_localizations.dart';
@@ -734,47 +735,51 @@ ${_displayLyricsList.join('\n')}''';
   /// One row of two equal-height action tiles. Every tile in the detail
   /// screen's button block goes through here so they line up and balance.
   /// Without a [right] one, the left tile takes the whole row.
-  Widget _actionRow(ButtonStyle style, _ActionSpec left, _ActionSpec? right) {
+  Widget _actionRow(_ActionSpec left, _ActionSpec? right) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         children: [
-          Expanded(child: _actionTile(style, left)),
+          Expanded(child: _actionTile(left)),
           if (right != null) ...[
             const SizedBox(width: 12),
-            Expanded(child: _actionTile(style, right)),
+            Expanded(child: _actionTile(right)),
           ],
         ],
       ),
     );
   }
 
-  Widget _actionTile(ButtonStyle style, _ActionSpec spec) {
-    return SizedBox(
-      height: 84,
-      child: FilledButton.tonal(
-        style: style.copyWith(
-          padding: const WidgetStatePropertyAll(
-            EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+  Widget _actionTile(_ActionSpec spec) {
+    final color = Theme.of(context).colorScheme.onSurface;
+    return Semantics(
+      button: true,
+      child: SizedBox(
+        height: 88,
+        child: RaisedTile(
+          onTap: spec.onPressed,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Icon(
+                spec.icon,
+                size: 24,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                spec.label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(height: 1.2, color: color),
+              ),
+            ],
           ),
-          shape: WidgetStatePropertyAll(
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          ),
-        ),
-        onPressed: spec.onPressed,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(spec.icon, size: 24),
-            const SizedBox(height: 6),
-            Text(
-              spec.label,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(height: 1.2),
-            ),
-          ],
         ),
       ),
     );
@@ -782,10 +787,6 @@ ${_displayLyricsList.join('\n')}''';
 
   @override
   Widget build(BuildContext context) {
-    final buttonStyle = FilledButton.styleFrom(
-      backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-      foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
-    );
     final l10n = AppLocalizations.of(context)!;
     final mayuragiriUrl = mayuragiriSongUrl(widget.song);
 
@@ -922,7 +923,6 @@ ${_displayLyricsList.join('\n')}''';
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: _actionTile(
-                  buttonStyle,
                   _ActionSpec(
                     icon: Icons.add_link,
                     label: l10n.addLink,
@@ -931,7 +931,6 @@ ${_displayLyricsList.join('\n')}''';
                 ),
               ),
               _actionRow(
-                buttonStyle,
                 _ActionSpec(
                   icon: Icons.share_outlined,
                   label: l10n.shareText,
@@ -944,7 +943,6 @@ ${_displayLyricsList.join('\n')}''';
                 ),
               ),
               _actionRow(
-                buttonStyle,
                 _ActionSpec(
                   icon: Icons.smart_display,
                   label: l10n.searchOnYouTube,
@@ -957,7 +955,6 @@ ${_displayLyricsList.join('\n')}''';
                 ),
               ),
               _actionRow(
-                buttonStyle,
                 _ActionSpec(
                   icon: Icons.language,
                   label: l10n.openKaumaramPage,

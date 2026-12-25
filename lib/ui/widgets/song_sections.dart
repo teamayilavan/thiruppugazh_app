@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/lyrics_font_size_provider.dart';
 import '../../theme/app_theme.dart';
+import 'raised_tile.dart';
 
 /// Temple and tune block under the song title.
 class SongInfoCard extends StatelessWidget {
@@ -153,18 +154,12 @@ class MayuragiriLyricsSection extends StatelessWidget {
           if (onListen != null)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: FilledButton.icon(
+              child: RaisedAction(
                 key: const ValueKey('song_listen_button'),
-                onPressed: onListen,
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(56),
-                  textStyle: Theme.of(context).textTheme.titleMedium,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-                icon: const Icon(Icons.volume_up_outlined, size: 26),
-                label: Text(l10n.listen),
+                label: l10n.listen,
+                tall: true,
+                icon: Icons.volume_up_outlined,
+                onTap: onListen,
               ),
             ),
           const SizedBox(height: 16),
