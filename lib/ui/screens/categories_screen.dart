@@ -8,6 +8,7 @@ import 'song_list_screen.dart';
 import '../widgets/card_group.dart';
 import '../widgets/error_display_widget.dart';
 import '../widgets/mascot_face.dart';
+import '../widgets/raised_tile.dart';
 import '../../l10n/app_localizations.dart';
 import '../../constants/app_constants.dart';
 import '../../utils/app_logger.dart';
@@ -55,22 +56,16 @@ class CategoriesScreen extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                   children: [
                     if (favorites.isNotEmpty)
-                      CardGroup(
-                        children: [
-                          for (final c in favorites)
-                            _buildCategoryTile(context, c),
-                        ],
-                      ),
+                      for (final c in favorites) _buildCategoryTile(context, c),
                     SectionLabel(l10n.customCategories),
                     if (custom.isEmpty)
                       const _NoCategoriesYet()
                     else
-                      CardGroup(
-                        children: [
-                          for (final c in custom)
-                            _buildCategoryTile(context, c),
-                        ],
-                      ),
+                      for (final c in custom)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: _buildCategoryTile(context, c),
+                        ),
                   ],
                 ),
               );
@@ -80,11 +75,13 @@ class CategoriesScreen extends StatelessWidget {
               appBar: AppBar(title: Text(l10n.categories)),
               body: ContentWidth(child: body),
               floatingActionButton: showNewButton
-                  ? FloatingActionButton.extended(
-                      heroTag: 'add_category_fab',
-                      onPressed: () => _showCreateCategoryDialog(context),
-                      icon: const Icon(Icons.add),
-                      label: Text(l10n.newCategory),
+                  ? IntrinsicWidth(
+                      child: RaisedAction(
+                        key: const ValueKey('new_category'),
+                        label: l10n.newCategory,
+                        icon: Icons.add,
+                        onTap: () => _showCreateCategoryDialog(context),
+                      ),
                     )
                   : null,
             );
@@ -103,15 +100,28 @@ class CategoriesScreen extends StatelessWidget {
       button: true,
       label: isFavorites ? l10n.favorites : category.name,
       hint: l10n.songCount(category.songCount),
-      child: ListTile(
-        leading: Icon(
-          isFavorites ? Icons.favorite : Icons.folder_open_outlined,
-          color: isFavorites ? theme.colorScheme.primary : null,
+      child: RaisedTile(
+        padding: EdgeInsets.fromLTRB(12, 8, isFavorites ? 12 : 0, 8),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => SongListScreen(category: category),
+          ),
         ),
-        title: Text(isFavorites ? l10n.favorites : category.name),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
+        child: Row(
           children: [
+            IconBadge(
+              isFavorites ? Icons.favorite : Icons.folder_open_outlined,
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Text(
+                isFavorites ? l10n.favorites : category.name,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
             Text(
               category.songCount.toString(),
               style: theme.textTheme.bodyMedium?.copyWith(
@@ -172,13 +182,6 @@ class CategoriesScreen extends StatelessWidget {
             ],
           ],
         ),
-        onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => SongListScreen(category: category),
-            ),
-          );
-        },
       ),
     );
   }
@@ -521,11 +524,11 @@ class _NoCategoriesYet extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: () =>
+              RaisedAction(
+                label: l10n.createCategory,
+                icon: Icons.add,
+                onTap: () =>
                     CategoriesScreen._showCreateCategoryDialog(context),
-                icon: const Icon(Icons.add),
-                label: Text(l10n.createCategory),
               ),
             ],
           ),

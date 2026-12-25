@@ -13,6 +13,7 @@ import 'package:thiruppugazh/ui/screens/discover_screen.dart';
 import 'package:thiruppugazh/ui/screens/main_wrapper.dart';
 import 'package:thiruppugazh/ui/screens/song_list_screen.dart';
 import 'package:thiruppugazh/ui/screens/song_detail_screen.dart';
+import 'package:thiruppugazh/ui/widgets/raised_tile.dart';
 
 import '../../support/fake_learning_store.dart';
 import '../../support/fake_song_repo.dart';
@@ -405,9 +406,9 @@ void main() {
       final tryFavorites = find.descendant(
         of: find.ancestor(
           of: find.text('Favorites'),
-          matching: find.byType(Card),
+          matching: find.byType(RaisedTile),
         ),
-        matching: find.byType(TextButton),
+        matching: find.text(_l10n(tester).discoverTryIt),
       );
       await tester.scrollUntilVisible(
         tryFavorites,

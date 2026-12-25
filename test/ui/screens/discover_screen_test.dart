@@ -23,6 +23,7 @@ import 'package:thiruppugazh/ui/screens/learn_screen.dart';
 import 'package:thiruppugazh/ui/screens/search_screen.dart';
 import 'package:thiruppugazh/ui/screens/settings_screen.dart';
 import 'package:thiruppugazh/ui/screens/song_list_screen.dart';
+import 'package:thiruppugazh/ui/widgets/raised_tile.dart';
 
 import '../../support/fake_learning_store.dart';
 import '../../support/fake_song_repo.dart';
@@ -81,8 +82,11 @@ Future<void> _pump(
 }
 
 Finder _tryItIn(String cardTitle) => find.descendant(
-  of: find.ancestor(of: find.text(cardTitle), matching: find.byType(Card)),
-  matching: find.byType(TextButton),
+  of: find.ancestor(
+    of: find.text(cardTitle),
+    matching: find.byType(RaisedTile),
+  ),
+  matching: find.text('Try it'),
 );
 
 void main() {
@@ -167,7 +171,7 @@ void main() {
   ) async {
     await _pump(tester, _tallPhone, language: 'ta');
     expect(tester.takeException(), isNull);
-    final buttons = find.byType(TextButton);
+    final buttons = find.byType(RaisedTile);
     expect(buttons, findsWidgets);
     for (final e in buttons.evaluate()) {
       expect(

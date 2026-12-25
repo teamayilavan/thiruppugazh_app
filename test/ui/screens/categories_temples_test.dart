@@ -9,6 +9,7 @@ import 'package:thiruppugazh/providers/lyrics_language_provider.dart';
 import 'package:thiruppugazh/theme/app_theme.dart';
 import 'package:thiruppugazh/ui/screens/categories_screen.dart';
 import 'package:thiruppugazh/ui/screens/temples_screen.dart';
+import 'package:thiruppugazh/ui/widgets/raised_tile.dart';
 
 import '../../support/fake_song_repo.dart';
 
@@ -86,10 +87,10 @@ void main() {
       );
       // The message carries the only create button.
       expect(
-        find.widgetWithText(FilledButton, 'Create Category'),
+        find.widgetWithText(RaisedAction, 'Create Category'),
         findsOneWidget,
       );
-      expect(find.byType(FloatingActionButton), findsNothing);
+      expect(find.byKey(const ValueKey('new_category')), findsNothing);
 
       await tester.tap(find.text('Create Category'));
       await tester.pumpAndSettle();
@@ -112,10 +113,7 @@ void main() {
 
       expect(find.text('Learn this month'), findsOneWidget);
       expect(find.text("You haven't created any categories yet"), findsNothing);
-      expect(
-        find.widgetWithText(FloatingActionButton, 'New category'),
-        findsOneWidget,
-      );
+      expect(find.widgetWithText(RaisedAction, 'New category'), findsOneWidget);
     });
 
     testWidgets('Tamil lays out without overflow', (tester) async {
