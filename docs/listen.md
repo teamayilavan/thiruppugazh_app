@@ -14,8 +14,11 @@ The goal: read the word-separated (பதம் பிரித்தது) lyr
   Tap a line to hear it. Pause, previous line, next line.
 - Female or male voice, and three speeds. Both choices are remembered (`listen_voice`,
   `listen_pace`; not in the backup file).
-- Pauses when the app goes to the background; written to pause for a call or another player too.
-- Android only. Tamil only: with English lyrics selected, the page still shows and reads Tamil.
+- Pauses when the app goes to the background, when another player starts and when headphones are pulled out. During a ringing call or another short sound it waits, then goes on by itself.
+- Android only. The voice speaks Tamil only. With English lyrics selected the page shows the same
+  lines in English letters (`listen_lines.dart`): the word-separated English where it is complete,
+  else the English lyrics. The words are cut in other places there, so the marked word is found by
+  counting vowels. 38 songs have no English that matches line for line; they show Tamil and say so.
 - The button is hidden for songs with no split lyrics.
 
 ## The voice
@@ -35,6 +38,16 @@ Vowels are stretched more than consonants, and the floor on a word gap gives a c
 | Steady (default) | 1.3 | 1.15 | 0.12 s | 0.40 s | 0.6 s |
 | Slower | 1.6 | 1.25 | 0.20 s | 0.50 s | 0.9 s |
 
+**Steady level and pace** (26 December 2026). The owner heard the level and the pace wander. On 60
+lines of 8 songs in each voice, the model gave lines up to 15 dB apart, and words whose time for a
+beat varied by 12 to 14%. Now:
+
+- `steady_sound.dart` brings every line to -18 dB and takes out 70% of a rise or fall inside it.
+  Lines measured about 1 dB apart afterwards.
+- `SpokenLine.stretch` asks the model for its own timing first (about 4 ms), then brings each word
+  most of the way to the same time for a beat: 4 to 5% variation. The overall speed is unchanged.
+- The gap between words is now always the one in the table.
+
 Steady became the default on 25 December 2026: on a phone the owner found it slow enough. The old Very
 slow (2.0) was removed, and Faster, the voice's own speed, added.
 
@@ -49,6 +62,8 @@ part of the word.
 |---|---|
 | `lib/speech/tamil_phones.dart` | Tamil spelling to sounds; a port of the Tamil rules in Kuyil's `frontend.py` |
 | `lib/speech/spoken_line.dart` | A lyric line made ready for the voice; speeds and voices |
+| `lib/speech/steady_sound.dart` | Brings every line to the same loudness |
+| `lib/speech/listen_lines.dart` | The English letters to show for each line |
 | `lib/speech/speech_engine.dart` | The channel to the native side (`org.ayilavan.thiruppugazh/voice`) |
 | `lib/speech/listen_controller.dart` | Plays line after line, makes the next one ahead, tracks the word |
 | `lib/ui/screens/listen_screen.dart` | The page |
@@ -72,7 +87,7 @@ The owner's phone test, 25 December 2026: the voice and the page are good; Stead
 
 In a signed release build on the emulator it plays and marks the words (25 December 2026).
 
-**Not checked:** a real phone call; most songs, by ear.
+**Not checked:** a real phone call or headphones (both simulated on the emulator, 26 December 2026); most songs, by ear.
 
 ## Licence: settled, 25 December 2026
 

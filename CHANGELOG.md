@@ -32,6 +32,8 @@ Notable changes to this project. Format loosely follows [Keep a Changelog](https
 ### Changed
 - **A flatter look** (`docs/ui-fixes-2026-12-26.md`). Cards and buttons are flat again; only today's prayer and today's song, Favorites, **New category**, the practice card's button, **Continue your path** and **Listen** are raised. Your categories, and the songs of a level, are each one flat list. This replaces the raised look described under Added.
 - **Listen** is a floating button on the song page, in reach from the top of the song, instead of a wide button above the word-separated lyrics. `discoverListenBody` reworded to match.
+- **Listen keeps a steady level and pace.** Every line is as loud as the next (the voice gave lines up to 15 dB apart), and words are said at an even pace with the same gap between them. The speeds are as before.
+- **Listen follows the lyrics language.** With English lyrics chosen, its page shows the lines in English letters and marks those words; the voice still speaks Tamil. 38 songs whose English does not match line for line show Tamil and say so.
 - **The quiz follows the lyrics language.** With English lyrics chosen, questions, answers and song titles are in English, in a quick round, a song's quiz and a level's. Songs whose English lyrics do not match the Tamil (18) are left out of an English quick round and asked in Tamil elsewhere.
 - **Quiz, lines in order:** the empty places are as tall as a line.
 - **Credits** now begin with Thirumuruga Peruman and Arunagirinathar, then Uma Maheswari, Lakshmi Narasiman and Magendran Balakisten, each under a small title, before the others (English and Tamil).
@@ -41,6 +43,7 @@ Notable changes to this project. Format loosely follows [Keep a Changelog](https
 - The privacy policy mentions the songs you are learning and your progress (13 December 2026).
 
 ### Fixed
+- **Listen** stops when headphones are pulled out, waits during a call or short sound and then goes on, and a tapped line no longer waits for lines tapped before it.
 - **Importing a backup with many recited songs** is quick again: it read every recitation once per song (about 29 seconds for 800 songs, now under 1).
 - **Open Mayuragiri page** opened another song for songs 1 to 9 (song 2 opened 20), and a missing page for 1339 and 1340. The first nine now open their own page; the button is hidden for the two the site does not have.
 - **Highlights stay on their lines after the song text corrections.** A highlight is now found by its saved text, and by its line number only if the text is gone, so those made on the English lyrics of the 23 corrected songs no longer move; importing an old backup works the same way. Saved highlights are not rewritten.

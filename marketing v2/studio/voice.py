@@ -7,6 +7,7 @@ import json
 import shutil
 import subprocess
 import sys
+import tempfile
 import wave
 from pathlib import Path
 
@@ -24,16 +25,41 @@ def load(name):
     return ort.InferenceSession(str(REPO / "android/app/src/main/assets/kuyil" / name), o)
 
 
+def dart(*args):
+    return subprocess.run([shutil.which("dart"), "run", "marketing v2/studio/speak.dart", *args],
+                          cwd=REPO, capture_output=True, check=True).stdout.decode("utf-8")
+
+
+def say(pace, voice, timings, lines):
+    raw = dart("say", pace, voice, json.dumps(timings), *lines)
+    return json.loads(raw[raw.index("["):])
+
+
+def level(clips):
+    """The app's steady loudness (lib/speech/steady_sound.dart), on each line."""
+    with tempfile.TemporaryDirectory() as d:
+        files = [Path(d) / f"{i}.raw" for i in range(len(clips))]
+        for f, x in zip(files, clips):
+            f.write_bytes((np.clip(x, -1, 1) * 32767).round().astype("<i2").tobytes())
+        dart("level", *map(str, files))
+        return [np.frombuffer(f.read_bytes(), "<i2") / 32767 for f in files]
+
+
 def main(out, voice, pace, *lines):
-    raw = subprocess.run([shutil.which("dart"), "run", "marketing v2/studio/speak.dart", pace, *lines],
-                         cwd=REPO, capture_output=True, check=True).stdout.decode("utf-8")
     acoustic, conditioning, step = load("acoustic.onnx"), load("conditioning.onnx"), load("vocoder_step.onnx")
     gap = {"fast": 0.4, "steady": 0.6, "slow": 0.9}[pace]
-    pcm, marks, at = [], [], 0.0
-    for spoken in json.loads(raw[raw.index("["):]):
-        f, d = acoustic.run(None, {
+    clips, marks, at = [], [], 0.0
+
+    def sound(spoken, stretch, floor):
+        return acoustic.run(None, {
             "tokens": np.array([spoken["tokens"]], np.int64), "voice": np.array([voice == "male"], np.int64),
-            "stretch": np.array([spoken["stretch"]], np.float32), "floor": np.array([spoken["floor"]], np.int64)})[:2]
+            "stretch": np.array([stretch], np.float32), "floor": np.array([floor], np.int64)})[:2]
+
+    # The voice's own timing first, then again with every word at a steady pace.
+    timings = [sound(s, [1.0] * len(s["tokens"]), [0] * len(s["tokens"]))[1].reshape(-1).tolist()
+               for s in say(pace, voice, [], lines)]
+    for spoken in say(pace, voice, timings, lines):
+        f, d = sound(spoken, spoken["stretch"], spoken["floor"])
         f, d = f.reshape(-1, 20), d.reshape(-1)
         padded = np.concatenate([f[:1], f, f[-1:]]).astype(np.float32)
         periods = np.clip(np.rint(256 / 2 ** (np.clip(padded[:, 18], -10, 10).astype(float) + 1.5)), 32, 255).astype(np.int64)
@@ -51,9 +77,9 @@ def main(out, voice, pace, *lines):
         begin = np.concatenate([[0], np.cumsum(d) * 0.01])
         marks.append({"at": at, "end": at + len(x) / 16000, "words": spoken["words"],
                       "starts": [None if s is None else round(at + float(begin[s // 10]), 3) for s in spoken["starts"]]})
-        pcm += [x, np.zeros(int(gap * 16000))]
+        clips.append(x)
         at += len(x) / 16000 + gap
-    data = np.clip(np.concatenate(pcm), -1, 1)
+    data = np.concatenate([part for x in level(clips) for part in (x, np.zeros(int(gap * 16000)))])
     with wave.open(f"{out}.wav", "wb") as w:
         w.setparams((1, 2, 16000, 0, "NONE", ""))
         w.writeframes((data * 32767).astype("<i2").tobytes())

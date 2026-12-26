@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thiruppugazh/data/models/song_model.dart';
 import 'package:thiruppugazh/l10n/app_localizations.dart';
 import 'package:thiruppugazh/providers/lyrics_font_size_provider.dart';
+import 'package:thiruppugazh/providers/lyrics_language_provider.dart';
 import 'package:thiruppugazh/theme/app_theme.dart';
 import 'package:thiruppugazh/ui/screens/listen_screen.dart';
 
@@ -17,6 +18,16 @@ final _song = Song.fromMap({
   'tune_list': '["தந்தன", "தந்தன"]',
   'mayuragiri_lyrics_separated':
       '["விந்ததில் ஊறி", "வெந்தது கோடி – இனிமேலோ", "விண்டு விடாமல்"]',
+  'english_title': 'vindhadhil URi',
+  'english_lyrics_list':
+      '["vindhadhil URi", "vendhadhu kOdi ...... inimElO", "viNdu vidAmal"]',
+});
+
+final _tamilOnly = Song.fromMap({
+  'id': 1,
+  'title': 'விந்ததில் ஊறி',
+  'kaumaram_id': '1',
+  'mayuragiri_lyrics_separated': '["விந்ததில் ஊறி"]',
 });
 
 void main() {
@@ -25,22 +36,29 @@ void main() {
   Future<void> open(
     WidgetTester tester,
     String language,
-    ThemeData theme,
-  ) async {
+    ThemeData theme, {
+    LyricsLanguage lyrics = LyricsLanguage.tamil,
+    Song? song,
+  }) async {
     SharedPreferences.setMockInitialValues({});
     engine = FakeSpeechEngine();
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(320, 640);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      ChangeNotifierProvider(
-        create: (_) => LyricsFontSizeProvider(),
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => LyricsFontSizeProvider()),
+          ChangeNotifierProvider(
+            create: (_) => LyricsLanguageProvider()..setLyricsLanguage(lyrics),
+          ),
+        ],
         child: MaterialApp(
           theme: theme,
           locale: Locale(language),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: ListenScreen(song: _song, engine: engine),
+          home: ListenScreen(song: song ?? _song, engine: engine),
         ),
       ),
     );
@@ -73,6 +91,34 @@ void main() {
       find.text('The voice could not start. Please try again.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('shows English letters when the lyrics are in English', (
+    tester,
+  ) async {
+    await open(tester, 'en', lightTheme, lyrics: LyricsLanguage.english);
+    expect(find.text('vindhadhil URi'), findsWidgets);
+    expect(find.textContaining('ஊறி', findRichText: true), findsNothing);
+    await tester.tap(
+      find.text('vendhadhu kOdi ...... inimElO', findRichText: true),
+    );
+    await tester.pump();
+    expect(engine.played.length, 1);
+  });
+
+  testWidgets('says so when a song has no English letters', (tester) async {
+    await open(
+      tester,
+      'en',
+      lightTheme,
+      lyrics: LyricsLanguage.english,
+      song: _tamilOnly,
+    );
+    expect(find.text('விந்ததில் ஊறி', findRichText: true), findsWidgets);
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(ListenScreen)),
+    )!;
+    expect(find.textContaining(l10n.englishLyricsUnavailable), findsOneWidget);
   });
 
   testWidgets('fits a narrow phone in Tamil, dark', (tester) async {

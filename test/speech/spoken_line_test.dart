@@ -52,10 +52,68 @@ void main() {
       (SpeechPace.steady, SpeechPace.slow),
     ]) {
       expect(line.floor(a)[gap], lessThan(line.floor(b)[gap]));
-      expect(line.stretch(a)[vowel], lessThan(line.stretch(b)[vowel]));
+      final natural = List.filled(line.phones.length, 10);
+      expect(
+        line.stretch(a, SpeechVoice.female, natural)[vowel],
+        lessThan(line.stretch(b, SpeechVoice.female, natural)[vowel]),
+      );
     }
-    expect(line.stretch(SpeechPace.slow)[0], 1);
+    final slow = line.stretch(
+      SpeechPace.slow,
+      SpeechVoice.female,
+      List.filled(line.phones.length, 10),
+    );
+    expect(slow[0], 1);
+    expect(slow[gap], 0, reason: 'the gap is its floor, always the same');
     expect(line.tokens.first, 1);
     expect(line.tokens.last, 2);
+  });
+
+  test('a hurried word and a dragged one come out nearly alike', () {
+    final line = SpokenLine.parse('வடி வடி');
+    final gap = line.phones.indexOf('<space>');
+    // The second is said half as slowly again.
+    final natural = [
+      for (var i = 0; i < line.phones.length; i++) i < gap ? 6 : 9,
+    ];
+    final stretch = line.stretch(
+      SpeechPace.steady,
+      SpeechVoice.female,
+      natural,
+    );
+    double length(int from, int to) {
+      var sum = 0.0;
+      for (var i = from; i < to; i++) {
+        sum += natural[i] * stretch[i];
+      }
+      return sum;
+    }
+
+    final first = length(1, gap);
+    final second = length(gap + 1, line.phones.length - 1);
+    expect(second / first, inInclusiveRange(1, 1.15));
+  });
+
+  group('in English letters', () {
+    test('each word is marked where it is said', () {
+      final line = SpokenLine.parse('வண் சிவ ஞான', english: 'vaN siva njAna');
+      final tamil = SpokenLine.parse('வண் சிவ ஞான');
+      final frames = List.filled(tamil.phones.length, 10);
+      expect(line.words, ['vaN', 'siva', 'njAna']);
+      expect(line.phones, tamil.phones);
+      expect(line.wordStarts(frames), tamil.wordStarts(frames));
+    });
+
+    test('words cut in other places still follow the voice', () {
+      final line = SpokenLine.parse(
+        'மிக வானில் இந்து – வெயில் காய',
+        english: 'migavAnil indhu ...... veyilkAya',
+      );
+      final starts = line.wordStarts(List.filled(line.phones.length, 10));
+      expect(starts[2], isNull);
+      expect(starts[0]! < starts[1]! && starts[1]! < starts[3]!, isTrue);
+      // The last word opens at வெ, after the pause.
+      expect(starts[3], (line.phones.indexOf(',') + 1) * 100);
+    });
   });
 }

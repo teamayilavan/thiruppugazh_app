@@ -42,6 +42,11 @@ class FakeSpeechEngine implements SpeechEngine {
   @override
   Future<void> stop() async => finish(heard: false);
 
+  int dropped = 0;
+
+  @override
+  Future<void> dropPending() async => dropped++;
+
   @override
   Future<void> release() async => released = true;
 }

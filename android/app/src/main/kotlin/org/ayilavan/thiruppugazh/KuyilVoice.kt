@@ -3,7 +3,10 @@ package org.ayilavan.thiruppugazh
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioFormat
@@ -21,6 +24,7 @@ import java.nio.ByteOrder
 import java.nio.FloatBuffer
 import java.nio.LongBuffer
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
@@ -45,6 +49,20 @@ class KuyilVoice(private val context: Context, messenger: BinaryMessenger) {
     @Volatile private var playback: Playback? = null
     private var focus: AudioFocusRequest? = null
 
+    /** Another app has the sound for a moment; ours waits, then goes on. */
+    @Volatile private var held = false
+
+    /** Goes up when speech asked for earlier is no longer wanted. */
+    private val wanted = AtomicInteger()
+
+    /** Headphones pulled out: stop, rather than go on through the speaker. */
+    private val unplugged = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) = stop()
+    }
+    private var watchingUnplug = false
+
+    private class NotWanted : Exception("no longer wanted")
+
     private class Models(val acoustic: OrtSession, val conditioning: OrtSession, val step: OrtSession)
 
     private class Playback {
@@ -54,13 +72,19 @@ class KuyilVoice(private val context: Context, messenger: BinaryMessenger) {
     init {
         channel.setMethodCallHandler { call, result ->
             when (call.method) {
+                "durations" -> durations(call, result)
                 "synthesize" -> synthesize(call, result)
                 "play" -> play(call.arguments as ByteArray, result)
                 "stop" -> {
                     stop()
                     result.success(null)
                 }
+                "dropPending" -> {
+                    wanted.incrementAndGet()
+                    result.success(null)
+                }
                 "release" -> {
+                    wanted.incrementAndGet()
                     stop()
                     worker.execute { closeModels() }
                     result.success(null)
@@ -72,6 +96,7 @@ class KuyilVoice(private val context: Context, messenger: BinaryMessenger) {
 
     fun dispose() {
         channel.setMethodCallHandler(null)
+        wanted.incrementAndGet()
         stop()
         worker.execute { closeModels() }
         worker.shutdown()
@@ -85,19 +110,48 @@ class KuyilVoice(private val context: Context, messenger: BinaryMessenger) {
         val stretch = call.argument<FloatArray>("stretch")!!
         val floor = call.argument<LongArray>("floor")!!
         val voice = call.argument<Int>("voice")!!
+        val ticket = wanted.get()
         worker.execute {
             try {
+                checkWanted(ticket)
                 val started = System.nanoTime()
-                val (pcm, durations) = speak(tokens, stretch, floor, voice.toLong())
+                val (pcm, durations) = speak(tokens, stretch, floor, voice.toLong(), ticket)
                 val ms = (System.nanoTime() - started) / 1_000_000
                 Log.d(TAG, "${pcm.size / 32} ms of speech in $ms ms")
                 main.post { result.success(mapOf("pcm" to pcm, "durations" to durations)) }
+            } catch (e: NotWanted) {
+                main.post { result.error(NOT_WANTED, e.message, null) }
             } catch (e: Throwable) {
                 // Throwable: a missing native library is an Error, not an Exception.
                 Log.e(TAG, "Speech failed", e)
                 main.post { result.error("speech", e.message, null) }
             }
         }
+    }
+
+    /** How many 10 ms frames the voice itself gives each sound. */
+    private fun durations(call: MethodCall, result: MethodChannel.Result) {
+        val tokens = call.argument<LongArray>("tokens")!!
+        val voice = call.argument<Int>("voice")!!
+        val ticket = wanted.get()
+        worker.execute {
+            try {
+                checkWanted(ticket)
+                val env = OrtEnvironment.getEnvironment()
+                val stretch = FloatArray(tokens.size) { 1f }
+                val (_, frames) = features(env, loadModels(env), tokens, stretch, LongArray(tokens.size), voice.toLong())
+                main.post { result.success(frames) }
+            } catch (e: NotWanted) {
+                main.post { result.error(NOT_WANTED, e.message, null) }
+            } catch (e: Throwable) {
+                Log.e(TAG, "Timing failed", e)
+                main.post { result.error("speech", e.message, null) }
+            }
+        }
+    }
+
+    private fun checkWanted(ticket: Int) {
+        if (ticket != wanted.get()) throw NotWanted()
     }
 
     private fun loadModels(env: OrtEnvironment): Models = models ?: run {
@@ -121,9 +175,22 @@ class KuyilVoice(private val context: Context, messenger: BinaryMessenger) {
         models = null
     }
 
-    private fun speak(tokens: LongArray, stretch: FloatArray, floor: LongArray, voice: Long): Pair<ByteArray, LongArray> {
+    private fun speak(tokens: LongArray, stretch: FloatArray, floor: LongArray, voice: Long, ticket: Int): Pair<ByteArray, LongArray> {
         val env = OrtEnvironment.getEnvironment()
         val m = loadModels(env)
+        val (features, durations) = features(env, m, tokens, stretch, floor, voice)
+        return vocode(env, m, features, ticket) to durations
+    }
+
+    /** The voice's numbers for each 10 ms frame, and how many frames each sound takes. */
+    private fun features(
+        env: OrtEnvironment,
+        m: Models,
+        tokens: LongArray,
+        stretch: FloatArray,
+        floor: LongArray,
+        voice: Long,
+    ): Pair<FloatArray, LongArray> {
         val shape = longArrayOf(1, tokens.size.toLong())
         val inputs = mapOf(
             "tokens" to OnnxTensor.createTensor(env, LongBuffer.wrap(tokens), shape),
@@ -131,25 +198,21 @@ class KuyilVoice(private val context: Context, messenger: BinaryMessenger) {
             "stretch" to OnnxTensor.createTensor(env, FloatBuffer.wrap(stretch), shape),
             "floor" to OnnxTensor.createTensor(env, LongBuffer.wrap(floor), shape),
         )
-        val features: FloatArray
-        val durations: LongArray
         try {
-            m.acoustic.run(inputs).use { out ->
-                features = floats(out.get(0) as OnnxTensor)
+            return m.acoustic.run(inputs).use { out ->
                 val d = (out.get(1) as OnnxTensor).longBuffer
-                durations = LongArray(d.remaining()).also { d.get(it) }
+                floats(out.get(0) as OnnxTensor) to LongArray(d.remaining()).also { d.get(it) }
             }
         } finally {
             inputs.values.forEach { it.close() }
         }
-        return vocode(env, m, features) to durations
     }
 
     /**
      * PiVo's loop: each 10 ms frame, seen with its neighbours, gives four
      * steps of 40 samples; the vocoder's state goes from step to step.
      */
-    private fun vocode(env: OrtEnvironment, m: Models, features: FloatArray): ByteArray {
+    private fun vocode(env: OrtEnvironment, m: Models, features: FloatArray, ticket: Int): ByteArray {
         val frames = features.size / FEATURES
         val pcm = ByteBuffer.allocate(frames * FRAME_SAMPLES * 2).order(ByteOrder.LITTLE_ENDIAN)
         if (frames == 0) return pcm.array()
@@ -180,6 +243,7 @@ class KuyilVoice(private val context: Context, messenger: BinaryMessenger) {
         var last = 0.0
         try {
             for (frame in 0 until frames) {
+                checkWanted(ticket)
                 OnnxTensor.createTensor(env, LongBuffer.wrap(longArrayOf(periods[frame + 1])), longArrayOf(1)).use { period ->
                     for (step in 0 until 4) {
                         val at = frame * 4 * STEP_CONDITIONING + step * STEP_CONDITIONING
@@ -229,6 +293,11 @@ class KuyilVoice(private val context: Context, messenger: BinaryMessenger) {
             result.success(false)
             return
         }
+        if (!watchingUnplug) {
+            // Only Android itself can send this one, so it needs no export flag.
+            context.registerReceiver(unplugged, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY))
+            watchingUnplug = true
+        }
         val current = Playback()
         playback = current
         player.execute {
@@ -259,9 +328,16 @@ class KuyilVoice(private val context: Context, messenger: BinaryMessenger) {
             track.write(pcm, 0, pcm.size)
             val total = pcm.size / 2
             // Never wait forever if the phone's audio stalls.
-            val deadline = System.nanoTime() + (total * 1000L / SAMPLE_RATE + 3000) * 1_000_000
-            track.play()
+            val allowance = (total * 1000L / SAMPLE_RATE + 3000) * 1_000_000
+            var deadline = System.nanoTime() + allowance
             while (!current.cancelled && track.playbackHeadPosition < total && System.nanoTime() < deadline) {
+                if (held) {
+                    if (track.playState == AudioTrack.PLAYSTATE_PLAYING) track.pause()
+                    deadline = System.nanoTime() + allowance
+                    Thread.sleep(POSITION_INTERVAL_MS)
+                    continue
+                }
+                if (track.playState != AudioTrack.PLAYSTATE_PLAYING) track.play()
                 val ms = track.playbackHeadPosition * 1000L / SAMPLE_RATE
                 main.post { if (!current.cancelled) channel.invokeMethod("position", ms) }
                 Thread.sleep(POSITION_INTERVAL_MS)
@@ -275,24 +351,39 @@ class KuyilVoice(private val context: Context, messenger: BinaryMessenger) {
     private fun stop() {
         playback?.cancelled = true
         playback = null
+        held = false
+        if (watchingUnplug) {
+            context.unregisterReceiver(unplugged)
+            watchingUnplug = false
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             focus?.let { audio.abandonAudioFocusRequest(it) }
             focus = null
         }
     }
 
-    /** Pauses other apps' sound; a call or another player then stops ours. */
+    /** Pauses other apps' sound. A short sound then holds ours; another player stops it. */
     private fun takeFocus(): Boolean {
         // Before Android 8 the voice simply mixes with other sound.
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || focus != null) return true
         val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
             .setAudioAttributes(attributes)
             .setWillPauseWhenDucked(true)
-            .setOnAudioFocusChangeListener({ change -> if (change < 0) stop() }, main)
+            .setOnAudioFocusChangeListener(::onFocusChange, main)
             .build()
         if (audio.requestAudioFocus(request) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return false
         focus = request
         return true
+    }
+
+    private fun onFocusChange(change: Int) {
+        when (change) {
+            AudioManager.AUDIOFOCUS_GAIN -> held = false
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT,
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK,
+            -> held = true
+            AudioManager.AUDIOFOCUS_LOSS -> stop()
+        }
     }
 
     private val attributes: AudioAttributes by lazy {
@@ -306,6 +397,7 @@ class KuyilVoice(private val context: Context, messenger: BinaryMessenger) {
 
     companion object {
         private const val TAG = "KuyilVoice"
+        private const val NOT_WANTED = "notWanted"
         private const val CHANNEL = "org.ayilavan.thiruppugazh/voice"
         private const val SAMPLE_RATE = 16000
         private const val FEATURES = 20

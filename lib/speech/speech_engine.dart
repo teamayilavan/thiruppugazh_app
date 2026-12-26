@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/services.dart';
 
 import 'spoken_line.dart';
+import 'steady_sound.dart';
 
 /// The audio of one line, and when each of its words starts.
 class SpeechClip {
@@ -27,6 +28,10 @@ abstract class SpeechEngine {
 
   Future<void> stop();
 
+  /// Gives up speech still being made or waiting; its futures end in an
+  /// error. So the line tapped last does not wait for those tapped before.
+  Future<void> dropPending();
+
   /// Stops, and frees the voice model's memory. It loads again when needed.
   Future<void> release();
 }
@@ -38,21 +43,30 @@ class KuyilEngine implements SpeechEngine {
     'org.ayilavan.thiruppugazh/voice',
   );
 
+  /// Goes up with each [dropPending].
+  int _round = 0;
+
   @override
   Future<SpeechClip> synthesize(
     SpokenLine line,
     SpeechVoice voice,
     SpeechPace pace,
   ) async {
+    final round = _round;
+    final natural = await _channel.invokeMethod<Int64List>('durations', {
+      'tokens': line.tokens,
+      'voice': voice.id,
+    });
+    if (round != _round) throw StateError('No longer wanted');
     final result = await _channel
         .invokeMapMethod<String, Object?>('synthesize', {
           'tokens': line.tokens,
-          'stretch': line.stretch(pace),
+          'stretch': line.stretch(pace, voice, natural!),
           'floor': line.floor(pace),
           'voice': voice.id,
         });
     return SpeechClip(
-      result!['pcm']! as Uint8List,
+      steadyLoudness(result!['pcm']! as Uint8List),
       line.wordStarts(result['durations']! as Int64List),
     );
   }
@@ -67,6 +81,12 @@ class KuyilEngine implements SpeechEngine {
 
   @override
   Future<void> stop() => _channel.invokeMethod<void>('stop');
+
+  @override
+  Future<void> dropPending() {
+    _round++;
+    return _channel.invokeMethod<void>('dropPending');
+  }
 
   @override
   Future<void> release() => _channel.invokeMethod<void>('release');

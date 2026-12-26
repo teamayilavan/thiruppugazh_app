@@ -4,8 +4,10 @@ import 'package:provider/provider.dart';
 import '../../data/models/song_model.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/lyrics_font_size_provider.dart';
+import '../../providers/lyrics_language_provider.dart';
 import '../../services/screen_awake_service.dart';
 import '../../speech/listen_controller.dart';
+import '../../speech/listen_lines.dart';
 import '../../speech/speech_engine.dart';
 import '../../speech/spoken_line.dart';
 import '../../theme/app_theme.dart';
@@ -30,6 +32,12 @@ class ListenScreen extends StatefulWidget {
 class _ListenScreenState extends State<ListenScreen>
     with WidgetsBindingObserver {
   late final ListenController _controller;
+
+  /// English letters were chosen on the song page, and this song has them.
+  late final bool _english;
+
+  /// They were chosen, but this song has none that match the Tamil.
+  late final bool _noEnglish;
   late final List<GlobalKey> _lineKeys;
   int _shownIndex = 0;
 
@@ -37,8 +45,15 @@ class _ListenScreenState extends State<ListenScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    final wanted =
+        context.read<LyricsLanguageProvider>().lyricsLanguage ==
+        LyricsLanguage.english;
+    final english = wanted ? englishListenLines(widget.song) : null;
+    _english = english != null;
+    _noEnglish = wanted && !_english;
     _controller = ListenController(
       lines: widget.song.mayuragiriLyricsSeparatedList,
+      english: english,
       tuneLength: widget.song.tuneList.length,
       engine: widget.engine ?? KuyilEngine(),
     )..addListener(_followLine);
@@ -87,7 +102,9 @@ class _ListenScreenState extends State<ListenScreen>
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.song.title,
+          _english
+              ? widget.song.englishTitle ?? widget.song.title
+              : widget.song.title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -117,7 +134,9 @@ class _ListenScreenState extends State<ListenScreen>
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
             child: Text(
-              l10n.listenNote,
+              _noEnglish
+                  ? '${l10n.listenNote}\n${l10n.englishLyricsUnavailable}'
+                  : l10n.listenNote,
               style: theme.textTheme.bodyMedium?.copyWith(color: ext.textMuted),
             ),
           ),

@@ -116,4 +116,22 @@ void main() {
     await controller.pause();
     controller.dispose();
   });
+
+  testWidgets('jumping to another line drops the speech being made', (
+    tester,
+  ) async {
+    unawaited(controller.playFrom(0));
+    await tester.pump();
+    final before = engine.dropped;
+    // The next line is made ahead, so it is kept.
+    unawaited(controller.playFrom(2));
+    await tester.pump();
+    expect(engine.dropped, before);
+    unawaited(controller.playFrom(0));
+    await tester.pump();
+    expect(engine.dropped, before + 1);
+    expect(engine.played.last, startsWith('வண் சிவ'));
+    await controller.pause();
+    controller.dispose();
+  });
 }

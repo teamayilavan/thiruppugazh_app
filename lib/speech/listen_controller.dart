@@ -9,14 +9,19 @@ import 'speech_engine.dart';
 import 'spoken_line.dart';
 
 /// Reads a song's word-separated lines aloud, one after another, and says
-/// which line and word is being read.
+/// which line and word is being read. [english] has the same lines in English
+/// letters, to show in their place.
 class ListenController extends ChangeNotifier {
   ListenController({
     required List<String> lines,
+    List<String>? english,
     required this.tuneLength,
     required SpeechEngine engine,
   }) : _engine = engine,
-       lines = [for (final line in lines) SpokenLine.parse(line)];
+       lines = [
+         for (final (i, line) in lines.indexed)
+           SpokenLine.parse(line, english: english?[i]),
+       ];
 
   final List<SpokenLine> lines;
 
@@ -108,6 +113,12 @@ class ListenController extends ChangeNotifier {
       _word = null;
       notifyListeners();
       await _engine.stop();
+      if (run != _run) return;
+      if (line != null && !_clips.containsKey(line)) {
+        // Jumped elsewhere: what was being made is not needed now.
+        _clips.clear();
+        await _engine.dropPending();
+      }
       while (line != null) {
         if (run != _run) return;
         final next = _spokenFrom(line + 1);
