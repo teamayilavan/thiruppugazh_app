@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsAction;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -74,5 +76,21 @@ void main() {
     await tester.pump(const Duration(hours: 2, seconds: 2));
     await tester.pumpAndSettle();
     expect(find.text(titleOn(next)), findsOneWidget);
+  });
+
+  testWidgets('TalkBack reads each card once', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await open(tester);
+    final l10n = AppLocalizations.of(tester.element(find.byType(TodayCard)))!;
+    for (final (key, label) in [
+      ('home_todays_song', l10n.todaysSong),
+      ('home_todays_prayer', l10n.todaysPrayer),
+    ]) {
+      final node = tester.getSemantics(find.byKey(ValueKey(key)));
+      expect(label.allMatches(node.label), hasLength(1));
+      expect(node.label, isNot(contains('\n')));
+      expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    }
+    semantics.dispose();
   });
 }

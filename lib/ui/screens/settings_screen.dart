@@ -430,7 +430,8 @@ class _VersionLineState extends State<_VersionLine> {
   }
 }
 
-/// A label with its control underneath (the language and theme choices).
+/// A label with its control underneath (the language and theme choices). A
+/// group of its own, so TalkBack reads each label just before its choices.
 class _LabelledSetting extends StatelessWidget {
   const _LabelledSetting({required this.label, required this.child});
 
@@ -439,15 +440,18 @@ class _LabelledSetting extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(label, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 12),
-          child,
-        ],
+    return Semantics(
+      container: true,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(label, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 12),
+            child,
+          ],
+        ),
       ),
     );
   }

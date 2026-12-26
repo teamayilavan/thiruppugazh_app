@@ -425,4 +425,26 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('தோற்றம்'), findsWidgets); // section heading and theme row
   });
+
+  testWidgets('TalkBack reads each language label just before its choices', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _pumpTall(tester);
+    await tester.pumpAndSettle();
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(SettingsScreen)),
+    )!;
+    final read = tester.semantics
+        .simulatedAccessibilityTraversal()
+        .map((n) => n.label)
+        .toList();
+    final app = read.indexOf(l10n.appLanguage);
+    final lyrics = read.indexOf(l10n.lyricsLanguage);
+    expect(app, isNonNegative);
+    expect(read.sublist(app + 1, app + 3), [l10n.tamil, l10n.english]);
+    expect(lyrics, app + 3);
+    expect(read.sublist(lyrics + 1, lyrics + 3), ['தமிழ்', 'English']);
+    semantics.dispose();
+  });
 }

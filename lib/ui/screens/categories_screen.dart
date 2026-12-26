@@ -118,11 +118,14 @@ class CategoriesScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        Text(
-          category.songCount.toString(),
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: ext.textMuted,
-            fontWeight: FontWeight.w600,
+        // Read out as "3 songs", in the hint below.
+        ExcludeSemantics(
+          child: Text(
+            category.songCount.toString(),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: ext.textMuted,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
         if (isFavorites)
@@ -180,7 +183,6 @@ class CategoriesScreen extends StatelessWidget {
     );
     return Semantics(
       button: true,
-      label: isFavorites ? l10n.favorites : category.name,
       hint: l10n.songCount(category.songCount),
       child: isFavorites
           ? RaisedTile(raised: true, padding: padding, onTap: open, child: row)

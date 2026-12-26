@@ -166,4 +166,30 @@ void main() {
       expect(find.text('1 பாடல்'), findsOneWidget);
     });
   });
+
+  testWidgets('TalkBack reads a category name and its count once', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(
+      tester,
+      const CategoriesScreen(),
+      _Repo(
+        categories: [
+          _favorites,
+          Category(id: 2, name: 'Morning', songCount: 3),
+        ],
+      ),
+    );
+    for (final (name, hint) in [
+      ('Favorites', '6 songs'),
+      ('Morning', '3 songs'),
+    ]) {
+      final node = tester.getSemantics(find.text(name));
+      expect(node.label, name);
+      expect(node.hint, hint);
+      expect(node.flagsCollection.isButton, isTrue);
+    }
+    semantics.dispose();
+  });
 }

@@ -229,29 +229,32 @@ class _TodayCardState extends State<TodayCard> with WidgetsBindingObserver {
         raised: true,
         onTap: onTap,
         padding: const EdgeInsets.all(12),
-        child: Row(
-          children: [
-            IconBadge(icon),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: onCard,
-                      letterSpacing: 0.5,
+        // [semantics] says it all; without this TalkBack reads it twice.
+        child: ExcludeSemantics(
+          child: Row(
+            children: [
+              IconBadge(icon),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: onCard,
+                        letterSpacing: 0.5,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  ...content,
-                ],
+                    const SizedBox(height: 4),
+                    ...content,
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Icon(Icons.chevron_right, color: onCard),
-          ],
+              const SizedBox(width: 8),
+              Icon(Icons.chevron_right, color: onCard),
+            ],
+          ),
         ),
       ),
     );
