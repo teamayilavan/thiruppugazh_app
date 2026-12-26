@@ -10,6 +10,7 @@ import '../../data/models/song_model.dart';
 import '../../data/repositories/song_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/learning_provider.dart';
+import '../../providers/lyrics_language_provider.dart';
 import '../../providers/reading_state_provider.dart';
 import '../../services/learning_path_service.dart';
 import '../../services/path_progress.dart';
@@ -188,12 +189,16 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
       final repository = context.read<SongRepository>();
       final learning = context.read<LearningProvider>();
       final recent = context.read<ReadingStateProvider>().recentSongIds;
+      final english =
+          context.read<LyricsLanguageProvider>().lyricsLanguage ==
+          LyricsLanguage.english;
       List<Song> pool;
       try {
         pool = await quickRoundPool(
           repository: repository,
           learning: [for (final e in learning.entries) e.song],
           recentIds: recent,
+          english: english,
         );
       } catch (e, st) {
         AppLogger.error('Quick round songs failed', error: e, stackTrace: st);
@@ -201,27 +206,29 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
       }
       if (!mounted) return;
       final random = Random();
-      final titles = {for (final s in pool) s.id: s.title};
+      final titles = {
+        for (final s in pool) s.id: quizTitle(s, english: english),
+      };
       final byId = {for (final s in pool) s.id: s};
-      final questions = mixedRound(pool, random);
+      final questions = mixedRound(pool, random, english: english);
       final navigator = Navigator.of(context);
       await navigator.push(
         MaterialPageRoute<void>(
           builder: (_) => PlayScreen(
             title: l10n.playQuickRound,
             questions: questions,
-            newRound: () => mixedRound(pool, random),
+            newRound: () => mixedRound(pool, random, english: english),
             songTitles: titles,
             onPlaySong: (id) {
               final song = byId[id];
               if (song == null) return;
-              final round = songRound(song, random);
+              final round = songRound(song, random, english: english);
               navigator.push(
                 MaterialPageRoute<void>(
                   builder: (_) => PlayScreen(
-                    title: song.title,
+                    title: quizTitle(song, english: english),
                     questions: round,
-                    newRound: () => songRound(song, random),
+                    newRound: () => songRound(song, random, english: english),
                   ),
                 ),
               );

@@ -66,6 +66,30 @@ void main() {
     expect(ids.length, quickRoundMinSongs);
   });
 
+  test('in English, only songs that can be asked in English', () async {
+    Song both(int id) => learningSong(
+      id: id,
+      lyrics: _lines(id),
+      english: [for (var i = 0; i < 8; i++) 'song $id line ${'abcdefgh'[i]}'],
+    );
+    final pool = await quickRoundPool(
+      repository: _Repo(favorites: [_song(20), both(21)]),
+      learning: [both(22)],
+      recentIds: const [],
+      english: true,
+    );
+    expect(pool.map((s) => s.id), [21, 22]);
+    final round = mixedRound(pool, Random(1), english: true);
+    expect(round, isNotEmpty);
+    for (final q in round.whereType<OrderQuestion>()) {
+      expect(q.answer.first, startsWith('song ${q.songId}'));
+    }
+    // The same songs in Tamil, as before.
+    for (final q in mixedRound(pool, Random(1)).whereType<OrderQuestion>()) {
+      expect(q.answer.first, startsWith('பாடல்'));
+    }
+  });
+
   group('mixedRound', () {
     final songs = [
       for (final id in [31, 32, 33, 34, 35]) _song(id),

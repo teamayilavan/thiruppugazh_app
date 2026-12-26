@@ -93,17 +93,35 @@ bool isCorrectChoice(String choice, String answer) =>
 bool isPlayable(Song song) =>
     !learningBlocklist.contains(song.id) && _lines(song).length >= 4;
 
+/// Whether [song]'s questions can be asked in English letters, with English
+/// meanings: its English lyrics match the Tamil ones, as practice needs too.
+bool isPlayableInEnglish(Song song) =>
+    isPlayable(song) && matchingEnglishVerses(song) != null;
+
+/// [song]'s title in the language its questions are asked in.
+String quizTitle(Song song, {required bool english}) =>
+    english && isPlayableInEnglish(song)
+    ? song.englishTitle ?? song.title
+    : song.title;
+
 /// About [count] questions from [song], in song order, types taking turns.
 /// Fewer when the song is short or a type cannot be made; never a broken one.
-/// With [verses], only those verses are asked about.
+/// With [verses], only those verses are asked about. With [english], they are
+/// in English if [isPlayableInEnglish], else in Tamil.
 List<QuizQuestion> songRound(
   Song song,
   Random random, {
   int count = 10,
   Set<int>? verses,
+  bool english = false,
 }) {
   if (!isPlayable(song) || count <= 0) return const [];
-  final maker = _SongQuestions(song, random, verses);
+  final maker = _SongQuestions(
+    song,
+    random,
+    verses,
+    english: english && isPlayableInEnglish(song),
+  );
   final asked = [
     for (var i = 0; i < maker.lines.length; i++)
       if (maker.asks(i)) i,
@@ -154,6 +172,7 @@ List<QuizQuestion> mixedRound(
   Random random, {
   int count = 10,
   Map<int, Set<int>>? verses,
+  bool english = false,
 }) {
   final alone = verses != null && songs.length == 1;
   final queues = <List<QuizQuestion>>[
@@ -163,6 +182,7 @@ List<QuizQuestion> mixedRound(
             random,
             count: alone ? count : _perSongInMix,
             verses: verses?[song.id],
+            english: english,
           )
           case final qs when qs.isNotEmpty)
         [...qs],
@@ -208,8 +228,8 @@ class _Line {
   final int verse;
 }
 
-List<_Line> _lines(Song song) {
-  final verses = learningVerses(song);
+List<_Line> _lines(Song song, {bool english = false}) {
+  final verses = english ? matchingEnglishVerses(song)! : learningVerses(song);
   return [
     for (var v = 0; v < verses.length; v++)
       for (final line in verses[v]) _Line(line.trim(), v),
@@ -218,7 +238,10 @@ List<_Line> _lines(Song song) {
 
 /// Makes questions for one song, never the same one twice.
 class _SongQuestions {
-  _SongQuestions(this.song, this.random, this.verses) : lines = _lines(song);
+  _SongQuestions(this.song, this.random, this.verses, {required this.english})
+    : lines = _lines(song, english: english);
+
+  final bool english;
 
   /// The verses to ask about, or null for all of them.
   final Set<int>? verses;
@@ -233,17 +256,23 @@ class _SongQuestions {
   /// The word-split lines, one for one with [lines], or null when the split
   /// cannot be trusted (another song's text, or lines that do not match).
   late final List<String>? _split = () {
-    final verses = trustedWordSplit(song);
+    final verses = trustedWordSplit(song, english: english);
     if (verses == null) return null;
     final flat = [for (final v in verses) ...v.map((l) => l.trim())];
     return flat.length == lines.length ? flat : null;
   }();
 
   late final List<(String, String)>? _pairs = () {
-    if (song.words.length != song.meanings.length) return null;
+    final words = english ? song.englishWords : song.words;
+    final meanings = english ? song.englishMeaningsList : song.meanings;
+    if (words.length != meanings.length) return null;
     final pairs = [
-      for (var i = 0; i < song.words.length; i++)
-        (song.words[i].trim(), cleanMeaning(song.meanings[i])),
+      for (var i = 0; i < words.length; i++)
+        (
+          // The English phrases end in a colon.
+          words[i].trim().replaceFirst(RegExp(r'\s*:$'), ''),
+          cleanMeaning(meanings[i]),
+        ),
     ];
     if (pairs.length < 4 || pairs.any((p) => p.$1.isEmpty || p.$2.isEmpty)) {
       return null;
@@ -258,12 +287,14 @@ class _SongQuestions {
     _Kind.meaning => _meaning(position),
   };
 
-  /// Picks [n] distinct texts from [pool], leaving out [exclude].
+  /// Picks [n] distinct texts from [pool], leaving out [exclude]. English
+  /// texts that differ only in capitals (`maNi`, `mani`) count as one.
   List<String>? _pick(Iterable<String> pool, int n, Set<String> exclude) {
-    final options = {
+    final seen = {for (final t in exclude) t.toLowerCase()};
+    final options = [
       for (final t in pool)
-        if (!exclude.contains(t.trim())) t.trim(),
-    }.toList()..shuffle(random);
+        if (seen.add(t.trim().toLowerCase())) t.trim(),
+    ]..shuffle(random);
     return options.length < n ? null : options.sublist(0, n);
   }
 
@@ -336,7 +367,7 @@ class _SongQuestions {
     final after = line.substring(start + answer.length);
     final otherLines = {
       for (var i = 0; i < split.length; i++)
-        if (i != position) _tamilKey(split[i]),
+        if (i != position) _lettersOf(split[i]),
     };
     final length = answer.characters.length;
     final decoys = _pick(
@@ -346,7 +377,7 @@ class _SongQuestions {
             if ((word.characters.length - length).abs() <= 2 &&
                 // A word that turns this line into another line of the
                 // song would be a second right answer.
-                !otherLines.contains(_tamilKey('$before$word$after')))
+                !otherLines.contains(_lettersOf('$before$word$after')))
               word,
       ],
       quizChoiceCount - 1,
@@ -394,24 +425,30 @@ class _SongQuestions {
 
 final _word = RegExp(r'\S+');
 
-bool _isTamil(int rune) => rune >= 0x0B80 && rune <= 0x0BFF;
+/// Tamil, or the Latin letters (some with marks) of the English lyrics.
+bool _isLetter(int rune) =>
+    (rune >= 0x0B80 && rune <= 0x0BFF) ||
+    (rune >= 0x41 && rune <= 0x5A) ||
+    (rune >= 0x61 && rune <= 0x7A) ||
+    (rune >= 0xC0 && rune <= 0x24F) ||
+    (rune >= 0x1E00 && rune <= 0x1EFF);
 
-/// [text]'s Tamil letters only: punctuation, brackets and spaces dropped.
-String _tamilKey(String text) =>
-    String.fromCharCodes(text.runes.where(_isTamil));
+/// [text]'s letters only: punctuation, brackets and spaces dropped.
+String _lettersOf(String text) =>
+    String.fromCharCodes(text.runes.where(_isLetter));
 
-/// The words of [line] worth blanking, with where each starts: the Tamil
-/// part of a token only (a comma or full stop stays in the line), 3 or more
+/// The words of [line] worth blanking, with where each starts: the letters
+/// of a token only (a comma or full stop stays in the line), 3 or more
 /// letters, and no bracket or mark inside it.
 Iterable<(int, String)> _words(String line) sync* {
   for (final m in _word.allMatches(line)) {
     final token = m.group(0)!;
     final units = token.codeUnits;
-    final first = units.indexWhere(_isTamil);
-    final last = units.lastIndexWhere(_isTamil);
+    final first = units.indexWhere(_isLetter);
+    final last = units.lastIndexWhere(_isLetter);
     if (first < 0) continue;
     final core = token.substring(first, last + 1);
-    if (core != _tamilKey(core) || core.characters.length < 3) continue;
+    if (core != _lettersOf(core) || core.characters.length < 3) continue;
     yield (m.start + first, core);
   }
 }

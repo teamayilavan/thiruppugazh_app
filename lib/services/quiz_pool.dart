@@ -7,19 +7,23 @@ const int quickRoundMinSongs = 5;
 
 /// The songs a quick round draws from: the devotee's favorites, the songs
 /// they are learning and the songs they opened recently, playable ones only.
-/// Topped up from [quizStarterSongIds] when there are too few.
+/// Topped up from [quizStarterSongIds] when there are too few. With [english],
+/// only songs that can be asked in English, so a round keeps to one language.
 Future<List<Song>> quickRoundPool({
   required SongRepository repository,
   required List<Song> learning,
   required List<int> recentIds,
+  bool english = false,
 }) async {
+  bool fits(Song song) =>
+      english ? isPlayableInEnglish(song) : isPlayable(song);
   final favorites = await repository.getFavoriteSongs();
   final recent = recentIds.isEmpty
       ? const <Song>[]
       : await repository.getSongsByIds(recentIds);
   final pool = <int, Song>{};
   for (final song in [...favorites, ...learning, ...recent]) {
-    if (isPlayable(song)) pool.putIfAbsent(song.id, () => song);
+    if (fits(song)) pool.putIfAbsent(song.id, () => song);
   }
   if (pool.length < quickRoundMinSongs) {
     final missing = [
@@ -32,7 +36,7 @@ Future<List<Song>> quickRoundPool({
     for (final id in missing) {
       if (pool.length >= quickRoundMinSongs) break;
       final song = byId[id];
-      if (song != null && isPlayable(song)) pool[id] = song;
+      if (song != null && fits(song)) pool[id] = song;
     }
   }
   return pool.values.toList();

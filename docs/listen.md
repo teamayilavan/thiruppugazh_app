@@ -8,7 +8,7 @@ The goal: read the word-separated (பதம் பிரித்தது) lyr
 
 ## What it does
 
-- **Listen** (கேட்க), a wide button above the word-separated lyrics on the song page, opens
+- **Listen** (கேட்க), a raised floating button on the song page, opens
   `ListenScreen`. Discover features has a card for it (Android only).
 - The voice reads line by line; the line and the word being said are marked, and the page follows.
   Tap a line to hear it. Pause, previous line, next line.

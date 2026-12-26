@@ -504,13 +504,14 @@ ${_displayLyricsList.join('\n')}''';
   void _openPlay() {
     final song = widget.song;
     final random = Random();
-    final questions = songRound(song, random);
+    final english = _lyricsLanguage == LyricsLanguage.english;
+    final questions = songRound(song, random, english: english);
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => PlayScreen(
-          title: song.title,
+          title: quizTitle(song, english: english),
           questions: questions,
-          newRound: () => songRound(song, random),
+          newRound: () => songRound(song, random, english: english),
         ),
       ),
     );

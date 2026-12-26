@@ -16,6 +16,7 @@ import 'package:thiruppugazh/ui/screens/main_wrapper.dart';
 import 'package:thiruppugazh/ui/screens/play_screen.dart';
 import 'package:thiruppugazh/ui/screens/song_detail_screen.dart';
 import 'package:thiruppugazh/ui/widgets/adaptive_layout.dart';
+import 'package:thiruppugazh/utils/quiz_questions.dart';
 
 import '../../support/fake_learning_store.dart';
 import '../../support/fake_song_repo.dart';
@@ -26,6 +27,19 @@ Song _playable(int id) => learningSong(
   id: id,
   lyrics: [for (var i = 0; i < 8; i++) 'பாடல் $id வரி ${'அஆஇஈஉஊஎஏ'[i]}'],
 );
+
+/// As [_PlayableRepo], with English lyrics that match.
+class _EnglishRepo extends FakeSongRepo {
+  @override
+  Future<List<Song>> getSongsByIds(List<int> ids) async => [
+    for (final id in ids)
+      learningSong(
+        id: id,
+        lyrics: _playable(id).lyricsList,
+        english: [for (var i = 0; i < 8; i++) 'song $id ${'abcdefgh'[i]}'],
+      ),
+  ];
+}
 
 /// Serves playable songs for any id, so the starter list fills a quick round.
 class _PlayableRepo extends FakeSongRepo {
@@ -182,6 +196,32 @@ void main() {
       play.onPlaySong!(play.questions.first.songId);
       await settleShell(tester);
       expect(find.byType(PlayScreen, skipOffstage: false), findsNWidgets(2));
+    });
+
+    testWidgets('a quick round follows the lyrics language', (tester) async {
+      await openLearn(tester, _EnglishRepo());
+      await tester
+          .element(find.byType(MainWrapper))
+          .read<LyricsLanguageProvider>()
+          .setLyricsLanguage(LyricsLanguage.english);
+      await settleShell(tester);
+      final card = find.byKey(const ValueKey('learn_quick_round'));
+      await tester.ensureVisible(card);
+      await tester.tap(card);
+      await settleShell(tester);
+      final play = tester.widget<PlayScreen>(find.byType(PlayScreen));
+      for (final round in [play.questions, play.newRound()]) {
+        expect(round, isNotEmpty);
+        for (final q in round) {
+          final line = switch (q) {
+            NextLineQuestion() => q.prompt,
+            OrderQuestion() => q.answer.first,
+            MissingWordQuestion() => q.fullLine,
+            MeaningQuestion() => q.phrase,
+          };
+          expect(line, startsWith('song ${q.songId}'));
+        }
+      }
     });
 
     testWidgets('with no playable songs it says so instead of failing', (

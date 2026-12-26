@@ -478,13 +478,18 @@ class _LearningLevelScreenState extends State<LearningLevelScreen> {
   /// A round of questions from the verses the learner knows in this level.
   void _quiz(List<Song> pool, Map<int, Set<int>> verses, String title) {
     final random = Random();
-    final titles = {for (final s in pool) s.id: s.title};
+    final english =
+        context.read<LyricsLanguageProvider>().lyricsLanguage ==
+        LyricsLanguage.english;
+    List<QuizQuestion> round() =>
+        mixedRound(pool, random, verses: verses, english: english);
+    final titles = {for (final s in pool) s.id: quizTitle(s, english: english)};
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => PlayScreen(
           title: title,
-          questions: mixedRound(pool, random, verses: verses),
-          newRound: () => mixedRound(pool, random, verses: verses),
+          questions: round(),
+          newRound: round,
           songTitles: titles,
         ),
       ),

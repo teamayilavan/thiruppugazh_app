@@ -27,6 +27,52 @@ List<String> _texts(QuizQuestion q) => switch (q) {
 void main() {
   setUpAll(() => sqfliteFfiInit());
 
+  test(
+    'every song with matching English makes a sound English round',
+    () async {
+      final db = await databaseFactoryFfi.openDatabase(
+        File('assets/thiruppugazh.db').absolute.path,
+        options: OpenDatabaseOptions(readOnly: true),
+      );
+      final rows = await db.query('songs', orderBy: 'id');
+      await db.close();
+
+      var playable = 0;
+      final kinds = <Type>{};
+      final problems = <String>[];
+      for (final row in rows) {
+        final song = Song.fromMap(row);
+        if (!isPlayableInEnglish(song)) continue;
+        playable++;
+        final round = songRound(song, Random(1), english: true);
+        if (round.length < 3) problems.add('${song.id}: ${round.length} asked');
+        for (final q in round) {
+          kinds.add(q.runtimeType);
+          final where = '${song.id} ${q.runtimeType}';
+          for (final t in _texts(q)) {
+            if (_tamil.hasMatch(t) || !RegExp('[A-Za-z]').hasMatch(t)) {
+              problems.add('$where: not English "$t"');
+            }
+          }
+          final choices = switch (q) {
+            NextLineQuestion() => q.choices,
+            MissingWordQuestion() => q.choices,
+            MeaningQuestion() => q.choices,
+            OrderQuestion() => null,
+          };
+          if (choices != null &&
+              {for (final c in choices) c.toLowerCase()}.length !=
+                  quizChoiceCount) {
+            problems.add('$where: choices $choices');
+          }
+        }
+      }
+      expect(problems, isEmpty, reason: problems.take(30).join('\n'));
+      expect(playable, greaterThan(1300));
+      expect(kinds, hasLength(4));
+    },
+  );
+
   test('every playable song makes a sound round', () async {
     final db = await databaseFactoryFfi.openDatabase(
       File('assets/thiruppugazh.db').absolute.path,

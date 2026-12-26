@@ -31,11 +31,14 @@ List<List<String>>? matchingEnglishVerses(Song song) {
 const double _minSimilarity = 0.5;
 
 /// The word-separated verses, or null when they cannot be matched to the lyric
-/// verses one for one.
-List<List<String>>? trustedWordSplit(Song song) {
-  final lyrics = learningVerses(song);
+/// verses one for one. With [english], the same for the English letters.
+List<List<String>>? trustedWordSplit(Song song, {bool english = false}) {
+  final lyrics = english ? matchingEnglishVerses(song) : learningVerses(song);
+  if (lyrics == null) return null;
   final split = splitIntoVerses(
-    song.mayuragiriLyricsSeparatedList,
+    english
+        ? song.mayuragiriEnglishLyricsSeparatedList
+        : song.mayuragiriLyricsSeparatedList,
     song.tuneList.length,
   );
   if (split.isEmpty || split.length != lyrics.length) return null;
@@ -48,11 +51,13 @@ List<List<String>>? trustedWordSplit(Song song) {
   return split;
 }
 
-/// Dice similarity of the two verses' adjacent Tamil letter pairs.
+/// Dice similarity of the two verses' adjacent letter pairs, Tamil or a to z.
 double _similarity(List<String> a, List<String> b) {
   Map<String, int> pairs(List<String> lines) {
     final letters = String.fromCharCodes(
-      lines.join().runes.where((r) => r >= 0x0B80 && r <= 0x0BFF),
+      lines.join().toLowerCase().runes.where(
+        (r) => (r >= 0x0B80 && r <= 0x0BFF) || (r >= 0x61 && r <= 0x7A),
+      ),
     );
     final counts = <String, int>{};
     for (var i = 0; i + 1 < letters.length; i++) {

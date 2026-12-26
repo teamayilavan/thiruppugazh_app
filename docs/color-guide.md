@@ -65,7 +65,7 @@ The owner chose to keep the original colours with the new layout (2026-12-03). A
 
 ## Components
 
-**Raised or flat.** Raised cards and buttons (`RaisedTile` and the widgets built on it in `raised_tile.dart`) are for things to press or choose. Long lists, settings and reading pages stay flat, and a card that opens nothing is never raised.
+**Raised or flat.** Raised cards and buttons (`RaisedTile` and the widgets built on it in `raised_tile.dart`) are flat by default. Only these are raised (`raised: true`), so that they stand out: today's prayer and today's song on Home, Favorites and **New category** on Categories, the button of the practice card on Learn, **Continue your path**, and **Listen** on the song page. Ask before raising anything else (owner's decision, 26 December 2026).
 
 **Layers.** Sheets, dialogs and popup menus use `background`, one layer apart from the `card` groups inside them and the `card` lists behind them. Menus also get a `line` outline, 16 px corners and a shadow; dialog titles are semibold, as are sheet titles. Text boxes are filled `card` with an `accent` outline while typing.
 
