@@ -42,6 +42,7 @@ Version 2.0.0, on the `next` branch. Not on Google Play yet.
 -   **Listen** (Android): The word-separated lyrics read aloud, slowly, in a female or male computer voice, with each word marked, in Tamil or English letters. Works offline.
 -   **Quiz**: A few questions from a song, or a quick round from the songs you know.
 -   **Practice Reminder**: Opt-in, and only when something is due.
+-   **Pictures of Murugan**: Six on the home screen, a different one each time you open the app.
 -   **The Peacock**: A young devotee peacock keeps you company in quiet moments, and can be hidden.
 
 No points, streaks or leaderboards. The full list is in the [changelog](CHANGELOG.md).
