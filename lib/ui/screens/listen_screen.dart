@@ -40,6 +40,7 @@ class _ListenScreenState extends State<ListenScreen>
   late final bool _noEnglish;
   late final List<GlobalKey> _lineKeys;
   int _shownIndex = 0;
+  bool _keepingAwake = false;
 
   @override
   void initState() {
@@ -51,22 +52,24 @@ class _ListenScreenState extends State<ListenScreen>
     final english = wanted ? englishListenLines(widget.song) : null;
     _english = english != null;
     _noEnglish = wanted && !_english;
-    _controller = ListenController(
-      lines: widget.song.mayuragiriLyricsSeparatedList,
-      english: english,
-      tuneLength: widget.song.tuneList.length,
-      engine: widget.engine ?? KuyilEngine(),
-    )..addListener(_followLine);
+    _controller =
+        ListenController(
+            lines: widget.song.mayuragiriLyricsSeparatedList,
+            english: english,
+            tuneLength: widget.song.tuneList.length,
+            engine: widget.engine ?? KuyilEngine(),
+          )
+          ..addListener(_followLine)
+          ..addListener(_keepAwakeWhileReading);
     _controller.loadPrefs();
     _lineKeys = [for (final _ in _controller.lines) GlobalKey()];
-    ScreenAwakeService.acquire();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _controller.dispose();
-    ScreenAwakeService.release();
+    if (_keepingAwake) ScreenAwakeService.release();
     super.dispose();
   }
 
@@ -75,6 +78,14 @@ class _ListenScreenState extends State<ListenScreen>
     if (state == AppLifecycleState.paused && _controller.playing) {
       _controller.pause();
     }
+  }
+
+  /// The screen stays on only while a line is being read; a page left open
+  /// must let the phone sleep.
+  void _keepAwakeWhileReading() {
+    if (_controller.playing == _keepingAwake) return;
+    _keepingAwake = _controller.playing;
+    _keepingAwake ? ScreenAwakeService.acquire() : ScreenAwakeService.release();
   }
 
   /// Keeps the line being read in view.

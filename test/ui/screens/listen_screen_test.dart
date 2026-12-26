@@ -6,6 +6,7 @@ import 'package:thiruppugazh/data/models/song_model.dart';
 import 'package:thiruppugazh/l10n/app_localizations.dart';
 import 'package:thiruppugazh/providers/lyrics_font_size_provider.dart';
 import 'package:thiruppugazh/providers/lyrics_language_provider.dart';
+import 'package:thiruppugazh/services/screen_awake_service.dart';
 import 'package:thiruppugazh/theme/app_theme.dart';
 import 'package:thiruppugazh/ui/screens/listen_screen.dart';
 
@@ -125,5 +126,28 @@ void main() {
     await open(tester, 'ta', darkTheme);
     expect(tester.takeException(), isNull);
     expect(find.text('ஆண் குரல்'), findsOneWidget);
+  });
+
+  testWidgets('the screen is kept on only while reading', (tester) async {
+    ScreenAwakeService.resetForTesting();
+    ScreenAwakeService.sender = (_) async {};
+    addTearDown(ScreenAwakeService.resetForTesting);
+    await open(tester, 'en', lightTheme);
+    expect(ScreenAwakeService.holders, 0);
+
+    final line = find.text('விண்டு விடாமல்', findRichText: true);
+    await tester.tap(line);
+    await tester.pump();
+    expect(ScreenAwakeService.holders, 1);
+    await tester.tap(find.byTooltip('Pause'));
+    await tester.pump();
+    expect(ScreenAwakeService.holders, 0);
+
+    // Leaving in the middle of a line lets go too.
+    await tester.tap(line);
+    await tester.pump();
+    expect(ScreenAwakeService.holders, 1);
+    await tester.pumpWidget(const SizedBox());
+    expect(ScreenAwakeService.holders, 0);
   });
 }

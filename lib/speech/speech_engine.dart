@@ -43,7 +43,7 @@ class KuyilEngine implements SpeechEngine {
     'org.ayilavan.thiruppugazh/voice',
   );
 
-  /// Goes up with each [dropPending].
+  /// Goes up with each [dropPending] and [release].
   int _round = 0;
 
   @override
@@ -89,5 +89,9 @@ class KuyilEngine implements SpeechEngine {
   }
 
   @override
-  Future<void> release() => _channel.invokeMethod<void>('release');
+  Future<void> release() {
+    // A line still being prepared must not load the model again.
+    _round++;
+    return _channel.invokeMethod<void>('release');
+  }
 }

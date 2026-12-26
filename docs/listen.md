@@ -15,6 +15,7 @@ The goal: read the word-separated (பதம் பிரித்தது) lyr
 - Female or male voice, and three speeds. Both choices are remembered (`listen_voice`,
   `listen_pace`; not in the backup file).
 - Pauses when the app goes to the background, when another player starts and when headphones are pulled out. During a ringing call or another short sound it waits, then goes on by itself.
+- The screen stays on only while a line is being read.
 - Android only. The voice speaks Tamil only. With English lyrics selected the page shows the same
   lines in English letters (`listen_lines.dart`): the word-separated English where it is complete,
   else the English lyrics. The words are cut in other places there, so the marked word is found by
