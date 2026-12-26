@@ -21,7 +21,7 @@
     "english_meanings_list": null,
     "english_pathavurai": null,
     "mayuragiri_lyrics_separated": "[\"கைத்தல நிறை கனி அப்பமொடு அவல் பொரி\", \"கப்பிய கரிமுகன் – அடி பேணிக்\", \"கற்றிடும் அடியவர் புத்தியில் உறைபவ\", \"கற்பகம் என வினை – கடிது ஏகும்\", \"மத்தமும் மதியமும் வைத்திடும் அரன் மகன்\", \"மல் பொரு திரள் புய – மத யானை\", \"மத்தள வயிறனை உத்தமி புதல்வனை\", \"மட்டு அவிழ் மலர் கொடு – பணிவேனே\", \"முத்தமிழ் அடைவினை முற்படு கிரி தனில்\", \"முற்பட எழுதிய – முதல்வோனே\", \"முப்புரம் எரி செய்த அச் சிவன் உறை ரதம்\", \"அச்சு அது பொடி செய்த – அதி தீரா\", \"அத் துயர் அது கொடு சுப்பிரமணி படும்\", \"அப் புனம் அதனிடை – இபமாகி\", \"அக் குற மகளுடன் அச் சிறு முருகனை\", \"அக் கணம் மணம் அருள் – பெருமாளே.\"]",
-    "mayuragiri_english_lyrics_separated": null
+    "mayuragiri_english_lyrics_separated": "[\"kai thala niRai kani appamodu aval pori\", \"kappiya kari mugan – adi pENi\", \"katridum adiyavar buddhiyil uRaibava\", \"kaRpagam ena vinai – kadidhu Egum\", \"maththamum madhiyamum vaiththidum aran magan\", \"mal poru thiraL buya – madha yAnai\", \"maththaLa vayiRanai uththami pudhalvanai\", \"mattu avizh malar kodu – paNivEnE\", \"mu thamizh adaivinai mun padu giri thanil\", \"mun pada ezhudhiya – mudhalvOnE\", \"mu puram eri seydha a sivan uRai ratham\", \"achchu adhu podi seydha – athi dheerA\", \"a thuyar adhu kodu subbira maNi padum\", \"a punam adhan idai – ibam Agi\", \"a kuRa magaL udan a siRu muruganai\", \"a kaNam maNam aruL – perumALE\"]"
   },
   "2": {
     "id": 2,
@@ -45,7 +45,7 @@
     "english_meanings_list": null,
     "english_pathavurai": null,
     "mayuragiri_lyrics_separated": "[\"பக்கரை விசித்ர மணி பொற் கலணை இட்ட நடை\", \"பக்ஷி எனும் உக்ர துரகமும் – நீபப்\", \"பக்குவ மலர்த் தொடையும் அக் குவடு பட்டு ஒழிய\", \"பட்டு உருவ விட்டு அருள் கை – வடிவேலும்\", \"திக்கு அது மதிக்க வரு குக்குடமும் ரக்ஷை தரு\", \"சிற்றடியும் முற்றிய பன்னிரு – தோளும்\", \"செய்ப் பதியும் வைத்து உயர் திருப்புகழ் விருப்பமொடு\", \"செப்பு என எனக்கு அருள் கை – மறவேனே\", \"இக்கு அவரை நற் கனிகள் சர்க்கரை பருப்புடன் நெய்\", \"எள் பொரி அவற்று வரை – இளநீர் வண்டு\", \"எச்சில் பயறு அப்ப வகை பச்சரிசி பிட்டு\", \"வெள்ளரிப் பழம் இடிப் பல்வகை – தனி மூலம்\", \"மிக்க அடிசில் கடலை பக்ஷணம் எனக் கொள் ஒரு\", \"விக்கிந சமர்த்தன் எனும் – அருளாழி\", \"வெற்பு குடிலச் சடில விற் பரமர் அப்பர் அருள்\", \"வித்தக மருப்பு உடைய – பெருமாளே.\"]",
-    "mayuragiri_english_lyrics_separated": null
+    "mayuragiri_english_lyrics_separated": "[\"pakkaraivi chithra mani por kalaNai itta nadai\", \"pakshi enum ugra thura – gamu neebap\", \"pakkuva malarth thodaiyum akkuvadu pattu ozhiya\", \"pattu uruva vittu aruL kai – vadivElum\", \"thikkadhu madhikka varu kukkudamum rakshai tharu\", \"sitradiyum mutriya appan – iru thOLum\", \"seyppadhiyum vaiththu uyar thiruppugazh viruppamodu\", \"cheppu ena enakku aruL kai – maRavEnE\", \"ikka varai nal kanigal charkkarai paruppu udan nei\", \"eL pori avatru avarai – iLa neer vaNdu\", \"echchil payaru appa vagai pachcharisi pittu veLLarip\", \"pazham idi pal vagai – thani moolam\", \"mikka adichil kadalai bakshaNam ena koL oru\", \"vigni na samarththan enum – aruL Azhi\", \"verpa kutila chadila vil parama appar aruL\", \"viththaga maruppu udaiya – perumALE\"]"
   },
   "3": {
     "id": 3,
@@ -69,7 +69,7 @@
     "english_meanings_list": null,
     "english_pathavurai": null,
     "mayuragiri_lyrics_separated": "[\"உம்பர் தரு தேனு மணிக் – கசிவாகி\", \"ஒண் கடலில் தேன் அமுதத்து – உணர்வு ஊறி\", \"இன்ப ரசத்தே பருகிப் – பலகாலும்\", \"என்றன் உயிர்க்கு ஆதரவு உற்று – அருள்வாயே\", \"தம்பி தனக்காக வனத்து – அணைவோனே\", \"தந்தை வலத்தால் அருள் கைக் – கனியோனே\", \"அன்பர் தமக்கான நிலைப் – பொருளோனே\", \"ஐந்து கரத்து ஆனை முகப் – பெருமாளே.\"]",
-    "mayuragiri_english_lyrics_separated": null
+    "mayuragiri_english_lyrics_separated": "[\"umbar tharu thEnu maNi kasivAgi\", \"oN kadalil thEn amudhaththu – uNarvu ooRi\", \"inba rasaththE parugi pala kAlum\", \"endhan uyirkku Adharavu utru – aruLvAyE\", \"thambi dhanakkAga vanaththu aNaivOnE\", \"thandhai valaththAl aruL kai – kaniyOnE\", \"anbar thamakkAna nilai poruLOnE\", \"aindhu karaththu Anai muga – perumALE\"]"
   },
   "4": {
     "id": 4,
@@ -93,7 +93,7 @@
     "english_meanings_list": null,
     "english_pathavurai": null,
     "mayuragiri_lyrics_separated": "[\"நினது திருவடி சத்தி மயிற் கொடி\", \"நினைவு கருதிடு புத்தி கொடுத்திட\", \"நிறைய அமுது செய் முப்பழம் அப்பமும் – நிகழ் பால் தேன்\", \"நெடிய வளை முறி இக்கொடு லட்டுகம்\", \"நிறவில் அரிசி பருப்பு அவல் எள் பொரி\", \"நிகர் இல் இனி கதலிக் கனி வர்க்கமும் – இளநீரும்\", \"மனது மகிழ்வொடு தொட்ட கரத்து ஒரு\", \"மகர சலநிதி வைத்த துதிக்கர\", \"வளரு கரி முக ஒற்றை மருப்பனை – வலமாக\", \"மருவு மலர் புனை தொத்திர சொற்கொடு\", \"வளர் கை குழை பிடி தொப்பண குட்டொடு\", \"வனச பரிபுர பொற் பத அர்ச்சனை – மறவேனே\", \"தெனன தெனதென தெத்தெனனப் பல\", \"சிறிய அறுபதம் மொய்த்து உதிரப் புனல்\", \"திரளும் உறு சதை பித்த நிணக் குடல் – செறி மூளை\", \"செரும உதர நிரப்பு செருக்கு உடல்\", \"நிரைய அரவம் நிறைத்த களத்திடை\", \"திமித திமிதிமி மத்தளி டக்கைகள் – செக சே சே\", \"எனவெ துகுதுகு துத்து என ஒத்துகள்\", \"துடிகள் இடி மிக ஒத்து முழக்கிட\", \"டிமுட டிமுடிமு டிட்டிம் எனத் தவில் – எழும் ஓசை\", \"இகலி அலகைகள் கைப் பறை கொட்டிட\", \"இரண பயிரவி சுற்று நடித்திட\", \"எதிரும் நிசிசரரைப் பலி இட்டு அருள் – பெருமாளே.\"]",
-    "mayuragiri_english_lyrics_separated": null
+    "mayuragiri_english_lyrics_separated": "[\"ninadhu thiruvadi saththi mayil kodi\", \"ninaivu karudhidu budhdhi koduththida\", \"niRaiya amudhu sey mu pazham appamum – nigazh pAl thEn\", \"nediya vaLai muRi ikku odu lattugam\", \"niRavil arisi paruppu aval eL pori\", \"nigaril ini kadhali kani varkkamum – iLa neerum\", \"manadhu magizhvodu thotta karaththu oru\", \"magara jalanidhi vaiththadhu thikku ara\", \"vaLaru kari muga otrai maruppanai – valamAga\", \"maruvu malar punai thoththira sol kodu\", \"vaLar kai kuzhai pidi thoppaNa kuttodu\", \"vanasa paripura pon padha archchanai – maRavEnE\", \"thenana thena thena theththenanap pala\", \"siRiya aRu padha moyththu udhira punal\", \"thiraLum uRu sadhai piththa niNa kudal – seRi mooLai\", \"seruma udhara nirappu seru kudal\", \"niraiya arava niRaiththa gaLaththu idai\", \"thimidha thimi dhimi maththaL idakkaigaL – sega sE sE\", \"enave thugu thugu thuththena oththugaL\", \"thudigaL idi miga oththu muzhakkida\", \"dimuda dimu dimu dittim ena thavil – ezhum Osai\", \"igali alagaigaL kai paRai kottida\", \"iraNa bayiravi sutru nadiththida\", \"edhiru nisichararai pali ittu aruL – perumALE\"]"
   },
   "5": {
     "id": 5,
@@ -117,7 +117,7 @@
     "english_meanings_list": null,
     "english_pathavurai": null,
     "mayuragiri_lyrics_separated": "[\"விடம் அடைசு வேலை அமரர் படை சூலம்\", \"விசையன் விடு பாணம் – எனவே தான்\", \"விழியும் அதி பார விதமும் உடை மாதர்\", \"வினையின் விளைவு ஏதும் – அறியாதே\", \"கடி உலவு பாயல் பகல் இரவு எனாது\", \"கலவிதனில் மூழ்கி – வறிதாய\", \"கயவன் அறிவீனன் இவனும் உயர் நீடு\", \"கழல் இணைகள் சேர – அருள்வாயே\", \"இடையர் சிறு பாலைத் திருடி கொடு போக\", \"இறைவன் மகள் வாய்மை – அறியாதே\", \"இதயம் மிக வாடி உடைய பிளை நாத\", \"கணபதி என் நாமம் – முறை கூற\", \"அடையலவர் ஆவி வெருவ அடி கூர\", \"அசலும் அறியாமல் – அவர் ஓட\", \"அகல்வது எனடா சொல் எனவும் முடி சாட\", \"அறிவு அருளும் ஆனை – முகவோனே.\"]",
-    "mayuragiri_english_lyrics_separated": null
+    "mayuragiri_english_lyrics_separated": "[\"vidam adaisu vElai amarar padai soolam\", \"visaiyan vidu bANam – enavE thAn\", \"vizhiyum adhi pAra vidhamum udai mAdhar\", \"vinaiyin viLai Edhum – aRiyAdhE\", \"kadi ulavu pAyal pagal iravu enAdhu\", \"kalavi thanil moozhgi – vaRidhAya\", \"kayavan aRiveenan ivanum uyar needu\", \"kazhal iNaigaL sEra – aruLvAyE\", \"idaiyar siRu pAlai thirudi kodu pOga\", \"iRaivan magaL vAymai – aRiyAdhE\", \"idhayam miga vAdi udaiya piLai nAdha\", \"gaNapathi en nAmam – uRai kooRa\", \"adaiyalavar Avi veruva adi koora\", \"asalum aRiyAmal – avar Oda\", \"agalvadhu ena dA sol enavu mudi sAda\", \"aRivu aruLum Anai – mugavOnE\"]"
   },
   "6": {
     "id": 6,
@@ -141,6 +141,6 @@
     "english_meanings_list": null,
     "english_pathavurai": null,
     "mayuragiri_lyrics_separated": "[\"முத்தை தரு பத்தி திருநகை\", \"அத்திக்கு இறை சக்தி சரவண\", \"முத்திக்கு ஒரு வித்து குருபர – என ஓதும்\", \"முக்கண் பரமற்கு சுருதியின்\", \"முற்பட்டது கற்பித்து இருவரும்\", \"முப்பத்து முவர்க்கத்து அமரரும் – அடி பேண\", \"பத்து தலை தத்த கணை தொடு\", \"ஒற்றை கிரி மத்தை பொருது ஒரு\", \"பட்ட பகல் வட்ட திகிரியில் – இரவு ஆக\", \"பத்தற்கு இரதத்தை கடவிய\", \"பச்சை புயல் மெச்ச தகு பொருள்\", \"பட்சத்தொடு ரட்சித்து அருள்வதும் – ஒரு நாளே\", \"தித்தித்து எய ஒத்த பரிபுர\", \"நிர்த்த பதம் வைத்து பயிரவி\", \"திக்கு உட்க நடிக்க கழுகொடு – கழுது ஆட\", \"திக்கு பரி அட்ட பயிரவர்\", \"தொக்கு தொகு தொக்கு தொகு தொகு\", \"சித்ர பவுரிக்கு த்ரிகடக – என ஓத\", \"கொத்து பறை கொட்ட களமிசை\", \"குக்குக் குகு குக்குக் குகுகுகு\", \"குத்தி புதை புக்கும் பிடி என – முது கூகை\", \"கொட்புற்று எழ நட்பு அற்ற அவுணரை\", \"வெட்டி பலி இட்டு குலகிரி\", \"குத்து பட ஒத்து பொர வல்ல – பெருமாளே.\"]",
-    "mayuragiri_english_lyrics_separated": null
+    "mayuragiri_english_lyrics_separated": "[\"muththai tharu paththi thiru nagai\", \"aththikku iRai saththi saravana\", \"muththikku oru viththu guru para -vena Odhum\", \"mu kaN paramarku surudhiyin\", \"mun pattadhu karpiththu iruvarum\", \"muppaththu mu varkkaththu amararum – adi pENa\", \"paththu thalai thaththa kaNai thodu\", \"otrai giri maththai porudhu oru\", \"patta pagal vattath thigiriyil – iravAga\", \"paththarku iradhaththai kadaviya\", \"pachchai puyal mechchath thagu poruL\", \"patchaththodu ratchiththu aruLvadhum – oru nALE\", \"thiththiththeya oththa paripura\", \"nirththa padham vaiththu bayiravi\", \"thikku otka nadikka kazhugodu – kazhudhu Ada\", \"thikku pari atta bayiravar\", \"thokku thogu thokku thogu thogu\", \"siththira pavurikku thri kadaga – ena Odha\", \"koththu paRai kotta kaLa misai\", \"kukku kugu kukku kugu kugu\", \"kuththi pudhai pukku pidi ena – mudhu koogai\", \"kotpu utru ezha natpu atra avuNarai\", \"vetti pali ittu kula giri\", \"kuththu pada oththu pora vala – perumALE\"]"
   }
 }

@@ -30,6 +30,15 @@ MAYURAGIRI = ROOT / 'scripts' / 'output' / 'mayuragiri_lyrics_separated.json'
 # from the split panel of mayuragiri.com's song pages; "kaumaram" is the split
 # in kaumaram.com's word meanings, arranged by hand into the sung lines.
 WORD_SPLITS = ROOT / 'scripts' / 'word_splits.json'
+# First lines the romanised word-split lost: the scraper dropped the first
+# paragraph as the tune, but most English columns have no tune. Added
+# 2026-12-26: "mayuragiri" is copied from the site's 2023 pages (Internet
+# Archive); "kaumaram" is the words of our own english_words (kaumaram.com's
+# word meanings), cut where the sung lines break.
+ENGLISH_SPLIT_STARTS = ROOT / 'scripts' / 'english_split_starts.json'
+# Whole romanised word-splits for songs that had none, copied 2026-12-26 from
+# the split panel of mayuragiri.com's English pages.
+ENGLISH_WORD_SPLITS = ROOT / 'scripts' / 'english_word_splits.json'
 PATCH_OUT = ROOT / 'assets' / 'song_fixes_v8.json'
 
 # Word-split text that belongs to another song (A1 Tamil, A2 romanised).
@@ -181,6 +190,11 @@ def _english_starts_with_tune(data: dict) -> bool:
     return len(lines) - len(header) == len(tamil) + len(tune)
 
 
+def add_missing_start(lines: list, start: list) -> list:
+    """[lines] with [start] in front, unless it is already there."""
+    return lines if lines[:len(start)] == start else start + lines
+
+
 def fix_mayuragiri() -> dict:
     raw = MAYURAGIRI.read_text(encoding='utf-8', newline='')
     data = json.loads(raw)
@@ -205,6 +219,18 @@ def fix_mayuragiri() -> dict:
             entry['lyrics_separated'] = lines
             entry['lyrics_separated_source'] = source
             note(int(sid), f'word-split from {source}')
+    for sid, lines in _load(ENGLISH_WORD_SPLITS).items():
+        entry = data.setdefault(sid, {})
+        if entry.get('english_lyrics_separated') != lines:
+            entry['english_lyrics_separated'] = list(lines)
+            note(int(sid), 'english word-split from mayuragiri')
+    for source, songs in _load(ENGLISH_SPLIT_STARTS).items():
+        for sid, start in songs.items():
+            lines = data[sid]['english_lyrics_separated']
+            whole = add_missing_start(lines, start)
+            if whole != lines:
+                data[sid]['english_lyrics_separated'] = whole
+                note(int(sid), f'first lines from {source}')
     # An entry with nothing left to show is removed.
     for sid in list(data):
         e = data[sid]
@@ -223,6 +249,10 @@ def fix_mayuragiri() -> dict:
                 new = line
                 if sid == '786':
                     new = re.sub(r'\s*call Giri$', '', new)
+                if sid == '939' and field.startswith('english'):
+                    # Tamil on Mayuragiri's page; from our english_words.
+                    new = re.sub(r'^பயிரவி .*$',
+                                 'payiravi aruL pattAliyUr varu – perumALE.', new)
                 if sid == '1068':
                     new = re.sub(r'\.x$', '', new)
                 new = new.replace('*', '')  # footnote marks

@@ -43,6 +43,7 @@ Notable changes to this project. Format loosely follows [Keep a Changelog](https
 - The privacy policy mentions the songs you are learning and your progress (13 December 2026).
 
 ### Fixed
+- **The word-separated English lyrics begin at the beginning.** In 1,166 songs the first verse was missing there. 30 more songs, among them 1 to 8, now have them too. Text only, no new files in the app.
 - **A damaged database is no longer deleted by the home-screen widget.** Android's default handler removed the file, with favorites and notes, before the app could rescue them.
 - **Import:** on a tablet the spinner never went and the More page disappeared; on a phone, Back during an import left a blank app. Both fixed.
 - **Notes:** if a note cannot be saved, it stays open with a message. Back or the close button asks before losing changes.

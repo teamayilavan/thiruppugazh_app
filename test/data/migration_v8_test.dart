@@ -75,7 +75,7 @@ void main() {
     test(
       'has no other song\'s word-split or tune pattern in English lyrics',
       () async {
-        for (final id in [7, 8, 9, 67, 808, 818, 962, 1048]) {
+        for (final id in [9, 67, 808, 818, 962, 1048]) {
           final row = (await bundled.query(
             'songs',
             where: 'id = ?',
@@ -85,6 +85,18 @@ void main() {
             row['mayuragiri_english_lyrics_separated'],
             isNull,
             reason: 'song $id',
+          );
+        }
+        // 7 and 8 have their own since 26 December 2026.
+        for (final (id, start) in [(7, 'arukku'), (8, 'unai thinam')]) {
+          final row = (await bundled.query(
+            'songs',
+            where: 'id = ?',
+            whereArgs: [id],
+          )).single;
+          expect(
+            row['mayuragiri_english_lyrics_separated'],
+            startsWith('["$start'),
           );
         }
         // 1046 keeps its (right) romanised word-split.

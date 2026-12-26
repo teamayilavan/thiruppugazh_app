@@ -1,4 +1,5 @@
 """Tests for scripts/song_data_v8.py (run: python -m pytest scripts)."""
+import re
 import sys
 from pathlib import Path
 
@@ -55,3 +56,37 @@ def test_lost_letters_are_restored_once():
     assert d['word_meanings'][0]['meaning'] == 'கடந்து ஸஹஸ்ராரத்தில்***'
     assert d['pathavurai'] == '... கடந்து ஸஹஸ்ராரத்தில்*** ...'
     assert not v8.restore_lost_letters(d, fixes)
+
+
+def _letters(lines):
+    return re.sub('[^a-z]', '', ' '.join(lines).lower())
+
+
+def test_missing_start_is_added_once():
+    whole = v8.add_missing_start(['c'], ['a', 'b'])
+    assert whole == ['a', 'b', 'c']
+    assert v8.add_missing_start(whole, ['a', 'b']) == whole
+
+
+def test_romanised_split_has_the_whole_song():
+    """The restored first lines spell the first lines of the song."""
+    data = v8._load(v8.MAYURAGIRI)
+    for songs in v8._load(v8.ENGLISH_SPLIT_STARTS).values():
+        for sid, start in songs.items():
+            split = data[sid]['english_lyrics_separated']
+            assert split[:len(start)] == start, sid
+            assert not re.search('[\u0b80-\u0bff]', ' '.join(split)), sid
+            assert split[len(start):len(start) * 2] != start, sid
+            lyrics = [x for x in v8._load(v8._song_path(int(sid)))['english_lyrics'] if x]
+            a, b = _letters(split), _letters(lyrics)
+            assert abs(len(a) - len(b)) <= 0.15 * len(b), sid
+
+
+def test_added_english_splits_have_one_line_per_sung_line():
+    starts = v8._load(v8.ENGLISH_SPLIT_STARTS)
+    data = v8._load(v8.MAYURAGIRI)
+    for sid, lines in v8._load(v8.ENGLISH_WORD_SPLITS).items():
+        song = v8._load(v8._song_path(int(sid)))
+        assert len(lines) == len(song['lyrics_list']), sid
+        assert data[sid]['english_lyrics_separated'] == lines, sid
+        assert not any(sid in songs for songs in starts.values()), sid
