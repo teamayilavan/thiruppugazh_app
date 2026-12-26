@@ -9,6 +9,7 @@ Notable changes to this project. Format loosely follows [Keep a Changelog](https
 Database v10 (1.9.0 has v6); the backup format is still 1.
 
 ### Added
+- **Six pictures of Murugan on Home**, one after the other: the next one each time the app is closed and opened again (preference `home_picture_last`, not in the backup). The clock and battery icons turn white on the dark ones.
 - **Credits:** IIT Madras (IndicTTS) and Zhagaram Labs (Kuyil) each have their own entry, at the end of the page.
 - **Song links** no longer log an error when the app is already open: Flutter's own link handling is off, so only `app_links` receives them.
 - **The same look on more screens.** Choosing which verses to learn, chanting (thick progress bar, raised buttons), Home's cards and shortcuts, Categories, Discover (only cards that open something are raised), and the buttons on Listen and the song page. Song lists, settings and reading pages stay flat. Fixed: in chanting, the time per verse ran off the edge in Tamil on a narrow phone.
@@ -47,6 +48,7 @@ Database v10 (1.9.0 has v6); the backup format is still 1.
 - The privacy policy mentions the songs you are learning and your progress (13 December 2026).
 
 ### Fixed
+- **TalkBack:** Today's cards on Home and the categories are read once, not twice, and in More each language label is read just before its own choices.
 - **The word-separated English lyrics begin at the beginning.** In 1,166 songs the first verse was missing there. 30 more songs, among them 1 to 8, now have them too. Text only, no new files in the app.
 - **Song 179:** the letter ஸ is back in `ஸாமீ நமோநம` (lyrics and word list), and the stray line break is gone.
 - **Listen** keeps the screen on only while it is reading, and frees the voice when left while a line is still being prepared.

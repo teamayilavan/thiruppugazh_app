@@ -37,11 +37,15 @@ class AppConstants {
   static const String listenPacePrefsKey = 'listen_pace';
   static const String keepScreenOnReadingPrefsKey = 'keep_screen_on_reading';
   static const String showMascotPrefsKey = 'show_mascot';
+
+  /// Which of the Home pictures was shown last; not in the backup.
+  static const String homePicturePrefsKey = 'home_picture_last';
   static const String recentSearchesPrefsKey = 'recent_searches';
   static const String discoverCardDismissedPrefsKey = 'discover_card_dismissed';
 
   static const String learnNewVersesPerDayPrefsKey = 'learn_new_verses_per_day';
   static const String learnShowTunePrefsKey = 'learn_show_tune';
+
   /// No longer read: the Learning path's Continue card replaced following.
   static const String learnPathFollowingPrefsKey = 'learn_path_following';
   static const String learnDailyNewOffPrefsKey = 'learn_daily_new_off';

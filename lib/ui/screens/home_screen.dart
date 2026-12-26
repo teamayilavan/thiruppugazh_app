@@ -6,6 +6,7 @@ import '../../data/repositories/song_repository.dart';
 import '../../providers/song_list_provider.dart';
 import '../../providers/lyrics_language_provider.dart';
 import '../../providers/reading_state_provider.dart';
+import '../widgets/home_picture.dart';
 import '../widgets/discover_card.dart';
 import '../widgets/today_card.dart';
 import '../widgets/adaptive_layout.dart';
@@ -486,39 +487,34 @@ class _HomeScreenState extends State<HomeScreen> {
                   slivers: [
                     // The hero image; once it scrolls away, a slim bar with
                     // the title and a search button stays at the top.
-                    SliverAppBar(
-                      pinned: true,
-                      automaticallyImplyLeading: false,
-                      expandedHeight: heroHeight,
-                      backgroundColor: theme.colorScheme.surface,
-                      surfaceTintColor: Colors.transparent,
-                      shape: _collapsed
-                          ? Border(bottom: BorderSide(color: ext.line!))
-                          : null,
-                      title: _collapsed ? Text(l10n.thiruppugazhTitle) : null,
-                      actions: [
-                        if (_collapsed)
-                          IconButton(
-                            tooltip: l10n.globalSearch,
-                            icon: const Icon(Icons.search),
-                            onPressed: _openSearch,
-                          ),
-                      ],
-                      flexibleSpace: FlexibleSpaceBar(
-                        background: Semantics(
-                          image: true,
-                          label: l10n.thiruppugazhHeroImage,
-                          child: Image.asset(
-                            'assets/images/hero.webp',
-                            width: double.infinity,
-                            height: heroHeight,
-                            fit: BoxFit.cover,
-                            // The source is 2048x2048; decode only what the
-                            // screen can show instead of ~16 MB of bitmap.
-                            cacheWidth:
-                                (size.width *
-                                        MediaQuery.devicePixelRatioOf(context))
-                                    .round(),
+                    ValueListenableBuilder<String?>(
+                      valueListenable: HomePicture.current,
+                      builder: (context, picture, _) => SliverAppBar(
+                        pinned: true,
+                        systemOverlayStyle: _collapsed
+                            ? null
+                            : HomePicture.statusBarOver(picture),
+                        automaticallyImplyLeading: false,
+                        expandedHeight: heroHeight,
+                        backgroundColor: theme.colorScheme.surface,
+                        surfaceTintColor: Colors.transparent,
+                        shape: _collapsed
+                            ? Border(bottom: BorderSide(color: ext.line!))
+                            : null,
+                        title: _collapsed ? Text(l10n.thiruppugazhTitle) : null,
+                        actions: [
+                          if (_collapsed)
+                            IconButton(
+                              tooltip: l10n.globalSearch,
+                              icon: const Icon(Icons.search),
+                              onPressed: _openSearch,
+                            ),
+                        ],
+                        flexibleSpace: FlexibleSpaceBar(
+                          background: Semantics(
+                            image: true,
+                            label: l10n.thiruppugazhHeroImage,
+                            child: HomePicture(height: heroHeight),
                           ),
                         ),
                       ),

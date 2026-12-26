@@ -103,7 +103,7 @@ flutter:
     - assets/song_fixes_v8.json
     - assets/prayers.json
     - assets/learning_path.json
-    - assets/images/hero.webp
+    - assets/images/home/
     - assets/mascot/
 
 
