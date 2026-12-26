@@ -15,6 +15,9 @@ class SongRepository extends ChangeNotifier {
 
   // --- Song and Meaning Methods ---
 
+  Future<List<Song>> getSongsByIds(List<int> ids) =>
+      dbHelper.getSongsByIds(ids);
+
   // --- Highlights Methods ---
 
   Future<int> addHighlight(Highlight highlight) async {
@@ -23,8 +26,8 @@ class SongRepository extends ChangeNotifier {
     return id;
   }
 
-  Future<void> removeHighlight(int songId, int verseIndex) async {
-    await dbHelper.removeHighlight(songId, verseIndex);
+  Future<void> removeHighlight(int id) async {
+    await dbHelper.removeHighlight(id);
     notifyListeners();
   }
 
@@ -169,10 +172,7 @@ class SongRepository extends ChangeNotifier {
 
     final deeper = await dbHelper.searchSongsWithFilter(filter);
     final seen = {for (final song in top) song.id};
-    return [
-      ...top,
-      ...deeper.where((song) => !seen.contains(song.id)),
-    ];
+    return [...top, ...deeper.where((song) => !seen.contains(song.id))];
   }
 
   // --- Category Management ---
@@ -222,7 +222,8 @@ class SongRepository extends ChangeNotifier {
   }
 
   /// Fetches all temples (rows from the `temples` table).
-  Future<List<Map<String, dynamic>>> getAllTemples() => dbHelper.getAllTemples();
+  Future<List<Map<String, dynamic>>> getAllTemples() =>
+      dbHelper.getAllTemples();
 
   /// Fetches all songs sung at a temple (by its Tamil name).
   Future<List<Song>> getSongsByTemple(String templeName) async {
@@ -244,6 +245,14 @@ class SongRepository extends ChangeNotifier {
   /// Toggles a song's favorite status.
   Future<void> toggleFavorite(int songId, bool isFavorite) async {
     await dbHelper.toggleFavorite(songId, isFavorite);
+    notifyListeners();
+  }
+
+  Future<Set<String>> getPrayerFavoriteKeys() =>
+      dbHelper.getPrayerFavoriteKeys();
+
+  Future<void> setPrayerFavorite(String key, bool favorite) async {
+    await dbHelper.setPrayerFavorite(key, favorite);
     notifyListeners();
   }
 

@@ -1,0 +1,15 @@
+@font-face { font-family: Anek; src: url(fonts/anek-tamil-tamil-wght-normal.woff2); font-weight: 100 800; unicode-range: U+0B82-0BFA, U+200C-200D; }
+@font-face { font-family: Anek; src: url(fonts/anek-tamil-latin-ext-wght-normal.woff2); font-weight: 100 800; unicode-range: U+0100-02FF, U+1E00-1EFF; }
+@font-face { font-family: Anek; src: url(fonts/anek-tamil-latin-wght-normal.woff2); font-weight: 100 800; unicode-range: U+0000-00FF, U+2000-206F; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #0d3619; }
+#stage { position: relative; overflow: hidden; font-family: Anek; color: #0d3619; }
+.abs, .phone, .crop, .m { position: absolute; }
+.phone { overflow: hidden; background: #d8efd3; border-style: solid; border-color: #101613; box-shadow: 0 50px 90px #0007, 0 0 0 3px #ffffff30; }
+.phone img { position: absolute; left: 0; top: 0; width: 100%; }
+.crop { background-repeat: no-repeat; box-shadow: 0 26px 50px #0005; }
+.rays { position: absolute; width: 3600px; height: 3600px; left: 50%; top: 50%; margin: -1800px; border-radius: 50%; }
+h1 { font-weight: 800; line-height: 1.06; letter-spacing: -.012em; white-space: pre-line; }
+.ta h1 { line-height: 1.14; letter-spacing: 0; }
+.sub { font-weight: 600; line-height: 1.25; text-wrap: balance; }
+.pill { display: inline-block; font-weight: 750; border-radius: 99px; white-space: nowrap; }

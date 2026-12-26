@@ -5,18 +5,24 @@ import 'l10n/app_localizations.dart';
 
 import 'data/database/database_helper.dart';
 import 'data/repositories/song_repository.dart';
+import 'providers/learning_provider.dart';
+import 'data/repositories/learning_store.dart';
 import 'providers/auto_backup_status_provider.dart';
 import 'providers/theme_provider.dart';
 import 'providers/discover_provider.dart';
 import 'providers/keep_screen_on_provider.dart';
+import 'providers/mascot_provider.dart';
 import 'providers/language_provider.dart';
 import 'providers/lyrics_language_provider.dart';
 import 'providers/lyrics_font_size_provider.dart';
 import 'providers/reading_state_provider.dart';
+import 'providers/practice_reminder_provider.dart';
 import 'providers/reminder_settings_provider.dart';
 import 'providers/song_list_provider.dart';
 import 'services/auto_backup_service.dart';
 import 'services/backup_service.dart';
+import 'services/learning_path_service.dart';
+import 'services/prayer_service.dart';
 import 'ui/screens/main_wrapper.dart';
 import 'utils/app_logger.dart';
 import 'theme/app_theme.dart';
@@ -32,6 +38,8 @@ Future<void> main() async {
     MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: repository),
+        Provider(create: (context) => PrayerService()),
+        Provider(create: (context) => LearningPathService()),
         ChangeNotifierProvider(create: (context) => ThemeProvider()),
         ChangeNotifierProvider(create: (context) => LanguageProvider()),
         ChangeNotifierProvider(create: (context) => LyricsLanguageProvider()),
@@ -39,7 +47,14 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (context) => ReminderSettingsProvider()),
         ChangeNotifierProvider(create: (context) => ReadingStateProvider()),
         ChangeNotifierProvider(create: (context) => KeepScreenOnProvider()),
+        ChangeNotifierProvider(create: (context) => MascotProvider()),
         ChangeNotifierProvider(create: (context) => DiscoverProvider()),
+        ChangeNotifierProvider(
+          create: (context) =>
+              LearningProvider(store: SqliteLearningStore(), songs: repository),
+        ),
+        // Follows the learning, to remind only on days with practice to do.
+        practiceReminderProvider(),
         ChangeNotifierProvider.value(value: autoBackupStatus),
         ChangeNotifierProvider(
           create: (context) => SongListProvider(repository),

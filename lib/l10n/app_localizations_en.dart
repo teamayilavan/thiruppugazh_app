@@ -177,7 +177,41 @@ class AppLocalizationsEn extends AppLocalizations {
       'Time for your daily Thiruppugazh reading.';
 
   @override
+  String get practiceReminder => 'Practice reminder';
+
+  @override
+  String get practiceReminderHint => 'Only on days you haven\'t practised yet';
+
+  @override
+  String get practiceReminderBody =>
+      'Time to practise the verses you are learning.';
+
+  @override
   String get creditsTitle => 'Credits';
+
+  @override
+  String get creditMuruga => 'Thirumuruga Peruman';
+
+  @override
+  String get creditArunagirinathar => 'Arunagirinathar';
+
+  @override
+  String get creditUmaMaheswariTitle => 'Senthil Aandavan Adimai';
+
+  @override
+  String get creditUmaMaheswari => 'Uma Maheswari';
+
+  @override
+  String get creditLakshmiNarasimanTitle => 'Thiruppugazh Adimai';
+
+  @override
+  String get creditLakshmiNarasiman => 'Lakshmi Narasiman';
+
+  @override
+  String get creditMagendranTitle => 'Arunagirichelvar';
+
+  @override
+  String get creditMagendran => 'Magendran Balakisten';
 
   @override
   String get sriGopalaSundaram => 'Sri Gopala Sundaram';
@@ -233,6 +267,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorUpdatingCategory => 'Error updating category';
+
+  @override
+  String get noteSaveFailed =>
+      'Couldn\'t save the note. Your text is still here; please try again.';
+
+  @override
+  String get discardNoteTitle => 'Discard changes?';
+
+  @override
+  String get discardNoteMessage => 'What you have written has not been saved.';
+
+  @override
+  String get discardNote => 'Discard';
+
+  @override
+  String get searchFailed => 'The search did not finish.';
 
   @override
   String get linkSaveFailed => 'Couldn\'t save the link. Please try again.';
@@ -293,6 +343,323 @@ class AppLocalizationsEn extends AppLocalizations {
   ) {
     return 'This backup has $favorites favorites, $categories categories, $notes notes, $highlights highlights and $links links, from $date.\n\nCategories, Favorites and Links will be merged. Notes and Highlights will be overwritten for existing songs.\n\nContinue?';
   }
+
+  @override
+  String importConfirmationLearning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs',
+      one: '1 song',
+    );
+    return 'It also has $_temp0 you are learning. For each verse, the most recent practice is kept.';
+  }
+
+  @override
+  String get learn => 'Learn';
+
+  @override
+  String get practice => 'Practice';
+
+  @override
+  String get learnSaveFailed => 'Couldn\'t save. Please try again.';
+
+  @override
+  String get learnLoadFailed =>
+      'Your learning list couldn\'t be read. Nothing has been removed.';
+
+  @override
+  String get learnAdded => 'Added. Practise it from Songs I\'m learning.';
+
+  @override
+  String get learnByHeart => 'Learn by heart';
+
+  @override
+  String learnTodayPlan(int review, int fresh) {
+    return '$review to revise, $fresh new';
+  }
+
+  @override
+  String learnAboutMinutes(int minutes) {
+    return 'About $minutes min';
+  }
+
+  @override
+  String get learnStart => 'Start';
+
+  @override
+  String get learnDoneForToday => 'Done for today';
+
+  @override
+  String learnNextDue(String date, int count) {
+    return 'Next: $date, $count to revise';
+  }
+
+  @override
+  String get learnAllPaused => 'All your songs are paused.';
+
+  @override
+  String get learnMySongs => 'Songs I\'m learning';
+
+  @override
+  String get learnAddSong => 'Add a song';
+
+  @override
+  String get learnEmpty => 'Choose a song and learn it a few lines at a time.';
+
+  @override
+  String get learnChooseSong => 'Choose a song';
+
+  @override
+  String learnWholeSong(int count) {
+    return 'Whole song ($count verses)';
+  }
+
+  @override
+  String learnFirstHalf(int from, int to) {
+    return 'First half (verses $from–$to)';
+  }
+
+  @override
+  String learnSecondHalf(int from, int to) {
+    return 'Second half (verses $from–$to)';
+  }
+
+  @override
+  String get learnChosenVerses => 'Chosen verses';
+
+  @override
+  String get learnFrom => 'From verse';
+
+  @override
+  String get learnTo => 'To verse';
+
+  @override
+  String get learnStartLearning => 'Start learning';
+
+  @override
+  String get learnNotReady =>
+      'The text of this song is being checked. It cannot be learned yet.';
+
+  @override
+  String get learnOptions => 'Options';
+
+  @override
+  String get learnChangeVerses => 'Change verses';
+
+  @override
+  String get learnPause => 'Pause';
+
+  @override
+  String get learnResume => 'Resume';
+
+  @override
+  String get learnPaused => 'Paused';
+
+  @override
+  String get learnOpenSong => 'Open song';
+
+  @override
+  String get learnRemove => 'Remove';
+
+  @override
+  String get learnRemoveTitle => 'Stop learning this song?';
+
+  @override
+  String get learnRemoveMessage => 'Its practice progress will be deleted.';
+
+  @override
+  String learnProgress(int started, int total, int known) {
+    return '$started of $total verses started · $known by heart';
+  }
+
+  @override
+  String learnSongsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs',
+      one: '1 song',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get learnSettings => 'Learning settings';
+
+  @override
+  String get learnPath => 'Learning path';
+
+  @override
+  String learnLevel(int n) {
+    return 'Level $n';
+  }
+
+  @override
+  String get learnGroupVinayagar => 'Vinayagar Thuthi';
+
+  @override
+  String get learnGroupFourLines => '4 Lines Thiruppugazh';
+
+  @override
+  String get learnGroupArupadai => 'Arupadai Thiruppugazh';
+
+  @override
+  String get learnGroupPanchaBootha => 'Pancha Bootha Sthalam';
+
+  @override
+  String get learnGroupSthalam => 'Thiruppugazh Sthalams';
+
+  @override
+  String get learnGroupPothu => 'Pothu Paadalgal';
+
+  @override
+  String learnGroupPart(String name, int n) {
+    return '$name - Part $n';
+  }
+
+  @override
+  String get learnPathLoadFailed => 'The levels couldn\'t be read.';
+
+  @override
+  String get learnLevelAdded => 'Already in your songs';
+
+  @override
+  String get learnLevelByHeart => 'By heart';
+
+  @override
+  String learnPathNextBody(int n, String name, String title) {
+    return 'Level $n · $name\n$title';
+  }
+
+  @override
+  String learnPathIntro(int levels) {
+    return 'Short songs in $levels levels. Go at your own pace, and begin any song at any time.';
+  }
+
+  @override
+  String get learnLevelQuiz => 'Quiz this level';
+
+  @override
+  String get learnLevelQuizBody => 'Questions from the verses you have learned';
+
+  @override
+  String learnNowByHeart(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs are now by heart',
+      one: '1 song is now by heart',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String learnLevelComplete(int n) {
+    return 'Level $n is complete. Every song in it is by heart.';
+  }
+
+  @override
+  String get learnPathDone => 'You have been through every song of the path.';
+
+  @override
+  String learnPathNextLine(int n, String name) {
+    return 'Next: Level $n · $name';
+  }
+
+  @override
+  String learnLevelCount(int byHeart, int total) {
+    return '$byHeart of $total by heart';
+  }
+
+  @override
+  String learnLevelLearning(int n) {
+    return '$n learning';
+  }
+
+  @override
+  String learnPathSummary(int byHeart, int total) {
+    return '$byHeart of $total songs by heart';
+  }
+
+  @override
+  String get learnNewPerDay => 'New verses a day';
+
+  @override
+  String learnVerseOf(int number, int total) {
+    return 'Verse $number of $total';
+  }
+
+  @override
+  String learnCardOf(int number, int total) {
+    return '$number/$total';
+  }
+
+  @override
+  String get learnPreviousEnding => 'End of the previous verse';
+
+  @override
+  String get learnSayNext => 'Say the next verse aloud.';
+
+  @override
+  String get learnSayFirst => 'Say the first verse aloud.';
+
+  @override
+  String get learnReadAloud => 'Read it aloud three times.';
+
+  @override
+  String get learnSayWithHints => 'Say it with the help of the first letters.';
+
+  @override
+  String get learnHint => 'Hint';
+
+  @override
+  String get learnShow => 'Show';
+
+  @override
+  String get learnNext => 'Next';
+
+  @override
+  String get learnAgain => 'Again';
+
+  @override
+  String get learnHard => 'Hard';
+
+  @override
+  String get learnGotIt => 'Got it';
+
+  @override
+  String get learnRecite => 'Whole song';
+
+  @override
+  String get learnReciteAll => 'Say the whole song aloud.';
+
+  @override
+  String get learnReciteStumbled => 'Tap any verse you stumbled on.';
+
+  @override
+  String get learnStumbled => 'Stumbled';
+
+  @override
+  String get learnCorrected =>
+      'This verse was corrected in an app update. Check it below.';
+
+  @override
+  String get learnWordsSplit => 'Words separated';
+
+  @override
+  String get learnMeaning => 'Meaning';
+
+  @override
+  String learnSummary(int review, int fresh) {
+    return '$review revised · $fresh new';
+  }
+
+  @override
+  String get learnReviseMore => 'Revise more';
+
+  @override
+  String get learnPractiseIn => 'Practise in';
 
   @override
   String get importResultSuccess => 'Import completed successfully';
@@ -676,6 +1043,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Stops the screen from dimming on a song page. Chanting mode always does this.';
 
   @override
+  String get showMascot => 'Show the peacock';
+
+  @override
+  String get showMascotHint =>
+      'A friendly face in quiet moments. Turn off to hide him everywhere.';
+
+  @override
   String get recentSearches => 'Recent searches';
 
   @override
@@ -698,11 +1072,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discoverTryIt => 'Try it';
 
   @override
+  String get discoverLearnBody =>
+      'Learn a song a verse at a time, and revise it over the following days. Add songs in the Learn tab, or with the cap at the top of a song.';
+
+  @override
   String get discoverChantingTitle => 'Chanting mode';
 
   @override
   String get discoverChantingBody =>
       'On any song, tap the play button at the top to read one verse at a time, in large text, with the tune as a cue.';
+
+  @override
+  String get discoverListenTitle => 'Listen to the lyrics';
+
+  @override
+  String get discoverListenBody =>
+      'On a song, tap Listen. A voice reads the word-separated lyrics line by line and marks each word, so you can follow. It works without internet. A few songs do not have it yet.';
 
   @override
   String get discoverContinueTitle => 'Recent songs';
@@ -883,4 +1268,253 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get todaysPrayer => 'Today\'s prayer';
+
+  @override
+  String get prayer => 'Prayer';
+
+  @override
+  String get prayers => 'Prayers';
+
+  @override
+  String get allPrayers => 'All prayers';
+
+  @override
+  String get prayersCardBody => 'Prayers from the songs, to read any day';
+
+  @override
+  String prayerSongNumber(int number) {
+    return 'Song $number';
+  }
+
+  @override
+  String get prayerLearn => 'Learn these verses';
+
+  @override
+  String get prayersLoadFailed => 'The prayers couldn\'t be opened.';
+
+  @override
+  String get play => 'Play';
+
+  @override
+  String get playQuickRound => 'Quick round';
+
+  @override
+  String get playQuickRoundBody => '10 questions from songs you know';
+
+  @override
+  String get playNextLine => 'Which line comes next?';
+
+  @override
+  String get playOrderLines => 'Tap the lines in order';
+
+  @override
+  String get playMissingWord => 'Which word is missing?';
+
+  @override
+  String get playMeaning => 'What does this mean?';
+
+  @override
+  String get playCheck => 'Check';
+
+  @override
+  String get playNext => 'Continue';
+
+  @override
+  String get playBlank => 'blank';
+
+  @override
+  String get playCorrect => 'Right';
+
+  @override
+  String get playWrong => 'Not this one';
+
+  @override
+  String playResult(int right, int total) {
+    return '$right of $total';
+  }
+
+  @override
+  String get playAllRight => 'All right. Well learned.';
+
+  @override
+  String get playMissed => 'Look at these again';
+
+  @override
+  String get playAgain => 'Play again';
+
+  @override
+  String get playThisSong => 'Play this song';
+
+  @override
+  String get playDone => 'Done';
+
+  @override
+  String get playNoQuestions => 'No questions could be made.';
+
+  @override
+  String get learnPractise => 'Practise';
+
+  @override
+  String get learnRead => 'Read';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get sharePrayer => 'Share prayer';
+
+  @override
+  String get learnPractiseNow => 'Practise now';
+
+  @override
+  String get learnAddForLater => 'Add for later';
+
+  @override
+  String get learnPractiseMore => 'Practise more';
+
+  @override
+  String get learnReviewDone => 'Today\'s review is done';
+
+  @override
+  String get learnPractiseNewVerses => 'Learn the new verses';
+
+  @override
+  String get learnPractiseVerses => 'Verse by verse';
+
+  @override
+  String get learnPractiseWhole => 'Recite from memory';
+
+  @override
+  String get learnPractiseWholeHint =>
+      'After every chosen verse has been learned';
+
+  @override
+  String get learnRoundDone => 'Round complete';
+
+  @override
+  String learnRoundSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count verses',
+      one: '1 verse',
+    );
+    return '$_temp0 practised';
+  }
+
+  @override
+  String learnToGoOver(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count to go over again',
+      one: '1 to go over again',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get learnRecitedClean => 'Recited without a stumble';
+
+  @override
+  String get learnOnceMore => 'Once more';
+
+  @override
+  String learnMissedOnes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The $count I missed',
+      one: 'The one I missed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String learnDueTomorrow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count verses come back for review tomorrow',
+      one: '1 verse comes back for review tomorrow',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get learnDailyNew => 'New verses in the daily review';
+
+  @override
+  String get learnDailyNewOffBody =>
+      'Off: you start new verses yourself, in practice.';
+
+  @override
+  String get learnNewWaitBacklog =>
+      'More than 20 verses are due, so new verses wait.';
+
+  @override
+  String get learnNewWaitHard =>
+      'New verses wait until a hard verse settles. You can still practise any song.';
+
+  @override
+  String get learnPathHere => 'You are here';
+
+  @override
+  String get learnStepHints => 'With hints';
+
+  @override
+  String get learnStepRecall => 'From memory';
+
+  @override
+  String get learnPathContinue => 'Continue your path';
+
+  @override
+  String get listen => 'Listen';
+
+  @override
+  String get listenNote =>
+      'A computer voice reads the words slowly, for you to follow. It does not sing the tune. Tap a line to hear it.';
+
+  @override
+  String get listenVoiceFemale => 'Female';
+
+  @override
+  String get listenVoiceMale => 'Male';
+
+  @override
+  String get listenPace => 'Reading speed';
+
+  @override
+  String get listenPaceFast => 'Faster';
+
+  @override
+  String get listenPaceSteady => 'Steady';
+
+  @override
+  String get listenPaceSlow => 'Slower';
+
+  @override
+  String get listenPreviousLine => 'Previous line';
+
+  @override
+  String get listenNextLine => 'Next line';
+
+  @override
+  String get listenFailed => 'The voice could not start. Please try again.';
+
+  @override
+  String get creditIndicTtsTitle => 'IIT Madras, IndicTTS project';
+
+  @override
+  String get creditIndicTts => 'The Tamil voice recordings behind Listen';
+
+  @override
+  String get creditKuyilTitle => 'Zhagaram Labs';
+
+  @override
+  String get creditKuyil =>
+      'The Kuyil voice in Listen (CC BY 4.0), adapted here for slow reading. Its vocoder is PiVo, by Empero AI';
 }

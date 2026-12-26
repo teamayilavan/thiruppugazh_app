@@ -61,11 +61,15 @@ class SongMeaningsCard extends StatelessWidget {
 
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
+    // The meanings follow the lyrics size the reader chose.
+    final size =
+        context.watch<LyricsFontSizeProvider?>()?.fontSize ??
+        LyricsFontSizeProvider.defaultFontSize;
     final wordColor =
         theme.extension<AppColorExtension>()?.textHigh ??
         theme.colorScheme.onSurface;
     return Padding(
-      padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -75,20 +79,21 @@ class SongMeaningsCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           const Divider(height: 16),
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
           ...List.generate(meanings.length, (index) {
             final word = index < words.length ? words[index] : '';
             return Padding(
-              padding: const EdgeInsets.only(bottom: 24.0),
+              padding: const EdgeInsets.only(bottom: 36.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (word.isNotEmpty)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 4.0),
+                      padding: const EdgeInsets.only(bottom: 10.0),
                       child: SelectableText(
                         word,
                         style: textTheme.titleMedium?.copyWith(
+                          fontSize: size,
                           fontWeight: FontWeight.bold,
                           color: wordColor,
                         ),
@@ -96,7 +101,10 @@ class SongMeaningsCard extends StatelessWidget {
                     ),
                   SelectableText(
                     meanings[index],
-                    style: textTheme.bodyLarge?.copyWith(height: 1.5),
+                    style: textTheme.bodyLarge?.copyWith(
+                      fontSize: size,
+                      height: 1.75,
+                    ),
                   ),
                 ],
               ),

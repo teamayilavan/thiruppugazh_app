@@ -10,8 +10,11 @@ import '../../providers/lyrics_language_provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/recent_searches.dart';
 import '../../theme/app_theme.dart';
+import '../../utils/app_logger.dart';
 import '../../utils/search_snippet.dart';
 import '../widgets/card_group.dart';
+import '../widgets/error_display_widget.dart';
+import '../widgets/mascot_face.dart';
 import '../widgets/song_row.dart';
 import '../../../constants/app_constants.dart';
 
@@ -33,7 +36,16 @@ class _SearchScreenState extends State<SearchScreen> {
 
   List<Song> _results = [];
   bool _isLoading = false;
+  bool _failed = false;
+
+  /// True once a search has answered since the box was last empty; until then
+  /// "no results" would be a guess.
+  bool _answered = false;
   Timer? _debounce;
+
+  /// Goes up with every search and every clearing of the box, so an answer
+  /// that comes late never replaces a newer one.
+  int _run = 0;
   SearchFilter _filter = const SearchFilter();
   List<String> _recent = [];
 
@@ -68,24 +80,40 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Future<void> _performSearch(String query) async {
+    _debounce?.cancel();
+    final run = ++_run;
     if (query.trim().isEmpty) {
-      if (mounted) setState(() => _results = []);
+      setState(() {
+        _results = [];
+        _isLoading = false;
+        _failed = false;
+        _answered = false;
+      });
       return;
     }
 
-    if (mounted) setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _failed = false;
+    });
 
     final repo = Provider.of<SongRepository>(context, listen: false);
-    final updatedFilter = _filter.copyWith(query: query.trim());
-    final results = await repo.searchSongsWithFilter(updatedFilter);
-
-    if (mounted) {
-      setState(() {
-        _results = results;
-        _isLoading = false;
-        _filter = updatedFilter;
-      });
+    List<Song>? results;
+    try {
+      results = await repo.searchSongsWithFilter(
+        _filter.copyWith(query: query.trim()),
+      );
+    } catch (e, st) {
+      AppLogger.error('Search failed', error: e, stackTrace: st);
     }
+
+    if (!mounted || run != _run) return;
+    setState(() {
+      _results = results ?? [];
+      _isLoading = false;
+      _failed = results == null;
+      _answered = true;
+    });
   }
 
   Future<void> _loadRecent() async {
@@ -113,6 +141,7 @@ class _SearchScreenState extends State<SearchScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       children: [
+        const MascotFace(Mascot.searching, height: 120),
         Row(
           children: [
             Expanded(child: SectionLabel(l10n.recentSearches)),
@@ -237,23 +266,46 @@ class _SearchScreenState extends State<SearchScreen> {
                 filter: _filter,
                 onFilterChanged: (newFilter) {
                   _filter = newFilter;
-                  _performSearch(_filter.query);
+                  _performSearch(_searchController.text);
                 },
               ),
 
               Expanded(
                 child: _isLoading
                     ? const Center(child: CircularProgressIndicator())
+                    : _failed
+                    ? ErrorDisplayWidget(
+                        errorMessage: l10n.searchFailed,
+                        onRetry: () => _performSearch(_searchController.text),
+                      )
                     : _searchController.text.trim().isEmpty &&
                           _recent.isNotEmpty
                     ? _recentSearches(l10n)
+                    : !_answered && _searchController.text.trim().isNotEmpty
+                    ? const SizedBox.shrink()
                     : _results.isEmpty
                     ? Center(
-                        child: Text(
-                          _searchController.text.trim().isEmpty
-                              ? l10n.startTypingToSearch
-                              : l10n.noResultsFound,
-                          style: Theme.of(context).textTheme.bodyLarge,
+                        // Scrolls when the keyboard leaves too little room.
+                        child: SingleChildScrollView(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              MascotFace(
+                                // Searching before typing; sorry when nothing matched.
+                                _searchController.text.trim().isEmpty
+                                    ? Mascot.searching
+                                    : Mascot.worried,
+                                height: 170,
+                                padding: const EdgeInsets.only(bottom: 12),
+                              ),
+                              Text(
+                                _searchController.text.trim().isEmpty
+                                    ? l10n.startTypingToSearch
+                                    : l10n.noResultsFound,
+                                style: Theme.of(context).textTheme.bodyLarge,
+                              ),
+                            ],
+                          ),
                         ),
                       )
                     : Scrollbar(

@@ -10,7 +10,9 @@ import '../models/search_filter.dart';
 import '../models/highlight_model.dart';
 import '../models/note_model.dart';
 import '../models/link_model.dart';
+import '../models/learning_models.dart';
 import '../../utils/app_logger.dart';
+import '../../utils/local_date.dart';
 import '../../constants/app_constants.dart';
 import 'database_schema.dart';
 import 'search_text.dart';
@@ -33,6 +35,7 @@ class DatabaseHelper {
     _instance._wasRecovered = false;
     _instance._userDataRescued = false;
   }
+
   static const int _dbVersion = AppConstants.dbVersion;
 
   /// True if this run's [_initDatabase] had to (re)copy the database from
@@ -158,6 +161,18 @@ class DatabaseHelper {
         if (oldVersion < 6) {
           await DatabaseSchema.migrateToV6(db);
         }
+        if (oldVersion < 7) {
+          await DatabaseSchema.migrateToV7(db);
+        }
+        if (oldVersion < 8) {
+          await DatabaseSchema.migrateToV8(db);
+        }
+        if (oldVersion < 9) {
+          await DatabaseSchema.migrateToV9(db);
+        }
+        if (oldVersion < 10) {
+          await DatabaseSchema.migrateToV10(db);
+        }
       },
       onOpen: (db) async {
         // Safety net for the v6 migration, which is deliberately non-fatal:
@@ -170,6 +185,27 @@ class DatabaseHelper {
         } catch (e, st) {
           AppLogger.error(
             'Could not ensure the links table on open',
+            error: e,
+            stackTrace: st,
+          );
+        }
+        // The same safety net for the v7 learning tables.
+        try {
+          await DatabaseSchema.createLearningTables(db);
+        } catch (e, st) {
+          AppLogger.error(
+            'Could not ensure the learning tables on open',
+            error: e,
+            stackTrace: st,
+          );
+        }
+        // Added to the unreleased v10, so a database already at v10 gets it
+        // here.
+        try {
+          await DatabaseSchema.createPrayerFavoritesTable(db);
+        } catch (e, st) {
+          AppLogger.error(
+            'Could not ensure the prayer favorites table on open',
             error: e,
             stackTrace: st,
           );
@@ -199,7 +235,9 @@ class DatabaseHelper {
       final dir = Directory(dirname(path));
       await for (final entity in dir.list(followLinks: false)) {
         if (entity is File &&
-            basename(entity.path).startsWith('${basename(path)}$_setAsideInfix')) {
+            basename(
+              entity.path,
+            ).startsWith('${basename(path)}$_setAsideInfix')) {
           await _deleteQuietly(entity.path);
         }
       }
@@ -230,10 +268,15 @@ class DatabaseHelper {
   /// [oldPath] into the freshly copied [db]. Each table is tried on its own,
   /// so one unreadable table doesn't lose the others. Returns true only if
   /// every table copied cleanly (so the old file can then be deleted).
+  ///
+  /// The old file is read through a connection of its own, never with ATTACH.
+  /// Android deletes the database of a writable connection that meets
+  /// corruption, and on [db] that would be the new one. sqflite's read-only
+  /// connections ignore corruption, so the damaged file is left as it is.
   Future<bool> _rescueUserData(Database db, String oldPath) async {
-    var allOk = true;
+    final Database old;
     try {
-      await db.execute('ATTACH DATABASE ? AS old', [oldPath]);
+      old = await openReadOnlyDatabase(oldPath, singleInstance: false);
     } catch (e, st) {
       AppLogger.error(
         'Could not open the set-aside database for rescue',
@@ -242,38 +285,14 @@ class DatabaseHelper {
       );
       return false;
     }
-    const statements = <String, String>{
-      'categories':
-          'INSERT OR IGNORE INTO main.categories(id, name) '
-          'SELECT id, name FROM old.categories',
-      'song_categories':
-          'INSERT OR IGNORE INTO main.song_categories(song_id, category_id) '
-          'SELECT song_id, category_id FROM old.song_categories '
-          'WHERE song_id IN (SELECT id FROM main.songs) '
-          'AND category_id IN (SELECT id FROM main.categories)',
-      'notes':
-          'INSERT INTO main.notes(song_id, content, created_at, updated_at) '
-          'SELECT song_id, content, created_at, updated_at FROM old.notes '
-          'WHERE song_id IN (SELECT id FROM main.songs)',
-      'highlights':
-          'INSERT INTO main.highlights'
-          '(song_id, verse_index, text_content, created_at) '
-          'SELECT song_id, verse_index, text_content, created_at '
-          'FROM old.highlights WHERE song_id IN (SELECT id FROM main.songs)',
-      'links':
-          'INSERT INTO main.links(song_id, url, title, created_at) '
-          'SELECT song_id, url, title, created_at FROM old.links '
-          'WHERE song_id IN (SELECT id FROM main.songs)',
-      'favorites':
-          'UPDATE main.songs SET is_favorite = 1 WHERE id IN '
-          '(SELECT id FROM old.songs WHERE is_favorite = 1)',
-    };
+
+    var allOk = true;
     // Which tables the old file actually has: a database from before a table
     // existed (e.g. links, added in v6) is not a failure, just nothing to copy.
     final oldTables = <String>{};
     try {
-      final rows = await db.rawQuery(
-        "SELECT name FROM old.sqlite_master WHERE type = 'table'",
+      final rows = await old.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'table'",
       );
       oldTables.addAll(rows.map((r) => r['name'] as String));
     } catch (e, st) {
@@ -284,24 +303,159 @@ class DatabaseHelper {
         stackTrace: st,
       );
     }
-    for (final entry in statements.entries) {
-      final table = entry.key == 'favorites' ? 'songs' : entry.key;
-      if (oldTables.isNotEmpty && !oldTables.contains(table)) continue;
+
+    Future<void> rescue(
+      String what,
+      String table,
+      Future<void> Function() copy,
+    ) async {
+      if (oldTables.isNotEmpty && !oldTables.contains(table)) return;
       try {
-        await db.execute(entry.value);
+        await copy();
       } catch (e, st) {
         allOk = false;
         AppLogger.error(
-          'Rescuing ${entry.key} from the set-aside database failed',
+          'Rescuing $what from the set-aside database failed',
           error: e,
           stackTrace: st,
         );
       }
     }
+
+    Future<Set<Object?>> idsIn(String table, String column) async => {
+      for (final row in await db.query(table, columns: [column])) row[column],
+    };
+
+    // Copies [columns] of every row [keep] accepts, all or none.
+    Future<void> copyRows(
+      String table,
+      List<String> columns, {
+      Future<bool Function(Map<String, Object?> row)> Function()? keep,
+      ConflictAlgorithm? onConflict,
+    }) => rescue(table, table, () async {
+      final rows = await old.query(table, columns: columns);
+      final wanted = await keep?.call();
+      await db.transaction((txn) async {
+        for (final row in rows) {
+          if (wanted != null && !wanted(row)) continue;
+          await txn.insert(table, row, conflictAlgorithm: onConflict);
+        }
+      });
+    });
+
+    // Rows about a song or category the new database doesn't have are dropped.
+    Future<bool Function(Map<String, Object?>)> knownSong() async {
+      final songs = await idsIn('songs', 'id');
+      return (row) => songs.contains(row['song_id']);
+    }
+
+    await copyRows('categories', [
+      'id',
+      'name',
+    ], onConflict: ConflictAlgorithm.ignore);
+    await copyRows(
+      'song_categories',
+      ['song_id', 'category_id'],
+      keep: () async {
+        final song = await knownSong();
+        final categories = await idsIn('categories', 'id');
+        return (row) => song(row) && categories.contains(row['category_id']);
+      },
+      onConflict: ConflictAlgorithm.ignore,
+    );
+    await copyRows('notes', [
+      'song_id',
+      'content',
+      'created_at',
+      'updated_at',
+    ], keep: knownSong);
+    await copyRows('highlights', [
+      'song_id',
+      'verse_index',
+      'text_content',
+      'created_at',
+    ], keep: knownSong);
+    await copyRows('links', [
+      'song_id',
+      'url',
+      'title',
+      'created_at',
+    ], keep: knownSong);
+    // The learning song first: its verses refer to it.
+    await copyRows(
+      'learning_songs',
+      ['song_id', 'added_at', 'first_verse', 'last_verse', 'paused'],
+      keep: knownSong,
+      onConflict: ConflictAlgorithm.ignore,
+    );
+    await copyRows(
+      'verse_progress',
+      [
+        'song_id',
+        'verse_index',
+        'verse_hash',
+        'box',
+        'due_on',
+        'introduced_at',
+        'last_reviewed_at',
+        'reviews',
+        'lapses',
+      ],
+      keep: () async {
+        final learning = await idsIn('learning_songs', 'song_id');
+        return (row) => learning.contains(row['song_id']);
+      },
+      onConflict: ConflictAlgorithm.ignore,
+    );
+    await copyRows(
+      'song_recitations',
+      [
+        'song_id',
+        'box',
+        'due_on',
+        'passed_on',
+        'last_reviewed_at',
+        'reviews',
+        'lapses',
+      ],
+      keep: () async {
+        final learning = await idsIn('learning_songs', 'song_id');
+        return (row) => learning.contains(row['song_id']);
+      },
+      onConflict: ConflictAlgorithm.ignore,
+    );
+    await copyRows(
+      'learned_marks',
+      ['song_id', 'first_verse', 'last_verse', 'reached_on'],
+      keep: knownSong,
+      onConflict: ConflictAlgorithm.ignore,
+    );
+    await copyRows('prayer_favorites', [
+      'prayer_key',
+      'created_at',
+    ], onConflict: ConflictAlgorithm.ignore);
+    await rescue('favorites', 'songs', () async {
+      final rows = await old.query(
+        'songs',
+        columns: ['id'],
+        where: 'is_favorite = 1',
+      );
+      await db.transaction((txn) async {
+        for (final row in rows) {
+          await txn.update(
+            'songs',
+            {'is_favorite': 1},
+            where: 'id = ?',
+            whereArgs: [row['id']],
+          );
+        }
+      });
+    });
+
     try {
-      await db.execute('DETACH DATABASE old');
+      await old.close();
     } catch (_) {
-      allOk = false;
+      // The rows are already across; a failed close loses nothing.
     }
     return allOk;
   }
@@ -316,11 +470,7 @@ class DatabaseHelper {
     Object? lastError;
     StackTrace? lastStackTrace;
 
-    for (
-      var attempt = 1;
-      attempt <= _copyVerifyMaxAttempts;
-      attempt++
-    ) {
+    for (var attempt = 1; attempt <= _copyVerifyMaxAttempts; attempt++) {
       try {
         AppLogger.info("Creating new copy from asset (attempt $attempt)");
         await Directory(dirname(path)).create(recursive: true);
@@ -412,6 +562,12 @@ class DatabaseHelper {
     }
   }
 
+  /// The rescue on its own: favorites cannot be reached through startup in a
+  /// test, as a database with songs in it counts as usable.
+  @visibleForTesting
+  Future<bool> rescueUserData(Database db, String oldPath) =>
+      _rescueUserData(db, oldPath);
+
   /// Kept on the helper for tests; see [DatabaseSchema.migrateToV5].
   @visibleForTesting
   Future<void> migrateToV5(
@@ -424,36 +580,47 @@ class DatabaseHelper {
     loadRestore: loadRestore,
   );
 
+  /// Kept on the helper for tests; see [DatabaseSchema.migrateToV8].
+  @visibleForTesting
+  Future<void> migrateToV8(
+    Database db, {
+    Future<String> Function()? loadPatch,
+  }) => DatabaseSchema.migrateToV8(db, loadPatch: loadPatch);
+
   /// Kept on the helper for tests; see [DatabaseSchema.migrateToV6].
   @visibleForTesting
   Future<void> migrateToV6(Database db) => DatabaseSchema.migrateToV6(db);
 
   // --- Highlights Methods ---
 
-  Future<int> addHighlight(Highlight highlight, {DatabaseExecutor? executor}) async {
+  Future<int> addHighlight(
+    Highlight highlight, {
+    DatabaseExecutor? executor,
+  }) async {
     final DatabaseExecutor db = executor ?? await database;
     final rows = await db.insert('highlights', highlight.toMap());
     DatabaseHelper.onMutation?.call();
     return rows;
   }
 
-  Future<int> removeHighlight(
-    int songId,
-    int verseIndex, {
-    DatabaseExecutor? executor,
-  }) async {
+  /// Removes one highlight by its row [id]. Never by line number: after a
+  /// correction to the lyrics, two highlights can have the same one.
+  Future<int> removeHighlight(int id, {DatabaseExecutor? executor}) async {
     final DatabaseExecutor db = executor ?? await database;
     final rows = await db.delete(
       'highlights',
-      where: 'song_id = ? AND verse_index = ?',
-      whereArgs: [songId, verseIndex],
+      where: 'id = ?',
+      whereArgs: [id],
     );
     DatabaseHelper.onMutation?.call();
     return rows;
   }
 
-  Future<List<Highlight>> getHighlightsForSong(int songId) async {
-    final db = await database;
+  Future<List<Highlight>> getHighlightsForSong(
+    int songId, {
+    DatabaseExecutor? executor,
+  }) async {
+    final DatabaseExecutor db = executor ?? await database;
     final maps = await db.query(
       'highlights',
       where: 'song_id = ?',
@@ -545,6 +712,41 @@ class DatabaseHelper {
     DatabaseHelper.onMutation?.call();
   }
 
+  // --- Prayer Favorites ---
+
+  /// Rows as stored (and as a backup carries them), oldest first.
+  Future<List<Map<String, Object?>>> getPrayerFavorites() async {
+    final db = await database;
+    return db.query('prayer_favorites', orderBy: 'created_at, prayer_key');
+  }
+
+  Future<Set<String>> getPrayerFavoriteKeys() async => {
+    for (final row in await getPrayerFavorites()) row['prayer_key'] as String,
+  };
+
+  /// Marks or unmarks a prayer. Marking one already marked changes nothing.
+  Future<void> setPrayerFavorite(
+    String key,
+    bool favorite, {
+    String? createdAt,
+    DatabaseExecutor? executor,
+  }) async {
+    final DatabaseExecutor db = executor ?? await database;
+    if (favorite) {
+      await db.insert('prayer_favorites', {
+        'prayer_key': key,
+        'created_at': createdAt ?? DateTime.now().toIso8601String(),
+      }, conflictAlgorithm: ConflictAlgorithm.ignore);
+    } else {
+      await db.delete(
+        'prayer_favorites',
+        where: 'prayer_key = ?',
+        whereArgs: [key],
+      );
+    }
+    DatabaseHelper.onMutation?.call();
+  }
+
   // --- Links Methods ---
 
   Future<int> addLink(SongLink link, {DatabaseExecutor? executor}) async {
@@ -611,6 +813,288 @@ class DatabaseHelper {
   }
 
   // --- Query Methods ---
+
+  // ---- Learning by heart ----
+
+  /// Rows that cannot be trusted are left out rather than failing the list.
+  List<T> _parsedRows<T>(
+    List<Map<String, Object?>> rows,
+    T Function(Map<String, Object?>) parse,
+  ) {
+    final parsed = <T>[];
+    for (final row in rows) {
+      try {
+        parsed.add(parse(row));
+      } on FormatException catch (e, st) {
+        AppLogger.error(
+          'Skipping a bad learning row',
+          error: e,
+          stackTrace: st,
+        );
+      }
+    }
+    return parsed;
+  }
+
+  Future<List<LearningSong>> getLearningSongs({
+    DatabaseExecutor? executor,
+  }) async {
+    final db = executor ?? await database;
+    final rows = await db.query('learning_songs', orderBy: 'added_at, song_id');
+    return _parsedRows(rows, LearningSong.fromMap);
+  }
+
+  /// Returns false, changing nothing, when the song is already being learned.
+  /// Never insert with replace: that would cascade-delete its progress.
+  Future<bool> insertLearningSongIfAbsent(
+    LearningSong song, {
+    DatabaseExecutor? executor,
+  }) async {
+    final db = executor ?? await database;
+    final existing = await db.query(
+      'learning_songs',
+      columns: ['song_id'],
+      where: 'song_id = ?',
+      whereArgs: [song.songId],
+    );
+    if (existing.isNotEmpty) return false;
+    await db.insert('learning_songs', song.toMap());
+    DatabaseHelper.onMutation?.call();
+    return true;
+  }
+
+  Future<void> updateLearningSong(LearningSong song) async {
+    final db = await database;
+    await db.update(
+      'learning_songs',
+      song.toMap(),
+      where: 'song_id = ?',
+      whereArgs: [song.songId],
+    );
+    DatabaseHelper.onMutation?.call();
+  }
+
+  /// Removes the song from the learning list, and its progress with it.
+  Future<void> deleteLearningSong(int songId) async {
+    final db = await database;
+    await db.delete(
+      'learning_songs',
+      where: 'song_id = ?',
+      whereArgs: [songId],
+    );
+    DatabaseHelper.onMutation?.call();
+  }
+
+  Future<List<LearnedMark>> getLearnedMarks({
+    DatabaseExecutor? executor,
+  }) async {
+    final db = executor ?? await database;
+    final rows = await db.query(
+      'learned_marks',
+      orderBy: 'song_id, first_verse',
+    );
+    return _parsedRows(rows, LearnedMark.fromMap);
+  }
+
+  /// Keeps the earlier day when the mark is already there, so a backup or a
+  /// second device can never move it later.
+  Future<void> saveLearnedMarkIfEarlier(
+    LearnedMark mark, {
+    DatabaseExecutor? executor,
+  }) async {
+    final db = executor ?? await database;
+    final existing = await db.query(
+      'learned_marks',
+      where: 'song_id = ? AND first_verse = ? AND last_verse = ?',
+      whereArgs: [mark.songId, mark.firstVerse, mark.lastVerse],
+    );
+    if (existing.isEmpty) {
+      await db.insert('learned_marks', mark.toMap());
+    } else if (mark.reachedOn.compareTo(
+          existing.first['reached_on'] as String,
+        ) <
+        0) {
+      await db.update(
+        'learned_marks',
+        {'reached_on': mark.reachedOn},
+        where: 'song_id = ? AND first_verse = ? AND last_verse = ?',
+        whereArgs: [mark.songId, mark.firstVerse, mark.lastVerse],
+      );
+    } else {
+      return;
+    }
+    DatabaseHelper.onMutation?.call();
+  }
+
+  Future<List<SongRecitation>> getSongRecitations({
+    int? songId,
+    DatabaseExecutor? executor,
+  }) async {
+    final db = executor ?? await database;
+    final rows = await db.query(
+      'song_recitations',
+      where: songId == null ? null : 'song_id = ?',
+      whereArgs: songId == null ? null : [songId],
+      orderBy: 'song_id',
+    );
+    return _parsedRows(rows, SongRecitation.fromMap);
+  }
+
+  Future<void> saveSongRecitation(
+    SongRecitation recitation, {
+    DatabaseExecutor? executor,
+  }) async {
+    final db = executor ?? await database;
+    await db.insert(
+      'song_recitations',
+      recitation.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+    DatabaseHelper.onMutation?.call();
+  }
+
+  /// Merges a recitation from a backup: the later practice wins, and the
+  /// earlier day it was passed is kept from either side.
+  Future<void> importSongRecitation(
+    SongRecitation incoming, {
+    required DatabaseExecutor executor,
+  }) async {
+    final here = (await getSongRecitations(
+      songId: incoming.songId,
+      executor: executor,
+    )).firstOrNull;
+    if (here == null) {
+      return saveSongRecitation(incoming, executor: executor);
+    }
+    final at = incoming.lastReviewedAt;
+    final newer =
+        at != null &&
+        (here.lastReviewedAt == null || at.isAfter(here.lastReviewedAt!));
+    final passed = [here.passedOn, incoming.passedOn].nonNulls.toList()..sort();
+    final kept = newer ? incoming : here;
+    await saveSongRecitation(
+      SongRecitation(
+        songId: kept.songId,
+        box: kept.box,
+        dueOn: kept.dueOn,
+        passedOn: passed.firstOrNull,
+        lastReviewedAt: kept.lastReviewedAt,
+        reviews: kept.reviews,
+        lapses: kept.lapses,
+      ),
+      executor: executor,
+    );
+  }
+
+  Future<List<VerseProgress>> getVerseProgress({
+    int? songId,
+    DatabaseExecutor? executor,
+  }) async {
+    final db = executor ?? await database;
+    final rows = await db.query(
+      'verse_progress',
+      where: songId == null ? null : 'song_id = ?',
+      whereArgs: songId == null ? null : [songId],
+      orderBy: 'song_id, verse_index',
+    );
+    return _parsedRows(rows, VerseProgress.fromMap);
+  }
+
+  Future<void> saveVerseProgress(
+    VerseProgress progress, {
+    DatabaseExecutor? executor,
+  }) async {
+    final db = executor ?? await database;
+    await db.insert(
+      'verse_progress',
+      progress.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+    DatabaseHelper.onMutation?.call();
+  }
+
+  /// Takes a verse's progress from a backup if it was practised later than
+  /// what is here. A verse is known by its text as well as its place, so
+  /// progress that moved after a lyric correction is found where it is now,
+  /// and another verse's progress is never written over. [matchByText] is
+  /// false when the backup holds the same text at more than one place.
+  Future<bool> importVerseProgressIfNewer(
+    VerseProgress progress, {
+    required DatabaseExecutor executor,
+    bool matchByText = true,
+  }) async {
+    final local = await getVerseProgress(
+      songId: progress.songId,
+      executor: executor,
+    );
+    final here = local
+        .where((p) => p.verseIndex == progress.verseIndex)
+        .firstOrNull;
+    final sameText = local
+        .where((p) => p.verseHash == progress.verseHash)
+        .toList();
+    final target = here?.verseHash == progress.verseHash
+        ? here
+        : matchByText && sameText.length == 1
+        ? sameText.single
+        : null;
+
+    if (target == null) {
+      if (here != null) return false;
+      await saveVerseProgress(progress, executor: executor);
+      return true;
+    }
+    final incoming = progress.lastReviewedAt;
+    final reviewed = target.lastReviewedAt;
+    if (incoming == null || (reviewed != null && !incoming.isAfter(reviewed))) {
+      return false;
+    }
+    await saveVerseProgress(
+      progress.copyWith(verseIndex: target.verseIndex),
+      executor: executor,
+    );
+    return true;
+  }
+
+  /// Moves progress to new verse indexes ([moves]: old to new) in one
+  /// transaction, lifting all rows out first so none lands on another.
+  Future<void> applyVerseMoves(int songId, Map<int, int> moves) async {
+    if (moves.isEmpty) return;
+    await runInTransaction((txn) async {
+      final rows = [
+        for (final p in await getVerseProgress(songId: songId, executor: txn))
+          if (moves.containsKey(p.verseIndex)) p,
+      ];
+      for (final p in rows) {
+        await txn.delete(
+          'verse_progress',
+          where: 'song_id = ? AND verse_index = ?',
+          whereArgs: [songId, p.verseIndex],
+        );
+      }
+      for (final p in rows) {
+        await txn.insert(
+          'verse_progress',
+          p.copyWith(verseIndex: moves[p.verseIndex]).toMap(),
+        );
+      }
+    });
+    DatabaseHelper.onMutation?.call();
+  }
+
+  /// How many verses were first learned on the learning day [dateKey].
+  Future<int> countVersesIntroducedOn(String dateKey) async {
+    final db = await database;
+    final hour = 'T${learningDayStartHour.toString().padLeft(2, '0')}';
+    return Sqflite.firstIntValue(
+          await db.rawQuery(
+            'SELECT COUNT(*) FROM verse_progress '
+            'WHERE introduced_at >= ? AND introduced_at < ?',
+            ['$dateKey$hour', '${addDays(dateKey, 1)}$hour'],
+          ),
+        ) ??
+        0;
+  }
 
   Future<List<Song>> getAllSongs() async {
     final db = await database;
@@ -732,9 +1216,12 @@ class DatabaseHelper {
   }
 
   /// Songs for [ids], in the order given. Ids with no song are skipped.
-  Future<List<Song>> getSongsByIds(List<int> ids) async {
+  Future<List<Song>> getSongsByIds(
+    List<int> ids, {
+    DatabaseExecutor? executor,
+  }) async {
     if (ids.isEmpty) return [];
-    final db = await database;
+    final DatabaseExecutor db = executor ?? await database;
     final placeholders = List.filled(ids.length, '?').join(',');
     final rows = await db.rawQuery(
       'SELECT * FROM songs WHERE id IN ($placeholders)',
@@ -937,7 +1424,10 @@ class DatabaseHelper {
     return await db.query('song_categories');
   }
 
-  Future<Category?> getCategoryByName(String name, {DatabaseExecutor? executor}) async {
+  Future<Category?> getCategoryByName(
+    String name, {
+    DatabaseExecutor? executor,
+  }) async {
     final DatabaseExecutor db = executor ?? await database;
     final maps = await db.query(
       'categories',

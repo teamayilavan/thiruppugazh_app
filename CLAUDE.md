@@ -1,5 +1,26 @@
 # Thiruppugazh app: working agreements
 
+## RELEASE BLOCKER: no signed build until both fixes are in
+
+**Status, 26 December 2026: both are in `feature/learn-and-play` and `next` (2.0.0+12), not in `main`.**
+
+**Do not make a signed (release) APK or App Bundle, of any version, until BOTH of these are
+in the code being built.** Owner's decision, 13 December 2026. Debug builds are fine. If
+asked for a signed build while either is missing, say so and do not build it.
+
+The next release is v2 as a whole (learning, daily prayer and both fixes).
+
+1. **Song content fixes in the database. DONE** on `feature/learn-and-play` and `next` (commits `f00f88f`,
+   `df49ec2`; DB **v8**). Still open and not part of this fix, awaiting a reliable
+   source: broken words (missing letters in 20 songs were put back on 23 December 2026, `e151f6a`), the
+   correct word-split for the cleared songs, missing content, 1305
+   (`docs/data-audit-2026-12-12.md`; `docs/database.md`, Known Data Issues). Check the
+   build includes it.
+2. **Recovery from a damaged database. DONE** on `feature/learn-and-play` and `next` (commit `0ac4660`);
+   `main` still has the bug. Check the build includes it.
+
+Remove this section only after that release is published.
+
 ## Make intentional changes only
 
 Before editing, creating, or deleting code (`lib/`, `test/`, `assets/`, `android/`,
@@ -59,6 +80,7 @@ An update must never lose a user's favorites, categories, notes, highlights, lin
 - **Text size:** fixed at 90% on purpose (`main.dart`). The app deliberately ignores the
   phone's font-size setting (owner's decision); do not change this without asking.
 - **Offline first:** no network features, no tracking, no accounts.
+- **Mascot:** the peacock is decorative and always hideable (`MascotProvider`, key `show_mascot`). Show him with `MascotFace`, never as the only carrier of meaning, never on the song page, chanting or a quiz question, and never to praise points or streaks. His look and rules are in `../Ayilavan_Mascot/brief/`; plan in `docs/mascot-plan.md`.
 - **Verses:** group lyric lines with `splitIntoVerses` (`lib/utils/verses.dart`), the same
   rule the song page uses.
 

@@ -2,7 +2,7 @@
 
 Working notes for a repository of the Ramayana, Mahabharata, Puranic and other scripture
 stories that Arunagirinathar weaves into the Thiruppugazh. This folder is research material,
-not app code: nothing here is bundled into the app or touches the DB.
+not app code and never touches the DB. **Planned (15 December 2026):** the stories will be bundled into the app as read-only content, built by `scripts/build_stories.py` from here; see `docs/scriptures.md` in the app repo. This copy is the master; `thiruppugazh-multimedia/scriptures` is a mirror.
 
 **Start here each session:** read `HANDOFF.md` (current state, rules, open items), then this file, then `STATUS.md` (what is done, what is next), then `WORKFLOW.md` (the repeatable process for a new deity such as Shiva, with a kickoff prompt).
 

@@ -4,6 +4,7 @@ import '../widgets/adaptive_layout.dart';
 import 'package:provider/provider.dart';
 import '../widgets/card_group.dart';
 import '../widgets/empty_hint.dart';
+import '../widgets/mascot_face.dart';
 import '../widgets/library_filter.dart';
 import '../../data/repositories/song_repository.dart';
 import '../../l10n/app_localizations.dart';
@@ -163,7 +164,9 @@ class _HighlightsListState extends State<HighlightsList> {
     return FutureBuilder<List<Map<String, dynamic>>>(
       future: _future,
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
+        // A reload keeps the old rows on screen, so the list does not flash.
+        if (snapshot.connectionState == ConnectionState.waiting &&
+            !snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
         if (snapshot.hasError) {
@@ -176,6 +179,7 @@ class _HighlightsListState extends State<HighlightsList> {
         ]);
         if (allRows.isEmpty) {
           return EmptyHint(
+            mascot: Mascot.calm,
             // A marker: highlighting is marking lines.
             icon: Icons.border_color_outlined,
             title: l10n.noHighlightsFound,
@@ -279,7 +283,9 @@ class _NotesListState extends State<NotesList> {
     return FutureBuilder<List<Map<String, dynamic>>>(
       future: _future,
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
+        // A reload keeps the old rows on screen, so the list does not flash.
+        if (snapshot.connectionState == ConnectionState.waiting &&
+            !snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
         if (snapshot.hasError) {
@@ -292,6 +298,7 @@ class _NotesListState extends State<NotesList> {
         ]);
         if (allRows.isEmpty) {
           return EmptyHint(
+            mascot: Mascot.writing,
             icon: Icons.edit_outlined,
             title: l10n.noNotesFound,
             hint: l10n.notesHint,
@@ -403,7 +410,9 @@ class _LinksListState extends State<LinksList> {
     return FutureBuilder<List<Map<String, dynamic>>>(
       future: _future,
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
+        // A reload keeps the old rows on screen, so the list does not flash.
+        if (snapshot.connectionState == ConnectionState.waiting &&
+            !snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
         if (snapshot.hasError) {
@@ -417,6 +426,7 @@ class _LinksListState extends State<LinksList> {
         ]);
         if (allRows.isEmpty) {
           return EmptyHint(
+            mascot: Mascot.listening,
             icon: Icons.link,
             title: l10n.noLinksFound,
             hint: l10n.linksHint,

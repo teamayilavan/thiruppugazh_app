@@ -3,6 +3,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:thiruppugazh/providers/learning_provider.dart';
+import 'package:thiruppugazh/data/models/highlight_model.dart';
 import 'package:thiruppugazh/data/models/song_model.dart';
 import 'package:thiruppugazh/data/repositories/song_repository.dart';
 import 'package:thiruppugazh/l10n/app_localizations.dart';
@@ -14,6 +16,21 @@ import 'package:thiruppugazh/theme/app_theme.dart';
 import 'package:thiruppugazh/ui/screens/song_detail_screen.dart';
 
 import '../../support/fake_song_repo.dart';
+import '../../support/fake_learning_store.dart';
+
+/// A highlight saved when 'line two' was line 5, before a correction.
+class _MovedHighlightRepo extends FakeSongRepo {
+  @override
+  Future<List<Highlight>> getHighlightsForSong(int songId) async => [
+    Highlight(
+      id: 1,
+      songId: songId,
+      verseIndex: 5,
+      textContent: 'line two',
+      createdAt: DateTime(2026),
+    ),
+  ];
+}
 
 Future<void> _pump(
   WidgetTester tester,
@@ -38,6 +55,12 @@ Future<void> _pump(
         ),
         ChangeNotifierProvider(create: (_) => LyricsFontSizeProvider()),
         ChangeNotifierProvider(create: (_) => LyricsLanguageProvider()),
+        ChangeNotifierProvider(
+          create: (_) => LearningProvider(
+            store: FakeLearningStore(),
+            songs: FakeSongRepo(),
+          ),
+        ),
         ChangeNotifierProvider(create: (_) => KeepScreenOnProvider()),
         ChangeNotifierProvider.value(value: reading),
       ],
@@ -72,6 +95,22 @@ Future<void> _pump(
 }
 
 void main() {
+  testWidgets('a highlight stays on its line when the lyrics moved', (
+    tester,
+  ) async {
+    await _pump(tester, const Size(400, 800), repo: _MovedHighlightRepo());
+    final marked = <String>[];
+    for (final e in find.byType(SelectableText).evaluate()) {
+      (e.widget as SelectableText).textSpan?.visitChildren((span) {
+        if (span is TextSpan && span.style?.backgroundColor != null) {
+          marked.add(span.text ?? '');
+        }
+        return true;
+      });
+    }
+    expect(marked.toSet(), {'line two'});
+  });
+
   group('song page columns', () {
     // Lyrics and meanings sit side by side only on a tablet-sized window that
     // is wide enough; the divider between the columns is the tell.
@@ -116,7 +155,7 @@ void main() {
   });
 
   group('song page bars', () {
-    testWidgets('app bar has only chanting mode; no floating buttons', (
+    testWidgets('app bar has Learn and Chanting only; no floating buttons', (
       tester,
     ) async {
       await _pump(tester, const Size(400, 800));
@@ -131,8 +170,15 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.descendant(of: appBar, matching: find.byType(IconButton)),
+        find.descendant(
+          of: appBar,
+          matching: find.byTooltip(l10n.learnByHeart),
+        ),
         findsOneWidget,
+      );
+      expect(
+        find.descendant(of: appBar, matching: find.byType(IconButton)),
+        findsNWidgets(2),
       );
     });
 
@@ -192,8 +238,11 @@ void main() {
       expect(find.byType(BottomSheet), findsOneWidget);
       expect(find.text('a thought'), findsOneWidget);
 
-      // The close button leaves without saving.
+      // The close button asks, then leaves without saving.
       await tester.tap(find.byKey(const ValueKey('note_sheet_close')));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsOneWidget);
+      await tester.tap(find.text(l10n.discardNote));
       await tester.pumpAndSettle();
       expect(find.byType(BottomSheet), findsNothing);
     });

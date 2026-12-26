@@ -61,7 +61,7 @@ void main() {
         final strings = l10n(tester);
         final tabs = [
           strings.songs,
-          strings.temples,
+          strings.learn,
           strings.categories,
           strings.myLibrary,
           strings.more,

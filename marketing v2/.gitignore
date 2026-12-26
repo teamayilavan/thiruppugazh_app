@@ -1,0 +1,8 @@
+# Big or rebuildable files stay out of git; the scripts that make them stay in.
+capture/clips/
+capture/frames/
+work/
+*.mp4
+*.wav
+__pycache__/
+Thiruppugazh v2 marketing/

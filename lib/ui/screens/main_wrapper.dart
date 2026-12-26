@@ -7,7 +7,8 @@ import 'home_screen.dart';
 import 'search_screen.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/adaptive_layout.dart';
-import 'temples_screen.dart';
+import 'learn_screen.dart';
+import 'learning_session_screen.dart';
 import 'settings_screen.dart';
 import 'highlights_notes_screen.dart';
 import 'package:app_links/app_links.dart';
@@ -71,16 +72,16 @@ class _MainWrapperState extends State<MainWrapper> {
 
   static const List<Widget> _widgetOptions = <Widget>[
     HomeScreen(),
-    TemplesScreen(),
+    LearnScreen(),
     CategoriesScreen(),
     HighlightsNotesScreen(),
     SettingsScreen(),
   ];
 
-  late AppLinks _appLinks;
   StreamSubscription<Uri>? _linkSubscription;
   StreamSubscription<String>? _shareSubscription;
   StreamSubscription<void>? _reminderSubscription;
+  StreamSubscription<void>? _practiceSubscription;
 
   @override
   void initState() {
@@ -101,6 +102,21 @@ class _MainWrapperState extends State<MainWrapper> {
     if (await ReminderNotificationService.launchedFromReminder()) {
       await _openTodaysSong();
     }
+    _practiceSubscription = ReminderNotificationService.practiceTaps.listen(
+      (_) => _openPractice(),
+    );
+    if (await ReminderNotificationService.launchedFromPractice()) {
+      _openPractice();
+    }
+  }
+
+  /// Tapping the practice reminder opens today's practice, over the whole
+  /// window as the Learn tab does. Practice already under way carries on.
+  void _openPractice() {
+    if (!mounted || LearningSessionScreen.inProgress) return;
+    Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(builder: (_) => const LearningSessionScreen()),
+    );
   }
 
   Future<void> _openTodaysSong() async {
@@ -211,6 +227,7 @@ class _MainWrapperState extends State<MainWrapper> {
     HardwareKeyboard.instance.removeHandler(_handleKey);
     _shareSubscription?.cancel();
     _reminderSubscription?.cancel();
+    _practiceSubscription?.cancel();
     _linkSubscription?.cancel();
     super.dispose();
   }
@@ -266,27 +283,15 @@ class _MainWrapperState extends State<MainWrapper> {
     }
   }
 
-  Future<void> _initDeepLinks() async {
-    _appLinks = AppLinks();
-
-    // Check initial link if app was launched via deep link
-    try {
-      final initialLink = await _appLinks.getInitialLink();
-      if (initialLink != null && mounted) {
-        _handleDeepLink(initialLink);
-      }
-    } catch (e, st) {
-      AppLogger.error(
-        'Reading the initial link failed',
-        error: e,
-        stackTrace: st,
-      );
-    }
-
-    // Listen for deep links while app is running
-    _linkSubscription = _appLinks.uriLinkStream.listen((uri) {
-      _handleDeepLink(uri);
-    });
+  /// Song links, both the one that opened the app and any that come later:
+  /// the stream gives the first one too, so asking for it separately would
+  /// open the song twice.
+  void _initDeepLinks() {
+    _linkSubscription = AppLinks().uriLinkStream.listen(
+      _handleDeepLink,
+      onError: (Object e, StackTrace st) =>
+          AppLogger.error('Reading a link failed', error: e, stackTrace: st),
+    );
   }
 
   Future<void> _handleDeepLink(Uri uri) async {
@@ -425,11 +430,7 @@ class _MainWrapperState extends State<MainWrapper> {
 
     final destinations = <_Destination>[
       _Destination(Icons.music_note_outlined, Icons.music_note, l10n.songs),
-      _Destination(
-        Icons.temple_hindu_outlined,
-        Icons.temple_hindu,
-        l10n.temples,
-      ),
+      _Destination(Icons.school_outlined, Icons.school, l10n.learn),
       _Destination(Icons.category_outlined, Icons.category, l10n.categories),
       _Destination(
         Icons.library_books_outlined,

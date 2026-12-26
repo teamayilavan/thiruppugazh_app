@@ -1,11 +1,15 @@
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 
 import '../../data/models/category_model.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/adaptive_layout.dart';
+import '../widgets/raised_tile.dart';
 import 'categories_screen.dart';
 import 'highlights_notes_screen.dart';
+import 'learn_screen.dart';
 import 'search_screen.dart';
 import 'settings_screen.dart';
 import 'song_list_screen.dart';
@@ -21,6 +25,7 @@ class DiscoverFeature {
     required this.description,
     this.destination,
     this.largeScreenOnly = false,
+    this.androidOnly = false,
   });
 
   final String id;
@@ -33,16 +38,33 @@ class DiscoverFeature {
 
   /// Only listed on tablets and other large windows.
   final bool largeScreenOnly;
+
+  /// Only listed on Android, where the feature is built.
+  final bool androidOnly;
 }
 
 /// Every feature the page can show, in display order. Each one is a real,
 /// shipped feature; add a card here when a release adds one.
 List<DiscoverFeature> discoverFeatures() => [
   DiscoverFeature(
+    id: 'learn',
+    icon: Icons.school_outlined,
+    title: (l) => l.learnByHeart,
+    description: (l) => l.discoverLearnBody,
+    destination: (_) => const LearnScreen(),
+  ),
+  DiscoverFeature(
     id: 'chanting',
     icon: Icons.self_improvement,
     title: (l) => l.discoverChantingTitle,
     description: (l) => l.discoverChantingBody,
+  ),
+  DiscoverFeature(
+    id: 'listen',
+    icon: Icons.volume_up_outlined,
+    title: (l) => l.discoverListenTitle,
+    description: (l) => l.discoverListenBody,
+    androidOnly: true,
   ),
   DiscoverFeature(
     id: 'continue',
@@ -145,9 +167,10 @@ class DiscoverScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final large = Breakpoints.isLargeScreen(context);
+    final android = defaultTargetPlatform == TargetPlatform.android;
     final features = [
       for (final f in discoverFeatures())
-        if (large || !f.largeScreenOnly) f,
+        if ((large || !f.largeScreenOnly) && (android || !f.androidOnly)) f,
     ];
 
     return Scaffold(
@@ -190,62 +213,65 @@ class _FeatureCard extends StatelessWidget {
     final title = feature.title(l10n);
     final body = feature.description(l10n);
 
-    return Card(
-      color: colors.card,
-      margin: const EdgeInsets.only(top: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ExcludeSemantics(
-              child: Icon(feature.icon, color: onCard, size: 26),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: onCard,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    body,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.copyWith(color: onCard),
-                  ),
-                  if (destination != null)
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      // The label names the feature ("Try it: Favorites").
-                      // Excluding the button's own semantics also drops its
-                      // tap action, so the same action is given here, or
-                      // TalkBack could read the button but not press it.
-                      child: Semantics(
-                        label: '${l10n.discoverTryIt}: $title',
-                        excludeSemantics: true,
-                        button: true,
-                        onTap: () => _open(context, destination),
-                        child: TextButton(
-                          style: TextButton.styleFrom(
-                            minimumSize: const Size(48, 48),
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                          ),
-                          onPressed: () => _open(context, destination),
-                          child: Text(l10n.discoverTryIt),
-                        ),
-                      ),
-                    ),
-                ],
+    final content = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ExcludeSemantics(child: IconBadge(feature.icon)),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: onCard,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: 4),
+              Text(
+                body,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: onCard),
+              ),
+              if (destination != null) ...[
+                const SizedBox(height: 8),
+                // Read after the title and text: "Try it: Favorites".
+                Text(
+                  l10n.discoverTryIt,
+                  semanticsLabel: '${l10n.discoverTryIt}: $title',
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: colors.textHigh,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (destination != null) Icon(Icons.chevron_right, color: onCard),
+      ],
+    );
+    // A how-to card, which opens nothing, has a quieter fill and no arrow.
+    if (destination == null) {
+      return Card(
+        color: colors.container,
+        margin: const EdgeInsets.only(top: 12),
+        child: Padding(padding: const EdgeInsets.all(16), child: content),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: MergeSemantics(
+        child: Semantics(
+          button: true,
+          child: RaisedTile(
+            padding: const EdgeInsets.all(16),
+            onTap: () => _open(context, destination),
+            child: content,
+          ),
         ),
       ),
     );

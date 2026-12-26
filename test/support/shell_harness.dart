@@ -7,21 +7,30 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thiruppugazh/constants/app_constants.dart';
+import 'package:thiruppugazh/data/repositories/learning_store.dart';
 import 'package:thiruppugazh/data/repositories/song_repository.dart';
 import 'package:thiruppugazh/l10n/app_localizations.dart';
 import 'package:thiruppugazh/providers/auto_backup_status_provider.dart';
 import 'package:thiruppugazh/providers/discover_provider.dart';
 import 'package:thiruppugazh/providers/keep_screen_on_provider.dart';
+import 'package:thiruppugazh/providers/mascot_provider.dart';
 import 'package:thiruppugazh/providers/language_provider.dart';
+import 'package:thiruppugazh/providers/learning_provider.dart';
 import 'package:thiruppugazh/providers/lyrics_font_size_provider.dart';
 import 'package:thiruppugazh/providers/lyrics_language_provider.dart';
 import 'package:thiruppugazh/providers/reading_state_provider.dart';
+import 'package:thiruppugazh/providers/practice_reminder_provider.dart';
 import 'package:thiruppugazh/providers/reminder_settings_provider.dart';
 import 'package:thiruppugazh/providers/song_list_provider.dart';
 import 'package:thiruppugazh/providers/theme_provider.dart';
+import 'package:thiruppugazh/services/learning_path_service.dart';
+import 'package:thiruppugazh/services/prayer_service.dart';
 import 'package:thiruppugazh/theme/app_theme.dart';
 import 'package:thiruppugazh/ui/screens/main_wrapper.dart';
 
+import 'fake_learning_store.dart';
+import 'fake_learning_path.dart';
+import 'fake_prayers.dart';
 import 'fake_song_repo.dart';
 
 /// Window sizes the app is tested at.
@@ -37,7 +46,11 @@ Future<void> pumpShell(
   int? lastSongId,
   ThemeMode themeMode = ThemeMode.light,
   SongRepository? repo,
+  LearningStore? learningStore,
+  PrayerService? prayers,
+  LearningPathService? learningPath,
   bool showDiscoverCard = false,
+  DateTime Function()? clock,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -84,13 +97,26 @@ Future<void> pumpShell(
     MultiProvider(
       providers: [
         ChangeNotifierProvider<SongRepository>.value(value: songRepo),
+        Provider<PrayerService>.value(value: prayers ?? fakePrayerService()),
+        Provider<LearningPathService>.value(
+          value: learningPath ?? fakeLearningPathService(),
+        ),
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
         ChangeNotifierProvider.value(value: language_),
         ChangeNotifierProvider(create: (_) => LyricsLanguageProvider()),
         ChangeNotifierProvider(create: (_) => LyricsFontSizeProvider()),
         ChangeNotifierProvider(create: (_) => ReminderSettingsProvider()),
         ChangeNotifierProvider(create: (_) => KeepScreenOnProvider()),
+        ChangeNotifierProvider(create: (_) => MascotProvider()),
         ChangeNotifierProvider(create: (_) => DiscoverProvider()),
+        ChangeNotifierProvider(
+          create: (_) => LearningProvider(
+            store: learningStore ?? FakeLearningStore(),
+            songs: songRepo,
+            clock: clock,
+          ),
+        ),
+        practiceReminderProvider(),
         ChangeNotifierProvider.value(value: reading),
         ChangeNotifierProvider(create: (_) => AutoBackupStatusProvider()),
         ChangeNotifierProvider(create: (_) => SongListProvider(songRepo)),

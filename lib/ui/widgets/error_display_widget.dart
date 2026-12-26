@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
+import 'mascot_face.dart';
 
 /// A reusable error display widget with retry functionality.
 class ErrorDisplayWidget extends StatelessWidget {
@@ -18,15 +19,20 @@ class ErrorDisplayWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Center(
-      child: Padding(
+      // Scrolls, so he fits a short screen.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24.0),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon ?? Icons.error_outline,
-              size: 64,
-              color: Theme.of(context).colorScheme.error,
+            MascotFace(
+              Mascot.sorry,
+              height: 160,
+              fallback: Icon(
+                icon ?? Icons.error_outline,
+                size: 64,
+                color: Theme.of(context).colorScheme.error,
+              ),
             ),
             const SizedBox(height: 16),
             Text(

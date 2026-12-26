@@ -1,0 +1,143 @@
+<!doctype html>
+<!-- One still picture. ?id=path&lang=ta|en&fmt=store|poster|story|wide. Rendered by stills.py. -->
+<meta charset="utf-8" />
+<link rel="stylesheet" href="kit.css" />
+<div id="stage"></div>
+<script src="kit.js"></script>
+<script>
+const NAVY = '#14224a', CREAM = '#fff8e3', MINT = '#d8efd3', GREEN = '#196519', DEEP = '#0b3a1a', GOLD = '#ffc629';
+const id = q.get('id') || 'path', fmt = q.get('fmt') || 'store';
+const SIZE = { store: [1080, 1920], story: [1080, 1920], poster: [1080, 1350], wide: [1024, 500] }[fmt];
+const line = (css) => `<div class="abs" style="${px(css)}"></div>`;
+const bubble = (text, css) => `<div class="abs pill" style="${px({ background: '#fff', color: NAVY, 'font-size': 50, padding: '18px 44px 22px', 'box-shadow': '0 14px 30px #0003', ...css })}">${text}</div>`;
+
+// Art is drawn on 1080 x 1300, under the headline. Shots: [name, theme].
+const F = {
+	brand: { bg: '#fffdf6', ink: GREEN, em: '#c2410c', rays: '#ffe9a855', shots: [['home']],
+		h: ['1,340 பாடல்கள்.\n<i>ஒரே செயலியில்.</i>', '1,340 songs.\n<i>In one app.</i>'],
+		sub: ['அருணகிரிநாதரின் திருப்புகழ், பொருளுடன்', 'Arunagirinathar’s Thiruppugazh, with meanings'],
+		art: () => `<img class="abs" src="${HERO}" style="left:-60px;top:-60px;width:1200px;-webkit-mask-image:linear-gradient(#0000,#000 9%,#000 78%,#0000 97%)">
+			${crop(S('home'), rect(S('home'), L(/^இன்றைய பாடல்/, /^Today's Song/i)), 900, { left: 90, top: 1010, transform: 'rotate(-2deg)' })}` },
+	path: { bg: '#177a34', ink: '#fff', em: GOLD, rays: '#ffffff0f', shots: [['path']],
+		h: ['படிப்படியாக\n<i>மனப்பாடம்!</i>', 'Learn by heart,\n<i>step by step.</i>'],
+		sub: ['14 நிலைகள் · 110 சிறிய பாடல்கள்', '14 levels · 110 short songs'],
+		art: () => phone(S('path'), 760, { left: 90, top: 40, transform: 'rotate(-5deg)' }) +
+			crop(S('path'), rect(S('path'), L(/^இங்கே இருக்/, /^You are here/)), 900, { left: 140, top: fmt === 'poster' ? 400 : 590, transform: 'rotate(3deg)' }) +
+			mascot('winning', { left: 560, top: 820, width: 520 }) },
+	quiz: { bg: GOLD, ink: NAVY, em: '#c0261c', rays: '#ffffff40', shots: [],
+		h: ['அடுத்த வரி\n<i>எது?</i>', 'Which line\n<i>comes first?</i>'],
+		sub: ['தெரிந்த பாடல்களோடு விளையாடுங்கள்', 'Play with the songs you know, in Tamil script'],
+		art: () => { const s = quizAt() + 'right'; return phone(s, 760, { left: 230, top: 40, transform: 'rotate(4deg)' }) +
+			crop(s, rightCard(s), 940, { left: 50, top: fmt === 'poster' ? 430 : 560, transform: 'rotate(-3deg)' }) + mascot('thinking', { left: -20, top: 760, width: 520 }); } },
+	listen: { bg: '#1b52c4', ink: '#fff', em: '#ffd84d', rays: '#ffffff10', shots: [['listen']],
+		h: ['கேட்டுக்கொண்டே\n<i>கற்கலாம்</i>', 'Hear it,\n<i>word by word.</i>'],
+		sub: ['மெதுவான கணினிக் குரல், இணையம் இல்லாமலே', 'A slow, clear computer voice. Works offline.'],
+		art: () => { const s = S('listen'), r = readLine(); return phone(s, 760, { left: 90, top: 50, transform: 'rotate(-4deg)' }) +
+			crop(s, r, 1000, { left: 40, top: 430, transform: 'rotate(2deg)' }) + mascot('listening', { left: 560, top: 640, width: 540 }); } },
+	words: { bg: '#0d7a78', ink: '#fff', em: '#ffe066', rays: '#ffffff10', shots: [['meaning'], ['words']],
+		h: ['பொருள் அறிந்து\n<i>பாடுங்கள்</i>', 'Know what\n<i>you sing.</i>'],
+		sub: ['பதம் பிரித்த வரிகளும், வரிகளின் பொருளும்', 'Lyrics split into words, with their meanings'],
+		art: () => phone(S('words'), 640, { left: -60, top: 60, transform: 'rotate(-7deg)' }) + phone(S('meaning'), 680, { left: 440, top: 130, transform: 'rotate(5deg)' }) +
+			mascot('reading', { left: -10, top: 860, width: 560 }) },
+	practise: { bg: '#e8562a', ink: '#fff', em: '#ffe27a', rays: '#ffffff14', shots: [['practise1'], ['practise2'], ['practise3']],
+		h: ['மறந்துவிட்டதா?\n<i>உதவி உண்டு</i>', 'Forgot a line?\n<i>Take a hint.</i>'],
+		sub: ['சொல்லிப் பாருங்கள்; சரியான நாளில் மீள்பார்வை', 'Say it from memory. Revise on the right day.'],
+		art: () => { const y = (s) => crop(s, verseBox(s), fmt === 'poster' ? 800 : 860, {}); const at = (html, css) => html.replace('style="', `style="${px(css)};`);
+			return at(y(S('practise1')), { left: 60, top: 70, transform: 'rotate(-4deg)' }) + at(y(S('practise2')), { left: fmt === 'poster' ? 100 : 150, top: 330, transform: 'rotate(2deg)' }) +
+			at(y(S('practise3')), { left: 80, top: 620, transform: 'rotate(-2deg)' }) + mascot('wink', { left: 560, top: 800, width: 500 }); } },
+	chant: { bg: '#0c2f2a', ink: '#eafff0', em: '#8ff0b0', rays: '#ffffff08', shots: [['chant2', 'dark']],
+		h: ['ஒரு நேரத்தில்\n<i>ஒரு பத்தி</i>', 'Chant one verse\n<i>at a time.</i>'],
+		sub: ['பெரிய எழுத்து · சந்தம் · தானாக நகரும்', 'Large text · the tune · moves on by itself'],
+		art: () => phone(S('chant2', 'dark'), 800, { left: 140, top: 50 }) + crop(S('chant2', 'dark'), lines(S('chant2', 'dark'), 1040, 1500), 940, { left: 70, top: 330, transform: 'rotate(-2deg)', outline: '3px solid #8ff0b055' }) + mascot('praying', { left: 640, top: 930, width: 430 }) },
+	search: { bg: '#f7a51c', ink: NAVY, em: '#a3180f', rays: '#ffffff33', shots: [['search']],
+		h: ['எழுத்துப் பிழையா?\n<i>பரவாயில்லை!</i>', 'Type it\n<i>how it sounds.</i>'],
+		sub: ['ஆங்கில எழுத்திலும் தேடலாம்', 'Spelling doesn’t have to be perfect'],
+		art: () => phone(S('search'), 760, { left: 240, top: 50, transform: 'rotate(4deg)' }) +
+			crop(S('search'), [130, 60, 890, 150], 900, { left: 70, top: 170, transform: 'rotate(-3deg)', 'border-radius': 80 }) + mascot('searching', { left: -10, top: 620, width: 560 }) },
+	temples: { bg: '#a4243b', ink: '#fff', em: '#ffd46b', rays: '#ffffff10', shots: [['temples']],
+		h: ['ஆறு படைவீடு.\n<i>214 தலங்கள்.</i>', 'Six abodes.\n<i>214 temples.</i>'],
+		sub: ['உங்கள் ஊர்க் கோயிலின் பாடலைக் கண்டறியுங்கள்', 'Find the songs of a temple near you'],
+		art: () => phone(S('temples'), 780, { left: 80, top: 50, transform: 'rotate(-4deg)' }) + mascot('velum-mayilum', { left: 560, top: 640, width: 540 }) },
+	prayers: { bg: '#5b2a86', ink: '#fff', em: '#ffcf6b', rays: '#ffffff10', shots: [['prayers']],
+		h: ['இன்றைய\n<i>வேண்டுதல்</i>', 'A prayer\n<i>for today.</i>'],
+		sub: ['திருப்புகழ் வரிகளிலிருந்தே, பொருளுடன்', 'From the songs themselves, in Tamil'],
+		art: () => phone(S('prayers'), 780, { left: 220, top: 50, transform: 'rotate(4deg)' }) + crop(S('prayers'), lines(S('prayers'), 680, 1300), 760, { left: 270, top: 200, transform: 'rotate(-2deg)' }) + mascot('namaskaram', { left: -30, top: 700, width: 540 }) },
+	lists: { bg: '#d6336c', ink: '#fff', em: '#ffe27a', rays: '#ffffff14', shots: [['categories']],
+		h: ['உங்கள் பாடல்கள்,\n<i>உங்கள் வழியில்</i>', 'Your songs,\n<i>your way.</i>'],
+		sub: ['பிடித்தவை · வகைகள் · குறிப்புகள் · அடிக்கோடுகள்', 'Favorites · lists · notes · highlights'],
+		art: () => phone(S('categories'), 780, { left: 80, top: 50, transform: 'rotate(-4deg)' }) + mascot('love', { left: 520, top: 610, width: 520 }) },
+	language: { bg: '#143d66', ink: '#fff', em: '#9fe3a1', rays: '#ffffff0c', shots: [['song'], ['song', 'dark']],
+		h: ['தமிழிலும்,\n<i>ஆங்கிலத்திலும்</i>', 'Tamil or English.\n<i>Day or night.</i>'],
+		sub: ['ஒளி, இருள் தோற்றங்கள் · ஐந்து எழுத்து அளவுகள்', 'Light and dark · five text sizes'],
+		art: () => phone(`${ta ? 'ta' : 'en'}-light/song`, 640, { left: -50, top: 60, transform: 'rotate(-6deg)' }) + phone(`${ta ? 'en' : 'ta'}-dark/song`, 680, { left: 440, top: 140, transform: 'rotate(5deg)' }) },
+	daily: { bg: '#f3efe0', ink: '#196519', em: '#c2410c', rays: '#e3dbb855', shots: [['home-list']],
+		h: ['தினம்\n<i>ஒரு பாடல்</i>', 'A song\n<i>every day.</i>'],
+		sub: ['இன்றைய பாடல் · முகப்புத் திரை விட்ஜெட் · நினைவூட்டல்', 'Today’s song · home screen widget · reminder'],
+		art: () => phone(S('home-list'), 760, { left: 90, top: 50, transform: 'rotate(-4deg)' }) +
+			crop(S('home-list'), rect(S('home-list'), L(/^இன்றைய பாடல்/, /^Today's Song/i)), 920, { left: 80, top: 160, transform: 'rotate(2deg)' }) + mascot('good-morning', { left: 560, top: 640, width: 520 }) },
+	notes: { bg: '#3d3a9c', ink: '#fff', em: '#ffe45c', rays: '#ffffff10', shots: [['song']],
+		h: ['மனம் தொட்ட வரியை\n<i>அடிக்கோடிடுங்கள்</i>', 'Highlight\n<i>the line you love.</i>'],
+		sub: ['உங்கள் குறிப்புகளையும் சேர்த்து வையுங்கள்', 'And write a note beside it'],
+		art: () => phone(S('song'), 760, { left: 240, top: 50, transform: 'rotate(4deg)' }) + crop(S('song'), lyricLine(S('song')), 940, { left: 100, top: fmt === 'poster' ? 340 : 400, transform: 'rotate(-3deg)', 'border-radius': 28 }) + mascot('writing', { left: -10, top: 640, width: 560 }) },
+	backup: { bg: '#0f6b8a', ink: '#fff', em: '#ffe066', rays: '#ffffff10', shots: [['backup']],
+		h: ['புதிய ஃபோனா?\n<i>எல்லாம் உங்களுடன்</i>', 'New phone?\n<i>Bring it all along.</i>'],
+		sub: ['பிடித்தவை, குறிப்புகள், கற்றல்: ஒரே கோப்பில்', 'Favorites, notes and learning, in one file'],
+		art: () => phone(S('backup'), 760, { left: 90, top: 50, transform: 'rotate(-4deg)' }) + mascot('coming', { left: 540, top: 640, width: 540 }) },
+	promise: { bg: '#0d4d23', ink: '#fff', em: GOLD, rays: '#ffffff0d', shots: [['home', 'dark']],
+		h: ['விளம்பரம் இல்லை.\n<i>இணையம் தேவையில்லை.</i>', 'No ads.\n<i>No internet needed.</i>'],
+		sub: ['கணக்கு இல்லை · கண்காணிப்பு இல்லை', 'No account · no tracking'],
+		art: () => phone(S('home', 'dark'), 760, { left: 160, top: 60 }) + mascot('super', { left: 600, top: 660, width: 500 }) },
+};
+/** Everything written between two heights of a screen, as one card. */
+function lines(s, from, to) {
+	const n = pos[s].filter((c) => c[2] >= from && c[2] + c[4] <= to), top = Math.min(...n.map((c) => c[2])), end = Math.max(...n.map((c) => c[2] + c[4]));
+	return [30, top - 34, 1020, end - top + 68];
+}
+const lyricLine = (s) => { const c = pos[s].find((c) => c[4] > 700); return [16, c[2] - 12, 800, 80]; };
+const verseBox = (s) => [40, 935, 1000, 335];
+
+async function build() {
+	const f = F[id], [W, H] = SIZE, stage = document.getElementById('stage');
+	stage.style.cssText = `width:${W}px;height:${H}px;background:${f?.bg}`;
+	stage.className = lang;
+	if (id === 'feature') return feature(stage);
+	let names = f.shots.map(([n, th]) => S(n, th));
+	if (id === 'language') names = [`${L('ta', 'en')}-light/song`, `${L('en', 'ta')}-dark/song`];
+	await load(names.concat(id === 'quiz' ? (await (await fetch('shots.json')).json()).filter((n) => n.startsWith(S('quiz/'))) : []));
+	const poster = fmt === 'poster', story = fmt === 'story';
+	const top = poster ? 70 : story ? 200 : 96, size = L(108, 132) * (poster ? 0.86 : 1), artTop = top + size * 2.45 + (poster ? 70 : 120), k = poster ? 0.86 : 1;
+	stage.innerHTML = rays(f.rays, { top: artTop + 500 }) +
+		`<div class="abs" style="left:${540 - 540 * k}px;top:${artTop}px;width:1080px;height:1300px;transform:scale(${k});transform-origin:0 0">${f.art()}</div>` +
+		`<div class="abs" style="left:0;width:1080px;top:${top}px;text-align:center;color:${f.ink};padding:0 40px"><h1 style="font-size:${size}px">${f.h[+!ta]}</h1>
+			<p class="sub" style="font-size:${poster ? 40 : 46}px;margin-top:${poster ? 10 : 18}px;opacity:.94">${f.sub[+!ta]}</p></div>` +
+		(fmt === 'store' ? '' : footer(H));
+	stage.querySelectorAll('i').forEach((e) => (e.style.cssText = `font-style:normal;color:${f.em}`));
+	// A long line shrinks to fit rather than wrapping.
+	const h1 = stage.querySelector('h1');
+	h1.style.display = 'inline-block'; h1.style.whiteSpace = 'pre';
+	if (h1.offsetWidth > 990) h1.style.fontSize = (size * 990) / h1.offsetWidth + 'px';
+	await settled();
+	if (fmt !== 'store') for (const m of stage.querySelectorAll('.m')) { // on posters he stands on the white bar
+		const w = Math.min(m.offsetWidth, ({ path: 370, quiz: 300, practise: 310, prayers: 300, notes: 330, chant: 290 })[id] || (poster ? 440 : 560)), right = m.offsetLeft > 300;
+		m.style.width = w + 'px';
+		m.style.left = (id === 'words' ? 540 - w / 2 : right ? 1080 - w + 30 : -30) + 'px';
+		m.style.top = (H - 126 - artTop) / k - m.offsetHeight + 14 + 'px';
+	}
+}
+const footer = (H) => `<div class="abs" style="left:0;bottom:0;width:1080px;height:126px;background:#fff;display:flex;align-items:center;gap:22px;padding:0 36px;color:${GREEN}">
+	<img src="${ICON}" style="width:86px;height:86px;border-radius:22px;background:${MINT}"><div style="font-size:44px;font-weight:800;line-height:1">${L('திருப்புகழ்', 'Thiruppugazh')}
+	<div style="font-size:26px;font-weight:600;margin-top:4px;color:#3c5a43">${L('அயிலவன் குழு', 'by Team Ayilavan')}</div></div><img src="art/google-play-badge.png" style="height:104px;margin-left:auto"></div>`;
+
+async function feature(stage) { // Google Play's banner, 1024 x 500
+	const names = [S('path')];
+	await load(names);
+	stage.style.background = '#177a34';
+	stage.innerHTML = rays('#ffffff10', { left: 760, top: 260 }) +
+		phone(S('path'), 290, { left: 575, top: 60, transform: 'rotate(-6deg)' }) + mascot('fan', { left: 625, top: 125, width: 385 }) +
+		`<div class="abs" style="left:52px;top:${L(120, 126)}px;color:#fff"><div style="display:flex;align-items:center;gap:20px"><img src="${ICON}" style="width:92px;height:92px;border-radius:24px;background:${MINT}">
+			<h1 style="font-size:${L(66, 62)}px">${L('திருப்புகழ்', 'Thiruppugazh')}</h1></div>
+			<p class="sub" style="font-size:${L(38, 42)}px;margin-top:26px;width:480px;font-weight:750;color:${GOLD}">${L('படியுங்கள். கேளுங்கள்.<br>மனப்பாடம் செய்யுங்கள்.', 'Read. Listen.<br>Learn by heart.')}</p></div>`;
+	await settled();
+}
+window.ready = build().then(() => true);
+</script>

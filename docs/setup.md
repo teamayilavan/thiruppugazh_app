@@ -42,15 +42,23 @@ This guide explains how to set up and run the Thiruppugazh application on your l
 ## Project Structure
 
 -   `lib/`: Contains all Dart source code.
-    -   `data/`: Database helper and repositories.
+    -   `constants/`: App-wide constants, including `dbVersion` and preference keys.
+    -   `data/`: Database helper, schema and migrations, models and repositories.
     -   `l10n/`: Localization files (ARB).
-    -   `models/`: Data models.
     -   `providers/`: State management (ChangeNotifiers).
-    -   `ui/`: UI components and screens.
+    -   `services/`: Backup, reminders, search, and the learning, quiz and prayer rules.
+    -   `theme/`: Colours and component themes.
+    -   `ui/`: Screens and widgets.
     -   `utils/`: Helper utilities.
--   `assets/`: Images, fonts, and the pre-populated database (`thiruppugazh.db`).
+-   `assets/`: Images, the mascot, the pre-populated database (`thiruppugazh.db`), and the read-only prayers and Learning path (JSON).
 -   `test/`: Unit and widget tests.
--   `scripts/build_db.py`: Rebuilds `assets/thiruppugazh.db` and `assets/english_data.json` from `songs/*.json`.
+-   `scripts/`: Python tools that build the bundled data. `songs/` is kept only on the maintainer's computer, so the first two cannot run from a fresh clone.
+    -   `build_db.py`: Rebuilds `assets/thiruppugazh.db` and the migration JSON from `songs/*.json`.
+    -   `song_data_v8.py`: Song text corrections, and the update file that applies them to installed apps.
+    -   `build_prayers.py`: Builds `assets/prayers.json` from `scriptures/prayers/`.
+    -   `build_learning_path.py`: Builds `assets/learning_path.json`.
+    -   `kuyil/`: Rebuilds the voice model and its test data; it needs a clone of Kuyil and its weights ([`listen.md`](listen.md)).
+    -   Their tests: `python -m pytest scripts`.
 -   `web_app/`: Static fallback website for shared song links — see [`docs/web-app.md`](web-app.md). Separate from the app build; requires only Python (stdlib, no `pip install`), not Flutter.
 
 ## Troubleshooting

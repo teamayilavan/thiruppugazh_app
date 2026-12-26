@@ -7,6 +7,7 @@ import '../../theme/app_theme.dart';
 import '../widgets/adaptive_layout.dart';
 import '../widgets/card_group.dart';
 import '../widgets/link_actions.dart';
+import '../widgets/mascot_face.dart';
 
 /// One of Team Ayilavan's pages: a fixed https address, the name the
 /// "Open link?" dialog shows, and the handle shown on the row.
@@ -127,6 +128,14 @@ class ContactScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
+            // A friendly wink to start with.
+            const Center(
+              child: MascotFace(
+                Mascot.wink,
+                height: 170,
+                padding: EdgeInsets.only(bottom: 16),
+              ),
+            ),
             CardGroup(
               children: [
                 ListTile(
@@ -146,6 +155,7 @@ class ContactScreen extends StatelessWidget {
             ),
             SectionLabel(l10n.followUs),
             CardGroup(children: [for (final link in social) linkRow(link)]),
+
           ],
         ),
       ),

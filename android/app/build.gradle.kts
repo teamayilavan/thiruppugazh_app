@@ -70,4 +70,6 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // Runs the Kuyil voice model on the phone (KuyilVoice.kt).
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.23.0")
 }

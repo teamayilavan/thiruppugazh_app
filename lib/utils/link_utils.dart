@@ -9,7 +9,7 @@ class LinkUtils {
 
   /// Characters that commonly trail a URL in prose ("see https://x.com/a.")
   /// but are almost never part of it.
-  static const String _trailingPunctuation = '.,;:!?)]}\'"';
+  static const String _trailingPunctuation = '.,;:!?\'"';
 
   /// Returns the first http(s) URL found in [text], or null. Shared posts
   /// usually arrive as "Check this out https://..." rather than a bare URL.
@@ -18,10 +18,22 @@ class LinkUtils {
     final match = _urlPattern.firstMatch(text);
     if (match == null) return null;
     var url = match.group(0)!;
-    while (url.isNotEmpty && _trailingPunctuation.contains(url[url.length - 1])) {
+    while (url.isNotEmpty && _endsInProse(url)) {
       url = url.substring(0, url.length - 1);
     }
     return isValidUrl(url) ? url : null;
+  }
+
+  static const _brackets = {')': '(', ']': '[', '}': '{'};
+
+  /// True when the last character belongs to the sentence, not the address. A
+  /// closing bracket belongs to the address when it has its partner there, as
+  /// in "wikipedia.org/wiki/Kartikeya_(deity)".
+  static bool _endsInProse(String url) {
+    final last = url[url.length - 1];
+    final open = _brackets[last];
+    if (open == null) return _trailingPunctuation.contains(last);
+    return last.allMatches(url).length > open.allMatches(url).length;
   }
 
   /// Turns whatever the user pasted or typed into a storable URL, or null.

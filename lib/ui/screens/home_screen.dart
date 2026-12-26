@@ -7,11 +7,13 @@ import '../../providers/song_list_provider.dart';
 import '../../providers/lyrics_language_provider.dart';
 import '../../providers/reading_state_provider.dart';
 import '../widgets/discover_card.dart';
-import '../widgets/todays_song_card.dart';
+import '../widgets/today_card.dart';
 import '../widgets/adaptive_layout.dart';
+import '../widgets/raised_tile.dart';
 import '../../utils/verses.dart';
 import 'chanting_screen.dart';
 import 'search_screen.dart';
+import 'temples_screen.dart';
 import 'song_list_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
@@ -87,6 +89,12 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (context) => const SearchScreen(autofocus: true),
       ),
     );
+  }
+
+  void _openTemples() {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const TemplesScreen()));
   }
 
   void _openFavorites() {
@@ -305,31 +313,44 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// Favorites, Random song and Recent: one row, equal width.
+  /// Favorites, Temples, Random song and Recent: two rows of two, so Tamil
+  /// labels have room.
   Widget _buildActions(AppLocalizations l10n) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
+      child: Builder(
+        builder: (context) {
           const gap = 10.0;
-          final width = (constraints.maxWidth - 2 * gap) / 3;
-          // A little wider than tall; kept within comfortable limits on
-          // very small and very wide screens.
-          final height = (width / 1.3).clamp(84.0, 104.0);
-          return Row(
+          // Icon beside the label, so two rows cost little more than one.
+          const height = 48.0;
+          Widget row(Widget first, Widget second) => Row(
             children: [
-              Expanded(
-                child: _HomeAction(
+              Expanded(child: first),
+              const SizedBox(width: gap),
+              Expanded(child: second),
+            ],
+          );
+          return Column(
+            children: [
+              row(
+                _HomeAction(
                   key: const ValueKey('home_favorites'),
                   height: height,
                   icon: const Icon(Icons.favorite_border),
                   label: l10n.favorites,
                   onTap: _openFavorites,
                 ),
+                _HomeAction(
+                  key: const ValueKey('home_temples'),
+                  height: height,
+                  icon: const Icon(Icons.temple_hindu_outlined),
+                  label: l10n.temples,
+                  onTap: _openTemples,
+                ),
               ),
-              const SizedBox(width: gap),
-              Expanded(
-                child: _HomeAction(
+              const SizedBox(height: gap),
+              row(
+                _HomeAction(
                   key: const ValueKey('home_random'),
                   height: height,
                   icon: _isRandomLoading
@@ -345,10 +366,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       : l10n.tapToViewRandomSong,
                   onTap: _isRandomLoading ? null : _openRandomSong,
                 ),
-              ),
-              const SizedBox(width: gap),
-              Expanded(
-                child: _HomeAction(
+                _HomeAction(
                   key: const ValueKey('home_recent'),
                   height: height,
                   icon: const Icon(Icons.history),
@@ -529,7 +547,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                     SliverToBoxAdapter(child: _buildSearchField(l10n)),
-                    const SliverToBoxAdapter(child: TodaysSongCard()),
+                    const SliverToBoxAdapter(child: TodayCard()),
                     SliverToBoxAdapter(child: _buildActions(l10n)),
                     SliverToBoxAdapter(
                       child: Padding(
@@ -648,8 +666,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-/// One of the three Home buttons: an icon above a short label, on a white
-/// card with a soft border.
+/// One of the four Home buttons: an icon beside a short label, on a
+/// card.
 class _HomeAction extends StatelessWidget {
   const _HomeAction({
     super.key,
@@ -660,6 +678,7 @@ class _HomeAction extends StatelessWidget {
     this.hint,
   });
 
+  /// Of what is inside the card.
   final double height;
   final Widget icon;
   final String label;
@@ -669,7 +688,6 @@ class _HomeAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final ext = theme.extension<AppColorExtension>()!;
     return Semantics(
       button: true,
       label: label,
@@ -677,43 +695,34 @@ class _HomeAction extends StatelessWidget {
       excludeSemantics: true,
       child: Tooltip(
         message: label,
-        child: Material(
-          color: ext.card,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: BorderSide(color: ext.line!),
-          ),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(16),
-            onTap: onTap,
-            child: SizedBox(
-              height: height,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    IconTheme.merge(
-                      data: IconThemeData(
-                        size: 26,
-                        color: theme.colorScheme.primary,
-                      ),
-                      child: icon,
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        height: 1.2,
-                        color: theme.colorScheme.onSurface,
-                      ),
-                    ),
-                  ],
+        child: RaisedTile(
+          onTap: onTap,
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+          child: SizedBox(
+            height: height,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                IconTheme.merge(
+                  data: IconThemeData(
+                    size: 24,
+                    color: theme.colorScheme.primary,
+                  ),
+                  child: icon,
                 ),
-              ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      height: 1.2,
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

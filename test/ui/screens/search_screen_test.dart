@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,8 +36,17 @@ class _SearchRepo extends SongRepository {
     _song(11, 'Bravo Song', ['a different line']),
   ];
 
+  bool broken = false;
+
+  /// When set, answers wait here until the test gives them.
+  Map<String, Completer<List<Song>>>? waiting;
+
   @override
   Future<List<Song>> searchSongsWithFilter(SearchFilter filter) async {
+    if (broken) throw StateError('cannot read');
+    if (waiting case final waiting?) {
+      return (waiting[filter.query] = Completer()).future;
+    }
     final q = filter.query.toLowerCase();
     return songs
         .where(
@@ -53,13 +64,16 @@ Song? _opened;
 Future<void> _open(
   WidgetTester tester, {
   Map<String, Object> prefs = const {},
+  _SearchRepo? repo,
 }) async {
   SharedPreferences.setMockInitialValues(prefs);
   _opened = null;
   await tester.pumpWidget(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider<SongRepository>.value(value: _SearchRepo()),
+        ChangeNotifierProvider<SongRepository>.value(
+          value: repo ?? _SearchRepo(),
+        ),
         ChangeNotifierProvider(create: (_) => LyricsLanguageProvider()),
       ],
       child: MaterialApp(
@@ -188,5 +202,71 @@ void main() {
       expect(find.text('peacock'), findsNothing);
       expect(find.text(l10n.startTypingToSearch), findsOneWidget);
     });
+  });
+
+  testWidgets('a late answer does not replace a newer one', (tester) async {
+    final waiting = <String, Completer<List<Song>>>{};
+    final repo = _SearchRepo()..waiting = waiting;
+    await _open(tester, repo: repo);
+    for (final text in ['alp', 'bravo']) {
+      await tester.enterText(find.byType(TextField), text);
+      await tester.pump(const Duration(seconds: 1));
+    }
+    waiting['bravo']!.complete([repo.songs[1]]);
+    await tester.pumpAndSettle();
+    waiting['alp']!.complete([repo.songs[0]]);
+    await tester.pumpAndSettle();
+    expect(find.text('Bravo Song'), findsOneWidget);
+    expect(find.text('Alpha Song'), findsNothing);
+  });
+
+  testWidgets('clearing the box at once leaves no results behind', (
+    tester,
+  ) async {
+    await _open(tester);
+    await tester.enterText(find.byType(TextField), 'alpha');
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('Alpha Song'), findsNothing);
+  });
+
+  testWidgets('a filter tapped after clearing brings nothing back', (
+    tester,
+  ) async {
+    await _open(tester);
+    await _type(tester, 'alpha');
+    expect(find.text('Alpha Song'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(FilterChip).first);
+    await tester.pumpAndSettle();
+    expect(find.text('Alpha Song'), findsNothing);
+  });
+
+  testWidgets('"no results" waits for the search to answer', (tester) async {
+    await _open(tester);
+    final none = find.text(_l10n(tester).noResultsFound);
+    await tester.enterText(find.byType(TextField), 'zzz');
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(none, findsNothing);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(none, findsOneWidget);
+  });
+
+  testWidgets('a search that fails says so and can be tried again', (
+    tester,
+  ) async {
+    final repo = _SearchRepo()..broken = true;
+    await _open(tester, repo: repo);
+    await _type(tester, 'alpha');
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text(_l10n(tester).searchFailed), findsOneWidget);
+    repo.broken = false;
+    await tester.tap(find.text(_l10n(tester).retry));
+    await tester.pumpAndSettle();
+    expect(find.text('Alpha Song'), findsOneWidget);
   });
 }

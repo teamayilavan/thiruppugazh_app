@@ -7,6 +7,8 @@ import '../../data/repositories/song_repository.dart';
 import 'song_list_screen.dart';
 import '../widgets/card_group.dart';
 import '../widgets/error_display_widget.dart';
+import '../widgets/mascot_face.dart';
+import '../widgets/raised_tile.dart';
 import '../../l10n/app_localizations.dart';
 import '../../constants/app_constants.dart';
 import '../../utils/app_logger.dart';
@@ -28,7 +30,10 @@ class CategoriesScreen extends StatelessWidget {
           builder: (context, snapshot) {
             Widget body;
             var showNewButton = false;
-            if (snapshot.connectionState == ConnectionState.waiting) {
+            // Only the first load shows a spinner: a reload keeps the list on
+            // screen until the new one arrives, so the page does not flash.
+            if (snapshot.connectionState == ConnectionState.waiting &&
+                !snapshot.hasData) {
               body = const Center(child: CircularProgressIndicator());
             } else if (snapshot.hasError) {
               body = ErrorDisplayWidget(
@@ -51,12 +56,7 @@ class CategoriesScreen extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                   children: [
                     if (favorites.isNotEmpty)
-                      CardGroup(
-                        children: [
-                          for (final c in favorites)
-                            _buildCategoryTile(context, c),
-                        ],
-                      ),
+                      for (final c in favorites) _buildCategoryTile(context, c),
                     SectionLabel(l10n.customCategories),
                     if (custom.isEmpty)
                       const _NoCategoriesYet()
@@ -76,11 +76,14 @@ class CategoriesScreen extends StatelessWidget {
               appBar: AppBar(title: Text(l10n.categories)),
               body: ContentWidth(child: body),
               floatingActionButton: showNewButton
-                  ? FloatingActionButton.extended(
-                      heroTag: 'add_category_fab',
-                      onPressed: () => _showCreateCategoryDialog(context),
-                      icon: const Icon(Icons.add),
-                      label: Text(l10n.newCategory),
+                  ? IntrinsicWidth(
+                      child: RaisedAction(
+                        key: const ValueKey('new_category'),
+                        label: l10n.newCategory,
+                        icon: Icons.add,
+                        raised: true,
+                        onTap: () => _showCreateCategoryDialog(context),
+                      ),
                     )
                   : null,
             );
@@ -90,92 +93,101 @@ class CategoriesScreen extends StatelessWidget {
     );
   }
 
+  /// Favorites on a raised card of its own; the others are rows of one card.
   Widget _buildCategoryTile(BuildContext context, Category category) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final ext = theme.extension<AppColorExtension>()!;
     final isFavorites = category.id == 1;
+    void open() => Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => SongListScreen(category: category),
+      ),
+    );
+    final padding = EdgeInsets.fromLTRB(12, 8, isFavorites ? 12 : 0, 8);
+    final row = Row(
+      children: [
+        IconBadge(isFavorites ? Icons.favorite : Icons.folder_open_outlined),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Text(
+            isFavorites ? l10n.favorites : category.name,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          category.songCount.toString(),
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: ext.textMuted,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        if (isFavorites)
+          Padding(
+            padding: const EdgeInsets.only(left: 4),
+            child: Icon(Icons.chevron_right, color: ext.textMuted),
+          )
+        else ...[
+          const SizedBox(width: 4),
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.more_vert),
+            onSelected: (value) {
+              if (value == 'rename') {
+                _showRenameCategoryDialog(context, category);
+              } else if (value == 'delete') {
+                _showDeleteConfirmationDialog(context, category);
+              }
+            },
+            itemBuilder: (BuildContext context) => [
+              PopupMenuItem(
+                value: 'rename',
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.edit,
+                      size: 20,
+                      color: theme.colorScheme.primary,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(l10n.rename),
+                  ],
+                ),
+              ),
+              PopupMenuItem(
+                value: 'delete',
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.delete,
+                      size: 20,
+                      color: AppColors.destructive,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      l10n.delete,
+                      style: const TextStyle(color: AppColors.destructive),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
     return Semantics(
       button: true,
       label: isFavorites ? l10n.favorites : category.name,
       hint: l10n.songCount(category.songCount),
-      child: ListTile(
-        leading: Icon(
-          isFavorites ? Icons.favorite : Icons.folder_open_outlined,
-          color: isFavorites ? theme.colorScheme.primary : null,
-        ),
-        title: Text(isFavorites ? l10n.favorites : category.name),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              category.songCount.toString(),
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: ext.textMuted,
-                fontWeight: FontWeight.w600,
-              ),
+      child: isFavorites
+          ? RaisedTile(raised: true, padding: padding, onTap: open, child: row)
+          : InkWell(
+              onTap: open,
+              child: Padding(padding: padding, child: row),
             ),
-            if (isFavorites)
-              Padding(
-                padding: const EdgeInsets.only(left: 4),
-                child: Icon(Icons.chevron_right, color: ext.textMuted),
-              )
-            else ...[
-              const SizedBox(width: 4),
-              PopupMenuButton<String>(
-                icon: const Icon(Icons.more_vert),
-                onSelected: (value) {
-                  if (value == 'rename') {
-                    _showRenameCategoryDialog(context, category);
-                  } else if (value == 'delete') {
-                    _showDeleteConfirmationDialog(context, category);
-                  }
-                },
-                itemBuilder: (BuildContext context) => [
-                  PopupMenuItem(
-                    value: 'rename',
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.edit,
-                          size: 20,
-                          color: theme.colorScheme.primary,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(l10n.rename),
-                      ],
-                    ),
-                  ),
-                  PopupMenuItem(
-                    value: 'delete',
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.delete,
-                          size: 20,
-                          color: AppColors.destructive,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          l10n.delete,
-                          style: const TextStyle(color: AppColors.destructive),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ],
-        ),
-        onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => SongListScreen(category: category),
-            ),
-          );
-        },
-      ),
     );
   }
 
@@ -491,10 +503,14 @@ class _NoCategoriesYet extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
           child: Column(
             children: [
-              Icon(
-                Icons.create_new_folder_outlined,
-                size: 40,
-                color: theme.colorScheme.primary,
+              MascotFace(
+                Mascot.reading,
+                height: 170,
+                fallback: Icon(
+                  Icons.create_new_folder_outlined,
+                  size: 40,
+                  color: theme.colorScheme.primary,
+                ),
               ),
               const SizedBox(height: 12),
               Text(
@@ -513,11 +529,11 @@ class _NoCategoriesYet extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: () =>
+              RaisedAction(
+                label: l10n.createCategory,
+                icon: Icons.add,
+                onTap: () =>
                     CategoriesScreen._showCreateCategoryDialog(context),
-                icon: const Icon(Icons.add),
-                label: Text(l10n.createCategory),
               ),
             ],
           ),

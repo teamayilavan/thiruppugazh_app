@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:thiruppugazh/providers/learning_provider.dart';
 import 'package:thiruppugazh/constants/app_constants.dart';
 import 'package:thiruppugazh/data/repositories/song_repository.dart';
 import 'package:thiruppugazh/l10n/app_localizations.dart';
@@ -15,6 +16,7 @@ import 'package:thiruppugazh/theme/app_theme.dart';
 import 'package:thiruppugazh/ui/screens/song_detail_screen.dart';
 
 import '../../support/fake_song_repo.dart';
+import '../../support/fake_learning_store.dart';
 
 late KeepScreenOnProvider _keepOn;
 late List<bool> _sent;
@@ -26,6 +28,12 @@ Future<void> _show(WidgetTester tester, Widget body) async {
         ChangeNotifierProvider<SongRepository>.value(value: FakeSongRepo()),
         ChangeNotifierProvider(create: (_) => LyricsFontSizeProvider()),
         ChangeNotifierProvider(create: (_) => LyricsLanguageProvider()),
+        ChangeNotifierProvider(
+          create: (_) => LearningProvider(
+            store: FakeLearningStore(),
+            songs: FakeSongRepo(),
+          ),
+        ),
         ChangeNotifierProvider(create: (_) => ReadingStateProvider()),
         ChangeNotifierProvider<KeepScreenOnProvider>.value(value: _keepOn),
       ],

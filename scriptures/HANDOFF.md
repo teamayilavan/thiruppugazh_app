@@ -1,7 +1,7 @@
 # Scripture work: handoff (end of session, 2026-11-24)
 
 Read this first in the next session, then `README.md` (layout), `STATUS.md` (log) and `AUDIT.md` (what is verified; it is **stale**, see 9, step 6).
-`scriptures/` is research material. It is never bundled into the app and never touches `lib/`, the DB or the schema.
+`scriptures/` is research material and the master copy of the story data (the multimedia repo's copy is a mirror). **Update 15 December 2026:** the 142 stories will be bundled into the app as read-only content; the plan is `docs/scriptures.md` in the app repo, and its **Phase 0** (content fixes, 142 Tamil titles in `tamil/titles.tsv`, song 161 moved, no "film" or "this book" wording) is work in this folder. Nothing here touches the main DB or the schema.
 
 There are four strands of work:
 

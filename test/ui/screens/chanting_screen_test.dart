@@ -10,6 +10,7 @@ import 'package:thiruppugazh/providers/lyrics_language_provider.dart';
 import 'package:thiruppugazh/providers/reading_state_provider.dart';
 import 'package:thiruppugazh/theme/app_theme.dart';
 import 'package:thiruppugazh/ui/screens/chanting_screen.dart';
+import 'package:thiruppugazh/ui/widgets/raised_tile.dart';
 
 // Two-line tune pattern, six lines of lyrics -> three verses.
 Song _song() => Song(
@@ -30,6 +31,7 @@ Song _song() => Song(
 Future<ReadingStateProvider> _pump(
   WidgetTester tester, {
   int initialIndex = 0,
+  Locale? locale,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final reading = ReadingStateProvider();
@@ -49,6 +51,7 @@ Future<ReadingStateProvider> _pump(
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
+        locale: locale,
         supportedLocales: AppLocalizations.supportedLocales,
         theme: lightTheme,
         home: ChantingScreen(song: _song(), initialIndex: initialIndex),
@@ -90,9 +93,9 @@ void main() {
     await _pump(tester);
     final previous = find.ancestor(
       of: find.text('Previous verse'),
-      matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+      matching: find.byWidgetPredicate((w) => w is RaisedAction),
     );
-    expect(tester.widget<ButtonStyleButton>(previous).onPressed, isNull);
+    expect(tester.widget<RaisedAction>(previous).onTap, isNull);
   });
 
   testWidgets('next on the last verse completes the song; Done leaves', (
@@ -147,6 +150,24 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 60));
     expect(find.text('2 of 3'), findsOneWidget);
+  });
+
+  testWidgets('the controls fit a narrow phone in Tamil', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pump(tester, locale: const Locale('ta'));
+    expect(tester.takeException(), isNull);
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(ChantingScreen)),
+    )!;
+    await tester.tap(find.text(l10n.chantAuto));
+    await tester.pump();
+    expect(find.byTooltip(l10n.chantPace), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    // Stops the timer.
+    await tester.tap(find.byTooltip(l10n.chantPause));
+    await tester.pump();
   });
 
   testWidgets('a faster pace shortens the wait', (tester) async {

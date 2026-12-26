@@ -10,6 +10,8 @@ import 'package:thiruppugazh/providers/keep_screen_on_provider.dart';
 import 'package:thiruppugazh/providers/language_provider.dart';
 import 'package:thiruppugazh/providers/lyrics_font_size_provider.dart';
 import 'package:thiruppugazh/providers/lyrics_language_provider.dart';
+import 'package:thiruppugazh/providers/mascot_provider.dart';
+import 'package:thiruppugazh/providers/practice_reminder_provider.dart';
 import 'package:thiruppugazh/providers/reminder_settings_provider.dart';
 import 'package:thiruppugazh/providers/theme_provider.dart';
 import 'package:thiruppugazh/theme/app_theme.dart';
@@ -17,6 +19,7 @@ import 'package:thiruppugazh/ui/screens/contact_screen.dart';
 import 'package:thiruppugazh/ui/screens/credits_screen.dart';
 import 'package:thiruppugazh/ui/screens/discover_screen.dart';
 import 'package:thiruppugazh/ui/screens/settings_screen.dart';
+import 'package:thiruppugazh/ui/widgets/mascot_face.dart';
 
 Widget _wrapped() {
   return MultiProvider(
@@ -26,8 +29,10 @@ Widget _wrapped() {
       ChangeNotifierProvider(create: (_) => LyricsLanguageProvider()),
       ChangeNotifierProvider(create: (_) => LyricsFontSizeProvider()),
       ChangeNotifierProvider(create: (_) => ReminderSettingsProvider()),
+      ChangeNotifierProvider(create: (_) => PracticeReminderProvider()),
       ChangeNotifierProvider(create: (_) => AutoBackupStatusProvider()),
       ChangeNotifierProvider(create: (_) => KeepScreenOnProvider()),
+      ChangeNotifierProvider(create: (_) => MascotProvider()),
     ],
     child: MaterialApp(
       theme: lightTheme,
@@ -49,6 +54,94 @@ Future<void> _pumpTall(WidgetTester tester) async {
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+  });
+
+  testWidgets('the practice reminder sits under the daily one', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      AppConstants.practiceReminderEnabledPrefsKey: true,
+      AppConstants.practiceReminderTimePrefsKey: 6 * 60 + 30,
+    });
+    await _pumpTall(tester);
+    await tester.pumpAndSettle();
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(SettingsScreen)),
+    )!;
+    final daily = find.text(l10n.dailyReminder);
+    final practice = find.text(l10n.practiceReminder);
+    expect(practice, findsOneWidget);
+    expect(
+      tester.getTopLeft(practice).dy,
+      greaterThan(tester.getTopLeft(daily).dy),
+    );
+    final toggle = tester.widget<SwitchListTile>(
+      find.byKey(const ValueKey('practice_reminder_switch')),
+    );
+    expect(toggle.value, isTrue);
+    expect(
+      find.byKey(const ValueKey('practice_reminder_time')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the peacock switch is on by default and can be turned off', (
+    tester,
+  ) async {
+    await _pumpTall(tester);
+    await tester.pumpAndSettle();
+    final finder = find.byKey(const ValueKey('show_mascot_switch'));
+    expect(find.text('Show the peacock'), findsOneWidget);
+    expect(tester.widget<SwitchListTile>(finder).value, isTrue);
+
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(finder).value, isFalse);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool(AppConstants.showMascotPrefsKey), isFalse);
+  });
+
+  testWidgets(
+    'the open fan sits between the About links and the privacy line',
+    (tester) async {
+      await _pumpTall(tester);
+      await tester.pumpAndSettle();
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(SettingsScreen)),
+      )!;
+      final fan = find.byType(MascotFace);
+      final lastLink = find.text(l10n.viewSourceCode);
+      final lock = find.text(l10n.dataStaysOnPhone);
+      expect(fan, findsOneWidget);
+      expect(
+        tester.getTopLeft(fan).dy,
+        greaterThan(tester.getBottomLeft(lastLink).dy),
+      );
+      expect(
+        tester.getBottomLeft(fan).dy,
+        lessThan(tester.getTopLeft(lock).dy),
+      );
+
+      await tester.tap(find.byKey(const ValueKey('show_mascot_switch')));
+      await tester.pumpAndSettle();
+      expect(find.byType(Image), findsNothing);
+    },
+  );
+
+  testWidgets('the lock icon is centred above the privacy line', (
+    tester,
+  ) async {
+    await _pumpTall(tester);
+    await tester.pumpAndSettle();
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(SettingsScreen)),
+    )!;
+    final lock = find.byIcon(Icons.lock_outline);
+    final text = find.text(l10n.dataStaysOnPhone);
+    expect(lock, findsOneWidget);
+    expect(
+      tester.getBottomLeft(lock).dy,
+      lessThanOrEqualTo(tester.getTopLeft(text).dy),
+    );
+    expect(tester.getCenter(lock).dx, closeTo(200, 1));
   });
 
   testWidgets('Credits opens its own page with the Mayuragiri credit', (
@@ -314,8 +407,10 @@ void main() {
           ChangeNotifierProvider(create: (_) => LyricsLanguageProvider()),
           ChangeNotifierProvider(create: (_) => LyricsFontSizeProvider()),
           ChangeNotifierProvider(create: (_) => ReminderSettingsProvider()),
+          ChangeNotifierProvider(create: (_) => PracticeReminderProvider()),
           ChangeNotifierProvider(create: (_) => AutoBackupStatusProvider()),
           ChangeNotifierProvider(create: (_) => KeepScreenOnProvider()),
+          ChangeNotifierProvider(create: (_) => MascotProvider()),
         ],
         child: MaterialApp(
           theme: lightTheme,

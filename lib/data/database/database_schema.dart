@@ -105,6 +105,8 @@ class DatabaseSchema {
 
     // 6b. Create Links table
     await createLinksTable(db);
+    await createLearningTables(db);
+    await createPrayerFavoritesTable(db);
 
     // 7. Populate Temples Table
     // We only want to populate if it's empty to avoid re-calculating on every open/upgrade unnecessarily,
@@ -198,6 +200,255 @@ class DatabaseSchema {
     ''');
   }
 
+  /// The user-owned learning tables. Progress hangs off the learning song, so
+  /// removing a song from the list removes its verses with it.
+  static Future<void> createLearningTables(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS learning_songs(
+        song_id     INTEGER PRIMARY KEY,
+        added_at    TEXT    NOT NULL,
+        first_verse INTEGER NOT NULL DEFAULT 0,
+        last_verse  INTEGER,
+        paused      INTEGER NOT NULL DEFAULT 0,
+        FOREIGN KEY(song_id) REFERENCES songs(id) ON DELETE CASCADE
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS verse_progress(
+        song_id          INTEGER NOT NULL,
+        verse_index      INTEGER NOT NULL,
+        verse_hash       TEXT    NOT NULL,
+        box              INTEGER NOT NULL,
+        due_on           TEXT    NOT NULL,
+        introduced_at    TEXT    NOT NULL,
+        last_reviewed_at TEXT,
+        reviews          INTEGER NOT NULL DEFAULT 0,
+        lapses           INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY(song_id, verse_index),
+        FOREIGN KEY(song_id) REFERENCES learning_songs(song_id)
+          ON DELETE CASCADE
+      )
+    ''');
+    await db.execute('''
+      CREATE INDEX IF NOT EXISTS idx_verse_progress_due
+      ON verse_progress(due_on)
+    ''');
+    await createLearnedMarksTable(db);
+    await createRecitationsTable(db);
+  }
+
+  /// Recitations of a whole song from memory. They belong to the song on the
+  /// learning list and go with it.
+  static Future<void> createRecitationsTable(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS song_recitations(
+        song_id          INTEGER PRIMARY KEY,
+        box              INTEGER NOT NULL,
+        due_on           TEXT    NOT NULL,
+        passed_on        TEXT,
+        last_reviewed_at TEXT,
+        reviews          INTEGER NOT NULL DEFAULT 0,
+        lapses           INTEGER NOT NULL DEFAULT 0,
+        FOREIGN KEY(song_id) REFERENCES learning_songs(song_id)
+          ON DELETE CASCADE
+      )
+    ''');
+  }
+
+  /// The prayers the user marked as favorites, by the bundled prayer's key.
+  static Future<void> createPrayerFavoritesTable(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS prayer_favorites(
+        prayer_key TEXT PRIMARY KEY,
+        created_at TEXT NOT NULL
+      )
+    ''');
+  }
+
+  /// v10: adds `song_recitations` and `prayer_favorites`. Purely additive,
+  /// idempotent and non-fatal.
+  static Future<void> migrateToV10(Database db) async {
+    AppLogger.info('Running v10 migration: adding song_recitations');
+    try {
+      await createRecitationsTable(db);
+      await createPrayerFavoritesTable(db);
+    } catch (e, st) {
+      AppLogger.error(
+        'v10 migration: failed to create its tables',
+        error: e,
+        stackTrace: st,
+      );
+    }
+  }
+
+  /// The day a song (or a range of its verses) first came to be held by
+  /// heart, kept so the Learning path never goes backwards when a verse
+  /// slips or the song is removed. Deliberately no foreign key to
+  /// `learning_songs`: removing a song must not remove its mark.
+  static Future<void> createLearnedMarksTable(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS learned_marks(
+        song_id     INTEGER NOT NULL,
+        first_verse INTEGER NOT NULL,
+        last_verse  INTEGER NOT NULL,
+        reached_on  TEXT    NOT NULL,
+        PRIMARY KEY(song_id, first_verse, last_verse)
+      )
+    ''');
+  }
+
+  /// v9: adds `learned_marks`. Purely additive, idempotent and non-fatal.
+  static Future<void> migrateToV9(Database db) async {
+    AppLogger.info('Running v9 migration: adding learned_marks');
+    try {
+      await createLearnedMarksTable(db);
+    } catch (e, st) {
+      AppLogger.error(
+        'v9 migration: failed to create learned_marks',
+        error: e,
+        stackTrace: st,
+      );
+    }
+  }
+
+  /// v7: adds the learning tables. Purely additive, idempotent and non-fatal.
+  static Future<void> migrateToV7(Database db) async {
+    AppLogger.info('Running v7 migration: adding learning tables');
+    try {
+      await createLearningTables(db);
+    } catch (e, st) {
+      AppLogger.error(
+        'v7 migration: failed to create learning tables',
+        error: e,
+        stackTrace: st,
+      );
+    }
+  }
+
+  /// Song text columns the v8 patch may correct. Never `is_favorite`.
+  static const List<String> _v8PatchableColumns = [
+    'place',
+    'lyrics',
+    'lyrics_list',
+    'words',
+    'meanings',
+    'pathavurai',
+    'patham',
+    'search_content',
+    'english_venue',
+    'english_lyrics_list',
+    'english_words',
+    'english_meanings_list',
+    'english_pathavurai',
+    'mayuragiri_lyrics_separated',
+    'mayuragiri_english_lyrics_separated',
+  ];
+
+  /// v8: corrects song text (docs/data-audit-2026-12-12.md): another song's
+  /// word-split, the tune pattern at the start of English lyrics, placeholder
+  /// "to come" text, stray marks, non-breaking spaces in place names, and the
+  /// two spellings of one temple. `UPDATE` only: no song row is deleted or
+  /// replaced, so favorites, notes, highlights, links and learning stay put.
+  /// Idempotent (the patch holds final values) and non-fatal.
+  static Future<void> migrateToV8(
+    Database db, {
+    Future<String> Function()? loadPatch,
+  }) async {
+    AppLogger.info('Running v8 migration: correcting song text');
+    try {
+      final jsonString =
+          await (loadPatch ??
+              () => rootBundle.loadString(AppConstants.songFixesV8Asset))();
+      final Map<String, dynamic> patch = jsonDecode(jsonString);
+      final songs = (patch['songs'] as Map<String, dynamic>?) ?? {};
+      final temples = (patch['temples'] as List?) ?? const [];
+
+      final existing = {
+        for (final row in await db.rawQuery('PRAGMA table_info(songs)'))
+          row['name'] as String,
+      };
+
+      final batch = db.batch();
+      for (final entry in songs.entries) {
+        final id = int.tryParse(entry.key);
+        if (id == null) continue;
+        final fields = entry.value as Map<String, dynamic>;
+        final values = {
+          for (final col in _v8PatchableColumns)
+            if (fields.containsKey(col) && existing.contains(col))
+              col: fields[col],
+        };
+        if (values.isEmpty) continue;
+        batch.update('songs', values, where: 'id = ?', whereArgs: [id]);
+      }
+      await batch.commit(noResult: true);
+
+      for (final t in temples) {
+        final from = t['from'] as String?;
+        final to = t['to'] as String?;
+        if (from == null || to == null || from == to) continue;
+        await _renameTempleV8(db, from, to, t['english_name'] as String?);
+      }
+      AppLogger.info('v8 migration: corrected ${songs.length} songs');
+    } catch (e, st) {
+      AppLogger.error(
+        'v8 migration: failed to correct song text',
+        error: e,
+        stackTrace: st,
+      );
+      // Non-fatal: songs keep their previous content.
+    }
+  }
+
+  /// Moves a temple to its corrected name (or merges it into the one that
+  /// already has that name) and re-counts its songs. `temples` is bundled
+  /// reference data, not user data.
+  static Future<void> _renameTempleV8(
+    Database db,
+    String from,
+    String to,
+    String? englishName,
+  ) async {
+    final target = await db.query(
+      'temples',
+      where: 'name = ?',
+      whereArgs: [to],
+      limit: 1,
+    );
+    final source = await db.query(
+      'temples',
+      where: 'name = ?',
+      whereArgs: [from],
+      limit: 1,
+    );
+    if (target.isEmpty && source.isNotEmpty) {
+      await db.update(
+        'temples',
+        {'name': to},
+        where: 'name = ?',
+        whereArgs: [from],
+      );
+    } else {
+      if (target.isEmpty) {
+        await db.insert('temples', {'name': to});
+      }
+      await db.delete('temples', where: 'name = ?', whereArgs: [from]);
+    }
+    if (englishName != null) {
+      await db.update(
+        'temples',
+        {'english_name': englishName},
+        where: 'name = ?',
+        whereArgs: [to],
+      );
+    }
+    await db.rawUpdate(
+      'UPDATE temples SET song_count = '
+      '(SELECT COUNT(*) FROM songs WHERE place = ?) WHERE name = ?',
+      [to, to],
+    );
+  }
+
   static Future<void> createLinksTable(DatabaseExecutor db) async {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS links(
@@ -236,16 +487,14 @@ class DatabaseSchema {
   /// schema setup runs first; without it opening such a database threw
   /// "no such column: is_favorite". Purely additive and non-fatal.
   static Future<void> migrateToV2(Database db) async {
-    AppLogger.info('Running v2 migration: completing the v1 schema, adding indexes');
+    AppLogger.info(
+      'Running v2 migration: completing the v1 schema, adding indexes',
+    );
     try {
       await initializeSchema(db);
       await addIndexes(db);
     } catch (e, st) {
-      AppLogger.error(
-        'v2 migration failed',
-        error: e,
-        stackTrace: st,
-      );
+      AppLogger.error('v2 migration failed', error: e, stackTrace: st);
     }
   }
 
@@ -365,8 +614,9 @@ class DatabaseSchema {
   ) async {
     AppLogger.info('Running v5 migration: correcting mis-parsed songs');
     try {
-      final jsonString = await (loadPatch ??
-          () => rootBundle.loadString(AppConstants.songFixesV5Asset))();
+      final jsonString =
+          await (loadPatch ??
+              () => rootBundle.loadString(AppConstants.songFixesV5Asset))();
       final Map<String, dynamic> patch = jsonDecode(jsonString);
 
       // Devices upgrading from very old releases may lack some columns
@@ -413,8 +663,9 @@ class DatabaseSchema {
   ) async {
     AppLogger.info('Running v5 migration: restoring songs dropped in 1.2.0');
     try {
-      final jsonString = await (loadRestore ??
-          () => rootBundle.loadString(AppConstants.songRestoreV5Asset))();
+      final jsonString =
+          await (loadRestore ??
+              () => rootBundle.loadString(AppConstants.songRestoreV5Asset))();
       final Map<String, dynamic> restore = jsonDecode(jsonString);
 
       final existing = {
@@ -446,18 +697,18 @@ class DatabaseSchema {
 
       // Keep the temples list in step with the songs table.
       for (final place in places) {
-        await db.insert(
-          'temples',
-          {'name': place},
-          conflictAlgorithm: ConflictAlgorithm.ignore,
-        );
+        await db.insert('temples', {
+          'name': place,
+        }, conflictAlgorithm: ConflictAlgorithm.ignore);
         await db.rawUpdate(
           'UPDATE temples SET song_count = '
           '(SELECT COUNT(*) FROM songs WHERE place = ?) WHERE name = ?',
           [place, place],
         );
       }
-      AppLogger.info('v5 migration: processed ${restore.length} restored songs');
+      AppLogger.info(
+        'v5 migration: processed ${restore.length} restored songs',
+      );
     } catch (e, st) {
       AppLogger.error(
         'v5 migration: failed to restore songs',

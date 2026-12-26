@@ -1,0 +1,11 @@
+{
+  "app": {"length": 48, "formats": ["tall", "wide"], "music": 520.9, "whoosh": [5, 8.5, 13.5, 18.5, 24, 29, 31.5, 34, 36.5, 39, 43.5], "chimes": [21.3], "sa": 233.9},
+  "quiz": {"length": 29, "formats": ["tall"], "music": 520.9, "whoosh": [11, 19, 24.5], "ticks": [3.5, 4.9, 6.3, 13.8, 14.85, 15.9], "chimes": [7.7, 16.95], "sa": 233.9},
+  "listen": {"length": 28, "formats": ["tall"], "music": 678.5, "voice": ["muthai-f", 3.5, 5.65], "whoosh": [10, 14, 19, 23.5], "sa": 233.9},
+  "learn": {"length": 35, "formats": ["tall"], "music": 555.6, "whoosh": [5.5, 10.5, 15.5, 20.5, 25.5, 30.5], "sa": 233.9},
+  "search": {"length": 28, "formats": ["tall"], "music": 671.0, "whoosh": [5.5, 10.5, 15, 19.5, 23.5], "chimes": [6.76], "sa": 233.9},
+  "lists": {"length": 31, "formats": ["tall"], "music": 502.4, "whoosh": [5, 10.5, 16.5, 21.5, 26.5], "chimes": [7.8], "sa": 233.9},
+  "marks": {"length": 32, "formats": ["tall"], "music": 472.7, "whoosh": [5, 11.5, 16.5, 21.5, 27.5], "sa": 233.9},
+  "home": {"length": 31, "formats": ["tall"], "music": 565.9, "whoosh": [4.5, 9.5, 15, 20.5, 26.5], "sa": 233.9},
+  "tools": {"length": 35, "formats": ["tall"], "music": 520.9, "whoosh": [5, 11, 16, 20.5, 26, 30.5], "chimes": [9.48], "sa": 233.9}
+}

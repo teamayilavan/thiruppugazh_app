@@ -1,46 +1,46 @@
 # Roadmap
 
-What is planned for the app. Shipped work is in [`CHANGELOG.md`](../CHANGELOG.md); this
-file is only for what is coming. New work lands on `next`, soaks, then merges to `main`.
+What is planned for the app. Shipped work is in [`CHANGELOG.md`](../CHANGELOG.md); this file is only
+for what is coming. New work lands on `next`, soaks, then merges to `main`.
 
-## Next
+**On the store:** 1.9.0, the "Calm" redesign (4 December 2026). It has soaked; `main` was brought
+level with it and tagged `v1.9.0` on 23 December 2026.
 
-### 1.9.0: the v2 "Calm" redesign (submitted to Play 2026-12-04, soaking on `next`)
+## Next: version 2
 
-Every screen redesigned, every feature kept; see `CHANGELOG.md` `[1.9.0+11]`. Left: once it
-has soaked, merge `next` into `main` and tag `v1.9.0`. Small follow-ups (open wording points,
-whether `scriptures/` stays in this repo) are listed in
-[`docs/redesign-v2-calm-handoff.md`](redesign-v2-calm-handoff.md).
+Version 2.0.0+12, merged into `next` on 26 December 2026, not on the store yet. What was checked and
+the steps left: [`session-2026-12-26.md`](session-2026-12-26.md).
 
-## Exploring
+| Part | Read |
+|---|---|
+| Learn by heart: practice, revision, whole-song recitation, practice reminder | [`learn-by-heart-handoff.md`](learn-by-heart-handoff.md), [`practice-plan.md`](practice-plan.md) (Stages 1 and 2) |
+| Learning path: 110 short songs in 14 named levels | [`learning-path.md`](learning-path.md) |
+| Daily prayer and the prayer feed; quiz | [`learn-by-heart-handoff.md`](learn-by-heart-handoff.md) |
+| Listen: the split lyrics read aloud, offline | [`listen.md`](listen.md) |
+| The peacock | [`mascot-plan.md`](mascot-plan.md) |
+| Song text fixes, recovery from a damaged database | [`database.md`](database.md) |
 
-Nothing committed yet. Ideas are kept in `docs/superpowers/notes/` (local) until they are
-designed and approved.
+## After version 2
 
-### Scripture stories in the app (idea, not designed, owner undecided)
+Nothing here is approved; ask the owner first.
 
-Goal: let a devotee reading a song see which scripture story it alludes to. The research is
-in `scriptures/` (start with `scriptures/HANDOFF.md`); none of it is bundled in the app yet.
+- **Practice Stages 3 to 5:** sets of songs, resume and read along, practising from a prayer
+  ([`practice-plan.md`](practice-plan.md)). Waiting for feedback from the test phones.
+- **Longer songs in the Learning path**, learned by halves (Stage 2 of
+  [`learning-path-programme-proposal.md`](learning-path-programme-proposal.md)). Skipped for now.
+- **Song text that needs a reliable source** ([`database.md`](database.md), Known Data Issues).
+- **The peacock's name.**
+- **A festival line on Home** (Skanda Sashti, Thai Poosam and so on), from the parked `v2-features`
+  branch, which has a table of dates for 2026 to 2036. The only idea there that fits and is not in
+  version 2 ([`session-2026-12-26.md`](session-2026-12-26.md)).
+- Small wording points from 1.9 ([`redesign-v2-calm-handoff.md`](redesign-v2-calm-handoff.md)), and
+  whether `scriptures/` stays in this repository.
 
-Recommended shape (2026-11-15, not yet approved):
+## On hold
 
-- **Phase 1: a "Story" note on the song page.** A collapsed section for songs that allude to
-  a story: story title, a 2 to 3 sentence brief, the source references (for example Bhagavata
-  8.2-3), and "also told in" other songs. No new tab; same on phones, tablets and in Tamil.
-- **Phase 2: a Stories section to browse.** Grouped by deity, each story page lists its songs
-  and links back. Waits for more narratives to be written (14 of 142 exist today).
-- **Data:** a script turns `scriptures/*/master.json` into one bundled, read-only JSON asset.
-  No database, schema or backup change, so user data is not at risk.
-- **Opt-in and quiet:** collapsed by default, plus a Settings switch to hide it.
-- **Content shown:** our own briefs and verse references only, with no quoted third-party text.
+- **Scripture stories in the app** ([`scriptures.md`](scriptures.md)). Put on hold by the owner on
+  23 December 2026; the card is gone from the Learn tab.
 
-Open items before this can be designed or built:
+## Moved out
 
-1. Owner review of the briefs (`scriptures/HANDOFF.md` lists it as open). Start with the
-   Vishnu and Shiva sets, whose songs were read one by one.
-2. The newer sets (Murugan, Devi, saints, Sambandar, Ganesha, Tamil lore) are matched by
-   keyword, so keep them out of the app until reviewed.
-3. Source licences (Project Madurai needs its header page) and the unconfirmed Kaumaram.com
-   credit wording. Showing only references and our own briefs avoids most of this.
-4. Decide Phase 1 only, or both phases, and where Phase 2 would live (Library tab or a
-   Discover card).
+- **WhatsApp stickers** are a separate app since 23 December 2026.

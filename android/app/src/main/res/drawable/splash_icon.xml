@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher icon's picture, inset as in mipmap-anydpi-v26/launcher_icon.xml,
+     so the peacock's curve meets the splash circle as it does the icon's. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_launcher_foreground"
+    android:inset="16%" />

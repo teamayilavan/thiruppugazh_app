@@ -2,16 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:thiruppugazh/data/models/learning_models.dart';
 import 'package:thiruppugazh/l10n/app_localizations.dart';
 import 'package:thiruppugazh/providers/reading_state_provider.dart';
 import 'package:thiruppugazh/services/daily_song_service.dart';
 import 'package:thiruppugazh/services/reminder_notification_service.dart';
 import 'package:thiruppugazh/ui/screens/home_screen.dart';
+import 'package:thiruppugazh/ui/screens/learning_session_screen.dart';
 import 'package:thiruppugazh/ui/screens/discover_screen.dart';
 import 'package:thiruppugazh/ui/screens/main_wrapper.dart';
 import 'package:thiruppugazh/ui/screens/song_list_screen.dart';
 import 'package:thiruppugazh/ui/screens/song_detail_screen.dart';
+import 'package:thiruppugazh/ui/widgets/raised_tile.dart';
 
+import '../../support/fake_learning_store.dart';
 import '../../support/fake_song_repo.dart';
 import '../../support/shell_harness.dart';
 
@@ -38,9 +42,11 @@ bool _enabled(WidgetTester tester, Finder button) =>
 
 Future<void> _openFromList(WidgetTester tester, String title) async {
   // The list sits below the search field and buttons; bring the row into
-  // view first.
+  // view first. Only list rows: on some dates Today's song card shows the
+  // same title.
+  final row = find.widgetWithText(ListTile, title);
   await tester.scrollUntilVisible(
-    find.text(title),
+    row,
     200,
     scrollable: find
         .descendant(
@@ -49,7 +55,7 @@ Future<void> _openFromList(WidgetTester tester, String title) async {
         )
         .first,
   );
-  await tester.tap(find.text(title).first);
+  await tester.tap(row);
   await settleShell(tester);
 }
 
@@ -91,6 +97,17 @@ void main() {
       await pumpShell(tester, tabletLandscape);
       expect(find.byType(NavigationRail), findsOneWidget);
       expect(_readerHint(tester), findsOneWidget);
+      // The list starts below the Today card on a window this short.
+      await tester.scrollUntilVisible(
+        find.text('Alpha Song'),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(HomeScreen),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
       expect(find.text('Alpha Song'), findsWidgets);
     });
   });
@@ -290,6 +307,45 @@ void main() {
     });
   });
 
+  group('the practice reminder', () {
+    testWidgets('a tap opens practice', (tester) async {
+      await pumpShell(tester, phonePortrait);
+      ReminderNotificationService.emitPracticeTapForTesting();
+      await settleShell(tester);
+      expect(find.byType(LearningSessionScreen), findsOneWidget);
+    });
+
+    testWidgets('a tap during practice does not open a second one', (
+      tester,
+    ) async {
+      final store = FakeLearningStore();
+      store.learning[1] = LearningSong(
+        songId: 1,
+        addedAt: DateTime(2027, 1, 1),
+      );
+      await pumpShell(tester, phonePortrait, learningStore: store);
+      for (var i = 0; i < 2; i++) {
+        ReminderNotificationService.emitPracticeTapForTesting();
+        await settleShell(tester);
+      }
+      expect(
+        find.byType(LearningSessionScreen, skipOffstage: false),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('learn_next')), findsOneWidget);
+    });
+
+    testWidgets('starting the app from it opens practice', (tester) async {
+      final original = ReminderNotificationService.practiceLaunchCheck;
+      ReminderNotificationService.practiceLaunchCheck = () async => true;
+      addTearDown(
+        () => ReminderNotificationService.practiceLaunchCheck = original,
+      );
+      await pumpShell(tester, phonePortrait);
+      expect(find.byType(LearningSessionScreen), findsOneWidget);
+    });
+  });
+
   group('the daily reminder', () {
     // The same song the Home card shows.
     String todaysTitle() =>
@@ -350,11 +406,22 @@ void main() {
       final tryFavorites = find.descendant(
         of: find.ancestor(
           of: find.text('Favorites'),
-          matching: find.byType(Card),
+          matching: find.byType(RaisedTile),
         ),
-        matching: find.byType(TextButton),
+        matching: find.text(_l10n(tester).discoverTryIt),
+      );
+      await tester.scrollUntilVisible(
+        tryFavorites,
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(DiscoverScreen),
+              matching: find.byType(Scrollable),
+            )
+            .first,
       );
       await tester.ensureVisible(tryFavorites);
+      await tester.pump();
       await tester.tap(tryFavorites);
       await settleShell(tester);
       expect(find.byType(SongListScreen), findsOneWidget);
@@ -408,7 +475,7 @@ void main() {
           final l10n = _l10n(tester);
           final tabs = [
             l10n.songs,
-            l10n.temples,
+            l10n.learn,
             l10n.categories,
             l10n.myLibrary,
             l10n.more,

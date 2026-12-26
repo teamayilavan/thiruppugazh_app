@@ -1,3 +1,6 @@
+import 'dart:math';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -7,25 +10,34 @@ import '../../data/models/highlight_model.dart';
 import '../../data/models/note_model.dart';
 import '../../data/models/link_model.dart';
 import '../../data/repositories/song_repository.dart';
+import '../widgets/add_to_learning_sheet.dart';
+import '../widgets/practice_sheet.dart';
 import '../widgets/adaptive_layout.dart';
 import '../widgets/add_to_category_dialog.dart';
 import '../widgets/add_link_sheet.dart';
+import '../widgets/bottom_action_bar.dart';
 import '../widgets/link_actions.dart';
 import '../widgets/note_sheet.dart';
 import '../widgets/pill_toggle.dart';
 import '../widgets/song_sections.dart';
 import '../widgets/song_web_links.dart';
+import '../widgets/raised_tile.dart';
 
 import '../../constants/app_constants.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/app_logger.dart';
+import '../../utils/highlight_lines.dart';
 import '../../providers/lyrics_language_provider.dart';
+import '../../providers/learning_provider.dart';
 import '../../providers/lyrics_font_size_provider.dart';
 import '../../providers/keep_screen_on_provider.dart';
 import '../../providers/reading_state_provider.dart';
 import '../../services/screen_awake_service.dart';
+import '../../utils/quiz_questions.dart';
 import 'chanting_screen.dart';
+import 'listen_screen.dart';
+import 'play_screen.dart';
 
 List<String> selectMayuragiriLyrics(Song song, bool useEnglish) {
   return useEnglish
@@ -101,6 +113,13 @@ class _SongDetailScreenState extends State<SongDetailScreen> {
 
   List<String> get _displayLyricsList =>
       _useEnglish ? widget.song.englishLyricsList : widget.song.lyricsList;
+
+  /// The line on the page that [highlight] marks.
+  int _lineOf(Highlight highlight) => highlightLine(
+    highlight,
+    _displayLyricsList,
+    _useEnglish ? widget.song.lyricsList : widget.song.englishLyricsList,
+  );
 
   List<String> get _displayWords =>
       _useEnglish ? widget.song.englishWords : widget.song.words;
@@ -293,33 +312,34 @@ class _SongDetailScreenState extends State<SongDetailScreen> {
 
     // Check if all selected verses are already highlighted
     final allHighlighted = indices.every(
-      (i) => _highlights.any((h) => h.verseIndex == i),
+      (i) => _highlights.any((h) => _lineOf(h) == i),
     );
 
     if (allHighlighted) {
       // Remove highlights
-      for (final index in indices) {
-        await repo.removeHighlight(widget.song.id, index);
+      final removed = [
+        for (final h in _highlights)
+          if (indices.contains(_lineOf(h))) h,
+      ];
+      for (final h in removed) {
+        await repo.removeHighlight(h.id!);
       }
       if (mounted) {
-        setState(() {
-          _highlights.removeWhere((h) => indices.contains(h.verseIndex));
-        });
+        setState(() => _highlights.removeWhere(removed.contains));
       }
     } else {
       // Add highlights
       final newHighlights = <Highlight>[];
       for (final index in indices) {
-        if (!_highlights.any((h) => h.verseIndex == index)) {
-          final content = _displayLyricsList[index];
+        if (!_highlights.any((h) => _lineOf(h) == index)) {
           final highlight = Highlight(
             songId: widget.song.id,
             verseIndex: index,
-            textContent: content,
+            textContent: _displayLyricsList[index],
             createdAt: DateTime.now(),
           );
-          await repo.addHighlight(highlight);
-          newHighlights.add(highlight);
+          final id = await repo.addHighlight(highlight);
+          newHighlights.add(highlight.withId(id));
         }
       }
       if (mounted) {
@@ -337,12 +357,14 @@ class _SongDetailScreenState extends State<SongDetailScreen> {
     final tuneLength = _displayTuneList.length;
     final lyricsFontSize = context.watch<LyricsFontSizeProvider>().fontSize;
 
+    final highlighted = {for (final h in _highlights) _lineOf(h)};
+
     for (int i = 0; i < _displayLyricsList.length; i++) {
       final paragraph = _displayLyricsList[i];
       if (paragraph.trim().isEmpty) continue;
 
       // Determine style
-      final isHighlighted = _highlights.any((h) => h.verseIndex == i);
+      final isHighlighted = highlighted.contains(i);
       // Soft yellow in light mode, dim gold in dark mode.
       final bgColor = isHighlighted
           ? Theme.of(context).extension<AppColorExtension>()?.highlight
@@ -377,14 +399,14 @@ class _SongDetailScreenState extends State<SongDetailScreen> {
     return spans;
   }
 
-  Future<void> _showNoteDialog() async {
-    final content = await showNoteSheet(
-      context,
-      initialText: _note?.content ?? '',
-      songLabel: '$_displayTitle · $_displayPlace',
-    );
-    if (content == null || !mounted) return;
+  Future<void> _showNoteDialog() => showNoteSheet(
+    context,
+    initialText: _note?.content ?? '',
+    songLabel: '$_displayTitle · $_displayPlace',
+    onSave: _saveNote,
+  );
 
+  Future<void> _saveNote(String content) async {
     final repo = Provider.of<SongRepository>(context, listen: false);
     // Saving an empty note deletes it.
     if (content.isEmpty) {
@@ -452,6 +474,74 @@ ${_displayLyricsList.join('\n')}''';
     );
   }
 
+  /// The voice speaks Tamil only and is built for Android only.
+  bool get _canListen =>
+      defaultTargetPlatform == TargetPlatform.android &&
+      widget.song.mayuragiriLyricsSeparatedList.isNotEmpty;
+
+  void _openListen() {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (context) => ListenScreen(song: widget.song)),
+    );
+  }
+
+  Future<void> _learnSong() async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final learning = context.read<LearningProvider>();
+    await learning.ready;
+    if (!mounted) return;
+    if (learning.entryFor(widget.song.id) != null) {
+      return showSongLearningOptions(context, widget.song);
+    }
+    final saved = await showLearningSheet(context, widget.song);
+    if (saved && mounted) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.learnAdded)));
+    }
+  }
+
+  /// A round of questions from this song.
+  void _openPlay() {
+    final song = widget.song;
+    final random = Random();
+    final english = _lyricsLanguage == LyricsLanguage.english;
+    final questions = songRound(song, random, english: english);
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PlayScreen(
+          title: quizTitle(song, english: english),
+          questions: questions,
+          newRound: () => songRound(song, random, english: english),
+        ),
+      ),
+    );
+  }
+
+  /// Play, for a song with enough text to ask about.
+  List<Widget> _playButton(AppLocalizations l10n) => [
+    if (isPlayable(widget.song))
+      IconButton(
+        key: const ValueKey('song_play_button'),
+        icon: const Icon(Icons.extension_outlined),
+        tooltip: l10n.play,
+        onPressed: _openPlay,
+      ),
+  ];
+
+  /// Adds this song to Learn; filled when it is already there.
+  Widget _learnButton(AppLocalizations l10n) {
+    final learning = context.watch<LearningProvider>();
+    final added = learning.entryFor(widget.song.id) != null;
+    return IconButton(
+      key: const ValueKey('song_learn_button'),
+      isSelected: added,
+      icon: const Icon(Icons.school_outlined),
+      selectedIcon: const Icon(Icons.school),
+      tooltip: l10n.learnByHeart,
+      onPressed: _learnSong,
+    );
+  }
+
   void _showCategorySheet() {
     showModalBottomSheet(
       context: context,
@@ -489,6 +579,8 @@ ${_displayLyricsList.join('\n')}''';
           ? Text(_displayTitle, maxLines: 1, overflow: TextOverflow.ellipsis)
           : null,
       actions: [
+        ..._playButton(l10n),
+        _learnButton(l10n),
         IconButton(
           icon: const Icon(Icons.play_circle_outline),
           tooltip: l10n.chantingMode,
@@ -532,6 +624,8 @@ ${_displayLyricsList.join('\n')}''';
         ],
       ),
       actions: [
+        ..._playButton(l10n),
+        _learnButton(l10n),
         IconButton(
           icon: const Icon(Icons.play_circle_outline),
           tooltip: l10n.chantingMode,
@@ -594,64 +688,96 @@ ${_displayLyricsList.join('\n')}''';
   /// Favorites, Add to Categories and Song Note, in a bar that never covers
   /// the lyrics. Icon above a short label, so three fit in Tamil too.
   Widget _buildBottomBar(AppLocalizations l10n) {
-    final ext = Theme.of(context).extension<AppColorExtension>()!;
     final isFavorite = _isFavorite || _categoryIds.contains(1);
     final favoriteLabel = isFavorite
         ? l10n.removeFromFavorites
         : l10n.addToFavorites;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: ext.card,
-        border: Border(top: BorderSide(color: ext.line!)),
+    return BottomActionBar(
+      children: [
+        BarButton(
+          key: const ValueKey('song_favorite_button'),
+          icon: _isFavoriteLoading
+              ? const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Icon(isFavorite ? Icons.favorite : Icons.favorite_border),
+          label: l10n.favorites,
+          selected: isFavorite,
+          semanticsLabel: favoriteLabel,
+          semanticsHint: _isFavoriteLoading
+              ? l10n.loading
+              : l10n.tapToToggleFavorite,
+          onPressed: _isFavoriteLoading ? null : _toggleFavorite,
+        ),
+        BarButton(
+          key: const ValueKey('song_category_button'),
+          icon: const Icon(Icons.playlist_add),
+          label: l10n.addToCategories,
+          semanticsLabel: l10n.addToCategories,
+          semanticsHint: l10n.tapToAddCategories,
+          onPressed: _showCategorySheet,
+        ),
+        BarButton(
+          key: const ValueKey('song_note_button'),
+          // A pencil: filled when the song has a note.
+          icon: Icon(_note != null ? Icons.edit : Icons.edit_outlined),
+          label: l10n.songNote,
+          selected: _note != null,
+          semanticsLabel: l10n.songNote,
+          onPressed: _showNoteDialog,
+        ),
+      ],
+    );
+  }
+
+  /// One row of two equal-height action tiles. Every tile in the detail
+  /// screen's button block goes through here so they line up and balance.
+  /// Without a [right] one, the left tile takes the whole row.
+  Widget _actionRow(_ActionSpec left, _ActionSpec? right) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        children: [
+          Expanded(child: _actionTile(left)),
+          if (right != null) ...[
+            const SizedBox(width: 12),
+            Expanded(child: _actionTile(right)),
+          ],
+        ],
       ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-          child: Row(
+    );
+  }
+
+  Widget _actionTile(_ActionSpec spec) {
+    final color = Theme.of(context).colorScheme.onSurface;
+    return Semantics(
+      button: true,
+      child: SizedBox(
+        height: 88,
+        child: RaisedTile(
+          onTap: spec.onPressed,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: _BarButton(
-                  key: const ValueKey('song_favorite_button'),
-                  icon: _isFavoriteLoading
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Icon(
-                          isFavorite ? Icons.favorite : Icons.favorite_border,
-                        ),
-                  label: l10n.favorites,
-                  selected: isFavorite,
-                  semanticsLabel: favoriteLabel,
-                  semanticsHint: _isFavoriteLoading
-                      ? l10n.loading
-                      : l10n.tapToToggleFavorite,
-                  onPressed: _isFavoriteLoading ? null : _toggleFavorite,
-                ),
+              Icon(
+                spec.icon,
+                size: 24,
+                color: Theme.of(context).colorScheme.primary,
               ),
-              Expanded(
-                child: _BarButton(
-                  key: const ValueKey('song_category_button'),
-                  icon: const Icon(Icons.playlist_add),
-                  label: l10n.addToCategories,
-                  semanticsLabel: l10n.addToCategories,
-                  semanticsHint: l10n.tapToAddCategories,
-                  onPressed: _showCategorySheet,
-                ),
-              ),
-              Expanded(
-                child: _BarButton(
-                  key: const ValueKey('song_note_button'),
-                  // A pencil: filled when the song has a note.
-                  icon: Icon(_note != null ? Icons.edit : Icons.edit_outlined),
-                  label: l10n.songNote,
-                  selected: _note != null,
-                  semanticsLabel: l10n.songNote,
-                  onPressed: _showNoteDialog,
-                ),
+              const SizedBox(height: 6),
+              Text(
+                spec.label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(height: 1.2, color: color),
               ),
             ],
           ),
@@ -660,59 +786,10 @@ ${_displayLyricsList.join('\n')}''';
     );
   }
 
-  /// One row of two equal-height action tiles. Every tile in the detail
-  /// screen's button block goes through here so they line up and balance.
-  Widget _actionRow(ButtonStyle style, _ActionSpec left, _ActionSpec right) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        children: [
-          Expanded(child: _actionTile(style, left)),
-          const SizedBox(width: 12),
-          Expanded(child: _actionTile(style, right)),
-        ],
-      ),
-    );
-  }
-
-  Widget _actionTile(ButtonStyle style, _ActionSpec spec) {
-    return SizedBox(
-      height: 84,
-      child: FilledButton.tonal(
-        style: style.copyWith(
-          padding: const WidgetStatePropertyAll(
-            EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-          ),
-          shape: WidgetStatePropertyAll(
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          ),
-        ),
-        onPressed: spec.onPressed,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(spec.icon, size: 24),
-            const SizedBox(height: 6),
-            Text(
-              spec.label,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(height: 1.2),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final buttonStyle = FilledButton.styleFrom(
-      backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-      foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
-    );
     final l10n = AppLocalizations.of(context)!;
+    final mayuragiriUrl = mayuragiriSongUrl(widget.song);
 
     final leftSlivers = <Widget>[
       SliverToBoxAdapter(
@@ -846,7 +923,6 @@ ${_displayLyricsList.join('\n')}''';
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: _actionTile(
-                  buttonStyle,
                   _ActionSpec(
                     icon: Icons.add_link,
                     label: l10n.addLink,
@@ -855,7 +931,6 @@ ${_displayLyricsList.join('\n')}''';
                 ),
               ),
               _actionRow(
-                buttonStyle,
                 _ActionSpec(
                   icon: Icons.share_outlined,
                   label: l10n.shareText,
@@ -868,7 +943,6 @@ ${_displayLyricsList.join('\n')}''';
                 ),
               ),
               _actionRow(
-                buttonStyle,
                 _ActionSpec(
                   icon: Icons.smart_display,
                   label: l10n.searchOnYouTube,
@@ -881,19 +955,22 @@ ${_displayLyricsList.join('\n')}''';
                 ),
               ),
               _actionRow(
-                buttonStyle,
                 _ActionSpec(
                   icon: Icons.language,
                   label: l10n.openKaumaramPage,
                   onPressed: () => openOnKaumaram(context, widget.song),
                 ),
-                _ActionSpec(
-                  icon: Icons.language,
-                  label: l10n.openMayuragiriPage,
-                  onPressed: () => openOnMayuragiri(context, widget.song),
-                ),
+                mayuragiriUrl == null
+                    ? null
+                    : _ActionSpec(
+                        icon: Icons.language,
+                        label: l10n.openMayuragiriPage,
+                        onPressed: () =>
+                            openOnMayuragiri(context, mayuragiriUrl),
+                      ),
               ),
-              const SizedBox(height: 8),
+              // Room for the Listen button below the last row.
+              SizedBox(height: _canListen ? 72 : 8),
             ],
           ),
         ),
@@ -938,91 +1015,18 @@ ${_displayLyricsList.join('\n')}''';
           },
         ),
       ),
-      bottomNavigationBar: _buildBottomBar(l10n),
-    );
-  }
-}
-
-/// One button of the song page's bottom bar: an icon above a short label.
-/// Selected (a favorite, a saved note) shows a soft green pill behind the
-/// icon, like the selected tab in the navigation bar.
-class _BarButton extends StatelessWidget {
-  const _BarButton({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.semanticsLabel,
-    required this.onPressed,
-    this.semanticsHint,
-    this.selected = false,
-  });
-
-  final Widget icon;
-  final String label;
-  final String semanticsLabel;
-  final String? semanticsHint;
-  final VoidCallback? onPressed;
-  final bool selected;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final ext = theme.extension<AppColorExtension>()!;
-    return Semantics(
-      button: true,
-      toggled: selected,
-      label: semanticsLabel,
-      hint: semanticsHint,
-      excludeSemantics: true,
-      child: Tooltip(
-        message: semanticsLabel,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: onPressed,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 56),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 150),
-                    width: 56,
-                    height: 30,
-                    decoration: BoxDecoration(
-                      color: selected ? ext.primarySoft : Colors.transparent,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    alignment: Alignment.center,
-                    child: IconTheme.merge(
-                      data: IconThemeData(
-                        size: 24,
-                        color: selected
-                            ? theme.colorScheme.primary
-                            : theme.colorScheme.onSurface,
-                      ),
-                      child: icon,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                      color: theme.colorScheme.onSurface,
-                    ),
-                  ),
-                ],
+      floatingActionButton: _canListen
+          ? IntrinsicWidth(
+              child: RaisedAction(
+                key: const ValueKey('song_listen_button'),
+                label: l10n.listen,
+                icon: Icons.volume_up_outlined,
+                raised: true,
+                onTap: _openListen,
               ),
-            ),
-          ),
-        ),
-      ),
+            )
+          : null,
+      bottomNavigationBar: _buildBottomBar(l10n),
     );
   }
 }

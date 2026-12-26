@@ -13,73 +13,83 @@
   [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](LICENSE)
 </div>
 
-A modern Thiruppugazh app offering lot of simple and purposeful features. 
+An offline companion for reading, chanting and remembering the Thiruppugazh of Arunagirinathar.
+In Tamil and English, free, with no ads, no accounts and no tracking.
 
-### 📚 Rich Content & Tools
--   **Song Library**: All 1,340 Thiruppugazh songs with *Padal* (Lyrics), *Porul* (Meaning), *Santham* (tune pattern) and *Thiruthalam* (Temple).
--   **Word-by-word Meanings**: Meanings alongside the word-separated lyrics (*Padham*), so you can read each line the way it is meant to be understood.
--   **Temples**: Browse songs by temple, with the six *Arupadai Veedu* abodes right at the top.
--   **Today's Song & Random Song**: A song picked for the day, and a shuffle button for when you want a surprise.
--   **Favorites & Custom Categories**: Keep the songs you love at hand (they carry a small heart in the song list), organize the rest into your own lists, and reach your favorites from the home screen.
--   **Highlights, Notes & Links**: Highlight verses, add personal notes, and attach web links (a recital, a discourse, a post) to any song. Paste a link, or share it straight from YouTube, Instagram or a browser to the app — it shows a quick confirmation and returns you to where you were.
--   **Smart Search**: Results are ranked: song number first, then title, then opening words, followed by matches in the rest of the lyrics, temples and tunes. It forgives spelling: type `muthaitharu` or `thirupugazh` in plain English letters, mix up ன/ந or ல/ள/ழ in Tamil, or type the words in any order.
--   **Chanting Mode**: One verse at a time in large text, with the tune pattern as a cue and the screen kept awake. Move through by hand, or let it advance on its own at a pace you choose (5 seconds to 1 minute).
--   **Recent**: The home screen lists the songs you opened most recently, and lets you carry on chanting from the verse where you stopped.
--   **Discover Features**: An opt-in page of short feature cards, each with a Try it button, reached from Settings or a small card on the home screen that you can close for good. No tour, no tracking.
--   **Adjustable Text**: Increase or decrease the lyrics size to suit you.
--   **Share**: Share a song's text or a link that opens it in the app.
--   **Daily Reminder**: An opt-in local notification at a time you choose — entirely offline, no server involved.
+**On Google Play:** version 1.9.0. **Next:** version 2.0.0, ready on the `next` branch, with learning by heart and daily prayers
+([see below](#-coming-in-version-2)).
 
+### 📚 Read and find
+-   **Song Library**: 1,340 songs with *Padal* (lyrics), *Porul* (meaning), *Santham* (tune pattern) and *Thiruthalam* (temple).
+-   **Word-by-word Meanings**: Meanings beside the word-separated lyrics (*Padham*), so each line can be read the way it is meant to be understood.
+-   **Smart Search**: By song number, title, opening words, lyrics, temple or tune. It forgives spelling: type `muthaitharu` in English letters, mix up ன/ந or ல/ள/ழ in Tamil, or put the words in any order.
+-   **Temples**: Browse songs by temple, with the six *Arupadai Veedu* abodes at the top.
+-   **Today's Song, Random Song and Recent**: A song for the day (also as a home-screen widget), a surprise when you want one, and the songs you opened last.
 
-### 🛡️ Privacy Friendly
-From the beginning we kept privacy and user rights in mind. So,
--   **No Tracking**: We do not collect any personal usage data.
--   **Offline First**: The app works entirely offline.
--   **No Ads**: A clean, distraction-free spiritual experience.
--   **Your Data, Protected**: Favorites, categories, notes, highlights and links are backed up automatically to your own Google account via Android's Auto Backup — no server of ours involved — plus manual export/import whenever you want it. App updates are built to keep your data intact, and are tested against every earlier version.
+### 🕉️ Chant and keep
+-   **Chanting Mode**: One verse at a time in large text, with the tune as a cue and the screen kept awake. Move by hand, or let it advance at a pace you choose. Carry on later from the verse where you stopped.
+-   **Favorites & Categories**: Keep the songs you love at hand and arrange the rest into your own lists.
+-   **Highlights, Notes & Links**: Highlight verses, write notes, and attach web links (a recital, a discourse) to any song. Links can be shared straight to the app from YouTube or a browser.
+-   **Share**: Send a song's text, or a link that opens it in the app.
+-   **Daily Reminder**: An opt-in notification at a time you choose, entirely offline.
+-   **Comfortable to read**: Adjustable lyrics size, light and dark modes, and a two-pane layout on tablets.
 
+### 🌱 Coming in version 2
+Version 2.0.0, on the `next` branch. Not on Google Play yet.
+-   **Learn by Heart**: Learn a song a verse at a time, then revise it at growing intervals. Practise any song as often as you like, and recite the whole song once its verses are steady.
+-   **Learning Path**: 110 short songs in 14 levels, at your own pace.
+-   **Daily Prayer**: A prayer from the songs each day, and a feed of 425 prayers with their meanings, to keep or share.
+-   **Listen** (Android): The word-separated lyrics read aloud, slowly, in a female or male computer voice, with each word marked, in Tamil or English letters. Works offline.
+-   **Quiz**: A few questions from a song, or a quick round from the songs you know.
+-   **Practice Reminder**: Opt-in, and only when something is due.
+-   **The Peacock**: A young devotee peacock keeps you company in quiet moments, and can be hidden.
+
+No points, streaks or leaderboards. The full list is in the [changelog](CHANGELOG.md).
+
+### 🛡️ Privacy
+-   **No tracking, no ads, no accounts.** The app works entirely offline.
+-   **Your data stays yours**: Favorites, categories, notes, highlights and links are backed up to your own Google account by Android's Auto Backup, with no server of ours involved. You can also export and import them yourself. Version 2 adds your learning progress and favorite prayers.
+-   **Safe updates**: Every update is tested against the databases of earlier versions so that nothing you saved is lost.
 
 ### 🔓 Open Source
 We built this application as completely **Open Source**, allowing anyone to verify the code, contribute, and improve the app for everyone. Licensed under the [GNU Affero General Public License v3.0](LICENSE) — you're free to use, study, modify, and redistribute this code, provided derivative works (including ones you run as a network service) stay open under the same license.
 
 
-### 🎨 Modern Aesthetics
-Designed with **Material 3**, the app offers a stunning visual experience.
--   **Dynamic Theming**: Beautiful Light and Dark modes.
--   **Clean UI**: Intuitive navigation and readable typography.
-
-### 🌏 Bilingual Support
-Seamlessly switch between languages.
--   **Tamil (தமிழ்) & English**: The app is available in both languages, and you can choose the app language and the lyrics language independently.
--   **Content**: Lyrics, meanings and explanations are in Tamil. English transliteration of the lyrics, titles and temples is available for most songs (a few are Tamil only for now).
-
-
+### 🌏 Tamil and English
+The app language and the lyrics language are chosen separately. Romanised lyrics and titles are available for all but a few songs, which are shown in Tamil.
 
 ## 👨‍💻 For Developers
 
 We welcome contributions! Whether you want to fix a bug, add a feature, or improve documentation.
 
 ### Documentation
--   [**Contributing Guide**](CONTRIBUTING.md): How to propose changes, coding conventions, and the PR process.
--   [**Setup Guide**](docs/setup.md): How to build and run the app locally.
--   [**Architecture**](docs/architecture.md): Understanding the code structure and navigation.
--   [**Database Schema**](docs/database.md): Details on the SQLite database and data models.
+-   [**Contributing Guide**](CONTRIBUTING.md): How to propose changes, coding conventions and the PR process.
+-   [**Setup Guide**](docs/setup.md): How to build and run the app.
+-   [**Architecture**](docs/architecture.md): Screens, navigation and state.
+-   [**Database**](docs/database.md): The SQLite schema, migrations and known data issues.
+-   [**Backup**](docs/automated-backup-plan.md): How Auto Backup and manual export/import fit together.
 -   [**Web App**](docs/web-app.md): The static fallback site for shared song links.
--   [**Automated Backup**](docs/automated-backup-plan.md): How Android Auto Backup and manual export/import fit together.
--   [**Changelog**](CHANGELOG.md): Notable changes by version.
--   [**Working Agreements**](CLAUDE.md): How we make changes (confirm first, protect user data, test upgrades).
+-   [**Working Agreements**](CLAUDE.md): How changes are made (confirm first, protect user data, test upgrades).
+-   [**Listen**](docs/listen.md): The split lyrics read aloud, offline.
+-   [**Roadmap**](docs/roadmap.md) and [**Changelog**](CHANGELOG.md): What is coming, and what has changed.
+
+`main` always matches the version on Google Play. New work goes to `next` first.
 
 ### Tech Stack
--   **Framework**: Flutter & Dart
+-   **Framework**: Flutter & Dart (Android)
 -   **Database**: SQLite (`sqflite`)
 -   **State Management**: Provider
--   **Design**: Material 3
+-   **Design**: Material 3, with the app's own green palette ([color guide](docs/color-guide.md))
 
 
-## Credits:
--   **Sri Gopala Sundaram**: Thiruppugazh explanatory text author.
--   **Kaumaram.com Team**: For their immense contribution to the digital availability of Thiruppugazh.
+## 🙏 Credits
+**Thirumuruga Peruman** and **Arunagirinathar**
 
+-   Senthil Aandavan Adimai **Uma Maheswari**, Thiruppugazh Adimai **Lakshmi Narasiman**, Arunagirichelvar **Magendran Balakisten**
+-   **Sri Gopala Sundaram**: author of the explanatory text
+-   **Thiru. Sendhan** and the **Kaumaram.com team**: for making the Thiruppugazh available online
+-   **Mayuragiri.com team**: word-separated lyrics
+-   **Muruga devotees worldwide**: for their devotion, prayers and support
 
 ## ⚠️ Disclaimer
 

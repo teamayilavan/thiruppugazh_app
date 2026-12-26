@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:thiruppugazh/constants/app_constants.dart';
 import 'package:thiruppugazh/data/database/database_helper.dart';
 import 'package:thiruppugazh/data/models/link_model.dart';
 
@@ -28,7 +29,7 @@ void main() {
 
     final tables = await db.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='links'");
     expect(tables, hasLength(1), reason: 'links table should have been recreated');
-    expect(await db.getVersion(), 6);
+    expect(await db.getVersion(), AppConstants.dbVersion);
 
     // User data untouched, and the new table is usable.
     expect(await db.query('songs'), hasLength(1));

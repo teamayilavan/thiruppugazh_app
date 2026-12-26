@@ -9,6 +9,7 @@ import '../../constants/app_constants.dart';
 import '../../providers/auto_backup_status_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/keep_screen_on_provider.dart';
+import '../../providers/mascot_provider.dart';
 import '../../providers/language_provider.dart';
 import '../../providers/lyrics_language_provider.dart';
 import '../../providers/reminder_settings_provider.dart';
@@ -17,7 +18,9 @@ import '../../services/backup_service.dart';
 import '../../providers/lyrics_font_size_provider.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/card_group.dart';
+import '../widgets/practice_reminder_card.dart';
 import '../widgets/link_actions.dart';
+import '../widgets/mascot_face.dart';
 import '../widgets/pill_toggle.dart';
 import 'contact_screen.dart';
 import 'credits_screen.dart';
@@ -38,6 +41,7 @@ class SettingsScreen extends StatelessWidget {
     final lyricsLanguageProvider = Provider.of<LyricsLanguageProvider>(context);
     final reminderProvider = Provider.of<ReminderSettingsProvider>(context);
     final keepScreenOn = Provider.of<KeepScreenOnProvider>(context);
+    final mascot = Provider.of<MascotProvider>(context);
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final ext = theme.extension<AppColorExtension>()!;
@@ -89,6 +93,30 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
                 const _LyricSizeSetting(),
+                // Icon, title and switch on one line; the hint below. Read out
+                // together, as one switch.
+                MergeSemantics(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SwitchListTile(
+                        key: const ValueKey('show_mascot_switch'),
+                        title: Text(l10n.showMascot),
+                        value: mascot.enabled,
+                        onChanged: mascot.setEnabled,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                        child: Text(
+                          l10n.showMascotHint,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: ext.textMuted,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
             SectionLabel(l10n.sectionReading),
@@ -163,6 +191,8 @@ class SettingsScreen extends StatelessWidget {
                   ),
               ],
             ),
+            const SizedBox(height: 12),
+            const PracticeReminderCard(),
             SectionLabel(l10n.sectionYourData),
             CardGroup(children: [_buildDataManagementSection(context, l10n)]),
             SectionLabel(l10n.sectionAbout),
@@ -217,22 +247,19 @@ class SettingsScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 24),
+            // The open tail, rare on purpose: only here, above the privacy
+            // line. Nothing (and no extra gap) when he is hidden.
+            if (mascot.enabled) ...[
+              const Center(child: MascotFace(Mascot.fan, height: 230)),
+              const SizedBox(height: 20),
+            ],
             // Centred, like the version line under it.
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.lock_outline, size: 20, color: ext.textMuted),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    l10n.dataStaysOnPhone,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: ext.textMuted,
-                    ),
-                  ),
-                ),
-              ],
+            Icon(Icons.lock_outline, size: 22, color: ext.textMuted),
+            const SizedBox(height: 6),
+            Text(
+              l10n.dataStaysOnPhone,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(color: ext.textMuted),
             ),
             const _VersionLine(),
           ],

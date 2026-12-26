@@ -9,6 +9,7 @@ import 'package:thiruppugazh/providers/lyrics_language_provider.dart';
 import 'package:thiruppugazh/theme/app_theme.dart';
 import 'package:thiruppugazh/ui/screens/categories_screen.dart';
 import 'package:thiruppugazh/ui/screens/temples_screen.dart';
+import 'package:thiruppugazh/ui/widgets/raised_tile.dart';
 
 import '../../support/fake_song_repo.dart';
 
@@ -57,6 +58,18 @@ final _favorites = Category(id: 1, name: 'Favorites', songCount: 6);
 
 void main() {
   group('Categories', () {
+    testWidgets('a reload keeps the list on screen, with no spinner', (
+      tester,
+    ) async {
+      final repo = _Repo(categories: [_favorites]);
+      await _pump(tester, const CategoriesScreen(), repo);
+      repo.refresh();
+      // The very next frame, before the new list has arrived.
+      await tester.pump(Duration.zero);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.text('Favorites'), findsOneWidget);
+    });
+
     testWidgets('with none of your own: Favorites, then a create message', (
       tester,
     ) async {
@@ -74,10 +87,10 @@ void main() {
       );
       // The message carries the only create button.
       expect(
-        find.widgetWithText(FilledButton, 'Create Category'),
+        find.widgetWithText(RaisedAction, 'Create Category'),
         findsOneWidget,
       );
-      expect(find.byType(FloatingActionButton), findsNothing);
+      expect(find.byKey(const ValueKey('new_category')), findsNothing);
 
       await tester.tap(find.text('Create Category'));
       await tester.pumpAndSettle();
@@ -100,8 +113,16 @@ void main() {
 
       expect(find.text('Learn this month'), findsOneWidget);
       expect(find.text("You haven't created any categories yet"), findsNothing);
+      expect(find.widgetWithText(RaisedAction, 'New category'), findsOneWidget);
+      // Only Favorites and New category stand up from the page.
+      final raised = find.byWidgetPredicate((w) => w is RaisedTile && w.raised);
+      expect(raised, findsNWidgets(2));
       expect(
-        find.widgetWithText(FloatingActionButton, 'New category'),
+        find.descendant(of: raised, matching: find.text('Favorites')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: raised, matching: find.text('New category')),
         findsOneWidget,
       );
     });

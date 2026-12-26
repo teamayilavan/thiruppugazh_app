@@ -10,6 +10,7 @@ import '../../data/repositories/song_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../widgets/card_group.dart';
 import '../widgets/error_display_widget.dart';
+import '../widgets/mascot_face.dart';
 import '../widgets/song_row.dart';
 
 class SongListScreen extends StatefulWidget {
@@ -23,15 +24,28 @@ class SongListScreen extends StatefulWidget {
 
 class _SongListScreenState extends State<SongListScreen> {
   late Future<List<Song>> _songsFuture;
+  late final SongRepository _repo;
 
   @override
   void initState() {
     super.initState();
-    // Fetch songs for the specific category when the screen loads
-    _songsFuture = Provider.of<SongRepository>(
-      context,
-      listen: false,
-    ).getSongsByCategoryId(widget.category.id!);
+    _repo = Provider.of<SongRepository>(context, listen: false)
+      // A song may be taken out of this list from its own page.
+      ..addListener(_reload);
+    _songsFuture = _repo.getSongsByCategoryId(widget.category.id!);
+  }
+
+  @override
+  void dispose() {
+    _repo.removeListener(_reload);
+    super.dispose();
+  }
+
+  void _reload() {
+    if (!mounted) return;
+    setState(() {
+      _songsFuture = _repo.getSongsByCategoryId(widget.category.id!);
+    });
   }
 
   @override
@@ -46,39 +60,46 @@ class _SongListScreenState extends State<SongListScreen> {
       body: ContentWidth(
         child: RefreshIndicator(
           onRefresh: () async {
-            setState(() {
-              _songsFuture = Provider.of<SongRepository>(
-                context,
-                listen: false,
-              ).getSongsByCategoryId(widget.category.id!);
-            });
+            _reload();
             await _songsFuture;
           },
           child: FutureBuilder<List<Song>>(
             future: _songsFuture,
             builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
+              if (snapshot.connectionState == ConnectionState.waiting &&
+                  !snapshot.hasData) {
                 return const Center(child: CircularProgressIndicator());
               } else if (snapshot.hasError) {
                 return ErrorDisplayWidget(
                   errorMessage: AppLocalizations.of(context)!.failedToLoadSongs,
-                  onRetry: () {
-                    setState(() {
-                      _songsFuture = Provider.of<SongRepository>(
-                        context,
-                        listen: false,
-                      ).getSongsByCategoryId(widget.category.id!);
-                    });
-                  },
+                  onRetry: _reload,
                 );
               } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
                 return Stack(
                   children: [
                     ListView(), // Enable pull to refresh on empty
                     Center(
-                      child: Text(
-                        AppLocalizations.of(context)!.noSongsInCategory(title),
-                        style: Theme.of(context).textTheme.bodyLarge,
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            MascotFace(
+                              widget.category.id == 1
+                                  ? Mascot.waiting
+                                  : Mascot.reading,
+                              height: 190,
+                              padding: const EdgeInsets.only(bottom: 12),
+                            ),
+                            Text(
+                              AppLocalizations.of(
+                                context,
+                              )!.noSongsInCategory(title),
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.bodyLarge,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],
