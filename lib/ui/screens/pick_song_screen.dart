@@ -1,5 +1,6 @@
 import 'dart:async';
 import '../widgets/adaptive_layout.dart';
+import '../widgets/error_display_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -45,6 +46,13 @@ class _PickSongScreenState extends State<PickSongScreen> {
   /// meant for the song you have just been reading.
   List<Song> _recent = [];
   bool _isLoading = false;
+  bool _failed = false;
+
+  /// True once a search has answered since the box was last empty.
+  bool _answered = false;
+
+  /// Goes up with every search, so a late answer never replaces a newer one.
+  int _run = 0;
   bool _saving = false;
 
   @override
@@ -78,6 +86,10 @@ class _PickSongScreenState extends State<PickSongScreen> {
 
   void _onChanged(String query) {
     _debounce?.cancel();
+    if (query.trim().isEmpty) {
+      _search(query);
+      return;
+    }
     _debounce = Timer(
       const Duration(milliseconds: AppConstants.searchDebounceMs),
       () => _search(query),
@@ -86,21 +98,37 @@ class _PickSongScreenState extends State<PickSongScreen> {
   }
 
   Future<void> _search(String query) async {
+    _debounce?.cancel();
+    final run = ++_run;
     if (query.trim().isEmpty) {
-      if (mounted) setState(() => _results = []);
+      setState(() {
+        _results = [];
+        _isLoading = false;
+        _failed = false;
+        _answered = false;
+      });
       return;
     }
-    if (mounted) setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _failed = false;
+    });
     final repo = Provider.of<SongRepository>(context, listen: false);
-    final results = await repo.searchSongsWithFilter(
-      SearchFilter(query: query.trim()),
-    );
-    if (mounted) {
-      setState(() {
-        _results = results;
-        _isLoading = false;
-      });
+    List<Song>? results;
+    try {
+      results = await repo.searchSongsWithFilter(
+        SearchFilter(query: query.trim()),
+      );
+    } catch (e, st) {
+      AppLogger.error('Search for a link failed', error: e, stackTrace: st);
     }
+    if (!mounted || run != _run) return;
+    setState(() {
+      _results = results ?? [];
+      _isLoading = false;
+      _failed = results == null;
+      _answered = true;
+    });
   }
 
   Future<void> _choose(Song song) async {
@@ -158,6 +186,13 @@ class _PickSongScreenState extends State<PickSongScreen> {
   ) {
     if (_isLoading) return const Center(child: CircularProgressIndicator());
 
+    if (_failed) {
+      return ErrorDisplayWidget(
+        errorMessage: l10n.searchFailed,
+        onRetry: () => _search(_controller.text),
+      );
+    }
+
     final typing = _controller.text.trim().isNotEmpty;
     if (!typing && _recent.isNotEmpty) {
       return ListView(
@@ -171,6 +206,7 @@ class _PickSongScreenState extends State<PickSongScreen> {
       );
     }
     if (_results.isEmpty) {
+      if (typing && !_answered) return const SizedBox.shrink();
       return Center(
         child: Text(
           typing ? l10n.noResultsFound : l10n.startTypingToSearch,

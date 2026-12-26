@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -19,17 +21,50 @@ import 'raised_tile.dart';
 /// ones on the same day. Either card shows without the other if it cannot be
 /// read.
 class TodayCard extends StatefulWidget {
-  const TodayCard({super.key});
+  const TodayCard({super.key, this.now = DateTime.now});
+
+  /// Replaced in tests.
+  final DateTime Function() now;
 
   @override
   State<TodayCard> createState() => _TodayCardState();
 }
 
-class _TodayCardState extends State<TodayCard> {
+class _TodayCardState extends State<TodayCard> with WidgetsBindingObserver {
   Song? _song;
   Prayer? _prayer;
   bool _loading = true;
   bool _requestedLoad = false;
+
+  /// The day the picks shown are for, and a timer to its end, so an app left
+  /// open does not go on showing yesterday's.
+  DateTime? _day;
+  Timer? _midnight;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _midnight?.cancel();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // The timer does not run while the phone sleeps.
+    if (state == AppLifecycleState.resumed) _loadIfNewDay();
+  }
+
+  void _loadIfNewDay() {
+    if (mounted && _day != null && !DateUtils.isSameDay(_day, widget.now())) {
+      _load();
+    }
+  }
 
   @override
   void didChangeDependencies() {
@@ -42,7 +77,12 @@ class _TodayCardState extends State<TodayCard> {
   Future<void> _load() async {
     final repo = Provider.of<SongRepository>(context, listen: false);
     final prayerService = context.read<PrayerService>();
-    final now = DateTime.now();
+    final now = _day = widget.now();
+    _midnight?.cancel();
+    _midnight = Timer(
+      DateTime(now.year, now.month, now.day + 1, 0, 0, 1).difference(now),
+      _loadIfNewDay,
+    );
 
     Future<Song?> song() async {
       final count = await repo.getSongsCount();
@@ -67,7 +107,7 @@ class _TodayCardState extends State<TodayCard> {
       orNothing(song()),
       orNothing(prayer()),
     ).wait;
-    if (!mounted) return;
+    if (!mounted || _day != now) return;
     setState(() {
       _song = pickedSong;
       _prayer = pickedPrayer;

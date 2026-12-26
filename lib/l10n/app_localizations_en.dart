@@ -269,6 +269,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorUpdatingCategory => 'Error updating category';
 
   @override
+  String get noteSaveFailed =>
+      'Couldn\'t save the note. Your text is still here; please try again.';
+
+  @override
+  String get discardNoteTitle => 'Discard changes?';
+
+  @override
+  String get discardNoteMessage => 'What you have written has not been saved.';
+
+  @override
+  String get discardNote => 'Discard';
+
+  @override
+  String get searchFailed => 'The search did not finish.';
+
+  @override
   String get linkSaveFailed => 'Couldn\'t save the link. Please try again.';
 
   @override

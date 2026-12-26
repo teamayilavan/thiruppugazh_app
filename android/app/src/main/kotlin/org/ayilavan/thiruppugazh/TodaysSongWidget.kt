@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.database.DatabaseErrorHandler
 import android.database.DatabaseUtils
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
@@ -122,7 +123,16 @@ class TodaysSongWidget : AppWidgetProvider() {
         val file = context.getDatabasePath(DB_NAME)
         if (!file.exists()) return null
         return try {
-            SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+            // Android's own handler deletes a damaged file, and the user's notes
+            // and favorites with it, before the app can rescue them. This one
+            // leaves the file alone; the read then fails and is caught below.
+            val leaveItAlone = DatabaseErrorHandler { Log.w(TAG, "The song database is damaged") }
+            SQLiteDatabase.openDatabase(
+                file.path,
+                null,
+                SQLiteDatabase.OPEN_READONLY,
+                leaveItAlone,
+            ).use { db ->
                 val count = DatabaseUtils.longForQuery(db, "SELECT COUNT(*) FROM songs", null).toInt()
                 if (count <= 0) return@use null
                 val today = Calendar.getInstance()

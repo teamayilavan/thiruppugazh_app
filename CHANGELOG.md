@@ -43,6 +43,14 @@ Notable changes to this project. Format loosely follows [Keep a Changelog](https
 - The privacy policy mentions the songs you are learning and your progress (13 December 2026).
 
 ### Fixed
+- **A damaged database is no longer deleted by the home-screen widget.** Android's default handler removed the file, with favorites and notes, before the app could rescue them.
+- **Import:** on a tablet the spinner never went and the More page disappeared; on a phone, Back during an import left a blank app. Both fixed.
+- **Notes:** if a note cannot be saved, it stays open with a message. Back or the close button asks before losing changes.
+- **Search** (also when choosing a song for a shared link): a late answer no longer replaces a newer one, clearing the box really clears it, "No results" waits for an answer, and a failed search says so with **Retry**.
+- **Home** shows the new day's prayer and song when the app was left open past midnight.
+- **A song link or the widget** opens the song once, not twice, when the app was closed.
+- **Favorites and category lists** update when a song is taken out from its own page.
+- **Saved links** keep a closing bracket that belongs to the address (Wikipedia).
 - **Listen** stops when headphones are pulled out, waits during a call or short sound and then goes on, and a tapped line no longer waits for lines tapped before it.
 - **Importing a backup with many recited songs** is quick again: it read every recitation once per song (about 29 seconds for 800 songs, now under 1).
 - **Open Mayuragiri page** opened another song for songs 1 to 9 (song 2 opened 20), and a missing page for 1339 and 1340. The first nine now open their own page; the button is hidden for the two the site does not have.

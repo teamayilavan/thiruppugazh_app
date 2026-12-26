@@ -399,14 +399,14 @@ class _SongDetailScreenState extends State<SongDetailScreen> {
     return spans;
   }
 
-  Future<void> _showNoteDialog() async {
-    final content = await showNoteSheet(
-      context,
-      initialText: _note?.content ?? '',
-      songLabel: '$_displayTitle · $_displayPlace',
-    );
-    if (content == null || !mounted) return;
+  Future<void> _showNoteDialog() => showNoteSheet(
+    context,
+    initialText: _note?.content ?? '',
+    songLabel: '$_displayTitle · $_displayPlace',
+    onSave: _saveNote,
+  );
 
+  Future<void> _saveNote(String content) async {
     final repo = Provider.of<SongRepository>(context, listen: false);
     // Saving an empty note deletes it.
     if (content.isEmpty) {

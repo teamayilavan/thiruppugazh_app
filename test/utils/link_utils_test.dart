@@ -4,7 +4,10 @@ import 'package:thiruppugazh/utils/link_utils.dart';
 void main() {
   group('isValidUrl', () {
     test('rejects userinfo and over-long URLs', () {
-      expect(LinkUtils.isValidUrl('https://youtube.com@evil.example/x'), isFalse);
+      expect(
+        LinkUtils.isValidUrl('https://youtube.com@evil.example/x'),
+        isFalse,
+      );
       expect(LinkUtils.isValidUrl('https://user:pw@example.com'), isFalse);
       expect(
         LinkUtils.isValidUrl('https://example.com/${'a' * 2100}'),
@@ -126,5 +129,12 @@ void main() {
       expect(title.length, lessThanOrEqualTo(81));
       expect(title.endsWith('…'), isTrue);
     });
+  });
+
+  test('keeps a closing bracket that has its partner in the address', () {
+    const wiki = 'https://en.wikipedia.org/wiki/Kartikeya_(deity)';
+    expect(LinkUtils.extractUrl('see $wiki.'), wiki);
+    expect(LinkUtils.extractUrl('(see $wiki)'), wiki);
+    expect(LinkUtils.parse(wiki), wiki);
   });
 }

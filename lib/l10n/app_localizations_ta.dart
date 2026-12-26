@@ -271,6 +271,23 @@ class AppLocalizationsTa extends AppLocalizations {
   String get errorUpdatingCategory => 'வகையை புதுப்பிப்பதில் பிழை';
 
   @override
+  String get noteSaveFailed =>
+      'குறிப்பைச் சேமிக்க முடியவில்லை. நீங்கள் எழுதியது இங்கேயே உள்ளது; மீண்டும் முயலவும்.';
+
+  @override
+  String get discardNoteTitle => 'மாற்றங்களை விட்டுவிடவா?';
+
+  @override
+  String get discardNoteMessage =>
+      'நீங்கள் எழுதியது இன்னும் சேமிக்கப்படவில்லை.';
+
+  @override
+  String get discardNote => 'விட்டுவிடு';
+
+  @override
+  String get searchFailed => 'தேடலை முடிக்க இயலவில்லை.';
+
+  @override
   String get linkSaveFailed =>
       'இணைப்பை சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.';
 

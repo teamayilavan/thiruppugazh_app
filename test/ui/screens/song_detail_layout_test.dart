@@ -238,8 +238,11 @@ void main() {
       expect(find.byType(BottomSheet), findsOneWidget);
       expect(find.text('a thought'), findsOneWidget);
 
-      // The close button leaves without saving.
+      // The close button asks, then leaves without saving.
       await tester.tap(find.byKey(const ValueKey('note_sheet_close')));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsOneWidget);
+      await tester.tap(find.text(l10n.discardNote));
       await tester.pumpAndSettle();
       expect(find.byType(BottomSheet), findsNothing);
     });

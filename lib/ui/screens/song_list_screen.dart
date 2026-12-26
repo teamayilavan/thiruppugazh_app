@@ -24,15 +24,28 @@ class SongListScreen extends StatefulWidget {
 
 class _SongListScreenState extends State<SongListScreen> {
   late Future<List<Song>> _songsFuture;
+  late final SongRepository _repo;
 
   @override
   void initState() {
     super.initState();
-    // Fetch songs for the specific category when the screen loads
-    _songsFuture = Provider.of<SongRepository>(
-      context,
-      listen: false,
-    ).getSongsByCategoryId(widget.category.id!);
+    _repo = Provider.of<SongRepository>(context, listen: false)
+      // A song may be taken out of this list from its own page.
+      ..addListener(_reload);
+    _songsFuture = _repo.getSongsByCategoryId(widget.category.id!);
+  }
+
+  @override
+  void dispose() {
+    _repo.removeListener(_reload);
+    super.dispose();
+  }
+
+  void _reload() {
+    if (!mounted) return;
+    setState(() {
+      _songsFuture = _repo.getSongsByCategoryId(widget.category.id!);
+    });
   }
 
   @override
@@ -47,12 +60,7 @@ class _SongListScreenState extends State<SongListScreen> {
       body: ContentWidth(
         child: RefreshIndicator(
           onRefresh: () async {
-            setState(() {
-              _songsFuture = Provider.of<SongRepository>(
-                context,
-                listen: false,
-              ).getSongsByCategoryId(widget.category.id!);
-            });
+            _reload();
             await _songsFuture;
           },
           child: FutureBuilder<List<Song>>(
@@ -64,14 +72,7 @@ class _SongListScreenState extends State<SongListScreen> {
               } else if (snapshot.hasError) {
                 return ErrorDisplayWidget(
                   errorMessage: AppLocalizations.of(context)!.failedToLoadSongs,
-                  onRetry: () {
-                    setState(() {
-                      _songsFuture = Provider.of<SongRepository>(
-                        context,
-                        listen: false,
-                      ).getSongsByCategoryId(widget.category.id!);
-                    });
-                  },
+                  onRetry: _reload,
                 );
               } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
                 return Stack(

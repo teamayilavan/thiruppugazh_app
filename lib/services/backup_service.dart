@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -455,36 +456,42 @@ class BackupService {
     final confirmed = await _showImportConfirmation(context, l10n, preview);
     if (confirmed != true) return;
 
-    if (context.mounted) {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (c) => const Center(child: CircularProgressIndicator()),
-      );
+    if (!context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    // The spinner covers the whole app, so it goes on the outer navigator (on
+    // a tablet each tab has its own), and exactly this route is taken off
+    // again, whatever else is open by then. Back does not close it: the
+    // import cannot be stopped half-way.
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final progress = DialogRoute<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const PopScope(
+        canPop: false,
+        child: Center(child: CircularProgressIndicator()),
+      ),
+    );
+    unawaited(navigator.push(progress));
+    void closeProgress() {
+      if (progress.isActive) navigator.removeRoute(progress);
     }
 
     try {
       final result = await applyImport(preview.rawMap, repository: repository);
-      if (context.mounted) {
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              result.totalSkipped == 0
-                  ? l10n.importResultSuccess
-                  : l10n.importResultWithSkips(result.totalSkipped),
-            ),
+      closeProgress();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            result.totalSkipped == 0
+                ? l10n.importResultSuccess
+                : l10n.importResultWithSkips(result.totalSkipped),
           ),
-        );
-      }
+        ),
+      );
     } catch (e, stackTrace) {
       AppLogger.error('Import failed', error: e, stackTrace: stackTrace);
-      if (context.mounted) {
-        Navigator.of(context).maybePop();
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l10n.importFailedGeneric)));
-      }
+      closeProgress();
+      messenger.showSnackBar(SnackBar(content: Text(l10n.importFailedGeneric)));
     }
   }
 

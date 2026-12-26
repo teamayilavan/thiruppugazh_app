@@ -590,6 +590,36 @@ abstract class AppLocalizations {
   /// **'Error updating category'**
   String get errorUpdatingCategory;
 
+  /// No description provided for @noteSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the note. Your text is still here; please try again.'**
+  String get noteSaveFailed;
+
+  /// No description provided for @discardNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get discardNoteTitle;
+
+  /// No description provided for @discardNoteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'What you have written has not been saved.'**
+  String get discardNoteMessage;
+
+  /// No description provided for @discardNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discardNote;
+
+  /// No description provided for @searchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The search did not finish.'**
+  String get searchFailed;
+
   /// No description provided for @linkSaveFailed.
   ///
   /// In en, this message translates to:

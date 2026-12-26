@@ -180,4 +180,17 @@ void main() {
     );
     expect(tester.widget<Text>(appBarTitle).data, 'Morning');
   });
+
+  testWidgets('a song taken out of Favorites leaves the open list', (
+    tester,
+  ) async {
+    final repo = await _pump(
+      tester,
+      SongListScreen(category: Category(id: 1, name: 'Favorites')),
+    );
+    expect(find.text('Bravo Song'), findsOneWidget);
+    repo.unfavorite(2);
+    await tester.pumpAndSettle();
+    expect(find.text('Bravo Song'), findsNothing);
+  });
 }

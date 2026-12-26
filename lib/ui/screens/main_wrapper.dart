@@ -78,7 +78,6 @@ class _MainWrapperState extends State<MainWrapper> {
     SettingsScreen(),
   ];
 
-  late AppLinks _appLinks;
   StreamSubscription<Uri>? _linkSubscription;
   StreamSubscription<String>? _shareSubscription;
   StreamSubscription<void>? _reminderSubscription;
@@ -284,27 +283,15 @@ class _MainWrapperState extends State<MainWrapper> {
     }
   }
 
-  Future<void> _initDeepLinks() async {
-    _appLinks = AppLinks();
-
-    // Check initial link if app was launched via deep link
-    try {
-      final initialLink = await _appLinks.getInitialLink();
-      if (initialLink != null && mounted) {
-        _handleDeepLink(initialLink);
-      }
-    } catch (e, st) {
-      AppLogger.error(
-        'Reading the initial link failed',
-        error: e,
-        stackTrace: st,
-      );
-    }
-
-    // Listen for deep links while app is running
-    _linkSubscription = _appLinks.uriLinkStream.listen((uri) {
-      _handleDeepLink(uri);
-    });
+  /// Song links, both the one that opened the app and any that come later:
+  /// the stream gives the first one too, so asking for it separately would
+  /// open the song twice.
+  void _initDeepLinks() {
+    _linkSubscription = AppLinks().uriLinkStream.listen(
+      _handleDeepLink,
+      onError: (Object e, StackTrace st) =>
+          AppLogger.error('Reading a link failed', error: e, stackTrace: st),
+    );
   }
 
   Future<void> _handleDeepLink(Uri uri) async {
