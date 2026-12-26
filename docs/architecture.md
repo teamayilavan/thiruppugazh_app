@@ -9,7 +9,7 @@ The root widget for the authenticated/main flow. It manages the bottom navigatio
 
 1.  **Home (`HomeScreen`)** (v2 Calm redesign, 1.9)
     -   Top to bottom: the hero image (a `SliverAppBar`; once it scrolls away a slim bar with the title and a search button stays pinned), the title, `DiscoverCard`, a search field that opens `SearchScreen`, `TodayCard` (today's prayer, shown as its first two words and an ellipsis with a meditation icon, and today's song), two rows of two equal buttons, icon beside label (**Favorites**, **Temples**; **Random song**, **Recent**), then "All songs (N)" (`SongListProvider.totalCount`) and the paginated song list in one grouped card. Pull-to-refresh. No floating buttons.
-    -   **Today's Song card**: a deterministic, date-seeded pick — the same song for every install for the whole calendar day, changing at the next local date.
+    -   **Today's Song card**: a deterministic, date-seeded pick — the same song for every install for the whole calendar day, changing at the next local date, also when the app was left open past midnight.
     -   **Random song** opens a uniformly random song chosen DB-wide (`DatabaseHelper.getRandomSong()`), not just from whatever page happens to be loaded.
     -   **Recent** opens a bottom sheet of `ReadingStateProvider.recentSongIds` (up to 6, newest first). A song with a saved chanting position (`chantIndexFor`) shows "Chanting: 3 of 8" and a play button that opens `ChantingScreen` at that verse. This replaced the Continue card (removed in 1.9).
     -   **Favorite hearts**: the list shows a small heart on favorite songs. Home keeps a set of favorite ids from `SongRepository.getFavoriteSongs()` and reloads it whenever the repository notifies, because the paginated `Song` objects are not refreshed when a favorite changes.
@@ -46,7 +46,7 @@ Not a tab: it opens from the Temples button on Home. (Song lists from a temple, 
 ### Detail Screens
 
 #### `SongDetailScreen`
-The core view for reading a song (v2 Calm layout, 1.9). One scroll, nothing floating over the lyrics.
+The core view for reading a song (v2 Calm layout, 1.9). One scroll; only the **Listen** button floats, at the bottom right (Android, songs with word-separated lyrics).
 -   **App bar**: Back, **Play** (the quiz, for songs that have one), **Learn by heart** (cap icon, filled once the song is in Learn; `showLearningSheet` chooses the verses) and **Chanting mode** (play icon). The song title appears in the bar once the page title scrolls away.
 -   **Top of the page**: the lyrics script switch (`PillToggle`, `lib/ui/widgets/pill_toggle.dart`, changes the app-wide Lyrics Language setting) and the A− / A+ text-size buttons.
 -   **Scroll**: title, temple and tune, lyrics (text selection creates Highlights), word-separated lyrics, meanings (the words and their meanings use the lyrics text size, 1.75 line height, generous spacing), saved links, then tiles: Add Link, Share Text / Share Link, Search on YouTube / Google, Kaumaram / Mayuragiri pages.
@@ -70,7 +70,7 @@ The quiz: a round from one song (song page), a level, or a mix (**Quick round**,
 One verse at a time (`splitIntoVerses`) in large text, screen kept awake. Progress bar with "3 of 8" at the top, the tune in a labelled tonal box (toggle in the app bar), text size in the app bar. Manual / Auto (`PillToggle`). Manual: wide **Previous verse** / **Next verse** buttons (`RaisedAction`); Next on the last verse completes the song. Auto: one pace button with a menu (`paceOptions`), a large Pause/Play with a ring showing the verse's time left, small previous/next. Complete: Start again / Done. Swipe still moves between verses. Saves position, pace, auto and tune preferences.
 
 #### `ListenScreen`
--   Opened by the floating **Listen** button on the song page (Android, songs that have them). Reads the lines aloud with an on-device voice, marking the line and word. `ListenController` (`lib/speech/`) drives a `SpeechEngine`; the real one, `KuyilEngine`, calls `KuyilVoice.kt`. The voice model is freed when the page closes. See [`listen.md`](listen.md).
+-   Opened by the floating **Listen** button on the song page (Android, songs that have them). Reads the lines aloud with an on-device voice, marking the line and word. `ListenController` (`lib/speech/`) drives a `SpeechEngine`; the real one, `KuyilEngine`, calls `KuyilVoice.kt`. With English lyrics chosen the lines are in English letters. The screen stays on only while reading; the voice model is freed when the page closes. See [`listen.md`](listen.md).
 
 #### `AddToCategoryDialog`
 Shown from the **Add to Categories** button in `SongDetailScreen`'s bottom bar, as a modal bottom sheet (standard drag handle). Redesigned in 1.9:
@@ -81,7 +81,7 @@ Shown from the **Add to Categories** button in `SongDetailScreen`'s bottom bar, 
 #### Dialogs and sheets (1.9)
 -   **Layers** (set in `_buildTheme`): sheets, dialogs and popup menus use the page colour (`background`), the lists inside them (`CardGroup`, the Recent panel) and the lists behind them use `card`. Menus have a `line` outline, 16 px corners and a shadow; dialog titles are semibold; text boxes are filled `card`. See `docs/color-guide.md`.
 -   `showConfirmDialog` (`lib/ui/widgets/confirm_dialog.dart`) is the one confirmation dialog: Cancel on the left, the action on the right as a filled button named for what it does; `destructive` fills it `AppColors.destructiveFill` (#C62828, white label about 5.6:1). Used by Exit app, Delete category, Delete note, Delete link, Open link (`confirmOpenSite` in `link_actions.dart`, shared by every external link) and Import backup.
--   `showNoteSheet` (`lib/ui/widgets/note_sheet.dart`): the song note editor, a sheet that names the song and closes only with its close button or Back (`isDismissible` and `enableDrag` off), so a note being written is not lost by a stray tap. It returns the text; `SongDetailScreen` saves it (empty deletes the note).
+-   `showNoteSheet` (`lib/ui/widgets/note_sheet.dart`): the song note editor, a sheet that names the song and closes only with its close button or Back (`isDismissible` and `enableDrag` off), and asks first when something was changed. It hands the text to `onSave` (empty deletes the note) and stays open with a message if saving fails.
 -   `showAddLinkSheet` names the song under its heading and has a full-width Add link button.
 
 #### `ContactScreen`

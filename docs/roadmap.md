@@ -8,8 +8,8 @@ level with it and tagged `v1.9.0` on 23 December 2026.
 
 ## Next: version 2
 
-Feature complete on `feature/learn-and-play`, not merged into `next`. Where it stands and the steps
-to release it: [`session-2026-12-25.md`](session-2026-12-25.md).
+Version 2.0.0+12, merged into `next` on 26 December 2026, not on the store yet. What was checked and
+the steps left: [`session-2026-12-26.md`](session-2026-12-26.md).
 
 | Part | Read |
 |---|---|
@@ -30,6 +30,9 @@ Nothing here is approved; ask the owner first.
   [`learning-path-programme-proposal.md`](learning-path-programme-proposal.md)). Skipped for now.
 - **Song text that needs a reliable source** ([`database.md`](database.md), Known Data Issues).
 - **The peacock's name.**
+- **A festival line on Home** (Skanda Sashti, Thai Poosam and so on), from the parked `v2-features`
+  branch, which has a table of dates for 2026 to 2036. The only idea there that fits and is not in
+  version 2 ([`session-2026-12-26.md`](session-2026-12-26.md)).
 - Small wording points from 1.9 ([`redesign-v2-calm-handoff.md`](redesign-v2-calm-handoff.md)), and
   whether `scriptures/` stays in this repository.
 

@@ -16,7 +16,7 @@
 An offline companion for reading, chanting and remembering the Thiruppugazh of Arunagirinathar.
 In Tamil and English, free, with no ads, no accounts and no tracking.
 
-**On Google Play:** version 1.9.0. **Next:** version 2, with learning by heart and daily prayers
+**On Google Play:** version 1.9.0. **Next:** version 2.0.0, ready on the `next` branch, with learning by heart and daily prayers
 ([see below](#-coming-in-version-2)).
 
 ### 📚 Read and find
@@ -35,11 +35,11 @@ In Tamil and English, free, with no ads, no accounts and no tracking.
 -   **Comfortable to read**: Adjustable lyrics size, light and dark modes, and a two-pane layout on tablets.
 
 ### 🌱 Coming in version 2
-Built on the `feature/learn-and-play` branch and not released yet.
+Version 2.0.0, on the `next` branch. Not on Google Play yet.
 -   **Learn by Heart**: Learn a song a verse at a time, then revise it at growing intervals. Practise any song as often as you like, and recite the whole song once its verses are steady.
 -   **Learning Path**: 110 short songs in 14 levels, at your own pace.
 -   **Daily Prayer**: A prayer from the songs each day, and a feed of 425 prayers with their meanings, to keep or share.
--   **Listen**: The word-separated lyrics read aloud, slowly, in a female or male computer voice, with each word marked. Works offline.
+-   **Listen** (Android): The word-separated lyrics read aloud, slowly, in a female or male computer voice, with each word marked, in Tamil or English letters. Works offline.
 -   **Quiz**: A few questions from a song, or a quick round from the songs you know.
 -   **Practice Reminder**: Opt-in, and only when something is due.
 -   **The Peacock**: A young devotee peacock keeps you company in quiet moments, and can be hidden.

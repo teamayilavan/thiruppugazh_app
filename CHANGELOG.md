@@ -4,6 +4,10 @@ Notable changes to this project. Format loosely follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [2.0.0+12] — prepared 2026-12-26, not yet on Google Play
+
+Database v10 (1.9.0 has v6); the backup format is still 1.
+
 ### Added
 - **Credits:** IIT Madras (IndicTTS) and Zhagaram Labs (Kuyil) each have their own entry, at the end of the page.
 - **Song links** no longer log an error when the app is already open: Flutter's own link handling is off, so only `app_links` receives them.

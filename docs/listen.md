@@ -1,6 +1,6 @@
 # Listen: the split lyrics read aloud, offline
 
-**Status, 25 December 2026: in `feature/learn-and-play`**, merged from `throwaway/kuyil-tts` after the
+**Status, 26 December 2026: in `next`, version 2.0.0**, merged from `throwaway/kuyil-tts` after the
 owner tried it on a phone and liked it. It is part of version 2.
 The licence was checked and settled that day (below).
 

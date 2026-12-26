@@ -1,7 +1,7 @@
 # Learn by heart: handoff (updated 23 December 2026)
 
 How the learning features, the prayers and the quiz were built and checked. Branch:
-`feature/learn-and-play`; nothing is merged into `next` or `main`, and the version is not bumped.
+`feature/learn-and-play`; merged into `next` as 2.0.0+12 on 26 December 2026; `main` is still 1.9.0.
 
 **To continue the work, start with [`session-2026-12-25.md`](session-2026-12-25.md):** it holds the
 current state, what is left before release and the order. Earlier sessions:
