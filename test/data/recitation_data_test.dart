@@ -1,10 +1,52 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:thiruppugazh/data/database/database_helper.dart';
 import 'package:thiruppugazh/data/database/database_schema.dart';
 import 'package:thiruppugazh/data/models/learning_models.dart';
 import 'package:thiruppugazh/services/backup_service.dart';
 
 import '../support/test_db.dart';
+
+/// Counts the rows read through it.
+class _CountingExecutor implements DatabaseExecutor {
+  _CountingExecutor(this._db);
+  final DatabaseExecutor _db;
+  int rowsRead = 0;
+
+  @override
+  Future<List<Map<String, Object?>>> query(
+    String table, {
+    bool? distinct,
+    List<String>? columns,
+    String? where,
+    List<Object?>? whereArgs,
+    String? groupBy,
+    String? having,
+    String? orderBy,
+    int? limit,
+    int? offset,
+  }) async {
+    final rows = await _db.query(
+      table,
+      where: where,
+      whereArgs: whereArgs,
+      orderBy: orderBy,
+    );
+    rowsRead += rows.length;
+    return rows;
+  }
+
+  @override
+  Future<int> insert(
+    String table,
+    Map<String, Object?> values, {
+    String? nullColumnHack,
+    ConflictAlgorithm? conflictAlgorithm,
+  }) => _db.insert(table, values, conflictAlgorithm: conflictAlgorithm);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 void main() {
   final helper = DatabaseHelper();
@@ -80,6 +122,22 @@ void main() {
     await service.applyImport(backup);
     final merged = (await helper.getSongRecitations()).single;
     expect((merged.box, merged.passedOn), (2, '2027-01-05'));
+  });
+
+  test('importing one reads only its own song, and leaves the rest', () async {
+    final db = await openTestDatabase();
+    for (final song in [1, 2, 3]) {
+      await learn(song);
+      await helper.saveSongRecitation(recitation(song: song));
+    }
+    // Reading them all each time made a long list slow to import.
+    final executor = _CountingExecutor(db);
+    await helper.importSongRecitation(
+      recitation(song: 2, box: 5, reviewed: DateTime(2027, 1, 9)),
+      executor: executor,
+    );
+    expect(executor.rowsRead, 1);
+    expect((await helper.getSongRecitations()).map((r) => r.box), [4, 5, 4]);
   });
 
   test('bad rows, unknown songs and old backups are fine', () async {

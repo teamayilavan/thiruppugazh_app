@@ -927,10 +927,16 @@ class DatabaseHelper {
   }
 
   Future<List<SongRecitation>> getSongRecitations({
+    int? songId,
     DatabaseExecutor? executor,
   }) async {
     final db = executor ?? await database;
-    final rows = await db.query('song_recitations', orderBy: 'song_id');
+    final rows = await db.query(
+      'song_recitations',
+      where: songId == null ? null : 'song_id = ?',
+      whereArgs: songId == null ? null : [songId],
+      orderBy: 'song_id',
+    );
     return _parsedRows(rows, SongRecitation.fromMap);
   }
 
@@ -954,8 +960,9 @@ class DatabaseHelper {
     required DatabaseExecutor executor,
   }) async {
     final here = (await getSongRecitations(
+      songId: incoming.songId,
       executor: executor,
-    )).where((r) => r.songId == incoming.songId).firstOrNull;
+    )).firstOrNull;
     if (here == null) {
       return saveSongRecitation(incoming, executor: executor);
     }
