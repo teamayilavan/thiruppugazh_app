@@ -328,6 +328,8 @@ class DatabaseSchema {
   /// Song text columns the v8 patch may correct. Never `is_favorite`.
   static const List<String> _v8PatchableColumns = [
     'place',
+    'lyrics',
+    'lyrics_list',
     'words',
     'meanings',
     'pathavurai',

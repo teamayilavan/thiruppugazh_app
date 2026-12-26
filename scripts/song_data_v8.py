@@ -81,6 +81,10 @@ LOST_LETTERS = {
     1318: [('(\n+அகம்)', '(சஹ் + அகம்)')],
 }
 
+# The same loss in the lyrics of 179 ("sAmee" in the English lyrics and in both
+# of Mayuragiri's word-splits).
+LOST_IN_LYRICS = {179: ('\nாமீ', 'ஸாமீ')}
+
 NBSP = '\xa0'
 HEADER = re.compile(r'^\.{3,}\s*Song\s*\.{3,}$')
 
@@ -123,6 +127,21 @@ def restore_lost_letters(data: dict, fixes: list) -> bool:
     return changed
 
 
+def restore_in_lyrics(data: dict, damaged: str, right: str) -> bool:
+    """Puts a missing letter back in the lyrics and the word list."""
+    def fix(text):
+        return text.replace('\r', '').replace(damaged, right)
+
+    if damaged not in data['lyrics'].replace('\r', ''):
+        return False
+    data['lyrics'] = fix(data['lyrics'])
+    data['lyrics_list'] = [fix(x) for x in data['lyrics_list']]
+    data['patham'] = [fix(x) for x in data['patham']]
+    for item in data['word_meanings']:
+        item['words'] = fix(item['words'])
+    return True
+
+
 def fix_song_files() -> dict:
     changed = {}
     for path in sorted(SONGS.glob('*.json')):
@@ -146,6 +165,8 @@ def fix_song_files() -> dict:
 
         if restore_lost_letters(data, LOST_LETTERS.get(sid, [])):
             notes.append('lost letters')
+        if sid in LOST_IN_LYRICS and restore_in_lyrics(data, *LOST_IN_LYRICS[sid]):
+            notes.append('lost letter in lyrics')
 
         # Stray carriage returns (invisible) in the word list and meanings.
         for item in data.get('word_meanings', []):

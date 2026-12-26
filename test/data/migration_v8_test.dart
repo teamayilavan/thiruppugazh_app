@@ -123,6 +123,19 @@ void main() {
       },
     );
 
+    test('has the letter once missing from the lyrics of 179', () async {
+      final row = (await bundled.query('songs', where: 'id = 179')).single;
+      for (final column in [
+        'lyrics',
+        'lyrics_list',
+        'words',
+        'patham',
+        'search_content',
+      ]) {
+        expect(row[column], contains('புகழ் ஸாமீ நமோநம'), reason: column);
+      }
+    });
+
     test('the word-splits added later belong to their own songs', () async {
       final sources =
           jsonDecode(File('scripts/word_splits.json').readAsStringSync())

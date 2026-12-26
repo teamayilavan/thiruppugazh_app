@@ -90,3 +90,18 @@ def test_added_english_splits_have_one_line_per_sung_line():
         assert len(lines) == len(song['lyrics_list']), sid
         assert data[sid]['english_lyrics_separated'] == lines, sid
         assert not any(sid in songs for songs in starts.values()), sid
+
+
+def test_lost_letter_in_lyrics_is_restored_once():
+    d = {
+        'lyrics': 'க\nபுகழ் \r\nாமீ நமோநம',
+        'lyrics_list': ['க', 'புகழ் \r\nாமீ நமோநம'],
+        'patham': ['புகழ் \nாமீ'],
+        'word_meanings': [{'words': 'புகழ் \nாமீ', 'meaning': 'm'}],
+    }
+    assert v8.restore_in_lyrics(d, *v8.LOST_IN_LYRICS[179])
+    assert d['lyrics'] == 'க\nபுகழ் ஸாமீ நமோநம'
+    assert d['lyrics_list'] == ['க', 'புகழ் ஸாமீ நமோநம']
+    assert d['patham'] == ['புகழ் ஸாமீ']
+    assert d['word_meanings'][0]['words'] == 'புகழ் ஸாமீ'
+    assert not v8.restore_in_lyrics(d, *v8.LOST_IN_LYRICS[179])
