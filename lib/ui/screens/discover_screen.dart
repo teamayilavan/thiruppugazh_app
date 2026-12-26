@@ -254,7 +254,7 @@ class _FeatureCard extends StatelessWidget {
         if (destination != null) Icon(Icons.chevron_right, color: onCard),
       ],
     );
-    // Raised only when it opens something: a how-to card stays flat.
+    // A how-to card, which opens nothing, has a quieter fill and no arrow.
     if (destination == null) {
       return Card(
         color: colors.container,

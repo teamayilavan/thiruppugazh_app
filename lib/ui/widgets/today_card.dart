@@ -186,6 +186,7 @@ class _TodayCardState extends State<TodayCard> {
       hint: hint,
       child: RaisedTile(
         key: key,
+        raised: true,
         onTap: onTap,
         padding: const EdgeInsets.all(12),
         child: Row(

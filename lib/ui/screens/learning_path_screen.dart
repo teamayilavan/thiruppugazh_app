@@ -186,7 +186,6 @@ class _LevelStop extends StatelessWidget {
                   child: RaisedTile(
                     key: ValueKey('learn_level_$number'),
                     borderColor: isHere ? accent : null,
-                    edgeColor: isHere ? accent : null,
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) =>
@@ -360,66 +359,68 @@ class _NextStepCardState extends State<_NextStepCard> {
         : song.title;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: CardGroup(
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ListTile(
-                key: const ValueKey('learn_path_next'),
-                title: Text(l10n.learnPathContinue),
-                subtitle: failed
-                    ? Text(l10n.anErrorOccurred)
-                    : song == null
-                    ? null
-                    : Text(
-                        l10n.learnPathNextBody(
-                          step.level,
-                          pathLevelName(l10n, widget.levels[step.level - 1]),
-                          title,
-                        ),
+      // The one raised card of the page; its buttons do the opening.
+      child: RaisedTile(
+        raised: true,
+        onTap: null,
+        padding: EdgeInsets.zero,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ListTile(
+              key: const ValueKey('learn_path_next'),
+              title: Text(l10n.learnPathContinue),
+              subtitle: failed
+                  ? Text(l10n.anErrorOccurred)
+                  : song == null
+                  ? null
+                  : Text(
+                      l10n.learnPathNextBody(
+                        step.level,
+                        pathLevelName(l10n, widget.levels[step.level - 1]),
+                        title,
                       ),
-              ),
-              // Under the text, so Tamil can wrap.
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (failed)
-                      TextButton.icon(
-                        key: const ValueKey('learn_path_retry'),
-                        onPressed: () => _load(step.songId),
-                        icon: const Icon(Icons.refresh),
-                        label: Text(l10n.retry),
-                      ),
-                    RaisedActionRow(
-                      children: [
-                        RaisedAction(
-                          key: const ValueKey('learn_path_read'),
-                          label: l10n.learnRead,
-                          primary: false,
-                          compact: true,
-                          onTap: song == null
-                              ? null
-                              : () => openSong(context, song),
-                        ),
-                        RaisedAction(
-                          key: const ValueKey('learn_path_practise'),
-                          label: l10n.learnPractise,
-                          compact: true,
-                          onTap: song == null
-                              ? null
-                              : () => _learnSong(context, song),
-                        ),
-                      ],
                     ),
-                  ],
-                ),
+            ),
+            // Under the text, so Tamil can wrap.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (failed)
+                    TextButton.icon(
+                      key: const ValueKey('learn_path_retry'),
+                      onPressed: () => _load(step.songId),
+                      icon: const Icon(Icons.refresh),
+                      label: Text(l10n.retry),
+                    ),
+                  RaisedActionRow(
+                    children: [
+                      RaisedAction(
+                        key: const ValueKey('learn_path_read'),
+                        label: l10n.learnRead,
+                        primary: false,
+                        compact: true,
+                        onTap: song == null
+                            ? null
+                            : () => openSong(context, song),
+                      ),
+                      RaisedAction(
+                        key: const ValueKey('learn_path_practise'),
+                        label: l10n.learnPractise,
+                        compact: true,
+                        onTap: song == null
+                            ? null
+                            : () => _learnSong(context, song),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -563,15 +564,16 @@ class _LearningLevelScreenState extends State<LearningLevelScreen> {
                           }, l10n.learnLevel(widget.number)),
                         ),
                       ),
-                    for (final (i, song) in songs.indexed)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: _SongCard(
-                          number: i + 1,
-                          song: song,
-                          english: english && song.hasEnglishContent,
-                        ),
-                      ),
+                    CardGroup(
+                      children: [
+                        for (final (i, song) in songs.indexed)
+                          _SongRow(
+                            number: i + 1,
+                            song: song,
+                            english: english && song.hasEnglishContent,
+                          ),
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -657,8 +659,8 @@ class _LevelHeader extends StatelessWidget {
 /// A song of the level: a tap opens it to read. It says how far the song has
 /// come; its button practises it (or, for a song not on the list, asks which
 /// verses to learn).
-class _SongCard extends StatelessWidget {
-  const _SongCard({
+class _SongRow extends StatelessWidget {
+  const _SongRow({
     required this.number,
     required this.song,
     required this.english,
@@ -689,75 +691,79 @@ class _SongCard extends StatelessWidget {
       ),
       PathSongStatus.notBegun => null,
     };
-    return RaisedTile(
+    return InkWell(
       key: ValueKey('learn_level_song_${song.id}'),
-      padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
       onTap: () => openSong(context, song),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 32,
-            child: Center(
-              child: switch (status) {
-                PathSongStatus.byHeart => Icon(
-                  Icons.check_circle,
-                  color: theme.colorScheme.primary,
-                ),
-                PathSongStatus.learning => Icon(
-                  Icons.check_circle_outline,
-                  color: theme.colorScheme.primary,
-                  semanticLabel: l10n.learnLevelAdded,
-                ),
-                PathSongStatus.notBegun => ExcludeSemantics(
-                  child: Text(
-                    '$number',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: ext.textMuted,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 32,
+              child: Center(
+                child: switch (status) {
+                  PathSongStatus.byHeart => Icon(
+                    Icons.check_circle,
+                    color: theme.colorScheme.primary,
+                  ),
+                  PathSongStatus.learning => Icon(
+                    Icons.check_circle_outline,
+                    color: theme.colorScheme.primary,
+                    semanticLabel: l10n.learnLevelAdded,
+                  ),
+                  PathSongStatus.notBegun => ExcludeSemantics(
+                    child: Text(
+                      '$number',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: ext.textMuted,
+                      ),
                     ),
                   ),
-                ),
-              },
+                },
+              ),
             ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  english ? (song.englishTitle ?? song.title) : song.title,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                Text(
-                  english ? (song.englishVenue ?? song.place) : song.place,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: ext.textMuted,
-                  ),
-                ),
-                if (said != null)
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    said,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: ext.textHigh,
+                    english ? (song.englishTitle ?? song.title) : song.title,
+                    style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-              ],
+                  Text(
+                    english ? (song.englishVenue ?? song.place) : song.place,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: ext.textMuted,
+                    ),
+                  ),
+                  if (said != null)
+                    Text(
+                      said,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: ext.textHigh,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
-          IconButton(
-            key: ValueKey('learn_level_practise_${song.id}'),
-            tooltip: entry != null ? l10n.learnPractise : l10n.prayerLearn,
-            iconSize: 30,
-            color: theme.colorScheme.primary,
-            icon: Icon(
-              entry != null ? Icons.play_circle_outline : Icons.school_outlined,
+            IconButton(
+              key: ValueKey('learn_level_practise_${song.id}'),
+              tooltip: entry != null ? l10n.learnPractise : l10n.prayerLearn,
+              iconSize: 30,
+              color: theme.colorScheme.primary,
+              icon: Icon(
+                entry != null
+                    ? Icons.play_circle_outline
+                    : Icons.school_outlined,
+              ),
+              onPressed: () => _learnSong(context, song),
             ),
-            onPressed: () => _learnSong(context, song),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

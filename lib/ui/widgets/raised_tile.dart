@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
 
-/// A button that stands up from the page on a thicker lower edge, and goes
-/// down when pressed. A null [onTap] keeps its look but takes no taps.
+/// A card or button to press. Flat unless [raised]: then it stands up from the
+/// page on a thicker lower edge, and goes down when pressed. Few things are
+/// raised, so that they stand out (`docs/color-guide.md`). A null [onTap]
+/// keeps its look but takes no taps.
 class RaisedTile extends StatefulWidget {
   const RaisedTile({
     super.key,
     required this.child,
     required this.onTap,
+    this.raised = false,
     this.color,
     this.borderColor,
     this.edgeColor,
@@ -20,8 +23,9 @@ class RaisedTile extends StatefulWidget {
 
   final Widget child;
   final VoidCallback? onTap;
+  final bool raised;
 
-  /// Defaults to the card colour, its line and its edge.
+  /// Defaults to the card colour, its line and, when [raised], its edge.
   final Color? color;
   final Color? borderColor;
   final Color? edgeColor;
@@ -38,6 +42,30 @@ class _RaisedTileState extends State<RaisedTile> {
   Widget build(BuildContext context) {
     final ext = Theme.of(context).extension<AppColorExtension>()!;
     final radius = BorderRadius.circular(16);
+    final face = Material(
+      color: widget.color ?? ext.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(
+          color: widget.borderColor ?? (widget.raised ? ext.edge! : ext.line!),
+          width: widget.raised || widget.borderColor != null ? 1.5 : 1,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: widget.onTap,
+        onHighlightChanged: !widget.raised
+            ? null
+            : (value) {
+                if (mounted) setState(() => _down = value);
+              },
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(padding: widget.padding, child: widget.child),
+        ),
+      ),
+    );
+    if (!widget.raised) return face;
     final down = _down && widget.onTap != null;
     // Margin and padding always add up to [depth], so nothing around moves.
     return AnimatedContainer(
@@ -50,24 +78,7 @@ class _RaisedTileState extends State<RaisedTile> {
         color: widget.edgeColor ?? ext.edge,
         borderRadius: radius,
       ),
-      child: Material(
-        color: widget.color ?? ext.card,
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(color: widget.borderColor ?? ext.edge!, width: 1.5),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: widget.onTap,
-          onHighlightChanged: (value) {
-            if (mounted) setState(() => _down = value);
-          },
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Padding(padding: widget.padding, child: widget.child),
-          ),
-        ),
-      ),
+      child: face,
     );
   }
 }
@@ -80,8 +91,8 @@ class RaisedAction extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.primary = true,
+    this.raised = false,
     this.compact = false,
-    this.tall = false,
     this.icon,
     this.trailingIcon,
     this.color,
@@ -92,11 +103,11 @@ class RaisedAction extends StatelessWidget {
   final VoidCallback? onTap;
   final bool primary;
 
+  /// See [RaisedTile.raised].
+  final bool raised;
+
   /// Smaller, for several in a [RaisedActionRow].
   final bool compact;
-
-  /// Taller, for the one button a page wants found.
-  final bool tall;
 
   /// Beside the label, before and after it.
   final IconData? icon;
@@ -133,12 +144,13 @@ class RaisedAction extends StatelessWidget {
       enabled: enabled,
       child: RaisedTile(
         onTap: onTap,
+        raised: raised,
         color: fill,
         borderColor: enabled && primary ? fill : edge,
         edgeColor: edge,
         padding: EdgeInsets.symmetric(
           horizontal: compact ? 6 : 16,
-          vertical: tall ? 16 : 12,
+          vertical: 12,
         ),
         child: Center(
           heightFactor: 1,
@@ -192,7 +204,7 @@ class RaisedActionRow extends StatelessWidget {
   );
 }
 
-/// A raised row that opens something: [leading], a title and what it is.
+/// A row on a card of its own that opens something: [leading], a title and what it is.
 /// Greyed out, with no arrow, while [onTap] is null.
 class RaisedRow extends StatelessWidget {
   const RaisedRow({
@@ -243,7 +255,6 @@ class RaisedRow extends StatelessWidget {
               ? ext.primarySoft
               : null,
           borderColor: line,
-          edgeColor: line,
           child: Row(
             children: [
               IconTheme.merge(
@@ -284,7 +295,7 @@ class RaisedRow extends StatelessWidget {
   }
 }
 
-/// A raised button with only an icon; [tooltip] names it.
+/// A button with only an icon; [tooltip] names it.
 class RaisedIconAction extends StatelessWidget {
   const RaisedIconAction({
     super.key,
@@ -326,12 +337,7 @@ class RaisedIconAction extends StatelessWidget {
                 ? ext.line
                 : primary
                 ? scheme.primary
-                : null,
-            edgeColor: !enabled
-                ? ext.line
-                : primary
-                ? ext.primaryEdge
-                : null,
+                : ext.edge,
             padding: EdgeInsets.symmetric(vertical: primary ? 14 : 10),
             child: Icon(
               icon,

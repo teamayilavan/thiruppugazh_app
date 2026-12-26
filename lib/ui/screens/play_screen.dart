@@ -338,7 +338,7 @@ class _PlayScreenState extends State<PlayScreen> {
   }
 
   /// Numbered places at the top, then the lines still to be placed. An empty
-  /// place is slim, so all the lines fit on a phone without scrolling.
+  /// place is as tall as a line of one row, so little moves when it is filled.
   List<Widget> _orderLines(OrderQuestion q) {
     final scheme = Theme.of(context).colorScheme;
     final ext = Theme.of(context).extension<AppColorExtension>()!;
@@ -376,11 +376,11 @@ class _PlayScreenState extends State<PlayScreen> {
                         onTap: () => _tapLine(_tapped[place]),
                       )
                     : Container(
-                        height: 28,
+                        height: 48,
                         decoration: BoxDecoration(
                           color: ext.container,
                           border: Border.all(color: ext.line!, width: 1.5),
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(16),
                         ),
                       ),
               ),
@@ -426,7 +426,6 @@ class _PlayScreenState extends State<PlayScreen> {
         onTap: _checked ? null : onTap,
         color: fill,
         borderColor: line,
-        edgeColor: line,
         child: Row(
           children: [
             Expanded(

@@ -1974,7 +1974,7 @@ abstract class AppLocalizations {
   /// No description provided for @discoverListenBody.
   ///
   /// In en, this message translates to:
-  /// **'On a song, scroll to the word-separated lyrics and tap Listen. A voice reads them line by line and marks each word, so you can follow. It works without internet. A few songs do not have it yet.'**
+  /// **'On a song, tap Listen. A voice reads the word-separated lyrics line by line and marks each word, so you can follow. It works without internet. A few songs do not have it yet.'**
   String get discoverListenBody;
 
   /// No description provided for @discoverContinueTitle.

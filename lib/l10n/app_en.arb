@@ -429,7 +429,7 @@
   "discoverChantingTitle": "Chanting mode",
   "discoverChantingBody": "On any song, tap the play button at the top to read one verse at a time, in large text, with the tune as a cue.",
   "discoverListenTitle": "Listen to the lyrics",
-  "discoverListenBody": "On a song, scroll to the word-separated lyrics and tap Listen. A voice reads them line by line and marks each word, so you can follow. It works without internet. A few songs do not have it yet.",
+  "discoverListenBody": "On a song, tap Listen. A voice reads the word-separated lyrics line by line and marks each word, so you can follow. It works without internet. A few songs do not have it yet.",
   "discoverContinueTitle": "Recent songs",
   "discoverContinueBody": "Recent, on the Songs tab, lists the songs you opened. If you stopped chanting part way, tap the play button there to carry on from that verse.",
   "discoverFavoritesTitle": "Favorites",

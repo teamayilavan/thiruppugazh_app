@@ -90,7 +90,7 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
     });
   }
 
-  /// One raised row that opens a part of learning. With [progress] (0 to 1),
+  /// One row that opens a part of learning. With [progress] (0 to 1),
   /// a ring around its icon is filled so far.
   Widget _card({
     required String key,
@@ -385,6 +385,7 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
         RaisedAction(
           key: const ValueKey('learn_add_first'),
           label: l10n.learnAddSong,
+          raised: true,
           onTap: () => addLearningSong(context),
         ),
       ];
@@ -406,6 +407,7 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
         RaisedAction(
           key: const ValueKey('learn_start'),
           label: l10n.learnStart,
+          raised: true,
           onTap: _practise,
         ),
       ];
@@ -418,6 +420,7 @@ class _LearnScreenState extends State<LearnScreen> with WidgetsBindingObserver {
         RaisedAction(
           key: const ValueKey('learn_practise_more'),
           label: l10n.learnPractiseMore,
+          raised: true,
           primary: false,
           onTap: _practiseMore,
         ),

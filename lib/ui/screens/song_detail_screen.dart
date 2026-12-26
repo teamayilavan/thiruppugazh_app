@@ -896,7 +896,6 @@ ${_displayLyricsList.join('\n')}''';
         child: MayuragiriLyricsSection(
           lines: _displayMayuragiriLyricsSeparated,
           tuneLength: _displayTuneList.length,
-          onListen: _canListen ? _openListen : null,
         ),
       ),
     ];
@@ -969,7 +968,8 @@ ${_displayLyricsList.join('\n')}''';
                             openOnMayuragiri(context, mayuragiriUrl),
                       ),
               ),
-              const SizedBox(height: 8),
+              // Room for the Listen button below the last row.
+              SizedBox(height: _canListen ? 72 : 8),
             ],
           ),
         ),
@@ -1014,6 +1014,17 @@ ${_displayLyricsList.join('\n')}''';
           },
         ),
       ),
+      floatingActionButton: _canListen
+          ? IntrinsicWidth(
+              child: RaisedAction(
+                key: const ValueKey('song_listen_button'),
+                label: l10n.listen,
+                icon: Icons.volume_up_outlined,
+                raised: true,
+                onTap: _openListen,
+              ),
+            )
+          : null,
       bottomNavigationBar: _buildBottomBar(l10n),
     );
   }

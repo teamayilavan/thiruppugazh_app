@@ -114,6 +114,17 @@ void main() {
       expect(find.text('Learn this month'), findsOneWidget);
       expect(find.text("You haven't created any categories yet"), findsNothing);
       expect(find.widgetWithText(RaisedAction, 'New category'), findsOneWidget);
+      // Only Favorites and New category stand up from the page.
+      final raised = find.byWidgetPredicate((w) => w is RaisedTile && w.raised);
+      expect(raised, findsNWidgets(2));
+      expect(
+        find.descendant(of: raised, matching: find.text('Favorites')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: raised, matching: find.text('New category')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('Tamil lays out without overflow', (tester) async {

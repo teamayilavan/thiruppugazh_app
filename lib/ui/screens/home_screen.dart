@@ -322,7 +322,7 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (context) {
           const gap = 10.0;
           // Icon beside the label, so two rows cost little more than one.
-          const height = 44.0;
+          const height = 48.0;
           Widget row(Widget first, Widget second) => Row(
             children: [
               Expanded(child: first),
@@ -666,7 +666,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-/// One of the four Home buttons: an icon beside a short label, on a raised
+/// One of the four Home buttons: an icon beside a short label, on a
 /// card.
 class _HomeAction extends StatelessWidget {
   const _HomeAction({
